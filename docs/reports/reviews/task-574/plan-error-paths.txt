@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-23T15:38:57.037Z file_sha256=59cd77573d200face9547c372cd745b9e77cf49ae36bdb1a6281203d8e841bda prompt_sha256=ba697f588feefdd6b197e247096954a8e591a09c9dbf4d87003e59412922cb49
+🔍 Lens review of docs/reports/reviews/task-574/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan section 4 A10 "buildScene.ts also gains `engineFor({ corner, lane })`, a four-key cache" (over buildScene.ts:755 "let __LANE = true, __NBS = null" and setters :939-943) — the four cached keys share module-level state, so drawing key A then key B overwrites the globals and a repeat call for the cached key A, or the timing instance engineFor(interior, no lane) used by landAt/optionAt after a corner frame, reads the other key's corner and lane and draws the wrong lot; T12 and T13 only compare values per key and never ask A, B, A — make the scene state per instance (pass corner, lane, neighbours and cityX into the build functions instead of module-level lets) and add an interleaved A, B, A frame test.
+
+DEFER severity=MED — plan section 4 A14 "new builds o1-o8: newBuildStoreys(raw), 2 to 4, null when there is no raw value" — a raw 0 (the unknown sentinel the operator ruled is "serve null for storeys 0") passes the clamp, so newBuildStoreys(0) = 2 and renoLoaderStoreys(0) = 1, and 575 draws a scene instead of failing closed to the saved picture; T8 and T10 pin 1, 4, 5 and null but not 0 — treat 0 and non-finite as null before clamping and add 0 to T8 and T10.
+
+DEFER severity=LOW — plan section 4 A18 "It applies all three to `view.page.scenes[*]` where scenes exist (575 reads them)" — when a captured page has no optional scenes key the storeys and lane override silently does nothing, so a dev comparison can look green at a setting that was never applied — make the harness fail loudly, or seed scenes, when an override is requested and the key is absent.
+
+REJECT — plan section "Database" "adds no table, it reads two existing parcels columns and the centreline stamp, and writes nothing" — nothing looks deduplicated on double-submit or retry — no write or counted event exists in this change and picture facts are never stored ("They are never stored (report-record.ts:89)"), so a repeat lookup recomputes the same facts and changes no row or counter.
+
+REJECT — plan section 4 A14 "Fail closed: a null storeys or roof means 575 draws the saved picture (RR-1348 item 2, B8). So does an absent scenes key." — a partial scenes object could show a wrong scene — every unknown fact (null storeys, null roof, absent scenes key, null corner and lane read as false, null centreline stamp nulling both flags) lands on interior, no lane, or the saved picture, so there is no open path.
+
+REJECT — plan section 5 T4 "a stray key inside whatWeChecked.lot is refused (strict) and the view is null with its problem" — one stray key looks like it drops the whole checked view and stops the loader — the server is the sole producer of lot (lotFactsOf writes exactly corner and lane), the mobile mirror is optional so an older server still parses, and the refusal is pinned by T4.
+
+VERDICT: FAIL on error-path safety
+Paths walked: fast read error and strict parse, null/unknown corner, lane, storeys and roof, absent scenes key, missing centreline stamp, stored versus computed page, engineFor repeated and interleaved draw, Reduce Motion still frame, dev harness override, write and idempotency
+Unguarded: 1
+
+---
+⏱  56603ms (56.6s)
+📊 Tokens — total: 51179, input: 37134, output: 14045, reasoning: 13250

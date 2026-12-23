@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T15:38:57.025Z file_sha256=e295602678a0dc84bf038fa0f579b9335248dec1f45b612eaec337b1c865ad8c prompt_sha256=ef7c5325ae90d27c6b89c8efa4a3a677fd502d5624804c535ee3f26442071449
+🔍 Lens review of docs/reports/reviews/task-574/in-plan-compliance-agents-s5-1to3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — acceptance #2 "storeys 1 (paired to 2), 2 and 3 with 4 by server and headless-engine frames, lot i and c, lane 0 and 1, phone height s, m and l, width 390 and 360, text 100 and 130 (200 cut text accepted, standard rule 2), and state 0, rm and the data-poor states (RR-1347)" — plan section 13 "M2: met at C6. The comparison tool runs the six-lot subset with text 100/130 over three viewports, current to the new drawnSha." — clause unmet: the six-lots rows are only st1/st2/st3 x lot i/c x lane 0/1 (A15), so storeys 4, phone heights s/m/l, widths 390/360 and the state 0, rm and data-poor runs named in #2 appear nowhere in the plan or in C6 — add a storeys 4 row and the state 0, rm and data-poor runs at heights s/m/l and widths 390/360 to six-lots.json, to the M2 line and to C6's evidence list
+DEFER severity=MED — acceptance #15 "the compare map pairs mock st 1 to 2, 2 to 2, 3 to 3 and writes it in the standard" — plan A19 "A card whose drawing depends on the lot runs the six-lot subset of src/tests/fixtures/report-lots/six-lots.json and lists the viewer settings: storeys, lot, lane, and later roof and option." — A19's dated note text does not carry the storeys map (1 to 2, 2 to 2, 3 to 3) that #15 orders written in the standard — add the map sentence to the A19 note and to T24's check of the standard note
+DEFER severity=MED — 08_agents 5.1 "Run **Ground-truth (§5.2) FIRST**; a stale spec makes compliance-checking a check against fiction" — plan section 12 "C4 to C6, and D1 to D5: owed, orchestrator steps. Result: open." — the plan records line re-reads at 91b7b5b89 but no section 5.2 reality-to-spec sweep of mcadopt-standard.md before the compliance pass, so the clauses above rest on an unchecked standard — record the 5.2 sweep result (spec vs 91b7b5b89) in the plan before plan-lock
+DEFER severity=MED — acceptance #6 "M6: both seat answers are recorded as finding lines and ruled by the grounder." — plan section 13 "M6: owed to the orchestrator, both seats." — criterion #6 is left open in the plan with no seat answers or finding lines yet — record both seat answers as finding lines with the grounder's ruling in the plan
+REJECT — acceptance #9 "the lane strip is no longer always drawn (buildScene.ts:755 default)" — keeping buildScene.ts:755 default true is accused of breaching #9 — the loader always calls setLane(drawn lane) (A9) and T16 plants an omitted setLane to prove the strip returns, so only the web landing uses the default; behaviourally the strip is no longer always drawn
+MET — acceptance #8 — plan A8 — checked view gains lot {corner, lane} nullable, lotFactsOf nulls both where centreline_dataset_version_when_enriched is NULL, T1 and T3 pin the three states of each
+MET — acceptance #11 — plan A11 — BuildAnimation gains only the lot prop, no storeys input, T17 pins frames identical for any page storeys
+MET — acceptance #13 — plan A13 — pictureFactsOf reads a null corner through drawLot as false (RR-1040), T7 and T8 pin storeys 1, 4, 5 and null to sets 2, 4, 4 and null
+MET — acceptance #14 — plan A14 — scenes declared in report-page.json scene_facts (keys, bounds, fallback saved_picture), carried by emit-mobile-surfaces with checkSceneFacts, T10 and T11 pin it
+MET — acceptance #16 — plan A16 and T21 — mirror test over six-lots.json asserts picture key, concept set, drawLotOf/engineFor key, renoLoaderStoreys vs renovationPictureStoreys and sceneFactsOf agree
+MET — acceptance #20 — plan A20 and T23 — ready, accepted, o5, o6 and lot.laneway asserted unchanged from report-page.json
+MET — acceptance #18 — plan A18 and T26 — report-compare.tsx reads f.override inside the __DEV__ branch, production keeps only the redirect, Hermes export check re-run
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 4
+Rules met: none
+
+---
+⏱  49858ms (49.9s)
+📊 Tokens — total: 38609, input: 24918, output: 13691, reasoning: 12600

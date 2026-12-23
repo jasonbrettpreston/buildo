@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T15:38:57.026Z file_sha256=5619e2518287616f73de9051845ee4382584d4e5211b2815cd38836cfcb98a82 prompt_sha256=c697027e486661cbc85991c6e8aa4c7d50ad26b40822cb685f90b9ca2373e52d
+🔍 Lens review of docs/reports/reviews/task-574/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — acceptance #2 "storeys 1 (paired to 2), 2 and 3 with 4 by server and headless-engine frames, lot i and c, lane 0 and 1, phone height s, m and l, width 390 and 360, text 100 and 130 ... and state 0, rm and the data-poor states (RR-1347)" — plan A15 "six-lots.json has six rows" and plan 13 "The comparison tool runs the six-lot subset with text 100/130 over three viewports" — the six-lot table holds no storeys 4 row and no rm or data-poor state, so C6 cannot produce the evidence clause #2 asks for — add storeys 4 (server and headless-engine frames) and the rm and data-poor states to the evidence set in A15 and C6.
+
+BUG severity=MED — acceptance #15 "Six fixtures and the compare pairing exist" — plan A15 "These are overrides over a captured page, not new 700 KB page files." — one six-row table replaces the six fixtures the card names (draft path "src/tests/fixtures/report-page/props/ (six new)" is dropped) with no ruling cited for the substitution — either cite the ruling that authorises overrides in place of six fixtures or add the six fixtures to the Files line.
+
+BUG severity=MED — acceptance #15 "the compare map pairs mock st 1 to 2, 2 to 2, 3 to 3 and writes it in the standard" — plan A19 "A dated note in mcadopt-standard.md section 2 rule 1 ... lists the viewer settings: storeys, lot, lane, and later roof and option." — the dated note lists the settings but never carries the pairing map itself, so "writes it in the standard" is unmet — state st 1 to 2, 2 to 2, 3 to 3 in the mcadopt-standard note.
+
+BUG severity=MED — core.8 "Every number a step, gate, admin surface or tool uses is a registered logic variable or an exact zero" — plan A15 "a STOREYS_MAP {1: 2, 2: 2, 3: 3} for new builds" — the pairing is a code literal in the comparison tool, not a registered or pinned tooling_ variable, so the operator cannot tune it — pin it as a tooling_ logic variable or read it from six-lots.json and gate on mismatch.
+
+DEFER severity=LOW — acceptance #9 "the lane strip is no longer always drawn (buildScene.ts:755 default)" — plan A9 "The buildScene.ts:755 default stays true for parity with the mock and for the web landing, which keeps loaderEngine." — the line the criterion names keeps its value, though the loader no longer uses it — the behaviour holds for the loader, so record the kept default and its reason in the close report.
+
+DEFER severity=LOW — acceptance #5 "with the per-option drawing code it replaces named as deleted" — plan M5 "Deleted: none planned." — the criterion expects the replaced drawing code to be named deleted and none is — confirm at close that no drawing code is replaced, or name the replaced lane default in buildScene.
+
+REJECT — core.1 — the plan puts the corner and lane drawing rules in buildScene.ts code and in report-page.json rather than a step descriptor — this card changes no step (plan 11 "Spec 132 (step standard): no step is changed"), so the step descriptor clauses do not bind the phone engine.
+
+MET — acceptance #8 — plan A8 and T3 — checked view carries corner and lane as boolean or null from centreline_dataset_version_when_enriched, strict on server, optional on phone, three states pinned
+MET — acceptance #10 — plan A10 — cornerNeighbours, cityLayerCorner and glowXOf enter as typed engine data with the mock sha in engine-port-record, and engineFor replaces the module constant at buildFrame.ts:39
+MET — acceptance #11 — plan A11 and T17 — BuildAnimation gains only a lot prop, no storeys input, frames identical for any page storeys
+MET — acceptance #14 — plan A14 — page.scenes per option with scene_facts declared in report-page.json and checkSceneFacts in the generator, falling back to the saved picture on null
+MET — acceptance #16 — plan A16 and T21 — mirror test over the six lots compares picture key, concept set, loader key, renovation storeys and scene facts
+MET — acceptance #18 — plan A18 — override read sits inside the existing __DEV__ branch with a text test and the Hermes export re-run
+MET — acceptance #20 — plan A20 and T23 — o5, o6, ready, accepted and lot.laneway untouched and asserted
+MET — core.14 — plan section 7 — LOT_SQL and PARCEL_SQL move with the src-sql-ledger writer and its --check, declared equals witnessed
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 6
+Rules met: core.14, x-tooling.1
+
+---
+⏱  48054ms (48.1s)
+📊 Tokens — total: 48569, input: 34930, output: 13639, reasoning: 12516

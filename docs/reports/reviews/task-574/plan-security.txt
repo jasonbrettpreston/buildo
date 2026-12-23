@@ -1,0 +1,12 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-12-23T15:38:57.022Z file_sha256=59cd77573d200face9547c372cd745b9e77cf49ae36bdb1a6281203d8e841bda prompt_sha256=735a31d369a85814f6fbc42ffe77c4cd503b286b4cc4775f5e8406c846dc4c8c
+🔍 Lens review of docs/reports/reviews/task-574/context-r1.md (model: deepseek-reasoner)
+
+NOT APPLICABLE: the change touches none of money, auth, entitlements, PII or admin. It adds read-only parcel flags (`is_corner_lot`, `abuts_laneway`), a resolver, phone drawing data, test fixtures, and a harness override gated by `__DEV__`.
+
+VERDICT: NOT APPLICABLE on exploitability
+Surfaces touched: none
+
+---
+⏱  4555ms (4.6s)
+📊 Tokens — total: 37815, input: 37124, output: 691, reasoning: 607

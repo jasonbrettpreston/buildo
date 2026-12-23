@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T15:38:57.021Z file_sha256=f91bb3ab1183e3098b419cc29ddd82ed49f0383272df85bb041b54e7412b1e76 prompt_sha256=47d27f6ad2295465828c498b5a9e90f07529d48141558a4942bf2a0046837a57
+🔍 Lens review of docs/reports/reviews/task-574/in-plan-compliance-agents-s7-s11.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — acceptance #19 "A dated note in mcadopt-standard.md adds the six-lot subset and the viewer settings list to cards whose drawing depends on the lot" — plan A19 "lists the viewer settings: storeys, lot, lane, and later roof and option" — the note's settings list drops what the card names in #2 (phone height s, m and l; width 390 and 360; text 100 and 130; state 0, rm and the data-poor states) and adds roof and option that #2 does not list — write #2's viewer settings list verbatim into A19 and drop the extras or mark them as additions
+DEFER severity=MED — acceptance #15 "the compare map pairs mock st 1 to 2, 2 to 2, 3 to 3 and writes it in the standard" — plan A15 "a STOREYS_MAP {1: 2, 2: 2, 3: 3} for new builds" and A19 "A dated note in mcadopt-standard.md section 2 rule 1" — the plan puts the map only in report-compare.mjs and never states it is written in the standard's dated note — state in A19 that the storeys map 1 to 2, 2 to 2, 3 to 3 is written in the note
+DEFER severity=MED — acceptance #2 "the evidence is generated at the six-lot subset and the viewer settings: ... state 0, rm and the data-poor states" — plan C6 "The comparison tool runs the six-lot subset with text 100/130 over three viewports" — the M2 evidence line omits state 0, rm, the data-poor states, widths 390 and 360, heights s, m and l, and the storeys 4 server and headless-engine frames — name those settings and states in C6 and in the measure run it cites
+DEFER severity=MED — acceptance #9 "the lane strip is no longer always drawn (buildScene.ts:755 default)" — plan A9 "the buildScene.ts:755 default stays true for parity with the mock and for the web landing, which keeps loaderEngine" — the default the clause names still draws the strip for every loaderEngine caller (web landing, thumbSVG, glowOf), so the strip is still always drawn outside the four engineFor keys — set the :755 default false and have engineFor set lane true explicitly where mock parity is required
+DEFER severity=MED — acceptance #15 "`notPairedReason` (report-compare.mjs:120) no longer answers "no app test page" for storeys 1 and 3, lot c or lane 1" — plan T24 "A layout outside the six (st 3, i, 1) still answers 'not paired: no app test page'" — the six-row pairing still refuses layouts carrying storeys 1 or 3, lot c or lane 1 outside the six rows, and the plan's own example (st 3, i, 1) carries both — pair on the per-field condition the clause words, or write the narrower six-row reading into the standard note so the deviation is ruled
+MET — acceptance #8 — plan A8 and T3 — the checked view carries lot {corner, lane} as boolean or null, nulled where centreline_dataset_version_when_enriched is NULL, and three states of each flag are pinned
+MET — acceptance #10 — plan A10 and engineFor — side street, corner neighbours, corner city layer and the -15*LW glow follow M:7462-7463, city numbers sit in buildAnimation.ts, and a keyed engineFor replaces the buildFrame module constant
+MET — acceptance #11 — plan A11 and T17 — BuildAnimation gains no storeys input, and frames are asserted identical for any page storeys
+MET — acceptance #12 — plan A12 — one resolver in pictures.ts (lotFactsOf, drawLot, newBuildStoreys, renoLoaderStoreys, sceneFactsOf) feeds readOnce, pictureFactsOf, lookup-flow scenes and future 537/577
+MET — acceptance #13 — plan A13, T7 and T8 — pictureFactsOf reads a null corner as interior per RR-1040 and pins storeys 1, 4, 5 and null
+MET — acceptance #14 — plan A14 — scenes per option is declared in report-page.json scene_facts and carried by emit-mobile-surfaces, with null storeys or roof failing closed to the saved picture
+MET — acceptance #16 — plan A16 and T21 — the mirror test over six lots asserts picture key, concept set, loader key, renovation-loader storeys and scene facts agree
+MET — acceptance #18 — plan A18 and T26 — the override is read inside the __DEV__ branch, production keeps only the redirect, and the Hermes export check is re-run
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 21   Unmet: 5
+Rules met: none
+
+---
+⏱  52061ms (52.1s)
+📊 Tokens — total: 49485, input: 34503, output: 14982, reasoning: 13888

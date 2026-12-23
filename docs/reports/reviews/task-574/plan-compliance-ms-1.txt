@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T15:38:57.025Z file_sha256=7e2fcb12b7925e3740e2fee9ac4900b3eddaa9e9a0856ea4254163403fd98028 prompt_sha256=59a7e62e7d8402e778e318ff6a2b007b4fc207dffe33def63638e0f912bedb48
+🔍 Lens review of docs/reports/reviews/task-574/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — M2 clause "#2 ... storeys 1 (paired to 2), 2 and 3 with 4 by server and headless-engine frames, lot i and c, lane 0 and 1, phone height s, m and l, width 390 and 360, text 100 and 130 ... and state 0, rm and the data-poor states (RR-1347)" — plan section 13 "M2: met at C6. The comparison tool runs the six-lot subset with text 100/130 over three viewports, current to the new drawnSha." — the evidence line omits the required storeys 4 frames by server and headless-engine, the width 390 and 360, and the state 0, rm and data-poor states, so M2 as written does not cover its own settings list — expand the C6 evidence to the full M2 matrix, six-lot rows plus storeys 4 server and headless-engine frames, widths 390 and 360, and states 0, rm and data-poor, and name each in the M2 result line.
+DEFER severity=MED — acceptance #9 "the lane strip is no longer always drawn (buildScene.ts:755 default)" — plan A9 "The buildScene.ts:755 default stays true for parity with the mock and for the web landing, which keeps loaderEngine. The loader never uses that default." — the criterion cites the default line as the thing to change, the plan deliberately leaves `let __LANE = true` at :755 so the module default still always draws the strip for any caller that omits setLane — confirm with the grounder that per-frame setLane in the loader satisfies the clause, or change the default and update the landing.
+DEFER severity=LOW — acceptance #16 "A mirror test over the six lots asserts ... the renovation-loader version and the scene facts agree" — plan section 10 "537 (#10): the mirror test T21 gains the renovation loader version when 537 lands." — the hand-over defers the renovation-loader version to 537 while A16 claims renoLoaderStoreys is asserted now, the two statements contradict — reconcile T21 to assert the renovation-loader storeys in this card or note why it is deferred.
+DEFER severity=LOW — acceptance #15 "Six fixtures and the compare pairing exist" — plan A15 "These are overrides over a captured page, not new 700 KB page files." — the card draft names six page fixtures under src/tests/fixtures/report-page/props/ while the plan substitutes six-lots.json override rows — record in the standard that the six-lot rows are the accepted fixture form so the draft path is not left expected.
+MET — acceptance #8 — plan A8 and T1, T3 — checked view carries corner and lane boolean or null, nulled where centreline_dataset_version_when_enriched is NULL, with the three states pinned.
+MET — acceptance #11 — plan A11 and T17 — BuildAnimation gets no storeys input, loader stays at 2 storeys, frames identical for any page storeys.
+MET — acceptance #13 — plan A13 and T7, T8 — pictureFactsOf reads null corner as interior and pins storeys 1, 4, 5 and null.
+MET — acceptance #18 — plan A18 and T26 — override read sits inside the `__DEV__` branch, production bundle keeps only the redirect.
+MET — acceptance #20 — plan A20 and T23 — ready, accepted, o5, o6 and lot.laneway unchanged, asserted from report-page.json.
+MET — acceptance #10 — plan A10 — side street, corner neighbours and corner city layer ported as engine data, keyed getter engineFor added, engine-port-record carries the v34 sha and CW lines.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 21   Unmet: 1
+Rules met: none
+
+---
+⏱  34192ms (34.2s)
+📊 Tokens — total: 31085, input: 21058, output: 10027, reasoning: 9183

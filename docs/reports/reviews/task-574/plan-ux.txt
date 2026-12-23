@@ -1,0 +1,18 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-23T15:38:57.034Z file_sha256=59cd77573d200face9547c372cd745b9e77cf49ae36bdb1a6281203d8e841bda prompt_sha256=79953b2931641388da720dbaf576eebc044e0a9c0bc14ead59d06db4b184f731
+🔍 Lens review of docs/reports/reviews/task-574/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — "New cases in the same file pin the storeys picture set for 1, 4, 5 and null: 2, 4, 4 and null." vs design "item 2: the saved picture is the fallback when a fact is unknown" — on a data-poor lot with unknown storeys the picture set is null, so the viewer's saved-picture fallback has no picture and the person sees a blank option — define the saved picture for a null storey fact, for example an existing saved image or a default set, and pin it in T8 and T10.
+DEFER severity=MED — "a corner instance is makeEngine({ garden: 'back', corner: true })" vs mock "MKENG({ garden: 'back', corner: true, rows: LDR_ROWS })" — the corner lot's neighbour rows can differ from the approved mock if makeEngine's default is not LDR_ROWS, so the person on a corner lot sees the wrong row depth — pass rows: LDR_ROWS in the corner makeEngine call or pin the default in T12.
+DEFER severity=MED — "setCityX(BX0 + 15 * LW), as at M:7462-7463" vs mock "LE.setCityX(CW.CORNER_CITY.x0)" — the corner city layer is placed by a recomputed expression rather than the ported CORNER_CITY.x0, so if the values differ the person sees the city shifted — port CORNER_CITY.x0 as engine data and call setCityX with it.
+DEFER severity=LOW — "one-storey neighbours in the loader (the mock's L_NB, section 10)" — a person on a lot with one-storey neighbours sees a different loader than the mock in this card — confirm the ruling assigns L_NB to a later card, because RR-1221 says nothing is cut.
+DEFER severity=LOW — "The buildScene.ts:755 default stays true for parity with the mock and for the web landing, which keeps loaderEngine." — the public web landing sample still draws a lane strip on every sample because it uses the default, even where a lot has no lane — design silent on the landing, so defer; if the landing sample is a lot, pass the lane flag.
+REJECT — "a STOREYS_MAP {1: 2, 2: 2, 3: 3} for new builds" — pairing a mock 1-storey lot to app storeys 2 looks like a mismatch — RR-1344 says new builds use storeys 2 to 4 clamped and one storey exists only for renovations, so the pairing is approved.
+DEFER severity=LOW — "It applies all three to view.page.scenes[*] where scenes exist (575 reads them)." — a developer who sets the storeys override on the comparison page sees no change in this card because the loader stays at 2 and 575 is not built — note the override is for 575 or show the applied value so the control does not look dead.
+
+VERDICT: FAIL on the person's experience
+States checked: first view, loading, answered, data-poor, error/empty, Reduce Motion, repeat visit   Dead ends found: 0
+
+---
+⏱  139790ms (139.8s)
+📊 Tokens — total: 77830, input: 37133, output: 40697, reasoning: 40004

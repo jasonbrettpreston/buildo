@@ -1,0 +1,39 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T15:38:57.021Z file_sha256=68248f7916f5ca1989db4ffe3b94b879788781f7f2a720130fa041699a2528f3 prompt_sha256=cddd75a1c436ca0fa91f1c118e0af8ecd5ba2666690cba8721d11c3f85dc1651
+🔍 Lens review of docs/reports/reviews/task-574/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — acceptance #2 "the evidence is generated at the six-lot subset and the viewer settings: storeys 1 (paired to 2), 2 and 3 with 4 by server and headless-engine frames, lot i and c, lane 0 and 1, phone height s, m and l, width 390 and 360, text 100 and 130 (200 cut text accepted, standard rule 2), and state 0, rm and the data-poor states (RR-1347)." — plan section 13 "M2: met at C6. The comparison tool runs the six-lot subset with text 100/130 over three viewports, current to the new drawnSha." and section 4 A15 "(st3, c, 1) → page_v21, true, true, 3" — clause unmet: the planned M2 evidence omits storeys 4 by server and headless-engine frames, the widths 390 and 360, and states 0, rm and the data-poor states, and the six-lot rows carry only st 1, 2 and 3 — add st 4 rows, widths 390 and 360, and the state 0, rm and data-poor runs to the six-lot subset and the C6 evidence step.
+
+BUG severity=MED — acceptance #9 "the lane strip is no longer always drawn (buildScene.ts:755 default)." — plan section 4 A9 "The buildScene.ts:755 default stays true for parity with the mock and for the web landing, which keeps loaderEngine." — clause unmet: the buildScene.ts:755 default is left true, so loaderEngine callers (thumbSVG, sampleScene.ts on the web landing) still always draw the lane strip — set the default to false or pass lane at every caller, or log the operator ruling that keeps it true.
+
+DEFER severity=LOW — acceptance #10 "a keyed engine getter replaces the module constant (buildFrame.ts:38)." — plan section 4 A10 "buildFrame.ts:39 `const E = loaderEngine()` becomes a timing instance (engineFor interior, no lane) for the timing functions only" — the module constant is re-pointed to a fixed interior instance rather than replaced by the keyed getter, so a module-level engine stays in buildFrame — delete the constant or derive it from engineFor at each use; T13 already pins the timing as key-independent.
+
+DEFER severity=LOW — acceptance #19 "A dated note in mcadopt-standard.md adds the six-lot subset and the viewer settings list" — plan section 4 A19 "lists the viewer settings: storeys, lot, lane, and later roof and option." — the note's settings list omits the heights s, m and l, widths 390 and 360, text 100 and 130, and state 0, rm and the data-poor states that #2 names as the viewer settings list — copy #2's settings list into the dated note.
+
+DEFER severity=LOW — acceptance #5 "with the per-option drawing code it replaces named as deleted and the existing components named as reused." — plan section 13 "M5: owed at close. Lines added and removed in mobile/src, src/lib and src/components. Deleted: none planned." — the deleted-code half is answered with an assertion and no cited search, so it is unverified at plan time — cite the grep showing no per-option drawing code is removed by this card, or name the deleted code.
+
+DEFER severity=LOW — plan-protocol dated note 2026-11-20 "a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce (`scripts/analysis/rule-lists.mjs` lensSet, `scripts/hooks/check-lane-close.mjs`), plus its separate grounder" — plan section 12 "C3: owed. Result: seat questions are section 3 of the standard, unchanged." and section 13 "M6: owed to the orchestrator, both seats." — the lane checklist never names the Spec 08 section 7 lens set or the separate grounder a single lane task takes — name the lens set (rule-lists.mjs lensSet, check-lane-close.mjs) and the grounder in C1, C3 and the C0 panel record.
+
+MET — plan-protocol section 0 "Every new task carries its SOURCE (the file:line of the gap, ruling or sweep row it comes from)." — plan section 4 — every added item cites its source, e.g. A15 "notPairedReason (:120)" and A10 "M:7462-7463".
+
+MET — acceptance #8 — plan section 4 A8 and T3 — CheckedViewSchema gains strict lot {corner, lane} nullable, lotFactsOf nulls both when centreline_dataset_version_when_enriched is NULL, T3 pins the three states of each.
+
+MET — acceptance #11 — plan section 4 A11 and T17 — BuildAnimation props gain only lot, no storeys input, T17 asserts frames identical for any page storeys.
+
+MET — acceptance #13 — plan section 4 A13 and T8 — pictureFactsOf reads corner via drawLot so null reads false, storeys 1, 4, 5, null pin sets 2, 4, 4, none.
+
+MET — acceptance #14 — plan section 4 A14 — page.scenes set per option, report-page.json scene_facts declared, fail closed to the saved picture on null storeys or roof.
+
+MET — acceptance #18 — plan section 4 A18 and T26 — report-compare.tsx reads f.override inside the `__DEV__` branch, T26 pins the override read inside the branch.
+
+MET — acceptance #20 — plan section 4 A20 and T23 — ready, accepted, o5, o6 and lot.laneway untouched, T23 asserts from report-page.json.
+
+MET — acceptance #21 — plan section 12 — checklist stages A to F present with A1 to F1 result lines.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 27   Unmet: 5
+Rules met: none
+
+---
+⏱  58176ms (58.2s)
+📊 Tokens — total: 40246, input: 22824, output: 17422, reasoning: 16080

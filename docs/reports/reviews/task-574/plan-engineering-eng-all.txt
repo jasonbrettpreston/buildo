@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-23T15:38:57.025Z file_sha256=a629ba43963630b46ff5c1634d52d1e547f44d41e8ce3ad43a15f0dacf6b96b0 prompt_sha256=5c55b01076f12ebb5ad43ea3e133323133d40df4de659b2e6cfbea1a1e03598e
+🔍 Lens review of docs/reports/reviews/task-574/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 11. Plan Compliance Checklist "Any numeric threshold that crosses spec ↔ SQL ↔ Zod ↔ migration is sourced from docs/specs/_contracts.json, not duplicated as a literal across files" — Implementation Plan A14 "report-page.json gains a top-level member scene_facts with: new_build_storeys {min: 2, max: 4}; renovation_storeys {min: 1, max: 3}; The resolver reads its bounds from there" — clause unmet: new storeys bounds are declared in report-page.json with no _contracts.json source and no contracts.infra.test.ts mapping row planned — fix: source the min/max from docs/specs/_contracts.json and add the contracts.infra.test.ts row in the same commit
+
+DEFER severity=MED — 12.12 Property-Based Tests "Pure functions with arithmetic invariants" "MUST have at least one fast-check property test asserting the invariant" — Implementation Plan A12 "renoLoaderStoreys(entered) = min(max(ceil(v), 1), 3)" and "src/tests/report-pictures.property.test.ts: not changed" — new clamping functions have example tests T8/T10 only and no fast-check property — add fast-check invariants for renoLoaderStoreys and newBuildStoreys
+
+DEFER severity=MED — 11. Plan Compliance Checklist "375px viewport test in test plan" — Implementation Plan T18-T20 "mobile/__tests__/buildAnimation.behaviour.test.tsx" — BuildAnimation and ReportPageHost are modified UI components but no 375px viewport case is listed — add a 375px render or behaviour test for the changed stage
+
+MET — 5.3 Red-Green Test Cycle — Implementation Plan 6 "Each test id lands with its red evidence (docs/reports/red-evidence/MF-161/) in the same commit" — red evidence is planned before green
+
+MET — 4.2 Parameterization — Implementation Plan A8 "LOT_SQL (what-we-checked.ts:79) gains p.is_corner_lot, p.abuts_laneway, p.centreline_dataset_version_when_enriched" — static projected columns, no dynamic string concatenation
+
+MET — 4.3 Frontend Security — Implementation Plan A14 "the descriptor whitelist gains lot, corner, lane (C1), scenes and roof (C2)" — projected fields only, no SELECT *
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 14   Unmet: 3
+
+---
+⏱  86302ms (86.3s)
+📊 Tokens — total: 54322, input: 32395, output: 21927, reasoning: 21384

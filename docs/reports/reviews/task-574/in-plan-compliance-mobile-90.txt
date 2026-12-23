@@ -1,0 +1,744 @@
+LIST mobile-90 sha256:a6d41fd495ed185e2b47589a4e814f520fd8a02586853f68678d0078ebc5cd68 material sha256:81221a54868dec06ccb69d77ea721e872c5a4ec77d3e94e2b8eb2cbc2696d2db part 1 of 1
+RULE LIST mobile-90 (docs/specs/03-mobile/90_mobile_engineering_protocol.md, whole file), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+# Spec 90 — Mobile Engineering Protocol & Architecture (The Pivot)
+
+> ⚠ **Supabase migration in progress** (2026-07-18 program — Spec 113 `docs/specs/00-architecture/113_supabase_infrastructure.md`). Firebase/Cloud-SQL/GCS content in this doc reflects the **current implementation**; it is rewritten in **Phase 2** of `.cursor/active_task.md`.
+
+> **Prevention loop (frontend/mobile home):** the frontend-tagged rows of the prevention registry (`docs/specs/00_engineering_standards.md` §14) live here. New CRITICAL/HIGH review findings (Spec 08 roster — incl. the User-Advocate/UX lens) that yield a *mobile* rule become protocol requirements in this spec and, where deterministic, a gate.
+
+## 1. Goal & User Story
+**Goal:** Build a truly native Expo application for tradespeople, relying on the Next.js backend for all heavy lifting. This establishes the foundation for offline reliability, native push notifications, and elite list performance. *Note: Push infrastructure is a cross-domain dependency requiring coordination with the Next.js backend for token registration and payload triggering.*
+**User Story:** As a tradesperson standing in a concrete basement with poor cell service, I need my Lead Feed to open instantly without crashing, allow me to scroll through thousands of local permits flawlessly, and ping my lock-screen the second a high-value job changes phases.
+
+## 2. Platform & Device Matrix
+This single Expo codebase targets three environments (Minimum OS requirements: iOS 16+ / Android 10+):
+1. **Mobile (iOS/Android):** Primary target. UI must accommodate notches, dynamic islands, and safe areas.
+2. **Tablet (iPad/Android):** UI must be responsive. Use NativeWind breakpoints (e.g., `md:flex-row`) to convert stacked mobile cards into side-by-side or grid layouts.
+3. **Web (Expo Web):** Compiles to a PWA. *Fallback constraint:* `@shopify/flash-list` does not support Web. You must implement a standard `<FlatList>` or TanStack Virtual fallback for the web target.
+
+> Dated note 2026-11-09 (M-246, prior text kept; spec review R-8, `~/Buildo-scratch/mcfrontend/PROGRAMME/SPEC-REVIEW-mobile-web.md`): descriptor-governed web surfaces render as Next.js RSC (Spec 126 §5.3; Spec 128 R-22); the MaxBLD web pages use the web library of Spec 126 §11b.4. The Expo Web build target is unruled.
+
+**Theme Constraint:** The app must natively support System Dark Mode. NativeWind `dark:` variants are required for all UI components.
+
+> Dated note 2026-11-09 (MF-42 · McFrontend queue · lane G; M-246, prior text kept; operator, verbatim: "P42 decisions approved" and "approved smaller version"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator ruling 2026-11-09: MF-42 decisions"): measured at `ffb6b0610`, no `.tsx` file under `mobile/src` or `mobile/app` uses a `dark:` class, and the brand-primary surfaces are dark-mode-only (Spec 117 §3.4). How the React Native Reusables components carry their dark values is MF-35's to rule (coordinator direction, pending operator confirmation). Measured fact only; no rule changes.
+
+> Dated note 2026-11-30 (M-246, prior text kept; MF-103 · McFrontend queue · lane BL-MCAPP479, task-479; RR-0546, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2824`, operator, verbatim: "Every web or app page is in Dayligtht - no confusion"): the MaxBLD phone app is Daylight only. `mobile/app.json` sets `userInterfaceStyle` to `light` and the status bar is dark on the light ground; the library theme carries the same Daylight values under `:root` and `.dark:root` (Spec 117 section 7 note of the same date). The `dark:` twins in class strings stay, inert, as in `mobile/src/constants/lotMap.ts`; "must natively support System Dark Mode" above does not hold for MaxBLD pages.
+
+## 3. The Prime Directive: "Dumb Glass" Architecture
+You are an expert React Native / Expo developer. You are operating strictly in the **Mobile Domain**. 
+This mobile application is a "Dumb Glass" client. It **MUST NOT** perform complex data mutation, geographic PostGIS math, or algorithmic sorting. All heavy computational lifting is handled entirely by the Next.js API Backend. 
+
+The mobile app's sole responsibility is:
+1. Capturing device state (GPS coordinates, push tokens).
+2. Fetching pre-calculated JSON from the backend.
+3. Rendering the UI at 60fps.
+
+*Clarification:* This prohibits server-authoritative computed state. Ephemeral **optimistic UI state** (e.g., toggling a "Save" icon instantly before the server confirms) is highly encouraged and expected.
+
+## 4. The Tech Stack Constraints
+You must strictly adhere to the following stack:
+* **Framework:** Expo SDK (React Native) utilizing Expo Router.
+* **Core Native UI:** `react-native-reanimated` v3 and `react-native-gesture-handler` (required for 60fps animations and swipe gestures).
+* **Styling:** NativeWind v4 (Tailwind CSS for React Native).
+> ⚠️ **AMENDMENT 2026-09-15 (WF1 "Spec 126/127/128 surface standard") — two measured prose-vs-code drifts in this section. Additive; the original lines are retained below, unedited.**
+>
+> 1. **Auth is Supabase, not Firebase.** Measured: `mobile/package.json` declares `@supabase/supabase-js 2.110.7` and **no `@react-native-firebase/*` dependency at all**. The "Firebase Auth via `@react-native-firebase/auth`" line below predates the Supabase migration (Spec 113) and was never updated. Token persistence via Keychain/Keystore is still accurate in substance — it is the provider that is wrong.
+> 2. **There is no monorepo and no `packages/shared-types`.** Measured: no workspace of that name exists in either tree. Zod schemas are **transcribed per tree** today, which is precisely the defect Spec 126 §5.2 closes by *generating* the mobile mirror from the CONTRACT descriptor — the parcel cost contract is currently declared at **four** sites and locked at **one**, and the two Zod declarations disagree in strictness (`src/app/api/parcels/lookup/types.ts` uses `.strict()` six times; `mobile/src/lib/schemas.ts` uses `.passthrough()`/`z.record` five times — the client is looser than the server it mirrors).
+>
+> **§3's "Dumb Glass" prime directive is unaffected and is reinforced** — Spec 126 §5.3 makes it enforceable rather than merely stated, and preserves its optimistic-UI carve-out verbatim.
+
+* **Auth:** Firebase Auth via `@react-native-firebase/auth` (native module). Native Keychain (iOS) / Keystore (Android) handles token persistence; Play Integrity (Android) and APN silent-push (iOS) handle phone-auth bot prevention — no JS-rendered reCAPTCHA. Native dev build required (Spec 98); Expo Go is not supported.
+* **Server State:** `@tanstack/react-query` (v5).
+* **Client State:** `zustand` v5.
+* **Local Persistence:** `react-native-mmkv` (Synchronous C++ storage).
+* **Hardware:** `expo-location`, `expo-notifications`, `expo-haptics`.
+* **Infrastructure:** EAS (Expo Application Services) for CI/CD builds (`eas build`) and Over-The-Air updates (`eas update`).
+
+> Dated note 2026-11-29 (M-246, prior text kept; MF-101 · McFrontend queue · lane BL-MCAPP467, task-467; RR-0544, operator, verbatim: "Card 4 1a 2 yes 3 a" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2809`; put as "1 a: SDK 58. 2 yes: add @react-native/jest-preset. 3 a: iPhone proof only.", :2813)): the phone app moves to Expo SDK 58 (expo 58.1.0), React Native 0.88, react-native-reanimated 4.7.1 with react-native-worklets 0.13.0, and react-native-gesture-handler 3. The "v3" on the Core Native UI line above is left as it is; the app has run reanimated 4 since the Phase 0 commit 96e3d8cf5 (2026-04-22), and this note records the version. The minimum OS is iOS 16.4 (the SDK 56 changelog: "Minimum iOS / tvOS bumped to 16.4"); this note amends the "iOS 16+" of section 2. SDK 58 generates the UIKit scene life cycle that Xcode 27 requires (SceneDelegate.swift and a UIApplicationSceneManifest entry), so the app builds from the project with no edit under mobile/ios. The only hand state left for a local build is the ignored credentials (GoogleService-Info.plist and the phone's public env values), copied from the main tree's mobile folder. iPhone proof only (RR-0544 "3 a"); the Android build is not proven by this note.
+
+## 5. Strict Anti-Patterns (NEVER DO THESE)
+If you attempt to use any of the following web paradigms in this project, you have failed:
+* **NO HTML/DOM:** Never use `<div>`, `<span>`, `<a>`, `<p>`, or `<button>`. 
+* **NO Web Libraries:** Never import `shadcn/ui`, `@tremor/react`, `framer-motion`, or `lucide-react`. 
+* **NO DOM APIs:** Never use `window`, `document`, `localStorage`, `navigator.geolocation`.
+* **NO `useEffect` for Fetching:** Never fetch API data inside a `useEffect`. Always use TanStack Query.
+* **NO Inline `renderItem`:** Never pass an inline arrow function to a FlashList/FlatList `renderItem`. Always use `useCallback` or extract the function.
+* **NO standard `<Image>`:** Never use the base React Native `<Image>` for external URLs.
+
+## 6. The Component Philosophy: React Native Reusables
+We do not npm-install generic UI components. We use **React Native Reusables** (via `npx rn-reusables add [component]`). The code lives inside our repository, giving us full ownership of Tailwind styling and native dependency adjustments without version conflicts.
+
+> Dated note 2026-11-09 (MF-42 · McFrontend queue · lane G; M-246, prior text kept; operator, verbatim: "P42 decisions approved" and "approved smaller version"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator ruling 2026-11-09: MF-42 decisions"): the command named above is not the CLI's package name: the CLI is `@react-native-reusables/cli` (version 0.7.1, registry `nativewind`; measured by the MF-42 plan lane), recorded in `scripts/surfaces/_schema/vendor-rnr.manifest.json`, with `mobile/components.json` aliases into the protected vendor dir `mobile/src/vendor/rnr/` (Spec 126 §11b.4). MF-35 runs it.
+
+> Dated note 2026-11-09 (McFrontend Phase 2; M-246, prior text kept; operator, verbatim: "D-0-D-4 approved D-3 we should used our existing components and approach as detailed in the mobile build specs"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator rulings 2026-11-09: programme card v2.1 Part A, D-9"): React Native Reusables is confirmed as the mobile library for MaxBLD pages (D-3). The CLI output is generated and never edited; it is vendored unmodified under a protected manifest (the vendor folder and its rule: Spec 126 §11b.4). It is installed by MF-35.
+
+## 7. State & Data Flow Protocol
+* **The API Contract:** The Next.js `src/app/api/*` routes are the absolute source of truth.
+* **Validation (Monorepo):** Zod schemas are shared via a `packages/shared-types` monorepo workspace to guarantee the mobile app and Next.js backend are never out of sync.
+* **Offline Mutation Queue:** Mutations (like saving a lead) made while offline MUST be queued using TanStack Query's offline mutation cache, backed by MMKV, ensuring they flush to the server upon reconnection.
+
+  > Dated note 2026-12-21 (M-246, prior text kept; MF-144 · McFrontend queue · lane mchousepage556, task-556 C2; PLAN-556-v5 section 3.7, built on its default pending the operator, plan section 14 Q4): dated exception for the house details submit (POST /api/parcels/house-details): it is not queued offline; offline it sends nothing and shows "You are offline. Add the house details when the connection returns." A queued entry could land after the user left and spend one of the day's tries. If the operator says no, the submit joins the offline mutation cache and the offline line is dropped.
+* **State Architecture & Ownership:** All Zustand stores, MMKV blobs, TanStack Query keys, and cross-layer bridges MUST conform to **Spec 99 — Mobile State Architecture & Ownership Protocol** (`docs/specs/03-mobile/99_mobile_state_architecture.md`). Adding a new field, store, or bridge requires either matching an existing pattern in Spec 99 §3-§5 or a Spec 99 amendment. Three render-loop incidents in 2026-05-02 traced to dual-source-of-truth violations precipitated this requirement.
+
+> Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 commit 1; RR-0662, operator, verbatim: "1. reco approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3384); RR-0661, operator, verbatim: "A1 yes" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3376)): a dated exception to the Offline Mutation Queue rule above and to the Optimistic Updates rule of section 14, for the report's favourite heart only (FE-63). The heart follows the Track this lot pattern: the press waits for the server's answer with a busy state, the Tracked Lots cache is updated on 200, a failure shows one content line and the prior state; no offline queue, no instant flip and rollback. Every other mutation keeps the two rules.
+
+## 8. Hardware & Geolocation Protocol
+1. **Foreground Only:** Request ONLY foreground location (`requestForegroundPermissionsAsync()`). Background location invokes heavy App Store privacy scrutiny and is unnecessary for this feature.
+2. **App Store Compliance:** Ensure `NSLocationWhenInUseUsageDescription` is explicitly defined in `app.json` under `expo.ios.infoPlist`.
+3. **Debounce Map Pan:** Do not fire a TanStack Query refetch on every millimeter of map movement; wait for a 500ms pause.
+
+## 9. UI & Styling Rules
+* Touch targets for all interactive elements MUST be a minimum of `44px` by `44px`.
+* Use the established design system tokens from **Spec 74** (e.g., `bg-bg-feed`, `text-amber-hardhat`). 
+* **Font Loading:** Use `expo-font` to load custom fonts, keeping the Splash Screen visible until fonts are ready to prevent FOIT (Flash of Unstyled Text).
+* Accommodate device Safe Areas using `react-native-safe-area-context`.
+
+## 10. Testing Mandate
+* **E2E / UI Testing (Maestro):** Specs are written in YAML and run directly against the iOS Simulator/Android Emulator. *Operational Note: Maestro Cloud will be used for CI to avoid the 10x cost premium of macOS GitHub Action runners.*
+* **Unit Testing (Jest):** Jest + React Native Testing Library for logic hooks. Minimum 80% coverage threshold.
+* **Offline Resilience Test:** Maestro flows MUST include a step that executes `toggleAirplaneMode` to verify the MMKV offline cache and empty states render without crashing.
+
+## 11. Best-in-Class: Observability
+* **Native Crash Reporting:** `@sentry/react-native`. *Critical:* Sentry source maps MUST be uploaded automatically during EAS Build using the `@sentry/react-native/app-plugin` in `app.json`.
+* **Product Telemetry:** `posthog-react-native`. Track funnel events (`lead_viewed`, `job_claimed`). **Strip all PII**.
+
+## 12. Best-in-Class: Scaling & Performance
+* **FlashList Mastery:** Use `@shopify/flash-list` for native GPU memory recycling.
+  * **v1 (legacy):** required an explicit `estimatedItemSize` prop for the recycler to pre-size cells.
+  * **v2 (current — `^2.3.1` per `mobile/package.json`, since Spring 2026):** `estimatedItemSize` is **removed from the public API**. The new render engine auto-measures item heights at first render and reuses the measurements; passing the prop is now a TypeScript error (`Property 'estimatedItemSize' does not exist on type 'FlashListProps'`). Per-item-type recycling is still preserved via `getItemType` (e.g., `flight-board.tsx` tags 'header' vs 'card'). If a future version reintroduces the prop or exposes a `_estimatedItemSize` measurement override, this section becomes the canonical site to update.
+  * **Use the typed `AnimatedFlashList` wrapper** (`mobile/app/(app)/index.tsx` + `flight-board.tsx`) so generic narrowing survives `Animated.createAnimatedComponent` (resolved 2026-04-30 by H4 commit `21520d9`).
+* **Image Caching:** You MUST use `expo-image` for aggressive disk caching (SDWebImage/Glide).
+* **Cache Management:** Configure TanStack Query with strict timeouts. Recommended: `gcTime: 86400000` (24h) and `staleTime: 300000` (5m) for the main feed. The MMKV persister requires `@tanstack/query-async-storage-persister`.
+* **Bundle Optimization:** `react-native-maps` adds ~15MB. Use Expo's `metro.config.js` to exclude Apple Maps bundles from Android builds.
+
+> Dated note 2026-12-04 (M-246, prior text kept; MF-114 · task-499 commit N · lane mcapp499; RR-0771, operator, verbatim: "A yes B yes C 30"): the loading story (BuildAnimation, a JavaScript-driven SvgXml stage) has a frame-rate pass mark: 30 frames a second with no stall over 100 ms, measured on a Release build on a phone, on a never-opened detached lot (task-499 plan section 8, step M). The measured figure is owed: step M is the operator's and had not been run when this note was written; it is recorded in docs/reports/lanes/2026-12-04/mcapp499/fps.out when it is.
+
+## 13. Best-in-Class: Bug Prevention
+* **EAS Update (Over-The-Air Patches):** The ultimate bug prevention. JavaScript bundle fixes will bypass App Store review via Expo Application Services (EAS), allowing us to fix logical bugs in production in minutes.
+* **The Zod Boundary:** Every JSON response fetched via TanStack Query MUST be parsed through a Zod schema before hitting the UI to prevent fatal native app crashes from API drift.
+* **TypeScript Strictness:** `"strict": true` and `"noImplicitAny": true`. 
+
+## 14. Best-in-Class: User Experience (The "Native" Feel)
+* **Pull-to-Refresh:** Standard mobile expectation. Use `RefreshControl` combined with `queryClient.invalidateQueries()`.
+* **Empty States:** A new user in a low-permit area must see a "No leads in your area" state with an "Expand radius" CTA button.
+* **Optimistic Updates:** When a user taps "Save Lead", use `onMutate` to flip the UI instantly. Rollback on failure.
+* **Instant Rehydration:** Use `react-native-mmkv` to cache the feed. On cold boot, the app must paint page 1 from cache instantly, then fetch fresh data in the background silently.
+* **Tactile Feedback:** Use `expo-haptics` on major interactions.
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+Full title: McAdopt card: the lot's corner, lane and storeys reach the main loader, the pictures, the renovation loader and the main viewer from one source, the corner scene is ported, and the mock's settings are proven on six sample lots (ADOPT.LOTSET; RR-1344, RR-1346, RR-1347, RR-1342, RR-1343, RR-1104, RR-1047, RR-1040, RR-1266)
+
+This card is ADOPT.LOTSET, added to the McAdopt cards of the phone report adoption by the operator rulings RR-1344, RR-1346 and RR-1347 (card set: orchestrator decision RR-1348, scope grounder Scope-Grounder-V7).
+
+Why: RR-1346 answer 1 says the loader, the renovation loader and the main viewer all draw the picture that matches the lot; the phone does not know the lot's corner or lane when the loader starts (K4 B), the corner loader lost its owner (RR-1104), and no stored picture or scene reads one resolver.
+
+What: (1) one server resolver gives corner (null = interior), lane (abuts_laneway, null = no lane) and the nearest storeys set (new build 2 to 4; renovation 1 to 3), and the scene facts per option; (2) the fast read's checked view carries `{corner, lane}`; (3) the main loader draws corner or interior and lane or no lane at the mock's 2 storeys until the report is ready; the corner scene (TUNER_NB, CORNER_CITY, cityLayerCorner) is ported as engine data with a keyed engine getter; (4) pictures.ts reads the same resolver; (5) six page fixtures, the compare pairing, the mirror test, a dev-only lot override on the harness route, and a dated note in the standard.
+
+Ruling: "the main loader, the renovation loader and the main viewer all draw this picture/ animation that matches this setup" and RR-1344: "we just don't know the max buidl size and best fit until the report is ready". RR-1347, operator, verbatim: "Everything the 3D main viewer does? ie the overhead view in teh corner - the animation it makes when it completes - the app should mirror the mock 100% - hence the settings on the mock to ensure it looks good an works". RR-1221: nothing is cut. RR-1238: sized at registration. RR-1329: existing components are reused.
+
+Not in scope: the viewer drawing (cards B, C, D); the renovation loader (task-537); the report row `lot.laneway` (held, RR-0661 Q3); any option 5 or 6 switch-on.
+
+Standard: docs/specs/02-web-admin/mcadopt-standard.md
+
+Design source: the approved phone report mock, pinned by sha at this card's plan.
+
+Size: R 77k (server 7k, corner engine and scene 21k, wiring 10k, loader tests 14k, resolver 5k, fixtures 12k, tool 8k), D 18k, G 5k, F 44k. Expected about 181,000; high about 211,000; stop 215,000. No split. Sized at registration, RR-1238; RR-1270 item 1.
+
+Order (RR-1348): A (ADOPT.LOTSET), task-565, B (ADOPT.VIEWER-1), task-566, C (ADOPT.VIEWER-2), task-567, task-568, D (ADOPT.VIEWER-3), task-537. Cards 565 to 568 and B and C share ReportBinding.tsx and ReportPageHost.tsx, so they run one after another, and each is planned only after the one before it folds.
+
+Ids claimed in the ledger: MF-161, round-304. FE ids are claimed at plan time.
+
+Draft paths, which the planner confirms (no Files line is written at registration): src/lib/parcels/what-we-checked.ts, src/app/api/parcels/lookup/types.ts, src/lib/report-projection/read-stored.ts, src/lib/report-projection/pictures.ts, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json and the census goldens, scripts/surfaces/_schema/report-page.json and the generator, mobile/src/lib/schemas.ts, mobile/src/lib/buildScene.ts, mobile/src/lib/buildFrame.ts, mobile/src/constants/buildAnimation.ts, mobile/src/constants/engine-port-record.json, mobile/src/components/surfaces/BuildAnimation.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/hooks/useParcelLookup.ts, mobile/app/(auth)/report-compare.tsx, scripts/analysis/report-compare.mjs, tests/e2e/report-compare.measure.ts, src/tests/surfaces/report-compare.logic.test.ts, src/tests/fixtures/report-page/props/ (six new), src/tests/report-pictures.logic.test.ts, the mobile loader and parity tests, docs/specs/02-web-admin/mcadopt-standard.md.
+
+Source: the scope grounder texts ~/Buildo-scratch/lanes-20261223/storeys-lot-lane/SCOPE-GROUNDER-V7.txt (the 38 viewer behaviours W1 to W38 and their card lines), SCOPE-GROUNDER-K4.txt and COMPONENT-CHECK.txt in the same folder.
+
+The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
+
+Files: src/lib/parcels/what-we-checked.ts, src/lib/parcels/lookup-flow.ts, src/app/api/parcels/lookup/types.ts, src/lib/report-projection/read-stored.ts, src/lib/report-projection/pictures.ts, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json, scripts/surfaces/_schema/census/contracts.json, docs/reports/generated/127-surface-registry.md, scripts/surfaces/_schema/report-page.json, scripts/surfaces/emit-mobile-surfaces.mjs, mobile/src/generated/surfaces/mobile_parcel_detail.json, scripts/steps/_schema/src-sql-ledger.json, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, src/tests/fixtures/report-lots/six-lots.json, mobile/src/lib/schemas.ts, mobile/src/lib/buildScene.ts, mobile/src/lib/buildFrame.ts, mobile/src/constants/buildAnimation.ts, mobile/src/constants/engine-port-record.json, mobile/src/components/surfaces/BuildAnimation.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/components/surfaces/ReportBinding.tsx, mobile/app/(auth)/report-compare.tsx, scripts/analysis/report-compare.mjs, tests/e2e/report-compare.measure.ts, docs/specs/02-web-admin/mcadopt-standard.md, src/tests/report-lotset-mirror.logic.test.ts, src/tests/report-pictures.logic.test.ts, src/tests/report-checked-producer.logic.test.ts, src/tests/parcel-lookup-gate.infra.test.ts, src/tests/fix-tune.logic.test.ts, src/tests/surfaces/report-compare.logic.test.ts, src/tests/surfaces/build-animation-content.logic.test.ts, mobile/__tests__/fixtures/engine/corner.parity.json, mobile/__tests__/engineParity.logic.test.ts, mobile/__tests__/buildFrame.logic.test.ts, mobile/__tests__/buildAnimation.behaviour.test.tsx, mobile/__tests__/reportChecked.behaviour.test.tsx, mobile/__tests__/schemas.test.ts
+
+
+## Acceptance criteria
+- #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
+- #2 M2: applies; the switch subset's evidence from ADOPT.COMPARE for every option is regenerated at the current page-table sha and green, each failed pair fixed or ruled; the evidence is generated at the six-lot subset and the viewer settings: storeys 1 (paired to 2), 2 and 3 with 4 by server and headless-engine frames, lot i and c, lane 0 and 1, phone height s, m and l, width 390 and 360, text 100 and 130 (200 cut text accepted, standard rule 2), and state 0, rm and the data-poor states (RR-1347).
+- #3 M3: the schema check is green at the first step and at close, and RS-13 runs strict for every option the component draws.
+- #4 M4: every field the component shows traces to the signed field table or a page-text key; no literal in a binding.
+- #5 M5: lines added and removed in the three named source trees are reported, with the per-option drawing code it replaces named as deleted and the existing components named as reused.
+- #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
+- #7 M7: the component is rebuilt with existing components; no mock page file, mock-only text or trial data is in the diff.
+- #8 The fast read's checked view carries `corner` and `lane` as boolean or null, nulled where centreline_dataset_version_when_enriched is NULL; a test pins the three states of each.
+- #9 A null corner draws the interior loader; a null lane draws no lane strip; a lane lot draws the strip; the lane strip is no longer always drawn (buildScene.ts:755 default).
+- #10 A corner lot draws the side street, the corner neighbours and the corner city layer as the mock's `LE` does (M:7462-7463); the neighbour list and city numbers are engine data; a keyed engine getter replaces the module constant (buildFrame.ts:38).
+- #11 The loader's storeys stay at 2 until the report is ready; no storeys input reaches it before the page.
+- #12 One resolver supplies corner, lane, storeys (nearest set) and roof to the loader, the picture facts, the scene facts and the renovation loader.
+- #13 pictureFactsOf reads a null corner as interior (RR-1040), with tests for storeys 1, 4, 5 and null.
+- #14 The response carries per-option scene facts as declared derived keys, fail closed to the saved picture when a fact is null; the page table and the generator declare them.
+- #15 Six fixtures and the compare pairing exist; `notPairedReason` (report-compare.mjs:120) no longer answers "no app test page" for storeys 1 and 3, lot c or lane 1; the compare map pairs mock st 1 to 2, 2 to 2, 3 to 3 and writes it in the standard.
+- #16 A mirror test over the six lots asserts the picture key, the concept set, the loader inputs, the renovation-loader version and the scene facts agree.
+- #17 Frame tests at corner true and false and lane on and off exist for the loader, and engine parity covers the keyed instance.
+- #18 The harness route (mobile/app/(auth)/report-compare.tsx) accepts dev-only lot, lane and storeys overrides over a captured page; a production bundle keeps none (the existing `__DEV__` form).
+- #19 A dated note in mcadopt-standard.md adds the six-lot subset and the viewer settings list to cards whose drawing depends on the lot.
+- #20 No option 5 or 6 or `lot.laneway` row is switched on by this card.
+- #21 The checklist stages A to F are in the plan (RR-1242).
+
+
+## Implementation Plan
+Standard: docs/specs/02-web-admin/mcadopt-standard.md
+Card: task-574 ADOPT.LOTSET (McAdopt). Board head 91b7b5b89, branch wf2/board. Every line cite below was re-read at that head.
+Ids claimed: MF-161
+
+0. Summary
+The card does five things:
+- The lot's corner and lane flags reach the phone loader on the fast read.
+- The loader draws an interior or corner lot, with or without a lane, the way the mock's LE does.
+- One resolver in pictures.ts supplies corner, lane, storeys and roof to the pictures, to new per-option scene facts on the response, to the loader, and (for 537 and 577) to the renovation loader.
+- A six-lot table drives the comparison tool and a mirror test.
+- The card draws no viewer (575 does).
+
+1. Rules quoted first
+Ruling: RR-1040 "if no corner lot designation or unknow - run the interior lot"
+Ruling: RR-1329 "yes re-use existing components and never build any component from scratch unless no alternatives exist"
+Ruling: RR-1301 "Garden Suite + House is hidden until turned on"
+Ruling: RR-1238 "seperating a card after the plan"
+- RR-1346 (MORNING-DECISIONS.md:7327-7328), operator, fragment: the main loader, the renovation loader and the main viewer all draw this picture/ animation that matches this setup. The answers that bind here:
+  - 5: the main loader keeps its house and story and takes only corner and lane.
+  - 6: the lane runs from parcels.abuts_laneway, and there is no lane where the flag is false or unknown.
+  - 7: an unknown corner reads interior everywhere, the pictures included.
+  - 8: the nearest picture set.
+- RR-1344 (:7311-7312), operator, fragment: Beyond 4 stories always gets the 4 storey picture. So new builds use storeys 2 to 4, clamped. One storey exists only for renovations.
+- RR-1347 (:7332-7333): the viewer mirrors the mock 100%. That is card 575 and card 576; this card supplies only their facts.
+- RR-1348 (:7336-7340), orchestrator, reversible:
+  - item 2: the saved picture is the fallback when a fact is unknown;
+  - item 3: the first option is pitched (575);
+  - item 5: a dev-only switch through the comparison page.
+- RR-0661 Q3 and RR-1301: the Backs onto a laneway row stays held, and o5 and o6 stay hidden.
+- RR-1221: nothing is cut. RR-1238: no split after the plan.
+- McAdopt standard (mcadopt-standard.md):
+  - section 1: the mock is the standard, and only the engine core enters the repo;
+  - rules 1, 4, 5, 7 and 10 of section 2;
+  - checklist A1-F1 of section 4;
+  - M1-M7 of section 5.
+
+2. What exists today (head 91b7b5b89)
+Server:
+- what-we-checked.ts:65-72: LotRow. LOT_SQL (:79-88) selects ravine and heritage with their lineage versions. It has no is_corner_lot, no abuts_laneway and no centreline stamp.
+- lookup-flow.ts:66-75: readFastChecked builds the core tree from readWhatWeChecked, then runs `CheckedViewSchema.parse(view.checked)`. The fast checked view is sent only when `fast && page === null && !held` (:192).
+- core.ts:125: CHECKED_KEYS = groups, dates, skip_after_ms, ready_ms, address, min_ms. strayKeys refuses any other key, so no lot fact can pass through core.
+- types.ts:234-249: CheckedViewSchema (strict). ReportPageViewSchema at :212-226 holds images, concepts, sides, house and counts.
+- read-stored.ts:56: `CASE WHEN centreline_dataset_version_when_enriched IS NULL THEN NULL ELSE is_corner_lot END AS is_corner_lot`. abuts_laneway is not read.
+- migrations/191_parcels_accessory_columns.sql:15: abuts_laneway BOOLEAN NOT NULL DEFAULT false, written by scripts/enrich-centreline.js. So "unknown" exists only through the missing centreline stamp.
+- pictures.ts:
+  - :25 PictureFacts {corner, storeys, frontage_m, lot_size_m2, roof};
+  - :40-47 clampStoreys;
+  - :66-72 pictureFactsOf, which keeps a null corner null;
+  - :86-90 renovationPictureStoreys.
+  - src/lib/surfaces/report-images/select.ts:104: a null corner matches no corner rule and falls to the default set.
+- lookup-flow.ts:159-187: pictureFacts come from readOrComputeLot. They are never stored (report-record.ts:89). images, concepts and sides are set on the page after mobilePageView (:180-184).
+- contract_parcels_lookup.descriptor.json: the field_whitelist has 115 names. fix-tune.logic.test.ts pins 115 and the last three names. consumer-parcel-lookup.infra.test.ts:139-153 pins the census row equal to the descriptor, and the pick-by-name count equal to the whitelist length.
+
+Phone:
+- buildScene.ts:
+  - :741 `__CORNER=false`, :742 `__CITYX=0`, :755 `let __LANE = true, __NBS = null`;
+  - lane strip :782, side street :783, corner plinth :777, corner trees :811;
+  - setters :939-943 (setCityX, setCorner, setLane, setNeighbours), with no app caller;
+  - loaderEngine :966-968; glowOf :972-977, which uses BX0.
+- buildFrame.ts:
+  - :39 `const E = loaderEngine();` (the card and V7 say :38);
+  - :48 destructures optionAt, turnStart, landAt, thetaAt, piecesAt;
+  - :50 camAt;
+  - :228 cityXmlOf;
+  - :304-357 frameOf, with modelSVG and glowOf at :323.
+- BuildAnimation.tsx:256 `frameOf(heldAt(t), undefined, sizeRef.current, room)`; :240 stillFrameOf(sceneW); :296 `cityXmlOf()`. Props are at :103-127; there is no lot prop.
+- ReportPageHost.tsx:262-266 mounts the Stage. `checked` is in scope.
+- buildAnimation.ts:349: CORNER {SIDE 6.0, WEST_SHIFT -22.8, VEIL 0.6}. No corner neighbours or corner city numbers exist.
+- engineParity.logic.test.ts: scene configs include corner and nolane. It pins `want` toHaveLength(72) and the roles of scene.parity.json.
+
+Tool:
+- report-compare.mjs:
+  - :24-32 SWITCHES;
+  - :120 `if (layout.storeys !== '2' || layout.lot !== 'i' || layout.lane !== '0' || STATE_PAGE[layout.state] === null) return 'not paired: no app test page';`;
+  - :125 appPageOf;
+  - :433 testPagesOf.
+- report-compare.tsx: spreads `globalThis.__REPORT_COMPARE__` into ReportPageHost inside `__DEV__`.
+- report-compare.measure.ts: inputOf reads `props/<page>.mobile.json`.
+
+Mock (M = small-pages-v9/report-phone-v34.html, sha256 156fcf35…f076):
+- M:7462 `var LE = CORNER ? MKENG({ garden: 'back', corner: true, rows: LDR_ROWS }) : MKENG({ garden: 'back', rows: LDR_ROWS });`
+- M:7463 `if (CORNER) { LE.setCorner(true); LE.setNeighbours(CW.TUNER_NB.corner); LE.setCityX(CW.CORNER_CITY.x0); }`
+- M:6084: setLane(!!state.lane) per frame. M:7862: glowX `CORNER ? -15 * LS.LW : LS.BX0`. M:7868: cityLayerCorner when CORNER.
+- CW block: M:5302-5497, 14,066 bytes. TUNER_NB is M:5304-5344. The mock's MKENG also defaults the lane to true.
+
+3. Readers not changed (A2; plan-readers result: unexplained 0, section 9 of CHECKS)
+- scripts/violations/generate-surface-registry.mjs: not changed, the registry writer reads the descriptors and rewrites the registry file on the Files line; its --check runs in the pre-commit list
+- src/tests/surface-registry.infra.test.ts: not changed, pins the registry against the descriptors by regeneration; the registry and descriptor move together in C1 and C2
+- mobile/app/(app)/[flight-job].tsx: not changed, imports flight schemas from schemas.ts; only the checked view and the page view gain optional keys
+- mobile/app/(app)/flight-board.tsx: not changed, imports flight schemas from schemas.ts; only the checked view and the page view gain optional keys
+- mobile/app/(app)/index.tsx: not changed, imports lead schemas from schemas.ts; only the checked view and the page view gain optional keys
+- mobile/app/(app)/map.tsx: not changed, imports lead schemas from schemas.ts; only the checked view and the page view gain optional keys
+- mobile/src/components/feed/FlightCard.tsx: not changed, imports feed schemas from schemas.ts; only the checked view and the page view gain optional keys
+- mobile/src/components/feed/LeadCard.tsx: not changed, imports feed schemas from schemas.ts; only the checked view and the page view gain optional keys
+- mobile/src/components/feed/LeadMapPane.tsx: not changed, imports feed schemas from schemas.ts; only the checked view and the page view gain optional keys
+- mobile/src/components/feed/SearchPermitsSheet.tsx: not changed, imports search schemas from schemas.ts; only the checked view and the page view gain optional keys
+- mobile/src/hooks/useFlightBoard.ts: not changed, imports flight schemas from schemas.ts; only the checked view and the page view gain optional keys
+- mobile/src/hooks/useFlightJobDetail.ts: not changed, imports flight schemas from schemas.ts; only the checked view and the page view gain optional keys
+- mobile/src/hooks/useLeadDetail.ts: not changed, imports lead schemas from schemas.ts; only the checked view and the page view gain optional keys
+- mobile/src/hooks/useLeadFeed.ts: not changed, imports lead schemas from schemas.ts; only the checked view and the page view gain optional keys
+- mobile/src/hooks/useSaveLead.ts: not changed, imports lead schemas from schemas.ts; only the checked view and the page view gain optional keys
+- mobile/src/hooks/useSearchPermits.ts: not changed, imports search schemas from schemas.ts; only the checked view and the page view gain optional keys
+- mobile/src/hooks/useTrackedLots.ts: not changed, imports schemas.ts and the lookup hook for tracked lots; it reads neither the checked view lot nor the scenes key
+- mobile/src/lib/lotForm.ts: not changed, imports the lot form schema from schemas.ts, which this card does not touch
+- mobile/src/lib/lotMap.ts: not changed, imports the lot map schema from schemas.ts, which this card does not touch
+- mobile/src/lib/parcelCostFormat.ts: not changed, imports cost schemas from schemas.ts, which this card does not touch
+- mobile/src/lib/parcelSearchMatch.ts: not changed, imports search schemas from schemas.ts, which this card does not touch
+- mobile/src/lib/semiQuestion.ts: not changed, imports the semi question schema from schemas.ts, which this card does not touch
+- mobile/app/(app)/parcel-tool/[parcelId].tsx: not changed, mounts ReportPageHost with its existing props; the host reads the lot from checked itself, so the call site keeps its shape
+- mobile/src/hooks/useParcelLookup.ts: not changed, it already hands the whole checked view to the host (useParcelLookup.ts:214, :262-266); the lot rides inside that object, and the descriptor cites into this file stay put
+- mobile/src/lib/buildSections.ts: not changed, it reads ENGINE_NUMBERS members and buildScene exports that keep their values; CORNER only gains members
+- scripts/analysis/report-schema.mjs: not changed, it gates the page-table members it names; the new scene_facts member is read by emit-mobile-surfaces only, and report-schema --check runs at every commit
+- scripts/analysis/src-sql-ledger.mjs: not changed, it parses LOT_SQL and PARCEL_SQL as written; its --write rewrites the ledger file, which is on the Files line
+- scripts/surfaces/house-details-golden-capture.ts: not changed, captures the house details surface from shapes this card does not change; its --check runs in the wide run
+- scripts/surfaces/lotmap-golden-capture.ts: not changed, captures the lot map surface from shapes this card does not change; its --check runs in the wide run
+- scripts/surfaces/semi-question-golden-capture.ts: not changed, captures the semi question surface from shapes this card does not change; its --check runs in the wide run
+- scripts/surfaces/report-page-capture.ts: not changed, its --write rewrites the page goldens whose fingerprint records the page-table sha; no new state is added (the six lots are a table, not pages)
+- src/app/(maxbld)/parcel-tool/[parcelId]/page.tsx: not changed, the web report page reads the page view; the new optional scenes key and checked lot are ignored on the web
+- src/app/admin/report-preview/goldens.ts: not changed, the admin preview lists the four-target page goldens; no golden is added and their values keep
+- src/app/api/parcels/lookup/route.ts: not changed, the route parses the response with the schemas in types.ts; the schemas gain keys, the route code does not
+- src/components/surfaces/web/sampleScene.ts: not changed, the web landing calls loaderEngine and thumbSVG, which stay as they are (the keyed getter is added beside them)
+- src/lib/admin/report-preview-live/stored-page.ts: not changed, it calls readStoredPage, whose signature stays; the lot columns gain abuts_laneway only
+- src/lib/parcels/consumer-lookup.ts: not changed, its pick-by-name projection of the parcel stays; the new keys sit in whatWeChecked and the page view
+- src/lib/parcels/lot-form.ts: not changed, the lot form read does not use the checked view, the picture facts or the lot columns this card adds
+- src/lib/parcels/lot-view-rule.ts: not changed, the lot view rule does not use the checked view, the picture facts or the lot columns this card adds
+- src/lib/parcels/report-compute.ts: not changed, it calls readLotFacts and projectStoredPage with the same signatures; the columns gain abuts_laneway only
+- src/lib/parcels/report-page.ts: not changed, it passes picture facts through by type; PictureFacts gains one lane member
+- src/lib/parcels/report-record.ts: not changed, it carries picture facts by type and never stores them (report-record.ts:89); PictureFacts gains one lane member
+- src/lib/parcels/tracked.ts: not changed, it uses lotAddress and picture facts by type, neither of which changes shape for it
+- src/lib/placements/preview.ts: not changed, imports two report surface goldens for the ad preview; a rewrite by report-capture moves only fingerprint lines, the ad slots keep their values
+- src/lib/report-projection/project.ts: not changed, it calls pictureFactsOf with the same arguments (project.ts:928); the corner and lane reading moves inside pictures.ts
+- src/lib/surfaces/maxbld-landing.ts: not changed, it imports the citywide helpers of what-we-checked.ts, which this card does not change
+- src/lib/surfaces/report/data.ts: not changed, it reads the page-table members it names; the new scene_facts member is not one of them
+- mobile/__tests__/reportPage.behaviour.test.tsx: not changed, reads the props fixtures by name; their existing members keep their values and the loader slice keys stay
+- mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx: not changed, reads page_v21 and ready by name; those fixtures change only in fingerprint lines
+- mobile/__tests__/reportScreen.mount.behaviour.test.tsx: not changed, reads page_v21 and ready by name; those fixtures change only in fingerprint lines
+- mobile/__tests__/reportScreens.golden.test.ts: not changed, its PAGE_STATES list (reportScreens.golden.test.ts:32) stays because no page state is added; the props values keep
+- mobile/__tests__/useParcelLookup.test.ts: not changed, the hook is not changed and page_v21 changes only in its fingerprint line
+- mobile/__tests__/buildScene.logic.test.ts: not changed, pins loaderEngine and the interior engine numbers, which keep their values; the corner instance is tested in engineParity
+- mobile/__tests__/flightCardSwipe.ui.test.tsx: not changed, imports flight schemas from schemas.ts, which keep their shape
+- mobile/__tests__/lotForm.test.ts: not changed, imports the lot form schema, which this card does not touch
+- mobile/__tests__/lotMapScreens.golden.test.ts: not changed, the lot map goldens come from schemas this card does not touch
+- mobile/__tests__/parcelCostFormat.test.ts: not changed, imports cost schemas, which this card does not touch
+- mobile/__tests__/parcelSearchMatch.test.ts: not changed, imports search schemas, which this card does not touch
+- mobile/__tests__/semiQuestionPage.behaviour.test.tsx: not changed, imports the semi question schema, which this card does not touch
+- mobile/__tests__/semiQuestionScreens.golden.test.ts: not changed, the semi question goldens come from schemas this card does not touch
+- mobile/__tests__/trackedScreens.golden.test.ts: not changed, the tracked goldens come from schemas this card does not touch
+- mobile/__tests__/useFlightBoard.test.ts: not changed, imports flight schemas, which this card does not touch
+- mobile/__tests__/useLeadFeed.test.ts: not changed, imports lead schemas, which this card does not touch
+- src/tests/admin-report-preview-live.logic.test.ts: not changed, names report-page.json for members other than scene_facts; the preview keeps its page
+- src/tests/biome-config.logic.test.ts: not changed, names buildScene.ts in the lint config list; the file keeps its path
+- src/tests/consumer-parcel-lookup.infra.test.ts: not changed, pins census row equal to the descriptor and the whitelist count to its sentence; both files move together in C1 and C2
+- src/tests/consumer-parcel-lookup-legacy-hide.logic.test.ts: not changed, checks hidden legacy fields of the response; the new keys are not legacy fields
+- src/tests/customer-report-read.logic.test.ts: not changed, pins the customer read statement count (15) and lookup-flow text it names; PARCEL_SQL stays one statement
+- src/tests/gate-consumer-registry.infra.test.ts: not changed, names the ledger file path; the ledger is rewritten by its own writer and checked by --check
+- src/tests/hooks-composition.infra.test.ts: not changed, names a page golden path in the hook list; the path stays and only its fingerprint line moves
+- src/tests/media-contract.logic.test.ts: not changed, names report-page.json for its picture members, which this card does not change
+- src/tests/non-null-assertion-comment.logic.test.ts: not changed, scans ReportBinding.tsx for bare non-null assertions; the one added type member adds none
+- src/tests/parcel-cost-scenario.logic.test.ts: not changed, names report-page.json for its cost members, which this card does not change
+- src/tests/parcel-lot-view.logic.test.ts: not changed, pins the lot view of the response, which this card does not change
+- src/tests/parcel-tool-meter.logic.test.ts: not changed, pins the meter lines of the lookup route, which this card does not change
+- src/tests/parcels-lookup-page.logic.test.ts: not changed, checks the page key of the response; scenes is optional and absent on its inputs
+- src/tests/placements-preview.logic.test.ts: not changed, names page fixtures for ad placements; their placements keep their values
+- src/tests/report-mock-manifest.logic.test.ts: not changed, pins the manifest against the field table; no binding is added by this card
+- src/tests/report-page-expiry-floor.logic.test.ts: not changed, pins signed picture expiry in page fixtures; the pictures keep their values
+- src/tests/report-roof-pair.logic.test.ts: not changed, names report-page.json for the roof pair rows, which this card does not change
+- src/tests/report-schema.logic.test.ts: not changed, runs the RS gates on fixtures of its own; the gates keep their ids and counts
+- src/tests/spec-notes-1b.logic.test.ts: not changed, pins dated notes in other specs; the McAdopt standard note is not one of them
+- src/tests/supabase-report-media-signer.security.test.ts: not changed, pins the media signer, which this card does not call
+- src/tests/factories.ts: not changed, the shared factories build parcels rows; the two read columns already exist in them or default to null
+- src/tests/parcel-lot-form.logic.test.ts: not changed, tests the lot form read, which this card does not change
+- src/tests/parcels-tracked.infra.test.ts: not changed, tests the tracked lots read, which keeps its picture facts by type
+- src/tests/report-categories.logic.test.ts: not changed, tests the category chips, which this card does not change
+- src/tests/report-compute-owner-input.logic.test.ts: not changed, tests owner inputs in the compute; readLotFacts keeps its signature
+- src/tests/report-compute-phases.logic.test.ts: not changed, tests compute phases; readLotFacts keeps its signature
+- src/tests/report-house-details-flags.logic.test.ts: not changed, tests the house details flags, which this card does not change
+- src/tests/report-lot-size-rule.logic.test.ts: not changed, calls lotLines, whose keys stay; the lot facts are read beside the lines
+- src/tests/report-neighbours.logic.test.ts: not changed, imports DECIDED_COA_PATTERN, which stays
+- src/tests/report-pictures.property.test.ts: not changed, its properties pass facts to select directly; a boolean corner keeps every property true
+- src/tests/report-record.infra.test.ts: not changed, the record carries picture facts by type; a missing lane reads no lane
+- src/tests/report-record.logic.test.ts: not changed, the record carries picture facts by type; a missing lane reads no lane
+- src/tests/surfaces/: not changed, surface tests that read changed files as text or by import for members this card keeps; the whole web suite runs at the first edit and at the station
+- src/tests/backlog/: not changed, lane tool tests that name these paths as sample strings in their own fixtures; no tool behaviour changes
+- src/tests/db/: not changed, live database tests run under test:db only; this card adds no table and no write, and reads two existing columns
+- src/tests/property/: not changed, property tests of the compare tool and counts; the compare tests on the Files line carry the new pairing pins
+- src/tests/mctest/: not changed, the sweep names page_v21 by path; the fixture keeps its path and members
+- src/tests/steps/compute_maxbld_scenarios/: not changed, the step tests name a shared fixture path; this card writes no step and no scenario column
+- src/tests/fixtures/surfaces/: not changed, surface state goldens of other surfaces; only the report folder may move and it is on the Files line
+- src/tests/fixtures/layer3/: not changed, layer3 golden-25 inputs and expectations of the engine; this card reads no layer3 field
+- src/tests/fixtures/cost/: not changed, cost goldens of the scenario areas; this card reads no cost field
+- mobile/__tests__/fixtures/: not changed, phone goldens and engine parity files of other surfaces and the interior engine; the corner parity is a new file on the Files line
+- docs/reports/golden/link_massing/: not changed, massing link goldens that name parcels columns; this card writes no parcels column
+- tests/e2e/: not changed, browser journeys read the lookup response by key; the new keys are optional and the compare spec is on the Files line
+
+4. Design, acceptance line by line
+
+A8: the checked view carries the lot.
+- LOT_SQL (what-we-checked.ts:79) gains `p.is_corner_lot, p.abuts_laneway, p.centreline_dataset_version_when_enriched`, and LotRow gains those three members.
+- readOnce returns `{ ...paced(...), lot: lotFactsOf(row) }`. The type is CheckedRead = WhatWeChecked & { lot: LotFacts }.
+- readFastChecked strips `lot` before buildTree, since core refuses stray keys (core.ts:125). It parses the view, then returns `{ ...checked, lot }`.
+- CheckedViewSchema (types.ts:234) gains `lot: z.object({ corner: z.boolean().nullable(), lane: z.boolean().nullable() }).strict()`. It is required on the server.
+- The mobile mirror (schemas.ts:494-504) adds the same shape as `.optional()`, so an older server still parses.
+- The ReportBinding.tsx:84-87 hand type adds `lot?: { corner: boolean | null; lane: boolean | null }`.
+- lotFactsOf(columns) in pictures.ts returns null for both flags when the centreline stamp is null. Otherwise it returns the stored booleans. This is the read-stored.ts:56 rule written once in TS. The rule's sources:
+  - abuts_laneway is NOT NULL, so "unknown" means the stamp is missing;
+  - is_corner_lot is written by the same centreline step.
+
+A9: unknown corner draws interior, unknown lane draws no lane.
+- The phone reads `lot?.corner === true` and `lot?.lane === true` in one helper in buildFrame (drawLotOf). The mirror test (T21) pins it equal to the server's drawLot.
+- The loader's engine instance always gets setLane(drawn lane). The buildScene.ts:755 default stays true for parity with the mock and for the web landing, which keeps loaderEngine. The loader never uses that default.
+
+A10: the corner engine.
+- buildAnimation.ts CORNER gains the numbers the port needs:
+  - CITY {i: 0, j: 0, lots: [13, 14, 15]};
+  - NB_LIMITS;
+  - SHIFT stays WEST_SHIFT -22.8.
+- buildScene.ts gains three typed ports from mock CW (M:5302-5497):
+  - cornerNeighbours(), the port of TUNER_NB.neighboursFor(nb, 'corner'), M:5304-5344;
+  - cityLayerCorner(), the procedural corner city layer seeded by BUILD_CITY.seed and cached, M:5349-5471;
+  - glowXOf(corner), returning -15 * LW for a corner and BX0 otherwise (M:7862).
+- buildScene.ts also gains `engineFor({ corner, lane })`, a four-key cache:
+  - a corner instance is `makeEngine({ garden: 'back', corner: true })` with setCorner(true), setNeighbours(cornerNeighbours()) and setCityX(BX0 + 15 * LW), as at M:7462-7463;
+  - every instance gets setLane(lane).
+- loaderEngine (:966) is unchanged; the landing, thumbSVG and glowOf use it.
+- buildFrame.ts:39 `const E = loaderEngine()` becomes a timing instance (engineFor interior, no lane) for the timing functions only: optionAt, turnStart, landAt, thetaAt, piecesAt and marks. T13 proves the timing is the same on all four keys.
+- camAt, the modelSVG call in frameOf (:323), the glow x, cityXmlOf (:228) and stillFrameOf take a `lot` argument and use engineFor(lot). On a corner, cityXmlOf wraps cityLayerCorner.
+- Mock source enters only as typed code with its sha in engine-port-record.json. The new files[] entry:
+  - role "corner";
+  - the v34 path, bytes 5143058 and its sha256;
+  - lines 5302-5497;
+  - portedTo buildScene.ts and buildAnimation.ts.
+  No mock file is copied (FE-48). Any ADOPT INTO marker is stripped.
+
+A11: storeys stay at 2 before the page.
+- BuildAnimation gets no storeys input; the props gain only `lot`. The mock's storeys input to the loader (M:7460) is not ported, as ruled by answer 5.
+- T17 asserts that frames are identical for any page storeys, and that BuildAnimationProps has no storeys key.
+
+A12: one resolver, in pictures.ts:
+- lotFactsOf(columns) returns {corner, lane}, each boolean or null;
+- drawLot(facts) returns {corner, lane} as booleans, with null read as false;
+- newBuildStoreys(n) = clampStoreys(n), so below 2 reads 2 and above 4 reads 4;
+- renoLoaderStoreys(entered) = min(max(ceil(v), 1), 3), per RR-1039 and the mock's storeysPick M:6450;
+- the existing renovationPictureStoreys (:86) stays;
+- sceneFactsOf(pictureFacts) gives per option {corner, lane, storeys, roof}.
+Callers: readOnce (A8), pictureFactsOf (A13), lookup-flow scenes (A14), and the mirror test (A16). Tasks 537 and 577 import renoLoaderStoreys and drawLot from the same module, through the slice data (section 8).
+
+A13: pictures.
+- pictureFactsOf (:66-72) reads corner through lotFactsOf and drawLot, so null reads false (interior). It adds `lane` the same way, which means PictureFacts gains `lane: boolean`.
+- read-stored PARCEL_SQL adds `CASE WHEN centreline_dataset_version_when_enriched IS NULL THEN NULL ELSE abuts_laneway END AS abuts_laneway`, and PARCEL_COLUMNS adds abuts_laneway. It is still one statement, so customer-report-read keeps its count of 15. The SQL ledger fingerprints move and are rewritten by src-sql-ledger.mjs --write.
+- Re-pin in report-pictures.logic.test.ts:101-103: a null corner now reads false.
+- New cases in the same file pin the storeys picture set for 1, 4, 5 and null: 2, 4, 4 and null.
+
+A14: scene facts on the response.
+- lookup-flow.ts sets `page.scenes = scenesOf(pictureFacts)` after mobilePageView, beside images (:180-184), whenever the page and pictureFacts both exist, including on the fast stored path.
+- The shape of one entry, by option id, for 575 to read:
+  `scenes: Record<OptionId, { corner: boolean; lane: boolean; storeys: number | null; roof: string | null }>`
+- corner and lane are always drawn booleans, since unknown reads interior and no lane (answers 6 and 7).
+- storeys:
+  - new builds o1-o8: newBuildStoreys(raw), 2 to 4, null when there is no raw value;
+  - renovations o9-o13: renoLoaderStoreys(entered), 1 to 3, null when there is no entry.
+- roof: the option's roof id, null when unknown.
+- Fail closed: a null storeys or roof means 575 draws the saved picture (RR-1348 item 2, B8). So does an absent scenes key.
+- ReportPageViewSchema (types.ts:212) and the mobile page schema gain `scenes` as optional.
+- report-page.json gains a top-level member `scene_facts` with:
+  - `keys` ["corner", "lane", "storeys", "roof"];
+  - `new_build_storeys` {min: 2, max: 4};
+  - `renovation_storeys` {min: 1, max: 3};
+  - `fallback` "saved_picture".
+  The resolver reads its bounds from there (fe.47, tunables are data).
+- emit-mobile-surfaces.mjs carries it into the mobile_parcel_detail slice, as the loader rows already are (:127-131). checkSceneFacts mirrors checkLoader (:141).
+- Moving report-page.json moves the page fingerprints. Generated moves, all one line each:
+  - the 40 goldens in src/tests/fixtures/report-page/, plus the props fixtures whose fingerprint records the table sha;
+  - web_landing.sample.json;
+  - drawnSha in report-compare;
+  - the report surface goldens if report-capture records the sha.
+  Every one is rewritten by its writer (section 7).
+- The descriptor whitelist gains lot, corner, lane (C1), scenes and roof (C2); storeys is already listed. The pick-by-name count goes 115 → 118 (C1) → 120 (C2). The census twin and the 127 registry move in the same commits.
+- Check against V7's card B lines:
+  - B8: 575 draws o1-o4 from these facts, with saved-picture fallback on null;
+  - B10: corner and lane booleans per option;
+  - B15: six lots × N 2, 3, 4 come from six-lots.json;
+  - B19: 575 adds the A4 frame text for the scene keys; this card declares the member and the rules, and B19 reuses them.
+
+A15: the six lots and pairing.
+- src/tests/fixtures/report-lots/six-lots.json has six rows, each {id, mock: {st, lot, lane}, app: {page, corner, lane, storeys}}:
+  - (st1, i, 0) → page_v21, false, false, 2;
+  - (st1, c, 1) → page_v21, true, true, 2;
+  - (st2, i, 1) → page_v21, false, true, 2;
+  - (st2, c, 0) → page_v21, true, false, 2;
+  - (st3, i, 0) → page_v21, false, false, 3;
+  - (st3, c, 1) → page_v21, true, true, 3.
+  The renovation pairing uses page_renovation with the entered storeys equal to st.
+- These are overrides over a captured page, not new 700 KB page files. The six props pages would have added about 4.2 MB.
+- report-compare.mjs:
+  - notPairedReason (:120) pairs any layout whose (storeys, lot, lane) is a six-lots row, and still answers not paired for the rest;
+  - appPageOf returns {page, override};
+  - mockQuery keeps st, lot and lane;
+  - a STOREYS_MAP {1: 2, 2: 2, 3: 3} for new builds;
+  - testPagesOf hashes six-lots.json.
+- The measure spec's inputOf adds `override` to the harness input.
+
+A16: the mirror test, src/tests/report-lotset-mirror.logic.test.ts. For each of the six lots it builds the server facts from the row and asserts all of these agree:
+- the picture key from select (corner and storeys set);
+- the concept set (nearest storeys set);
+- the loader inputs, i.e. the phone drawLotOf and the engineFor key;
+- renoLoaderStoreys and renovationPictureStoreys (picture = clamp of loader);
+- sceneFactsOf.
+It imports the phone modules through vi.mock path mapping, as src/tests/property/buildFrame.property.test.ts:22-24 does.
+
+A17: frame tests.
+- buildFrame.logic.test.ts gets frameOf at four keys: corner true or false, lane on or off.
+- engineParity gets a corner describe reading corner.parity.json. It is a NEW file, so scene.parity.json, its 72 frames and its roles pin are untouched.
+- The corner parity hashes are generated by a scratch generator outside the repo. It runs the v34 CW block and MKENG in a vm, as ~/Buildo-scratch/lanes-20261222/mcadoptengine/gen-parity.mjs does, refusing on a sha mismatch. Its sha goes in engine-port-record `generator`.
+
+A18: harness overrides.
+- report-compare.tsx reads `f.override` ({corner, lane, storeys}) inside the `__DEV__` branch.
+- It applies corner and lane to `checked.lot`. It applies all three to `view.page.scenes[*]` where scenes exist (575 reads them).
+- The text rows keep the base page's values (section 10, NOTES).
+- The production bundle keeps only the redirect. The Hermes export check from task-562 is re-run.
+
+A19: a dated note in mcadopt-standard.md section 2 rule 1. A card whose drawing depends on the lot runs the six-lot subset of src/tests/fixtures/report-lots/six-lots.json and lists the viewer settings: storeys, lot, lane, and later roof and option.
+
+A20: ready, accepted, o5, o6 and lot.laneway are untouched. T23 asserts this from report-page.json.
+
+A21: checklist A to F is in section 12.
+
+5. Tests (red before, green after, through the real code; each with a planted change that turns it red)
+T1 src/tests/report-checked-producer.logic.test.ts "readWhatWeChecked carries the lot's corner and lane, null without the centreline stamp"
+- Asserts: with the fake DB lot, w.lot is {corner: true, lane: false}; with a null stamp it is {corner: null, lane: null}.
+- Red: before C1, w.lot is undefined. Plant: drop the stamp check.
+T2 the same file, "the lot key never reaches core: the paced lines are unchanged"
+- Asserts: the groups and dates deep-equal the prior output.
+- Plant: pass lot into buildTree, and the core refusal turns it red.
+T3 src/tests/parcel-lookup-gate.infra.test.ts "fast=1 sends whatWeChecked.lot as read"
+- Asserts: the three states of each flag.
+- Red: the key is absent before C1. Plant: send drawLot instead of the raw facts.
+T4 the same file, "a stray key inside whatWeChecked.lot is refused (strict) and the view is null with its problem"
+- Plant: drop .strict().
+T5 src/tests/fix-tune.logic.test.ts "the whitelist count and last names"
+- Re-pinned to 118 and ['corner', 'lane', 'lot'] order as appended in C1; to 120 in C2.
+- Red: the old pin fails at each step. Two re-pins (trap 1).
+T6 mobile/__tests__/schemas.test.ts "the checked view parses with and without lot; scenes optional"
+- Plant: make lot required on the phone.
+T7 src/tests/report-pictures.logic.test.ts:101 re-pin "corner true, false and null, as read": null now reads false (RR-1040).
+- Red: the current test expects null. Plant: revert to typeof.
+T8 the same file, "storeys 1, 4, 5 and null pick sets 2, 4, 4 and none". Plant: clamp max 3.
+T9 the same file, "lane true, false and null without the stamp read true, false and false". Plant: lane read raw.
+T10 the same file, "sceneFactsOf: booleans for corner and lane, storeys 2-4 for o1-o8 and 1-3 for o9-o13, null storeys or roof kept null"
+- Plant: clamp renovations to 2.
+T11 src/tests/surfaces/build-animation-content.logic.test.ts "the slice carries scene_facts; checkSceneFacts refuses a bad member"
+- Asserts: buildOutputs on a copy with a planted member throws.
+- Plant: skip the check.
+T12 mobile/__tests__/engineParity.logic.test.ts "corner instance equals the mock (corner.parity.json): neighbours, corner city layer and frames at corner true/false x lane on/off"
+- Plant: WEST_SHIFT -22.7.
+T13 the same file, "timing is key-independent: marks, landAt and optionAt equal on all four engineFor keys". Plant: corner start offset.
+T14 the same file, "engine-port-record names the corner role with the v34 sha and the CW lines". Plant: wrong bytes.
+T15 mobile/__tests__/buildFrame.logic.test.ts "corner false: no side street, interior neighbours, interior city; corner true: side street, corner neighbours, corner city, glow x -15 LW"
+- Red: before C4 there is no lot argument.
+T16 the same file, "lane false and null: no lane strip; lane true: the strip". Plant: setLane omitted, which leaves the default true.
+T17 the same file, "frames identical for any page storeys; no storeys input". Plant: read storeys from rows.
+T18 mobile/__tests__/buildAnimation.behaviour.test.tsx "the stage passes its lot to frameOf, cityXmlOf and stillFrameOf (Reduce Motion)". Plant: drop it in the still path.
+T19 mobile/__tests__/reportChecked.behaviour.test.tsx "the host hands checked.lot to the stage; a checked view without lot draws interior, no lane". Plant: default lane true.
+T20 the same file, "a corner lot's loader draws the corner city layer through the host". Plant: the host drops lot.
+T21 src/tests/report-lotset-mirror.logic.test.ts "six lots: picture key, concept set, loader key, renovation loader and picture storeys, scene facts agree"
+- Plant: the phone drawLotOf reading `!== false`.
+T22 the same file, "unknown corner and lane read interior and no lane on server and phone". Plant: the server drawLot keeps null.
+T23 the same file, "ready, accepted, o5, o6 and lot.laneway unchanged". Plant: add o6 to ready.
+T24 src/tests/surfaces/report-compare.logic.test.ts:145 and :214 re-pin
+- lot c with lane 1 at st 1 pairs. A layout outside the six (st 3, i, 1) still answers "not paired: no app test page".
+- appPageOf returns the override; STOREYS_MAP is {1: 2, 2: 2, 3: 3}.
+- Plant: map st 1 to 1.
+T25 the same file, "testPagesOf hashes six-lots.json". Plant: drop it.
+T26 the same file, "the harness route applies override only under __DEV__"
+- A text test of report-compare.tsx (the override read sits inside the `if (__DEV__)` block), plus the export check in section 6.
+- Plant: move the read above the branch.
+
+6. Commits (each green; size = check-lane-close --review-diff running total)
+C0 (records; size about 12,000; total 12,000):
+- the prereg scripts/analysis/bylaw-validation/coa-expected/prereg-MF-161-1.json naming T1-T26;
+- the lane's NEXT.md with this checklist;
+- the panel record.
+C1 (server lot facts; T1-T6; about 34,000; total 46,000):
+- pictures.ts lotFactsOf and drawLot;
+- what-we-checked.ts, lookup-flow.ts and types.ts CheckedViewSchema;
+- schemas.ts and the ReportBinding type;
+- the descriptor, census and 127 registry (+3 names);
+- the ledger;
+- fix-tune to 118.
+C2 (resolver, scenes, page member; T7-T11; about 48,000; total 94,000):
+- pictures.ts newBuildStoreys, renoLoaderStoreys, sceneFactsOf and pictureFactsOf;
+- read-stored abuts_laneway, the ledger, lookup-flow scenes, types and schemas scenes;
+- report-page.json scene_facts;
+- emit plus checkSceneFacts and the slice;
+- the page goldens and props fingerprints, web_landing.sample.json, and the report surface goldens if stale;
+- the descriptor, census and registry (+2);
+- fix-tune to 120.
+C3 (corner engine; T12-T14; about 42,000; total 136,000):
+- buildAnimation.ts numbers;
+- buildScene.ts cornerNeighbours, cityLayerCorner, glowXOf and engineFor;
+- engine-port-record.json;
+- corner.parity.json and the engineParity tests.
+C4 (loader wiring; T15-T20; about 24,000; total 160,000):
+- buildFrame.ts keyed;
+- BuildAnimation.tsx lot prop;
+- ReportPageHost.tsx `lot={checked.lot}`.
+C5 (six lots, pairing, harness, mirror; T21-T26; about 22,000; total 182,000):
+- six-lots.json;
+- report-compare.mjs and the measure spec;
+- the report-compare.tsx override;
+- the mirror test;
+- report-compare tests.
+C6 (standard note A19 and M2 evidence; about 6,000; total 188,000).
+Review fix allowance: about 12,000, total 200,000. Against 181,000 expected and the 215,000 stop: under the stop, about 10% over expected.
+Each test id lands with its red evidence (docs/reports/red-evidence/MF-161/) in the same commit. No row id appears in a commit message (B4, trap 3).
+
+7. Generated files that move: writer, check, changed-line evidence
+- scripts/steps/_schema/src-sql-ledger.json:
+  - writer `node scripts/analysis/src-sql-ledger.mjs --write`; check `--check`;
+  - evidence: git diff --numstat shows fingerprint lines only for the two files (C1, C2).
+- mobile/src/generated/surfaces/mobile_parcel_detail.json:
+  - writer `node scripts/surfaces/emit-mobile-surfaces.mjs`; check `--check` (GEN-STALE);
+  - evidence: the diff is the scene_facts member and the input_sha line.
+- src/tests/fixtures/report-page/ and web_landing.sample.json:
+  - writer `npx tsx scripts/surfaces/report-page-capture.ts`; check `--check`;
+  - evidence: a numstat over the 41 goldens plus props with only fingerprint lines (a grep of the diff for lines other than "sha" is empty).
+- src/tests/fixtures/surfaces/report/:
+  - writer `npx tsx scripts/surfaces/report-capture.ts`; check `--check`;
+  - it is moved only if --check reports stale after C2, with the same evidence form.
+- docs/reports/generated/127-surface-registry.md:
+  - writer `node scripts/violations/generate-surface-registry.mjs`; check `--check` (pre-commit list);
+  - evidence: the C-001 row line only.
+- scripts/surfaces/_schema/census/contracts.json is the census twin of the descriptor, edited with it and pinned equal by consumer-parcel-lookup.infra.test.ts:139-141. If a census writer exists, the lane uses it. I found none (section 10).
+- The report-compare evidence (M2) is written by the tool into the lane's evidence folder, current to the new drawnSha.
+
+8. Lane process, in order
+1. Before the first edit, the wide related run, i.e. the suites that caught 569, 573 and 572:
+   - the phone suite (mobile-typecheck and mobile-tests through the push station's named steps, never by calling the root runner or joining its name, rule 18);
+   - the web suite files src/tests/surfaces/ (surface-conformance C-2b caught 572), src/tests/consumer-parcel-lookup.infra.test.ts, src/tests/fix-tune.logic.test.ts, src/tests/customer-report-read.logic.test.ts, src/tests/report-pictures.logic.test.ts, src/tests/parcel-lookup-gate.infra.test.ts and src/tests/property/;
+   - engineParity (it caught 572 at b7c745fd7);
+   - report-schema.mjs --check (M3 first record).
+   Names that the lane guard blocks are split in the environment and rejoined in node.
+2. Pins that move, named before the first edit:
+   - fix-tune 115 → 118 → 120;
+   - report-pictures.logic.test.ts:101-103;
+   - report-compare.logic.test.ts:145 and :214;
+   - the 41 page fingerprints and the props fingerprints;
+   - the ledger fingerprints, the slice input_sha and the 127 registry row.
+   No count pin moves: report-page.logic.test.ts:1519 stays 48, reportScreens.golden PAGE_STATES stays, and engineParity's 72 stays.
+3. Commits C1-C6 in order, each with its wide related run and the pin route (pre-commit pin-tests).
+4. The station suite runs before the review inputs. The station runs at the head of C6.
+5. Review inputs: one commit.
+6. Review-fix rule: the reviewer file is committed before any fix (E3). The fixes are one commit, red then green, with the fix commit's files taken from git (E4).
+7. After the review inputs, no commit under a covered path except that one fix commit. Then the station runs again on the fix commit.
+8. Close, fold dry run, fold by the tool, queue row BUILT. No board write after the push line (E5, E6).
+
+9. What the operator sees on the phone after this card
+He will see:
+- An interior lot's loader with no lane strip (today it always draws one).
+- A lane lot with the strip.
+- A corner lot with the side street, corner neighbours, the corner city layer and the glow shifted as in the mock.
+- An unknown lot drawn as interior with no lane.
+- The loader house still at 2 storeys until the report is ready.
+- The pictures on an unknown-corner lot taken from the interior set.
+- On the dev comparison page, the six sample lots switchable by override.
+He will not yet see:
+- the live 3D resting model in the main viewer (575);
+- the overhead circle, motion and completion animation (576);
+- the renovation scenes (577 and 537);
+- one-storey neighbours in the loader (the mock's L_NB, section 10);
+- o5 or o6.
+
+10. Hand-overs
+- 575: reads page.scenes (shape in A14) and slice scene_facts. It adds the A4 frame text (B19), the parity per six lots × N 2-4 under mobile/__tests__/fixtures/engine/ from six-lots.json (B15), and the first pitched option (B9).
+- 576: uses engineFor(lot) and glowXOf for the overhead and motion.
+- 577: the renovation data module imports renoLoaderStoreys and drawLot (D8). Since the phone cannot import src/lib, 577 carries them as slice data, as scene_facts.renovation_storeys does, with the mirror test extended.
+- 565 (#11, #12): the corner and lane flags on the lot rows read lotFactsOf.
+- 537 (#8): corner comes from lotFactsOf/drawLot (unknown → interior), and its engine comes from engineFor. (#10): the mirror test T21 gains the renovation loader version when 537 lands.
+
+11. Spec rules that bind
+- Spec 136:
+  - fe.05: the server formats and the UI does no maths; storeys clamping is server-side and the phone reads booleans;
+  - fe.06: never a 0;
+  - fe.18: closed sources;
+  - fe.34: one page contract;
+  - fe.39: engine inputs bind;
+  - fe.42: the drawing is server-built and the saved picture is the fallback;
+  - fe.47: tunables are data (scene_facts bounds);
+  - fe.48: no scratch mock in the repo;
+  - fe.54: a visible state for every failure (a null lot draws interior; a thrown frame keeps onFailed);
+  - fe.69: a new response key travels in the page (scenes follows the concepts form).
+- Spec 132 (step standard): no step is changed. The SQL ledger (Spec 122 §6.6.1) is regenerated.
+- Spec 126 §0b item 8: only engine code enters, typed.
+- Spec 137 §7: lane life 7.1-7.5, and the known traps of 7.6, below.
+
+12. Checklist A to F (section 4 of the standard)
+- A1: met, at registration (expected 181,000, high 211,000, stop 215,000; RR-1348); section 6 re-measures. Result: estimate 200,000, under the stop.
+- A2: met, section 3. Result: plan-readers unexplained 0.
+- A3: met, by Ids claimed MF-161. Result: confirmed free by the orchestrator at registration (not re-run here).
+- A4: met, by V7 and K4 at 91b7b5b89. Result: choices are in NOTES with defaults.
+- A5: met. Result: the Spec 137 7.6 text sha is the one quoted below.
+- B1: met, section 3. Result: every not-changed line traced by reading; folder lines only for test, golden and count groups.
+- B2: met, section 7. Result: six writers, run in C1/C2 order.
+- B3: met, the Files line. Result: plain paths, no queue file, no new spec path.
+- B4: met, section 6. Result: ids with red evidence in their commit, none in messages.
+- B5: met, section 6 and NOTES. Result: no split.
+- B6: not applicable. Result: no migration and no database step.
+- B7: met, CHECKS. Result: tool form.
+- B8: met. Result: no queue-file or card-file cite.
+- B9: met. Result: no prereg rule id is used; FE ids are named in words.
+- B10: not applicable. Result: no migration.
+- C1: owed, to the orchestrator. Result: lens prompt measured at the review step.
+- C2: met for plan-readers. Result: plan-prep dry run owed to the orchestrator.
+- C3: owed. Result: seat questions are section 3 of the standard, unchanged.
+- C4 to C6, and D1 to D5: owed, orchestrator steps. Result: open.
+- E1: section 8 step 1. Result: planned.
+- E2: met. Result: departures go to a grounder.
+- E3: section 8 steps 4-6. Result: planned.
+- E4: section 8 step 6. Result: planned.
+- E5: section 8 step 8. Result: planned.
+- E6: section 8 step 8. Result: planned.
+- F1: met. Result: counts from files; unverified items in NOTES.
+
+13. Fixed acceptance lines
+- M1: met. This plan answers trap 15 and applies the standard whole (sections 1, 11, 12).
+- M2: met at C6. The comparison tool runs the six-lot subset with text 100/130 over three viewports, current to the new drawnSha. Each failed pair is fixed or ruled.
+- M3: met. report-schema.mjs --check is green at the first step and at close. RS-13 strict holds for no new option, since the card touches no option's elements, and RS-14 holds.
+- M4: met. No shown field is added. scenes is engine input, declared in report-page.json and the descriptor; it is not display text.
+- M5: owed at close. Lines added and removed in mobile/src, src/lib and src/components. Deleted: none planned. Reused: makeEngine, the setters, clampStoreys, renovationPictureStoreys, the loader-slice member form, the harness route and the compare tool.
+- M6: owed to the orchestrator, both seats.
+- M7: met. No mock page, mock text or trial data. The corner port is engine code and parity hashes only.
+
+Known traps: Spec 137 §7.6 sha256:a3e9643dc17f
+1: applies, fix-tune is re-pinned at C1 (118) and again at C2 (120), both re-pins named in section 6
+2: applies, every generated output with its writer and check is in section 7 and on the Files line
+3: applies, commit messages name rows in words; ids sit only in the prereg file (section 6)
+4: applies, every cite was re-read at 91b7b5b89; no running lane changes these files (all four lanes merged)
+5: applies, the scene_facts member moves every page golden and props fingerprint and the landing sample (section 7)
+6: not applicable, no new file falls under the chk3 component globs of docs/reports/policy/policy-config.json
+7: applies, every red test and count pin is in section 5 and section 8 step 2, found by grep
+8: applies, corner and lane read parcels.is_corner_lot and abuts_laneway, holding a value only with the centreline stamp (A8)
+9: applies, the props member carried over by the capture keeps its writer reportScreens.golden in REPORT_PROPS_WRITE mode; no props value changes
+10: applies, the Files list is written once in the Description
+11: applies, the review record and fix check are written once and last; a re-issue takes the next number
+12: applies, the loader stage keeps its box at 375px and tablet; the corner and lane change only the drawing inside it (section 9)
+13: not applicable, no no-value or placeholder copy is added; a null fact draws interior or the saved picture
+14: applies, the earlier fold items carried for this card are the V7 card A lines A8-A21, all in section 4
+15: applies, the McAdopt standard is applied whole in sections 1, 11, 12 and 13
+
+null: applies, a null corner or lane reads interior or no lane (A8, A9), and a null storeys or roof keeps the saved picture (A14)
+link expired: not applicable, this card signs no link; the picture links keep their existing expiry handling
+request fails: applies, a failed lookup leaves checked null, so no loader plays (useParcelLookup.ts:214-215); a thrown checked read is null with its problem (lookup-flow.ts:66-75)
+row absent: applies, an unknown parcel gives readWhatWeChecked null and no checked view; a missing centreline row gives null facts
+user not entitled: not applicable, the fast read and its lot flags run before and apart from entitlement, as today
+Reduce Motion: applies, stillFrameOf takes the lot, so the still house is drawn on the right lot (T18)
+read error: applies, the producer catch logs and returns null (what-we-checked.ts:171-178); a frame error keeps onFailed
+
+Database: adds no table, it reads two existing parcels columns and the centreline stamp, and writes nothing
+

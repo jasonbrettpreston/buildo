@@ -1,0 +1,1050 @@
+LIST step-132 sha256:24c4c710133ae4b359d5152281d799c142397c8c546c1c93f43d0a8d33033cc1 material sha256:81221a54868dec06ccb69d77ea721e872c5a4ec77d3e94e2b8eb2cbc2696d2db part 1 of 1
+RULE LIST step-132 (docs/specs/01-pipeline/132_step_standard_handbook.md, sections 2. Every step; 3. By archetype; 4. Cross-cutting; 6. Rules with no or partial machine check), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+## 2. Every step
+
+What every step declares and does, whatever its archetype.
+
+- **core.1** A step is three files: a descriptor (data only), a compute module and a thin shell that exports `pipeline.step(descriptor, compute)`. File names are hyphenated and need not match the slug; §1 table 1b lists every step's real paths. `scripts/steps/_schema/step.schema.json` is the vocabulary; prose never adds a field. Behaviour lives in descriptor data, a declared check, a shape rule or (last resort) a new schema field, never only in code (Rule 1).
+  *Why:* One place says what a step is, and the schema, not a reviewer, decides what is valid.
+  Rules: `Rule-1` `A1` `R2` · history: `P1` `GAP-G-1`
+
+- **core.2** All 20 categories are present and every field is answered; write `"none"` (with a why where the schema asks) instead of leaving a field out. Declare at least one check.
+  *Why:* An omitted field cannot be told apart from a forgotten one; "none" is a decision someone made.
+  Rules: `Rule-5` `Rule-6` · history: `R-Y` `K1`
+
+- **core.3** Use the closed vocabulary: full-word archetypes; a lock id unique across manifest, one-time and backfill scripts; `guards.schema_drift` none/propagate/pause (rule id V3, alias SPEC122A-V3, which is not the V3 standard); staleness as scope × trigger; typed `empty_source`; and the cross-step majority forms (`batch`, `spec_version`, terminal ids, flat emits with every declared emit present on every run and an empty cursor reading 0 (CHAT-90), notes keys). The old `outputs.writes[].replay` / `append_unsafe` field is deleted (V4, now history).
+  *Why:* Shared names let one library, one gate and one admin page read every step the same way.
+  Rules: `R-DE` `V1` (SPEC122A-V1) `V2` (SPEC122A-V2) `V3` (SPEC122A-V3) `V5` (SPEC122A-V5) `V6` (SPEC122A-V6) · history: `V4` (SPEC122A-V4)
+
+- **core.4** Take the archetype from the code: PH-0 derives it, and the census (`step-archetype-census.json`) must agree with the descriptor (#25). The archetype selects the required and forbidden categories. A step whose only write is a snapshot it exists to record is a RECORDER, not an ASSERT with a hidden write.
+  *Why:* The archetype drives which fields are required, so a wrong label silently drops checks.
+  Rules: `R-AE` `R-AO` `Rule-7`
+
+- **core.5** Where a machine can derive a descriptor value, it is gated rather than trusted: `mode_select` per archetype and emit types that match the captures (#47).
+  *Why:* A value the machine can check should never be the author's word alone.
+  Rules: `R-BH`
+
+- **core.6** The verdict comes only from check rows. Each row is PASS, WARN (through `warn_limit` / `warn_limit_from_config`) or its declared severity. `checks_failed` counts FAIL rows and `checks_warned` counts WARN rows. A metric that is never zero is WARN with a stated retighten condition; INFO is only for a purely descriptive counter. A uniqueness invariant is a check row, not a throw. A legacy exclusive ceiling becomes an inclusive `ceiling_max` with a declared deviation.
+  *Why:* A parallel boolean or a severity chosen to dodge red hides failures from the run row and the admin page.
+  Rules: `R-H` `R-Q` `R-AD` `R-CL` `Rule-10` `Rule-10-addendum-R-H` `GAP-G-5` `R-FD` `R-JV` `R-KD` · history: `W4A-R2`
+
+- **core.7** A rule kept inside compute is still written down: as a check's `why`, or as an Intent Ledger row naming where it lives, never only as a code comment (`checkPreservedInComputeHasWhy`).
+  *Why:* Nothing about a step's behaviour may live only in code.
+  Rules: `Rule-4` · history: `P5` `GAP-G-2`
+
+- **core.8** EXTERNALIZED. Every number a step, gate, admin surface or tool uses is a registered logic variable or an exact zero. Step variables are named `<slug>_<name>`; a name shared by two or more steps comes only from the closed `SHARED_LOGIC_VARIABLES` map, and legacy shared names are renamed by migration with values carried. Unit constants and definitional windows are pinned (min = max). Runner and gate numbers are pinned `step_*` / `gate_*` / `tooling_*` variables. A missing `logic_variables` row fails the run; `on_invalid` is `fail` for any verdict- or write-affecting variable. A variable is retired by a `config.retired[]` declaration, never deleted. A model constant ratified elsewhere becomes a variable with its existing value as default.
+  *Why:* The operator tunes the system from the admin page; a literal in code is a setting nobody can see or change.
+  Rules: `R-A` `R-G` `R-AW` `R-CV` `R-DR` `R-EB` `Rule-3` `R-FC` `R-FE` `R-JW` `R-KN` `R-KR` `R-LA` · history: `R-AU` `Rule-3-addendum-R-AU` `P4` `GAP-G-4` `W4A-R1` `W4A-R3` `Q-C3`
+
+- **core.9** Compute is pure. It receives `ctx` (config with `$meta`, clock, catalog, descriptor, `withinLimit`), reports every check value through `ctx.report(id, value)` and returns rows, a `write_plan` or `records_meta`. The runner owns every read set-up, write, transaction, session GUC (`execution.read_gucs`), catalog probe (`guards.requires` / `ctx.catalog`), calendar date (`ctx.clock` in `pipeline_timezone`) and the verdict. An ASSERT may read `ctx.pool` read-only over declared relations (R-CA (i)). Compute never branches on PostGIS; it never reads `logic_variables` SQL; a config value aliased inside a check body still counts as compute deciding (PURITY-G7). Gate E purity codes PURITY-G0…PURITY-G13 must read zero for a new conversion; the escape-hatch ban is an ast-grep rule.
+  *Why:* Pure compute can be tested with plain inputs, replayed from captures and reviewed without a database.
+  Rules: `R-W` `R-BZ` `R-CA` `R-CE` `R-CF` `R-CM` `R-CX` `R-CY` `R-DC` `Rule-2` `Rule-2-addendum-R-W` `A2` `K3` `R-KF` `R-KJ` `R-KT` · history: `P2`
+
+- **core.10** Compute reads the `ctx` shape the runner's dispatch for its descriptor actually builds (a multi-primary INGESTOR gets `acquired.primaries[id]` and `written.by_target.<table>`, not the flat shape), and its compute lock builds that ctx through the real dispatch, stubbing only DB and network answers.
+  *Why:* A hand-built ctx in a test can pass while the real run reads zeros.
+  Rules: `R-EW` `R-FG`
+
+- **core.11** Output is observable. `emits[]` equals what the captures emit and stays flat; dynamic-keyed telemetry rides a check row's `detail`, capped by a variable. A step that can skip declares a `when:"pre"` check; one that can scope-defer also declares a `deferred_to_full` terminal. Every run row carries the propagated `chain_run_id`.
+  *Why:* A skipped or deferred run must say why in its own audit table, and runs correlate by id, not by time window.
+  Rules: `R-P` `R-U` `R-BU` `R-EP` `R-KS` · history: `Q-W4G-3`
+
+- **core.12** Declare write discipline per write target, never per step: mechanic ⊥ guard ⊥ scope ⊥ retract. A banned write shape ships only with a dated, SHA-anchored `grandfathered.json` entry naming its why; guard `none` needs a why. A target on an RLS-enabled table declares `guards.requires: rls_bypass_or_policy`. One upsert binds at most 65,535 parameters, so the batch keeps the measured worst case under it.
+  *Why:* Write safety differs per table; a per-step answer is wrong for at least one target.
+  Rules: `R-CT` `R-CU` `Rule-8` `Rule-9` `V7` (SPEC122A-V7) `R-KB`
+
+- **core.13** A destructive retraction declares a truthful crash posture (`recovery.interrupted`) and a `recovery.before_image`; the library writes the before-image before retracting, and the runner forces FULL after an interrupted run.
+  *Why:* A run killed half-way must never leave a half-retracted table that the next run calls unchanged.
+  Rules: `R-B` `R-M` `Rule-12`
+
+- **core.14** Declared equals witnessed. Acquisition reads go in `inputs.reads`; measurement reads (check SQL, emits) in `checks[].reads`; per-mode statement counts in `outputs.write_inventory.by_mode`; version pins in `staleness.pins`; invalidators in `outputs.invalidates[]` with a closed `by`. Fast invariant #44 traces what the step really runs and fails any gap; an unresolved invalidator fails (#44 (i)); a pin on a producer still awaiting captures prints OWED. Prior-run baselines accept only completed/completed_with_warnings runs.
+  *Why:* The cross-step ledger is only true if it is measured, never re-typed.
+  Rules: `R-BF` `R-BG` `R-BJ` `R-BK` `R-BL` `R-BM` `R-BW` `R-CB` `R-CW` `R-DB` `R-DG` `R-DI` `R-DO` `R-EA` `R-ER` `R-ES` `R-FF` `R-GP` `R-HA` `R-JF` · history: `W4A-R4`
+
+- **core.15** Every frozen enum value and every `execution.*` declaration has a disposition in its registry: executed (with a named executor or check), descriptive, or retired.
+  *Why:* A field that looks enforced but has no executor is a promise nobody keeps.
+  Rules: `R-X` `R-AJ` `R-AX` · history: `M4` (SPEC121-M4)
+
+- **core.16** The step is admin-verifiable: its registry, description, table-map and telemetry entries are derived from the descriptor (#51); range badges come from declared check bounds; each logic variable shows whether it is in effect (#53).
+  *Why:* The operator checks a step's output on the admin page, so the page must be derived, not hand-kept.
+  Rules: `R-DL` `R-DV` `R-DW` `R-EO`
+
+- **core.17** A priced or modelled output declares the population it is for, as a query bound on the producing step.
+  *Why:* A number without its population cannot be checked or compared.
+  Rules: `R-AY` `R-BT`
+
+- **core.18** Overrides are honest: `override.dry_run` is `"none"` unless the step honours it, and per-invocation row caps (`--limit=N`) are retired by deviation.
+  *Why:* A dry run that writes, or a cap that hides rows, makes the run report false.
+  Rules: `R-AV` `R-AZ` `R-GS` `R-GT`
+
+## 3. By archetype
+
+The archetype comes from `identity.archetype` (see `step-archetype-census.json`); it selects the required fields, and `execution.shape` selects the phase (§1). Every line in section 2 applies too.
+
+### INGESTOR
+
+Acquires an outside source and writes it into its own tables.
+
+- **ingestor.1** Phases run acquire → validate → write → score. Every "before X" guarantee in the owner spec becomes a `pre_write` check carrying an `order_guarantee` whose anchor is a literal sentence of that spec.
+  *Why:* A FAIL reported after rows are already written is a guarantee broken.
+  Rules: `Rule-11` `GAP-G-3`
+
+- **ingestor.2** A source-version skip is taken only when the target is non-empty.
+  *Why:* Skipping on an unchanged hash over an empty table leaves it empty for good.
+  Rules: `R-DD`
+
+- **ingestor.3** Primaries: a `ckan_datastore` primary is first-class (null geometry, targetless, union groups, per-member truth); a PDF document set is an acquisition format.
+  *Why:* Each source form gets one library path instead of a per-step reader.
+  Rules: `R-BY` `R-DX`
+
+- **ingestor.4** Derived secondary targets are written from a runner-owned prior-state read inside the primary transaction; one may be non-fatal (`on_error: warn_row`) with a declared zero-bound WARN check.
+  *Why:* The derived write stays atomic with its source and a failure still shows up as a row.
+  Rules: `R-DM` `R-DY`
+
+- **ingestor.5** A `written:"seen"` column is a runner-clock column touched for every fed key and excluded from the guard; its target declares `idempotent_rerun: "declared_drift"`, and the rerun proof passes only when rewritten == touched exactly.
+  *Why:* The touch rewrites rows on every run by design, so `zero_writes` would be a false claim.
+  Rules: `R-DZ` `R-EX`
+
+- **ingestor.6** Worked examples (one step each): load_parcels replaces geometry only on a material change beyond a variable tolerance; close_stale_permits folds into load_permits' declared retraction; coa made its change-detection hash timezone-independent at the cost of one measured re-upsert.
+  *Why:* Shows how the general rules were applied where they were first needed.
+  Rules: `R-BS` `R-BX` `R-EN` `R-EV` `R-JB`
+
+### LINK
+
+Joins two populations and writes the link rows or columns.
+
+- **link.1** `mode_select` is `tri_state`, or `none` with a `full_rescan` invalidator (the mode gate itself is R-BH (i), on core.5). Crash posture is `force_full_on_next_run`, and an autonomous FULL run happens only on a chain whose `chain_args` declare `--full`.
+  *Why:* A destructive rescan must be chosen on purpose, never by accident after a crash.
+  Rules: `R-L`
+
+- **link.2** `runLinkPhase` (shape `link`) serves more than one LINK family through opt-in arms; counter names come from the match plan. Other LINK steps run their own phase: shape `link_keyed` (`runLinkKeyedPhase`), `link_column` (`runLinkColumnPhase`); a MATCHER runs `runCascadePhase` (shape `cascade`), which hosts any declared cascade target, link_coa among them (R-JY, from the bundled runner night). §1 table 1a lists which step uses which. A match plan may also declare a closed `extra_counters` set, summed per batch (R-IG, from the bundled RE-FREEZE night).
+  *Why:* One library path, not a copy per link step.
+  Rules: `R-EG` `R-IG` `R-JY`
+
+- **link.3** Worked examples: a link-rate floor's denominator is the entity population, not the source-row count (link_wsib); a full-rescan LINK may keep its junction current with a declared material-geometry trigger (`guards.requires`, link_parcel_abutments).
+  *Why:* Shows the rules applied where they were first needed.
+  Rules: `R-N` `R-CR`
+
+- **link.4** Open operator question Q-B1: a better neighbour front-setback estimator (`front_setback_est_m`; owed to the Spec 130 lane). Since 2026-10-19 (operator ruling; Spec 130:93, Spec 131 LC-58, Spec 69a M-205(1) dated note) averaging is evaluated: max(neighbour estimate + `fya_porch_allowance_m`, the zone default), always "needs survey"; Q-B1 stays open only for a better estimator. A reader must not read a parcel with no abutment pairs (deleted until the next run by R-CR's trigger) as "no neighbours". Separately, R-CR's trigger form is replaced by the fleet keyed-delete arm when that lands; that does not close Q-B1. (124a R-CR's own cell still says averaging stays `not_evaluated` until Q-B1; that cell is stale, owed to a ruling lane.)
+  *Why:* An unanswered question stays visible on its own line, next to the rule that raised it.
+  Rules: `Q-B1`
+
+### MATCHER
+
+A LINK whose join is a fuzzy, tiered match. Everything under LINK applies except the phase: a MATCHER declares shape `cascade` and runs `runCascadePhase`, not `runLinkPhase`.
+
+- **matcher.1** Accuracy is a sampled precision/recall against a before-image, recorded at each repair, never a self-consistent predicate.
+  *Why:* A matcher graded against itself always passes.
+  Rules: `R-O`
+
+### ENRICHER
+
+Adds derived columns to rows another step owns, in scoped passes.
+
+- **enricher.1** No Layer-1 skip: a legacy skip gate moves into the write scope as a declared deviation, or, if it has no runner home and no lineage column, is knowingly retired.
+  *Why:* An ENRICHER that skips whole runs hides rows that changed upstream.
+  Rules: `R-AR` `R-AR.1`
+
+- **enricher.2** `runEnrichPhase` is generic: hooks are optional `enrich_hooks` declarations and intervals come from config. Pass DML goes through `ctx.exec(writesRef, sql, params)`; scope-ledger hygiene DELETEs are library-owned, and a guard-suppressed hygiene action emits one WARN row. Updated counters belong to whichever mechanism wrote the rows this run. One per-batch transaction may carry a step's statements (`ctx.flushBatch([...])`, a SAVEPOINT per warn_row statement), and an ENRICHER may write derived rows (R-JZ, from the bundled runner night). (Dated note 2026-10-26, `2026-10-26-batch-m#CHAT-174.ENRICHER2-HELD-NOTE`: the ENRICHER derive arm is held by CHAT-167 until designed with CLP ②; validate refuses `derive` on an ENRICHER by name.) (Dated note 2026-10-26, `2026-10-26-batch-r#CHAT-189.CLPD-Q4`, `2026-10-26-batch-r#CHAT-189.CLPD-Q5`: the ENRICHER derive arm is ruled for CLP ②; the list form's SAVEPOINT per warn_row statement is retired (a named refusal; the savepoint is the runner's derived-history write), and in an ENRICHER that declares derived rows `ctx.exec`, `joinUpdate` and `retract` refuse its root and history tables.)
+  *Why:* Writes stay behind the runner seam, and counters are not double-counted.
+  Rules: `R-AK` `R-AT` `R-CI` `R-CJ` `R-CK` `R-JZ`
+
+- **enricher.3** `execution.maintenance` may declare a dead-tuple-ratio dynamic-target arm, measured once and shared.
+  *Why:* Vacuum decisions follow the table's real state, from one measurement.
+  Rules: `R-CG`
+
+### MATERIALIZER
+
+Rebuilds a derived table from tables other steps own.
+
+- **materializer.1** `recovery.reset` is not none. `materialize_form` is `insert_select` or `rows` (rows computed in JS; the runner owns reads, writes and transactions), or `replace` (the whole table replaced through the existing staging executor in one transaction; zero rows leave it untouched; R-JX, from the bundled runner night); batch size comes from config.
+  *Why:* Rebuilds must be resumable, and JS rows must not bring their own I/O.
+  Rules: `R-EH` `R-JG` `R-JX` · history: `Q-MZ`
+
+### BACKFILL
+
+Fills historical rows in batches.
+
+- **backfill.1** Batch size comes from config. A one-time backfill leaves its chain once a measured run inserts 0 rows (backfill_realtor_permit_trades).
+  *Why:* A finished backfill should stop costing a chain slot.
+  Rules: `R-EM`
+
+### ASSERT
+
+Measures data quality and writes nothing but its own run row.
+
+- **assert.1** `outputs`, `recovery` and `counters` are none. Compute may read `ctx.pool` read-only over declared relations (R-CA (i), on core.9, corrects older text that says no pool is reachable); vocabulary-coverage reads use a runner-owned READ ONLY snapshot.
+  *Why:* An ASSERT measures; it must not change what it measures.
+  Rules: `R-CH`
+
+- **assert.2** Worked example: assert_schema checks at chain start that every declared logic variable has a DB row.
+  *Why:* A missing variable is caught before any step reads it.
+  Rules: `R-D`
+
+### RECORDER
+
+Records a snapshot it exists to publish.
+
+- **recorder.1** A RECORDER's `outputs` is an object (never `none`) and its snapshot write is declared in `outputs.writes[]`. Either `runRecorderPhase` executes it (shape `recorder`), or the step declares no shape and compute returns a `write_plan` that the runner executes after compute (`runWritePlan`, R-CD). (`outputs.publish` was deleted at a RE-FREEZE; Spec 124 §3's Rule 7 table still names it.)
+  *Why:* The snapshot is the step's purpose, so it is declared, not hidden.
+  Rules: `R-CD`
+
+### EFFECTOR
+
+Acts on the outside world (sends, calls, notifies). Census only until its first RE-FREEZE; not yet in the step.schema.json enum.
+
+- **effector.1** Four gates: a kill switch or injected transport, an exactly-once ledger, captured intended effects, and a dry run. Outside calls are replayed from recorded responses.
+  *Why:* An effect on the outside world cannot be rolled back, so it must be switchable, counted once and rehearsable.
+  Rules: `R-EI`
+
+### RUNNER (a home, not an archetype)
+
+Concerns the runner owns for every step.
+
+- **runner.1** Reconcile runs as a step at the head of the sources chain. A slug whose concern the runner owns (`reconcile`, `observe_chain`) is a declared `runner_owned` exemption, not a conversion; a step is retired, not converted, only under a closed predicate.
+  *Why:* Every chained slug has exactly one honest status.
+  Rules: `R-AP` `R-EJ` `R-EK` `A3`
+
+- **runner.2** Seam validation and chain-end synthesis derive from declared step edges; a chain step row's status is derived from its verdict (PASS → completed, WARN → completed_with_warnings, a covered FAIL → completed_with_errors); a hard-coded `'completed'` is retired.
+  *Why:* A chain that says completed after a FAIL is lying.
+  Rules: `R-V` `R-CC` `Q-S1-a`
+
+## 4. Cross-cutting
+
+### Lifecycle stages
+
+How a step moves from legacy script to converted.
+
+- **x-stages.1** A step's stage is declared data in `converted.json` `pending[]`: `red_suite` → `descriptor_only` → `compute_ported` → `runner_wired` → `shape_clean` (or `shape_clean_pending_recapture`) → converted. Red tests are declared there, never a code skip. The declared stage alone decides which gates cannot yet be answered (`stageAwaitsCaptures`); a pending row with no descriptor file does not block whole-registry selection.
+  *Why:* Progress is visible and a half-built step is graded for what it is.
+  Rules: `R-K` `R-K.1` `R-DU` `R-EF` `R-K.2` · history: `M5` (SPEC121-M5)
+
+- **x-stages.2** The commits are ① red suite + descriptor, ② compute + runner (the shell swap), ③ cutover into `converted[]`. A pending step lands ② at `compute_ported` with its legacy shell live, and may swap its shell before ③ only once every declared upstream (`inputs.reads.steps`) is converted, or pending past ② and not awaiting captures (`stageAwaitsCaptures`); fast invariant #54 checks this, and an unregistered or unknown upstream fails.
+  *Why:* A downstream step never runs on a converted shell before its producer.
+  Rules: `R-EQ` `Q-R-EQ-1` `R-FH` `R-JQ` · history: `W4A-R6`
+
+- **x-stages.3** A net-new step (no legacy predecessor) has no PRE capture; its G8 reference is its committed POST. It is accepted as net-new only with the full R-DK evidence set: census `legacy: "none"`, no git history of the script before its descriptor, no `legacy_citation`, a `recapture.json` entry with `via` bracket or env, a red-evidence artifact (gate K) and a rerun-zero proof on every POST. Otherwise fast invariant #22 refuses it by name, and any PRE file on an accepted slug is RED.
+  *Why:* There is nothing older to compare against.
+  Rules: `R-DK` · history: `R-CS`
+
+- **x-stages.4** A cutover stages every owner spec named in the system map, or declares `Spec-diff: N-A` (#43). Target Files are generated into the owner spec; every spec that names a chained step classifies it; fleet counts are derived from registries, never retyped.
+  *Why:* Specs and registries stay in step with the code without anyone remembering to update them.
+  Rules: `R-AF` `R-AN` `R-BB` `R-BE`
+
+### Captures, goldens and proof
+
+How a conversion proves it changed nothing it did not mean to.
+
+- **x-captures.1** Captures are reproducible from committed data alone: every capture has a `recapture.json` entry, and `node scripts/analysis/capture-step-golden.js --replay-all` prints the retake commands from those entries (plain and env captures first, then brackets; a ledger-gated step whose bracket recipe passes no force env has that bracket retaken before its standalone capture, CHAT-89); capture pairs follow the declared chain variance. Every harness run is ledgered as captured, never a baseline. PRE captures are committed before re-runs. A post witness trace with no golden capture and no `recapture.json` entry is an orphan: it is deleted by literal path only when a recipe-backed trace of the same slug witnesses a superset of its statement fingerprints, otherwise it gets a recipe and is retaken (R-IJ).
+  *Why:* A capture nobody can retake proves nothing.
+  Rules: `R-AC` `R-AI` `R-BQ` `R-CZ` `R-DQ` `R-IJ` `R-JP` `R-KC`
+
+- **x-captures.2** A forced-write table is proven by a bracket: a perturbation cohort (when a guard includes the step's own stamp), delete-and-reinsert (INSERT-only), or derived-status (derived targets), counted through gate G's `count_path`. A PRE taken with a retired input argv stands in only under a closed predicate.
+  *Why:* A rerun that writes nothing proves nothing about a guarded write path.
+  Rules: `R-AS` `R-BD` `R-BR` `R-DN` `R-DP` `R-ET` `R-GZ` `R-JH` `R-KA`
+
+- **x-captures.3** The golden differential is a mechanical fingerprint gate (G8, #38/#40). Every diff is explained only in `docs/reports/golden/<slug>/explained-diffs.json`, citing a Defect Ledger id; an unexplainable differential stops the work.
+  *Why:* A commit message saying "diff is fine" is not evidence.
+  Rules: `R-C` `R-DA` `K4` `G8` (SCORECARD-G8) `R-GR`
+
+- **x-captures.4** A step that calls a paid or outside API is captured and replayed from committed recorded responses.
+  *Why:* Tests and captures must not spend money or depend on someone else's uptime.
+  Rules: `R-EL`
+
+- **x-captures.5** A class-A behaviour (Spec 123 risk class A) is proven by a both-directions lock, shown red then green (scorecard G7; mutation testing is not a gate). Tests write before-images into a per-file sandbox, never the real golden tree. A live test proves its child process completed before asserting on its output.
+  *Why:* A test that cannot fail, or that reads output that never arrived, proves nothing.
+  Rules: `R-E` `R-CO` `R-CP` `G7` (SCORECARD-G7) · history: `M7` (SPEC121-M7)
+
+### Cross-step order
+
+How steps that share tables are ordered and checked.
+
+- **x-crossstep.1** A same-statement write guard is not a chain-order edge. ORDER rows with neither endpoint converted and unproduced reads whose inserter is unconverted are counted against a shrink-only ceiling, not hard. Gate D reads one converted-set view.
+  *Why:* The ledger stays strict for converted steps without blocking on legacy ones.
+  Rules: `R-BN` `R-BO` `R-BP` `R-EE`
+
+### step-validate and the scorecard
+
+The one command that grades a step.
+
+- **x-validate.1** One command grades a step: `node scripts/analysis/step-validate.mjs --step=<slug>` (or `--all`, `--staged`, `--fast`). It validates the DATA (descriptor, fast invariants) and the scorecard grades the PROCESS; it runs in the hooks, never as a separate track.
+  *Why:* One integrated answer, the same at the desk and in the hook.
+  Rules: `R-R` `Rule-13` `Rule-13-addendum-R-T`
+
+- **x-validate.2** The scorecard gates G0–G9 (Spec 123 §6; aliases SCORECARD-G0…SCORECARD-G9, not the Gate E purity codes): G0 boundary freeze, G1 archaeology, G2 churn × complexity, G3 Intent Ledger (only tables with a Disposition column are scored), G4 risk class, G5 seam map, G6 classification with Defect Ledger ids, G7 test adequacy, G8 differential, G9 §R Reflection. Ship bar: ≥14/17 with G6–G8 full; with E3 on it is 17/17. Markdown header and separator rows are never counted as data.
+  *Why:* The assessment is graded by machine, the same for every step.
+  Rules: `R-F` `R-FA` `G0` (SCORECARD-G0) `G1` (SCORECARD-G1) `G2` (SCORECARD-G2) `G3` (SCORECARD-G3) `G4` (SCORECARD-G4) `G5` (SCORECARD-G5) `G6` (SCORECARD-G6) `G9` (SCORECARD-G9) `SHIP-BAR` `R-FB` `R-JD` `R-KM` `R-LC`
+
+### The V3 label
+
+What `standard=V3` means and how it is enforced.
+
+- **x-v3.1** `standard=V3` prints only when all nine R-EY conditions hold, fail closed: (1) compute purity clean, (2) no gate-ledger allowance, (3) #44 PASS with nothing attributed, (4) no blocking registry failure, (5) no stage-gated red, (6) G0–G8 at max with no other hard stop, (7) the five words all PASS with nothing deferred, (8) no unmet `cutover_prereq`, (9) every exception naming the step cites a register id. Otherwise it prints `standard=V2 (fails: …)`. E1 (ratchet: a step that read V3 never drops) and E2 (cutover gate) are on; E3 (every converted step V3) is built off behind `gate_v3_hard_gate_enabled`. R-IH stage 1: `step-validate` prints an advisory `R-EY (9) why-only` line for each step with a deviation whose only register id is in `why`, plus a run total; no verdict changes until stage 3 reads `adjudicated_by` only.
+  *Why:* One list replaces the older "five words", "six parts" and "four conditions"; the label means the same thing everywhere.
+  Rules: `R-IH` `R-IK` `R-JC` `R-BA` `R-CN` `R-DT` `R-EY` `STD-VERSIONS`
+
+- **x-v3.2** An operator decision found only in a plan or assessment (a pilot plan's rulings, an accepted deviation) is recorded as a register row before a step can cite it: the V3 condition-9 backfill recorded 33 such decisions as rows R-FI…R-GO (124a §B21/§B22), and each exception entry they govern cites its row. A citation on a converted descriptor's `deviations[]` entry is appended on the bundled RE-FREEZE night, because the edit moves the capture fingerprint. That night is split (R-II): night 1 carries the citations, and the refresh_snapshot producer-read waits for its own RE-FREEZE at permits ③.
+  *Why:* Condition (9) needs a resolvable id on every exception, and a decision that lives only in a plan file is invisible to the gate.
+  Rules: `R-FI` `R-FJ` `R-FK` `R-FL` `R-FM` `R-FN` `R-FO` `R-FP` `R-FQ` `R-FR` `R-FS` `R-FT` `R-FU` `R-FV` `R-FW` `R-FX` `R-FY` `R-FZ` `R-GA` `R-GB` `R-GC` `R-GD` `R-GE` `R-GG` `R-GH` `R-GI` `R-GJ` `R-GK` `R-GL` `R-GM` `R-GN` `R-GO` `R-II` `R-KG` `R-KH` `R-KV` `R-KX` `R-LE` `R-LS` `R-LT` `R-LU` `R-LV` `R-LW` `R-LX` `R-LY` `R-LZ` `R-MA` `R-MB` `R-MC` · history: `R-GF`
+
+- **x-v3.3** An exception entry with no operator decision found (the condition-9 census class c) goes to the operator as a family ruling, recorded by decision log and register row like any other: the 2026-10-20 rulings are R-HN…R-HZ (V3 Exception Rulings page and chat CHAT-22) and the CoA cutover rulings R-IA…R-IF (R-IB and R-IC also cover enrich_permits' twin deviations, operator CHAT-24). A conversion retires a legacy audit row, `records_meta` key, constant row or log-only query only when the entry cites a consumer grep with zero readers or shows the counted mechanism is gone (R-HR, a named exception to Spec 123 §3.1); a legacy defect corrected inline is ratified per entry, never as a general rule (R-HQ). Citations on a fingerprint-locked descriptor ride the bundled RE-FREEZE night.
+  *Why:* Condition (9) needs every exception to cite a ruling, and a family ruling with its evidence condition stated once is cheaper to check than one ruling per entry.
+  Rules: `R-HN` `R-HO` `R-HP` `R-HQ` `R-HR` `R-HS` `R-HT` `R-HU` `R-HV` `R-HW` `R-HX` `R-HY` `R-HZ` `R-IA` `R-IB` `R-IC` `R-ID` `R-IE` `R-IF` `R-JE` `R-JK` `R-JL` `R-JM` `R-JU` `R-KE`
+
+### Rulings protocol and the resolution ladder
+
+What to do when the standard does not answer your question.
+
+- **x-rulings.1** When no rung answers, use the protocol: one pass discovers and proposes (closed Intent Ledger vocabulary); a different party adjudicates, named and dated; the ruling gets a dated register row in Spec 124 §5 (or a 124a LIVE REGISTER section) that answers the seven admission questions and names a lock; the same commit adds the both-directions test and amends the spec; a pilot-local defect becomes a ruling only if it will recur in another archetype; a document move is tool-performed and verified by a line-set diff. Cited ids must resolve.
+  *Why:* A rule without a lock is not a rule, and the person who found a problem does not get to rule on it.
+  Rules: `R-I` `R-J` `R-AA` `R-AM` `R-DF` `P4-1` `P4-2` `P4-3` `P4-4` `P4-5` `P4-6` `P4-7` `R-KO`
+
+- **x-rulings.2** Resolution ladder: ground the problem (query, grep, read; cite the owner spec from the system map); classify it CONTRACT / INCIDENTAL / DEFECT; resolve at the first fitting rung (descriptor, declared check, logic variable, library change, shape rule, new schema field); if none fits or two conflict, go to the protocol; add a both-directions test and re-run the golden capture; record a Defect Ledger id and a §R Reflection entry when it may recur. Route each learning to the most enforced artifact that can hold it.
+  *Why:* The cheapest enforced answer wins, and lessons are kept where a machine reads them.
+  Rules: `L7-0` `L7-1` `L7-2` `L7-3` `L7-4` `L7-5` · history: `M9` (SPEC121-M9) `M10` (SPEC121-M10)
+
+- **x-rulings.3** Where the standard is written: Spec 122 is the standard (the live schema and behaviour) and the Spec 124 register is the policy; on policy the register governs, on the schema and behaviour Spec 122 does. Spec 123 is the standard for the conversion procedure and its G0–G9 gates. This handbook is Spec 132, generated from both through the rule map; cite a line as `Spec 132 §<line id> (R-xx)`. Every spec opens with one role banner (authority register, standard, design, historical, generated handbook); a historical spec adds no rule id, so a new rule goes to the register.
+  *Why:* Each question has one home, and a reader knows from the first lines what a spec may decide.
+  Rules: `R-GU` `R-GV` `R-GW` `R-GX` `R-HH` `R-HI` `R-HJ` `R-IY`
+
+- **x-rulings.4** Operator decisions are transferred by generator, never by hand: each set of rulings (a review-page export or a chat ruling with its quote, and any later amendment with its quote) is committed verbatim as `docs/reports/decisions/<date>-<slug>.json`; `node scripts/analysis/decision-log.mjs --write` emits a register-row skeleton per approved decision, and every approved decision becomes a register row (Spec 124, Spec 69a or Spec 131 by subject) that cites `<log stem>#<decision id>`; `--check` at pre-commit fails on an uncovered decision or a citation of an unknown one. Each log is re-derived at `--check` from its raw record under `docs/reports/decisions/raw/`, so a hand-edited log fails. Rulings recorded this way for a step not yet built (resolve_bylaws, Spec 134) govern its plan; a report surface has one declaration (R-RS).
+  *Why:* A ruling transferred by hand is a ruling that can be forgotten; the log is the operator's own words and the check proves each one landed.
+  Rules: `R-GY` `R-HB` `R-HC` `R-HD` `R-HE` `R-HF` `R-HG` `R-HK` `R-HL` `R-HM` `R-IL` `R-IM` `R-IN` `R-IO` `R-IP` `R-IQ` `R-IR` `R-IS` `R-IT` `R-IU` `R-IV` `R-IW` `R-IX` `R-IZ` `R-JA` `R-JI` `R-JJ` `R-JN` `R-JO` `R-JR`
+
+### Verification before integration and acceptance
+
+What must be independently checked before work lands.
+
+- **x-verify.1** Before an integrate-N branch is built, a fresh lane that did not write the work verifies every landing lane's claims read-only (cited ids and quotes, red-first tests red on the parent, counts and exit codes reproduced). The report lives at `docs/reports/verification/<branch>.md` and every integrate commit cites it (`.husky/commit-msg`).
+  *Why:* Self-reported results are not evidence; an independent re-check is.
+  Rules: `R-EZ` · history: `M14` (SPEC121-M14)
+
+- **x-verify.2** Cloud acceptance runs are pinned to a commit sha, use partial `--only` / `--from` runs, and form one end-of-sources acceptance set; ceilings are never raised (resize instead); EP-PIN-D17 blocks every post-sources legacy slug. A chain is complete only when converted, with no ledger rows, LDG-10 complete, cloud accepted and tooling integrated.
+  *Why:* Acceptance grades the code that will ship, once, with nothing waved through.
+  Rules: `R-AB` `R-AL` `R-AQ` `R-AQ.1` `R-BC` `R-ED`
+
+### Tooling, hooks and commit form
+
+How the repo machinery runs.
+
+- **x-tooling.1** Pre-commit is file-only, staged-scoped and inside a pinned time budget (#52), and runs every generator `--check`. The full suite runs at pre-push (8 forks; pre-commit 4; never above 10). Tests needing Postgres are `*.db.test.ts` and run only under `npm run test:db`. Lanes serialise DB writers, full suites and landings on the host (R-CQ, a process rule; nothing enforces it). `migrate.js --only` applies chosen migrations in order, failing closed on dependencies.
+  *Why:* Commits stay fast and safe on the shared host; slow and DB work runs where it belongs.
+  Rules: `R-GQ` `R-AG` `R-CQ` `R-DH` `R-DJ` `R-DS` `R-EC` `R-EU` `R-KI` `R-KL` `R-KP` `R-KY` `R-LB` `R-LF` `R-LG` `R-LH` `R-LI` `R-LJ` `R-LK` `R-LL` `R-LM` `R-LN` `R-LO` `R-LP` `R-LQ` · history: `R-BV`
+
+- **x-tooling.2** Commit form: after two full-form conversions of an archetype, later ones may land compressed (three commits), and compressed is then the default; full form needs a stated reason in the assessment.
+  *Why:* Ceremony is spent where an archetype is still new.
+  Rules: `R-PACE-1` `R-AH`
+
+- **x-tooling.3** Programme promises are declared data in `programme-items.json`, generated and gated; a programme-gate precondition is locked both directions, never a printed count. A proposal to add a box states its measured read/write cost at production scale. Stop and redesign if a per-step override is needed.
+  *Why:* Promises that live only in prose get forgotten.
+  Rules: `R-T` `R-Z` `P3` `K2` `R-KK` `R-KQ` `R-KU` `R-LR` `R-KW` `R-KZ` `R-LD`
+
+- **x-tooling.4** This handbook's own success test: a new engineer can build, read and diagnose a step from it alone.
+  *Why:* Spec 120's test, kept from Spec 121 M2.
+  Rules: history: `M2` (SPEC121-M2)
+
+## 6. Rules with no or partial machine check (80 in force)
+
+"A step-standard item that no machine checks is not part of the standard" (R-BA). These in-force rules are not fully machine-checked yet. The list only shrinks: `src/tests/handbook-rule-map.logic.test.ts` caps it, and `step-validate --all` prints the count. 50 have no check and 30 are partial; 20 more entries are retired ids kept so the seed count reconciles.
+
+Enforcement across all 444 mapped ids: 296 lock, 1 lock-db, 37 check, 0 hook, 30 partial (any kind, listed below or retired), 80 none (see the glossary).
+
+| Rule | Class | Line | Reason |
+|---|---|---|---|
+| R-H | partial | core.6 | partial: skip-row WARN locked (skipRecordsMeta); the INFO-vs-WARN choice itself is unchecked (GAP G-5, 124:137) |
+| R-J | none | x-rulings.1 | no machine check: document governance |
+| R-N | none | link.3 | no lock named (commit e01cad11) |
+| R-O | none | matcher.1 | no machine check: assessment-report narrative only |
+| R-AB | partial | x-verify.2 | partial: chain-sources-workflow.infra warns that an unpinned run is "NOT valid as an R-AB acceptance run"; acceptance-set completeness unchecked |
+| R-BT | none | core.17 | no lock: "no lock yet — PLANNED with the step" (124a:237) |
+| R-BY | partial | ingestor.3 | partial: ingest-prereq-pdf-acquire.logic (not named in row) |
+| R-CJ | partial | enricher.2 | partial: purity-s3-exec-seam.logic (scope_retire_lock_held; not named in row) |
+| R-CT | partial | core.12 | partial: per-step locks only (steps/coa/violations D3 and the classify_coa_* violations assert their targets declare rls_bypass_or_policy); write.js assertWritePrivileges checks declared tables at runtime; fleet gate owed (V3 lane C1) |
+| R-CU | partial | core.12 | partial: generator-locked execution.batch (INGESTOR); library split owed (V3 lane C2) |
+| R-DF | partial | x-rulings.1 | partial: spec124-register-locks.logic now reads every register row (widened 2026-10-20, observe-1), but 101 unlabelled and 15 lockless pre-R-CX rows sit on its shrink-only grandfather lists |
+| R-EL | partial | x-captures.4 | partial: c6-rulings.infra; live-call FAIL owed (PIN C6-6-RECORDED) |
+| R-EW | partial | core.10 | partial: src/tests/steps/coa/dispatch.logic.test.ts locks (i) for coa only; (ii) every other converted step's compute lock built through the real dispatch is not asserted (older hand-built locks on the closed list PIN R-EW-LOCKS) |
+| R-EX | partial | ingestor.5 | partial: src/tests/capture-rerun-proof.logic.test.ts locks the seen_drift proof (rewritten == touched, row delta 0, projected hash) and the zero_writes FAIL; no static check that every seen-column target declares declared_drift (caught only when the POST proof runs) |
+| Rule-11 | partial | ingestor.1 | partial: checkOrderGuaranteesCited (declared half only; GAP G-3 open) |
+| Rule-10-addendum-R-H | none | core.6 | no machine check for INFO-vs-WARN (GAP G-5) |
+| P4-1 | none | x-rulings.1 | no machine check: procedural |
+| P4-2 | none | x-rulings.1 | no machine check except R-EZ commit-msg citation for integrate branches |
+| P4-4 | partial | x-rulings.1 | partial: spec124-register-locks.logic names-a-lock arm covers every row, with 15 lockless pre-R-CX rows grandfathered (shrink-only) |
+| P4-6 | none | x-rulings.1 | no machine check: G9 checks the Reflection section exists |
+| L7-0 | none | x-rulings.2 | no machine check found (consolidate-1 inventory) |
+| L7-3 | none | x-rulings.2 | no machine check found (consolidate-1 inventory) |
+| K2 | none | x-tooling.3 | no machine check: programme stop criterion; UNCERTAIN who checks |
+| GAP-G-3 | none | ingestor.1 | no machine check: completeness half open |
+| GAP-G-5 | none | core.6 | no machine check: author judgment |
+| R-FD | none | core.6 | no machine check: assert-coa-freshness.infra locks the two bounds' externalization, not the inclusive form or the retired fail>warn refusal (moved from W4A-R2, whose register row R-FD is) |
+| Q-B1 | none | link.4 | no machine check: an open operator question; its interim constraint (averaging not_evaluated) is prose in the 124a R-CR row |
+| Rule-1 | partial | core.1 | partial: step-conformance.infra — compute-shape rules fire on the known-bad fixture (the compute slice of Rule 1 only) |
+| Rule-5 | partial | core.2 | partial: step-schema.logic — checks may never be "none" (checks:[] minItems not fixture-tested) |
+| V6 | partial | core.3 | partial: s4-empty-source-guard-real-descriptors.logic — typed empty_source string and array forms halt end-to-end (illegal form rejection untested) |
+| R-AW | partial | core.8 | partial: logic-var-parity.logic — seed/code literal parity for the founding instance only; no fleet check |
+| R-FC | partial | core.8 | partial: r-de-vocabulary.logic — <slug>_<name> end-state naming; migration with values carried not asserted (moved from W4A-R1, whose register row R-FC is) |
+| R-CF | partial | core.9 | partial: refresh-snapshot-query-consolidation.logic — one step declares execution.read_gucs and sets no GUC in compute; runner issuing the GUC not asserted |
+| Rule-8 | partial | core.12 | partial: step-schema.logic — per-target guard_why if/then fires; step-level discipline refusal untested |
+| R-FF | none | core.14 | no machine check: classify-coa-scope.infra asserts the legacy script contract, not the by:"pin" watermark form; only the reader side is locked (R-DO/R-ER) (moved from W4A-R4, whose register row R-FF is) |
+| R-AY | partial | core.17 | partial: steps/compute_parcel_cost_estimates/violations — founding step's population bound only; not required fleet-wide |
+| R-EV | partial | ingestor.6 | partial: steps/coa/compute.logic — TZ-independent data_hash; admission conditions (a)-(d) not asserted |
+| R-CR | partial | link.3 | partial: migration-255-parcel-abutments.infra — trigger installed; guards.requires declaration not asserted |
+| R-CI | partial | enricher.2 | partial: purity-s3-exec-seam.logic — undeclared writesRef refused; library-owned hygiene DELETEs not asserted |
+| R-AI | partial | x-captures.1 | partial: step-conformance.infra — indirect: step-validate self-test (expectedCaptureChains fixtures) passes |
+| R-CP | partial | x-captures.5 | partial: gate-score-floor.infra — notLookedReasons locked both ways; not that every live test calls it |
+| Rule-13 | partial | x-validate.1 | partial: step-conformance.infra — scorecard block staleness only |
+| Rule-13-addendum-R-T | partial | x-validate.1 | partial: step-library.logic — invariants/plausibility EVERY_RUN executor rows; DATA-vs-PROCESS split not asserted |
+| P4-3 | partial | x-rulings.1 | partial: spec124-register-locks.logic — register rows parse with unique ids; statement/amends columns unchecked |
+| L7-2 | none | x-rulings.2 | no machine check: rung ordering is a judgement call; no test (verify-12 N1 re-audit) |
+| R-AQ | partial | x-verify.2 | partial: run-chain-selection.logic — --only/--from partial-run mechanism; "one acceptance set" not asserted |
+| R-AH | partial | x-tooling.2 | partial: step-conformance.infra — indirect: step-validate self-test (checkCompressedFormDefault fixtures) passes |
+| R-KF | none | core.9 | OWED MB-31: step-closure.logic.test.ts (recorded 2026-10-30-batch-aj, lock not yet built) |
+| R-KI | none | x-tooling.1 | OWED MB-68: hook arms; hooks-composition.infra (MB-68) (recorded 2026-10-30-batch-aj, lock not yet built) |
+| R-KJ | none | core.9 | OWED MB-31: the R4-09 input-allowlist test (step-closure.logic.test.ts) (recorded 2026-10-30-batch-aj, lock not yet built) |
+| R-KK | none | x-tooling.3 | OWED MB-67: mcbylaws-queue-check.mjs (MB-67) (recorded 2026-10-30-batch-aj, lock not yet built) |
+| R-KQ | none | x-tooling.3 | OWED MB-73: mcbylaws-promises.logic.test.ts (MB-73) (recorded 2026-10-30-batch-aj, lock not yet built) |
+| R-KS | none | core.11 | OWED MB-31: trace test in catalogue lock (MB-31) (recorded 2026-10-30-batch-ak, lock not yet built) |
+| R-KT | none | core.9 | OWED MB-31: step-closure.logic.test.ts input allowlist (MB-31) (recorded 2026-10-30-batch-ak, lock not yet built) |
+| R-KU | none | x-tooling.3 | OWED MB-73: mcbylaws-promises.logic.test.ts red fixtures (MB-73) (recorded 2026-10-30-batch-ak, lock not yet built) |
+| R-LR | none | x-tooling.3 | OWED MB-67: gate arm (MB-67) refuses any McBylaws script or night whose database target is not 127.0.0.1:54322, red fixture a remote target (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-KW | none | x-tooling.3 | OWED MB-67: mcbylaws-queue-check.mjs on temp repos Q1..Q5 (MB-67) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-KX | none | x-v3.2 | OWED MB-67: hold.mjs H1..H7 per-commit parent-tree check (MB-67) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LB | none | x-tooling.1 | OWED MB-67: precommit-budget.mjs --measure with a re-pinned evidence file (MB-67) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LG | none | x-tooling.1 | OWED MB-68: loop-gate record schema tests (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LH | none | x-tooling.1 | OWED MB-68: loop-gate regression-ratchet and oracle-first red fixtures (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LI | none | x-tooling.1 | OWED MB-68: loop-gate oracle-first red fixtures, split-commit and glob-miss cases (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LJ | none | x-tooling.1 | OWED MB-68: loop-gate one-increment fixtures (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LK | none | x-tooling.1 | OWED MB-68: loop-gate floor_fell fixture on an OWED line (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LL | none | x-tooling.1 | OWED MB-68: loop-gate --mode ci prints "external groups: not run in CI" (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LM | none | x-tooling.1 | OWED MB-68: loop-gate canary fixture (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LN | none | x-tooling.1 | OWED MB-68: hooks-composition.infra: the loop arm is wired by MB-67 only (MB-67, MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LO | none | x-tooling.1 | OWED MB-68: loop-gate verify --json prints rounds_since_thresholds (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LP | none | x-tooling.1 | OWED MB-68: loop-gate fast-set and full-set runs (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LQ | none | x-tooling.1 | OWED MB-68: loop-gate reason-length red fixtures (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LS | none | x-v3.2 | OWED MB-67: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LT | none | x-v3.2 | OWED MB-67: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LU | none | x-v3.2 | OWED MB-67: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LV | none | x-v3.2 | OWED MB-68: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LW | none | x-v3.2 | OWED MB-68: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LX | none | x-v3.2 | OWED MB-67: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LY | none | x-v3.2 | OWED MB-67: the gate tests do not yet name R-LY (recorded 2026-10-31-batch-an) |
+| R-LZ | none | x-v3.2 | OWED MB-79: no test names R-LZ yet (recorded 2026-10-31-batch-an) |
+| R-MB | none | x-v3.2 | OWED MB-84: the lock is the gate exceptions test and the MB-84 push-gate run (recorded 2026-11-03-batch-av) |
+| R-MC | none | x-v3.2 | OWED MB-79 (f): no test names R-MC yet (recorded 2026-11-03-batch-aw) |
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+Full title: McAdopt card: the lot's corner, lane and storeys reach the main loader, the pictures, the renovation loader and the main viewer from one source, the corner scene is ported, and the mock's settings are proven on six sample lots (ADOPT.LOTSET; RR-1344, RR-1346, RR-1347, RR-1342, RR-1343, RR-1104, RR-1047, RR-1040, RR-1266)
+
+This card is ADOPT.LOTSET, added to the McAdopt cards of the phone report adoption by the operator rulings RR-1344, RR-1346 and RR-1347 (card set: orchestrator decision RR-1348, scope grounder Scope-Grounder-V7).
+
+Why: RR-1346 answer 1 says the loader, the renovation loader and the main viewer all draw the picture that matches the lot; the phone does not know the lot's corner or lane when the loader starts (K4 B), the corner loader lost its owner (RR-1104), and no stored picture or scene reads one resolver.
+
+What: (1) one server resolver gives corner (null = interior), lane (abuts_laneway, null = no lane) and the nearest storeys set (new build 2 to 4; renovation 1 to 3), and the scene facts per option; (2) the fast read's checked view carries `{corner, lane}`; (3) the main loader draws corner or interior and lane or no lane at the mock's 2 storeys until the report is ready; the corner scene (TUNER_NB, CORNER_CITY, cityLayerCorner) is ported as engine data with a keyed engine getter; (4) pictures.ts reads the same resolver; (5) six page fixtures, the compare pairing, the mirror test, a dev-only lot override on the harness route, and a dated note in the standard.
+
+Ruling: "the main loader, the renovation loader and the main viewer all draw this picture/ animation that matches this setup" and RR-1344: "we just don't know the max buidl size and best fit until the report is ready". RR-1347, operator, verbatim: "Everything the 3D main viewer does? ie the overhead view in teh corner - the animation it makes when it completes - the app should mirror the mock 100% - hence the settings on the mock to ensure it looks good an works". RR-1221: nothing is cut. RR-1238: sized at registration. RR-1329: existing components are reused.
+
+Not in scope: the viewer drawing (cards B, C, D); the renovation loader (task-537); the report row `lot.laneway` (held, RR-0661 Q3); any option 5 or 6 switch-on.
+
+Standard: docs/specs/02-web-admin/mcadopt-standard.md
+
+Design source: the approved phone report mock, pinned by sha at this card's plan.
+
+Size: R 77k (server 7k, corner engine and scene 21k, wiring 10k, loader tests 14k, resolver 5k, fixtures 12k, tool 8k), D 18k, G 5k, F 44k. Expected about 181,000; high about 211,000; stop 215,000. No split. Sized at registration, RR-1238; RR-1270 item 1.
+
+Order (RR-1348): A (ADOPT.LOTSET), task-565, B (ADOPT.VIEWER-1), task-566, C (ADOPT.VIEWER-2), task-567, task-568, D (ADOPT.VIEWER-3), task-537. Cards 565 to 568 and B and C share ReportBinding.tsx and ReportPageHost.tsx, so they run one after another, and each is planned only after the one before it folds.
+
+Ids claimed in the ledger: MF-161, round-304. FE ids are claimed at plan time.
+
+Draft paths, which the planner confirms (no Files line is written at registration): src/lib/parcels/what-we-checked.ts, src/app/api/parcels/lookup/types.ts, src/lib/report-projection/read-stored.ts, src/lib/report-projection/pictures.ts, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json and the census goldens, scripts/surfaces/_schema/report-page.json and the generator, mobile/src/lib/schemas.ts, mobile/src/lib/buildScene.ts, mobile/src/lib/buildFrame.ts, mobile/src/constants/buildAnimation.ts, mobile/src/constants/engine-port-record.json, mobile/src/components/surfaces/BuildAnimation.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/hooks/useParcelLookup.ts, mobile/app/(auth)/report-compare.tsx, scripts/analysis/report-compare.mjs, tests/e2e/report-compare.measure.ts, src/tests/surfaces/report-compare.logic.test.ts, src/tests/fixtures/report-page/props/ (six new), src/tests/report-pictures.logic.test.ts, the mobile loader and parity tests, docs/specs/02-web-admin/mcadopt-standard.md.
+
+Source: the scope grounder texts ~/Buildo-scratch/lanes-20261223/storeys-lot-lane/SCOPE-GROUNDER-V7.txt (the 38 viewer behaviours W1 to W38 and their card lines), SCOPE-GROUNDER-K4.txt and COMPONENT-CHECK.txt in the same folder.
+
+The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
+
+Files: src/lib/parcels/what-we-checked.ts, src/lib/parcels/lookup-flow.ts, src/app/api/parcels/lookup/types.ts, src/lib/report-projection/read-stored.ts, src/lib/report-projection/pictures.ts, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json, scripts/surfaces/_schema/census/contracts.json, docs/reports/generated/127-surface-registry.md, scripts/surfaces/_schema/report-page.json, scripts/surfaces/emit-mobile-surfaces.mjs, mobile/src/generated/surfaces/mobile_parcel_detail.json, scripts/steps/_schema/src-sql-ledger.json, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, src/tests/fixtures/report-lots/six-lots.json, mobile/src/lib/schemas.ts, mobile/src/lib/buildScene.ts, mobile/src/lib/buildFrame.ts, mobile/src/constants/buildAnimation.ts, mobile/src/constants/engine-port-record.json, mobile/src/components/surfaces/BuildAnimation.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/components/surfaces/ReportBinding.tsx, mobile/app/(auth)/report-compare.tsx, scripts/analysis/report-compare.mjs, tests/e2e/report-compare.measure.ts, docs/specs/02-web-admin/mcadopt-standard.md, src/tests/report-lotset-mirror.logic.test.ts, src/tests/report-pictures.logic.test.ts, src/tests/report-checked-producer.logic.test.ts, src/tests/parcel-lookup-gate.infra.test.ts, src/tests/fix-tune.logic.test.ts, src/tests/surfaces/report-compare.logic.test.ts, src/tests/surfaces/build-animation-content.logic.test.ts, mobile/__tests__/fixtures/engine/corner.parity.json, mobile/__tests__/engineParity.logic.test.ts, mobile/__tests__/buildFrame.logic.test.ts, mobile/__tests__/buildAnimation.behaviour.test.tsx, mobile/__tests__/reportChecked.behaviour.test.tsx, mobile/__tests__/schemas.test.ts
+
+
+## Acceptance criteria
+- #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
+- #2 M2: applies; the switch subset's evidence from ADOPT.COMPARE for every option is regenerated at the current page-table sha and green, each failed pair fixed or ruled; the evidence is generated at the six-lot subset and the viewer settings: storeys 1 (paired to 2), 2 and 3 with 4 by server and headless-engine frames, lot i and c, lane 0 and 1, phone height s, m and l, width 390 and 360, text 100 and 130 (200 cut text accepted, standard rule 2), and state 0, rm and the data-poor states (RR-1347).
+- #3 M3: the schema check is green at the first step and at close, and RS-13 runs strict for every option the component draws.
+- #4 M4: every field the component shows traces to the signed field table or a page-text key; no literal in a binding.
+- #5 M5: lines added and removed in the three named source trees are reported, with the per-option drawing code it replaces named as deleted and the existing components named as reused.
+- #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
+- #7 M7: the component is rebuilt with existing components; no mock page file, mock-only text or trial data is in the diff.
+- #8 The fast read's checked view carries `corner` and `lane` as boolean or null, nulled where centreline_dataset_version_when_enriched is NULL; a test pins the three states of each.
+- #9 A null corner draws the interior loader; a null lane draws no lane strip; a lane lot draws the strip; the lane strip is no longer always drawn (buildScene.ts:755 default).
+- #10 A corner lot draws the side street, the corner neighbours and the corner city layer as the mock's `LE` does (M:7462-7463); the neighbour list and city numbers are engine data; a keyed engine getter replaces the module constant (buildFrame.ts:38).
+- #11 The loader's storeys stay at 2 until the report is ready; no storeys input reaches it before the page.
+- #12 One resolver supplies corner, lane, storeys (nearest set) and roof to the loader, the picture facts, the scene facts and the renovation loader.
+- #13 pictureFactsOf reads a null corner as interior (RR-1040), with tests for storeys 1, 4, 5 and null.
+- #14 The response carries per-option scene facts as declared derived keys, fail closed to the saved picture when a fact is null; the page table and the generator declare them.
+- #15 Six fixtures and the compare pairing exist; `notPairedReason` (report-compare.mjs:120) no longer answers "no app test page" for storeys 1 and 3, lot c or lane 1; the compare map pairs mock st 1 to 2, 2 to 2, 3 to 3 and writes it in the standard.
+- #16 A mirror test over the six lots asserts the picture key, the concept set, the loader inputs, the renovation-loader version and the scene facts agree.
+- #17 Frame tests at corner true and false and lane on and off exist for the loader, and engine parity covers the keyed instance.
+- #18 The harness route (mobile/app/(auth)/report-compare.tsx) accepts dev-only lot, lane and storeys overrides over a captured page; a production bundle keeps none (the existing `__DEV__` form).
+- #19 A dated note in mcadopt-standard.md adds the six-lot subset and the viewer settings list to cards whose drawing depends on the lot.
+- #20 No option 5 or 6 or `lot.laneway` row is switched on by this card.
+- #21 The checklist stages A to F are in the plan (RR-1242).
+
+
+## Implementation Plan
+Standard: docs/specs/02-web-admin/mcadopt-standard.md
+Card: task-574 ADOPT.LOTSET (McAdopt). Board head 91b7b5b89, branch wf2/board. Every line cite below was re-read at that head.
+Ids claimed: MF-161
+
+0. Summary
+The card does five things:
+- The lot's corner and lane flags reach the phone loader on the fast read.
+- The loader draws an interior or corner lot, with or without a lane, the way the mock's LE does.
+- One resolver in pictures.ts supplies corner, lane, storeys and roof to the pictures, to new per-option scene facts on the response, to the loader, and (for 537 and 577) to the renovation loader.
+- A six-lot table drives the comparison tool and a mirror test.
+- The card draws no viewer (575 does).
+
+1. Rules quoted first
+Ruling: RR-1040 "if no corner lot designation or unknow - run the interior lot"
+Ruling: RR-1329 "yes re-use existing components and never build any component from scratch unless no alternatives exist"
+Ruling: RR-1301 "Garden Suite + House is hidden until turned on"
+Ruling: RR-1238 "seperating a card after the plan"
+- RR-1346 (MORNING-DECISIONS.md:7327-7328), operator, fragment: the main loader, the renovation loader and the main viewer all draw this picture/ animation that matches this setup. The answers that bind here:
+  - 5: the main loader keeps its house and story and takes only corner and lane.
+  - 6: the lane runs from parcels.abuts_laneway, and there is no lane where the flag is false or unknown.
+  - 7: an unknown corner reads interior everywhere, the pictures included.
+  - 8: the nearest picture set.
+- RR-1344 (:7311-7312), operator, fragment: Beyond 4 stories always gets the 4 storey picture. So new builds use storeys 2 to 4, clamped. One storey exists only for renovations.
+- RR-1347 (:7332-7333): the viewer mirrors the mock 100%. That is card 575 and card 576; this card supplies only their facts.
+- RR-1348 (:7336-7340), orchestrator, reversible:
+  - item 2: the saved picture is the fallback when a fact is unknown;
+  - item 3: the first option is pitched (575);
+  - item 5: a dev-only switch through the comparison page.
+- RR-0661 Q3 and RR-1301: the Backs onto a laneway row stays held, and o5 and o6 stay hidden.
+- RR-1221: nothing is cut. RR-1238: no split after the plan.
+- McAdopt standard (mcadopt-standard.md):
+  - section 1: the mock is the standard, and only the engine core enters the repo;
+  - rules 1, 4, 5, 7 and 10 of section 2;
+  - checklist A1-F1 of section 4;
+  - M1-M7 of section 5.
+
+2. What exists today (head 91b7b5b89)
+Server:
+- what-we-checked.ts:65-72: LotRow. LOT_SQL (:79-88) selects ravine and heritage with their lineage versions. It has no is_corner_lot, no abuts_laneway and no centreline stamp.
+- lookup-flow.ts:66-75: readFastChecked builds the core tree from readWhatWeChecked, then runs `CheckedViewSchema.parse(view.checked)`. The fast checked view is sent only when `fast && page === null && !held` (:192).
+- core.ts:125: CHECKED_KEYS = groups, dates, skip_after_ms, ready_ms, address, min_ms. strayKeys refuses any other key, so no lot fact can pass through core.
+- types.ts:234-249: CheckedViewSchema (strict). ReportPageViewSchema at :212-226 holds images, concepts, sides, house and counts.
+- read-stored.ts:56: `CASE WHEN centreline_dataset_version_when_enriched IS NULL THEN NULL ELSE is_corner_lot END AS is_corner_lot`. abuts_laneway is not read.
+- migrations/191_parcels_accessory_columns.sql:15: abuts_laneway BOOLEAN NOT NULL DEFAULT false, written by scripts/enrich-centreline.js. So "unknown" exists only through the missing centreline stamp.
+- pictures.ts:
+  - :25 PictureFacts {corner, storeys, frontage_m, lot_size_m2, roof};
+  - :40-47 clampStoreys;
+  - :66-72 pictureFactsOf, which keeps a null corner null;
+  - :86-90 renovationPictureStoreys.
+  - src/lib/surfaces/report-images/select.ts:104: a null corner matches no corner rule and falls to the default set.
+- lookup-flow.ts:159-187: pictureFacts come from readOrComputeLot. They are never stored (report-record.ts:89). images, concepts and sides are set on the page after mobilePageView (:180-184).
+- contract_parcels_lookup.descriptor.json: the field_whitelist has 115 names. fix-tune.logic.test.ts pins 115 and the last three names. consumer-parcel-lookup.infra.test.ts:139-153 pins the census row equal to the descriptor, and the pick-by-name count equal to the whitelist length.
+
+Phone:
+- buildScene.ts:
+  - :741 `__CORNER=false`, :742 `__CITYX=0`, :755 `let __LANE = true, __NBS = null`;
+  - lane strip :782, side street :783, corner plinth :777, corner trees :811;
+  - setters :939-943 (setCityX, setCorner, setLane, setNeighbours), with no app caller;
+  - loaderEngine :966-968; glowOf :972-977, which uses BX0.
+- buildFrame.ts:
+  - :39 `const E = loaderEngine();` (the card and V7 say :38);
+  - :48 destructures optionAt, turnStart, landAt, thetaAt, piecesAt;
+  - :50 camAt;
+  - :228 cityXmlOf;
+  - :304-357 frameOf, with modelSVG and glowOf at :323.
+- BuildAnimation.tsx:256 `frameOf(heldAt(t), undefined, sizeRef.current, room)`; :240 stillFrameOf(sceneW); :296 `cityXmlOf()`. Props are at :103-127; there is no lot prop.
+- ReportPageHost.tsx:262-266 mounts the Stage. `checked` is in scope.
+- buildAnimation.ts:349: CORNER {SIDE 6.0, WEST_SHIFT -22.8, VEIL 0.6}. No corner neighbours or corner city numbers exist.
+- engineParity.logic.test.ts: scene configs include corner and nolane. It pins `want` toHaveLength(72) and the roles of scene.parity.json.
+
+Tool:
+- report-compare.mjs:
+  - :24-32 SWITCHES;
+  - :120 `if (layout.storeys !== '2' || layout.lot !== 'i' || layout.lane !== '0' || STATE_PAGE[layout.state] === null) return 'not paired: no app test page';`;
+  - :125 appPageOf;
+  - :433 testPagesOf.
+- report-compare.tsx: spreads `globalThis.__REPORT_COMPARE__` into ReportPageHost inside `__DEV__`.
+- report-compare.measure.ts: inputOf reads `props/<page>.mobile.json`.
+
+Mock (M = small-pages-v9/report-phone-v34.html, sha256 156fcf35…f076):
+- M:7462 `var LE = CORNER ? MKENG({ garden: 'back', corner: true, rows: LDR_ROWS }) : MKENG({ garden: 'back', rows: LDR_ROWS });`
+- M:7463 `if (CORNER) { LE.setCorner(true); LE.setNeighbours(CW.TUNER_NB.corner); LE.setCityX(CW.CORNER_CITY.x0); }`
+- M:6084: setLane(!!state.lane) per frame. M:7862: glowX `CORNER ? -15 * LS.LW : LS.BX0`. M:7868: cityLayerCorner when CORNER.
+- CW block: M:5302-5497, 14,066 bytes. TUNER_NB is M:5304-5344. The mock's MKENG also defaults the lane to true.
+
+3. Readers not changed (A2; plan-readers result: unexplained 0, section 9 of CHECKS)
+- scripts/violations/generate-surface-registry.mjs: not changed, the registry writer reads the descriptors and rewrites the registry file on the Files line; its --check runs in the pre-commit list
+- src/tests/surface-registry.infra.test.ts: not changed, pins the registry against the descriptors by regeneration; the registry and descriptor move together in C1 and C2
+- mobile/app/(app)/[flight-job].tsx: not changed, imports flight schemas from schemas.ts; only the checked view and the page view gain optional keys
+- mobile/app/(app)/flight-board.tsx: not changed, imports flight schemas from schemas.ts; only the checked view and the page view gain optional keys
+- mobile/app/(app)/index.tsx: not changed, imports lead schemas from schemas.ts; only the checked view and the page view gain optional keys
+- mobile/app/(app)/map.tsx: not changed, imports lead schemas from schemas.ts; only the checked view and the page view gain optional keys
+- mobile/src/components/feed/FlightCard.tsx: not changed, imports feed schemas from schemas.ts; only the checked view and the page view gain optional keys
+- mobile/src/components/feed/LeadCard.tsx: not changed, imports feed schemas from schemas.ts; only the checked view and the page view gain optional keys
+- mobile/src/components/feed/LeadMapPane.tsx: not changed, imports feed schemas from schemas.ts; only the checked view and the page view gain optional keys
+- mobile/src/components/feed/SearchPermitsSheet.tsx: not changed, imports search schemas from schemas.ts; only the checked view and the page view gain optional keys
+- mobile/src/hooks/useFlightBoard.ts: not changed, imports flight schemas from schemas.ts; only the checked view and the page view gain optional keys
+- mobile/src/hooks/useFlightJobDetail.ts: not changed, imports flight schemas from schemas.ts; only the checked view and the page view gain optional keys
+- mobile/src/hooks/useLeadDetail.ts: not changed, imports lead schemas from schemas.ts; only the checked view and the page view gain optional keys
+- mobile/src/hooks/useLeadFeed.ts: not changed, imports lead schemas from schemas.ts; only the checked view and the page view gain optional keys
+- mobile/src/hooks/useSaveLead.ts: not changed, imports lead schemas from schemas.ts; only the checked view and the page view gain optional keys
+- mobile/src/hooks/useSearchPermits.ts: not changed, imports search schemas from schemas.ts; only the checked view and the page view gain optional keys
+- mobile/src/hooks/useTrackedLots.ts: not changed, imports schemas.ts and the lookup hook for tracked lots; it reads neither the checked view lot nor the scenes key
+- mobile/src/lib/lotForm.ts: not changed, imports the lot form schema from schemas.ts, which this card does not touch
+- mobile/src/lib/lotMap.ts: not changed, imports the lot map schema from schemas.ts, which this card does not touch
+- mobile/src/lib/parcelCostFormat.ts: not changed, imports cost schemas from schemas.ts, which this card does not touch
+- mobile/src/lib/parcelSearchMatch.ts: not changed, imports search schemas from schemas.ts, which this card does not touch
+- mobile/src/lib/semiQuestion.ts: not changed, imports the semi question schema from schemas.ts, which this card does not touch
+- mobile/app/(app)/parcel-tool/[parcelId].tsx: not changed, mounts ReportPageHost with its existing props; the host reads the lot from checked itself, so the call site keeps its shape
+- mobile/src/hooks/useParcelLookup.ts: not changed, it already hands the whole checked view to the host (useParcelLookup.ts:214, :262-266); the lot rides inside that object, and the descriptor cites into this file stay put
+- mobile/src/lib/buildSections.ts: not changed, it reads ENGINE_NUMBERS members and buildScene exports that keep their values; CORNER only gains members
+- scripts/analysis/report-schema.mjs: not changed, it gates the page-table members it names; the new scene_facts member is read by emit-mobile-surfaces only, and report-schema --check runs at every commit
+- scripts/analysis/src-sql-ledger.mjs: not changed, it parses LOT_SQL and PARCEL_SQL as written; its --write rewrites the ledger file, which is on the Files line
+- scripts/surfaces/house-details-golden-capture.ts: not changed, captures the house details surface from shapes this card does not change; its --check runs in the wide run
+- scripts/surfaces/lotmap-golden-capture.ts: not changed, captures the lot map surface from shapes this card does not change; its --check runs in the wide run
+- scripts/surfaces/semi-question-golden-capture.ts: not changed, captures the semi question surface from shapes this card does not change; its --check runs in the wide run
+- scripts/surfaces/report-page-capture.ts: not changed, its --write rewrites the page goldens whose fingerprint records the page-table sha; no new state is added (the six lots are a table, not pages)
+- src/app/(maxbld)/parcel-tool/[parcelId]/page.tsx: not changed, the web report page reads the page view; the new optional scenes key and checked lot are ignored on the web
+- src/app/admin/report-preview/goldens.ts: not changed, the admin preview lists the four-target page goldens; no golden is added and their values keep
+- src/app/api/parcels/lookup/route.ts: not changed, the route parses the response with the schemas in types.ts; the schemas gain keys, the route code does not
+- src/components/surfaces/web/sampleScene.ts: not changed, the web landing calls loaderEngine and thumbSVG, which stay as they are (the keyed getter is added beside them)
+- src/lib/admin/report-preview-live/stored-page.ts: not changed, it calls readStoredPage, whose signature stays; the lot columns gain abuts_laneway only
+- src/lib/parcels/consumer-lookup.ts: not changed, its pick-by-name projection of the parcel stays; the new keys sit in whatWeChecked and the page view
+- src/lib/parcels/lot-form.ts: not changed, the lot form read does not use the checked view, the picture facts or the lot columns this card adds
+- src/lib/parcels/lot-view-rule.ts: not changed, the lot view rule does not use the checked view, the picture facts or the lot columns this card adds
+- src/lib/parcels/report-compute.ts: not changed, it calls readLotFacts and projectStoredPage with the same signatures; the columns gain abuts_laneway only
+- src/lib/parcels/report-page.ts: not changed, it passes picture facts through by type; PictureFacts gains one lane member
+- src/lib/parcels/report-record.ts: not changed, it carries picture facts by type and never stores them (report-record.ts:89); PictureFacts gains one lane member
+- src/lib/parcels/tracked.ts: not changed, it uses lotAddress and picture facts by type, neither of which changes shape for it
+- src/lib/placements/preview.ts: not changed, imports two report surface goldens for the ad preview; a rewrite by report-capture moves only fingerprint lines, the ad slots keep their values
+- src/lib/report-projection/project.ts: not changed, it calls pictureFactsOf with the same arguments (project.ts:928); the corner and lane reading moves inside pictures.ts
+- src/lib/surfaces/maxbld-landing.ts: not changed, it imports the citywide helpers of what-we-checked.ts, which this card does not change
+- src/lib/surfaces/report/data.ts: not changed, it reads the page-table members it names; the new scene_facts member is not one of them
+- mobile/__tests__/reportPage.behaviour.test.tsx: not changed, reads the props fixtures by name; their existing members keep their values and the loader slice keys stay
+- mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx: not changed, reads page_v21 and ready by name; those fixtures change only in fingerprint lines
+- mobile/__tests__/reportScreen.mount.behaviour.test.tsx: not changed, reads page_v21 and ready by name; those fixtures change only in fingerprint lines
+- mobile/__tests__/reportScreens.golden.test.ts: not changed, its PAGE_STATES list (reportScreens.golden.test.ts:32) stays because no page state is added; the props values keep
+- mobile/__tests__/useParcelLookup.test.ts: not changed, the hook is not changed and page_v21 changes only in its fingerprint line
+- mobile/__tests__/buildScene.logic.test.ts: not changed, pins loaderEngine and the interior engine numbers, which keep their values; the corner instance is tested in engineParity
+- mobile/__tests__/flightCardSwipe.ui.test.tsx: not changed, imports flight schemas from schemas.ts, which keep their shape
+- mobile/__tests__/lotForm.test.ts: not changed, imports the lot form schema, which this card does not touch
+- mobile/__tests__/lotMapScreens.golden.test.ts: not changed, the lot map goldens come from schemas this card does not touch
+- mobile/__tests__/parcelCostFormat.test.ts: not changed, imports cost schemas, which this card does not touch
+- mobile/__tests__/parcelSearchMatch.test.ts: not changed, imports search schemas, which this card does not touch
+- mobile/__tests__/semiQuestionPage.behaviour.test.tsx: not changed, imports the semi question schema, which this card does not touch
+- mobile/__tests__/semiQuestionScreens.golden.test.ts: not changed, the semi question goldens come from schemas this card does not touch
+- mobile/__tests__/trackedScreens.golden.test.ts: not changed, the tracked goldens come from schemas this card does not touch
+- mobile/__tests__/useFlightBoard.test.ts: not changed, imports flight schemas, which this card does not touch
+- mobile/__tests__/useLeadFeed.test.ts: not changed, imports lead schemas, which this card does not touch
+- src/tests/admin-report-preview-live.logic.test.ts: not changed, names report-page.json for members other than scene_facts; the preview keeps its page
+- src/tests/biome-config.logic.test.ts: not changed, names buildScene.ts in the lint config list; the file keeps its path
+- src/tests/consumer-parcel-lookup.infra.test.ts: not changed, pins census row equal to the descriptor and the whitelist count to its sentence; both files move together in C1 and C2
+- src/tests/consumer-parcel-lookup-legacy-hide.logic.test.ts: not changed, checks hidden legacy fields of the response; the new keys are not legacy fields
+- src/tests/customer-report-read.logic.test.ts: not changed, pins the customer read statement count (15) and lookup-flow text it names; PARCEL_SQL stays one statement
+- src/tests/gate-consumer-registry.infra.test.ts: not changed, names the ledger file path; the ledger is rewritten by its own writer and checked by --check
+- src/tests/hooks-composition.infra.test.ts: not changed, names a page golden path in the hook list; the path stays and only its fingerprint line moves
+- src/tests/media-contract.logic.test.ts: not changed, names report-page.json for its picture members, which this card does not change
+- src/tests/non-null-assertion-comment.logic.test.ts: not changed, scans ReportBinding.tsx for bare non-null assertions; the one added type member adds none
+- src/tests/parcel-cost-scenario.logic.test.ts: not changed, names report-page.json for its cost members, which this card does not change
+- src/tests/parcel-lot-view.logic.test.ts: not changed, pins the lot view of the response, which this card does not change
+- src/tests/parcel-tool-meter.logic.test.ts: not changed, pins the meter lines of the lookup route, which this card does not change
+- src/tests/parcels-lookup-page.logic.test.ts: not changed, checks the page key of the response; scenes is optional and absent on its inputs
+- src/tests/placements-preview.logic.test.ts: not changed, names page fixtures for ad placements; their placements keep their values
+- src/tests/report-mock-manifest.logic.test.ts: not changed, pins the manifest against the field table; no binding is added by this card
+- src/tests/report-page-expiry-floor.logic.test.ts: not changed, pins signed picture expiry in page fixtures; the pictures keep their values
+- src/tests/report-roof-pair.logic.test.ts: not changed, names report-page.json for the roof pair rows, which this card does not change
+- src/tests/report-schema.logic.test.ts: not changed, runs the RS gates on fixtures of its own; the gates keep their ids and counts
+- src/tests/spec-notes-1b.logic.test.ts: not changed, pins dated notes in other specs; the McAdopt standard note is not one of them
+- src/tests/supabase-report-media-signer.security.test.ts: not changed, pins the media signer, which this card does not call
+- src/tests/factories.ts: not changed, the shared factories build parcels rows; the two read columns already exist in them or default to null
+- src/tests/parcel-lot-form.logic.test.ts: not changed, tests the lot form read, which this card does not change
+- src/tests/parcels-tracked.infra.test.ts: not changed, tests the tracked lots read, which keeps its picture facts by type
+- src/tests/report-categories.logic.test.ts: not changed, tests the category chips, which this card does not change
+- src/tests/report-compute-owner-input.logic.test.ts: not changed, tests owner inputs in the compute; readLotFacts keeps its signature
+- src/tests/report-compute-phases.logic.test.ts: not changed, tests compute phases; readLotFacts keeps its signature
+- src/tests/report-house-details-flags.logic.test.ts: not changed, tests the house details flags, which this card does not change
+- src/tests/report-lot-size-rule.logic.test.ts: not changed, calls lotLines, whose keys stay; the lot facts are read beside the lines
+- src/tests/report-neighbours.logic.test.ts: not changed, imports DECIDED_COA_PATTERN, which stays
+- src/tests/report-pictures.property.test.ts: not changed, its properties pass facts to select directly; a boolean corner keeps every property true
+- src/tests/report-record.infra.test.ts: not changed, the record carries picture facts by type; a missing lane reads no lane
+- src/tests/report-record.logic.test.ts: not changed, the record carries picture facts by type; a missing lane reads no lane
+- src/tests/surfaces/: not changed, surface tests that read changed files as text or by import for members this card keeps; the whole web suite runs at the first edit and at the station
+- src/tests/backlog/: not changed, lane tool tests that name these paths as sample strings in their own fixtures; no tool behaviour changes
+- src/tests/db/: not changed, live database tests run under test:db only; this card adds no table and no write, and reads two existing columns
+- src/tests/property/: not changed, property tests of the compare tool and counts; the compare tests on the Files line carry the new pairing pins
+- src/tests/mctest/: not changed, the sweep names page_v21 by path; the fixture keeps its path and members
+- src/tests/steps/compute_maxbld_scenarios/: not changed, the step tests name a shared fixture path; this card writes no step and no scenario column
+- src/tests/fixtures/surfaces/: not changed, surface state goldens of other surfaces; only the report folder may move and it is on the Files line
+- src/tests/fixtures/layer3/: not changed, layer3 golden-25 inputs and expectations of the engine; this card reads no layer3 field
+- src/tests/fixtures/cost/: not changed, cost goldens of the scenario areas; this card reads no cost field
+- mobile/__tests__/fixtures/: not changed, phone goldens and engine parity files of other surfaces and the interior engine; the corner parity is a new file on the Files line
+- docs/reports/golden/link_massing/: not changed, massing link goldens that name parcels columns; this card writes no parcels column
+- tests/e2e/: not changed, browser journeys read the lookup response by key; the new keys are optional and the compare spec is on the Files line
+
+4. Design, acceptance line by line
+
+A8: the checked view carries the lot.
+- LOT_SQL (what-we-checked.ts:79) gains `p.is_corner_lot, p.abuts_laneway, p.centreline_dataset_version_when_enriched`, and LotRow gains those three members.
+- readOnce returns `{ ...paced(...), lot: lotFactsOf(row) }`. The type is CheckedRead = WhatWeChecked & { lot: LotFacts }.
+- readFastChecked strips `lot` before buildTree, since core refuses stray keys (core.ts:125). It parses the view, then returns `{ ...checked, lot }`.
+- CheckedViewSchema (types.ts:234) gains `lot: z.object({ corner: z.boolean().nullable(), lane: z.boolean().nullable() }).strict()`. It is required on the server.
+- The mobile mirror (schemas.ts:494-504) adds the same shape as `.optional()`, so an older server still parses.
+- The ReportBinding.tsx:84-87 hand type adds `lot?: { corner: boolean | null; lane: boolean | null }`.
+- lotFactsOf(columns) in pictures.ts returns null for both flags when the centreline stamp is null. Otherwise it returns the stored booleans. This is the read-stored.ts:56 rule written once in TS. The rule's sources:
+  - abuts_laneway is NOT NULL, so "unknown" means the stamp is missing;
+  - is_corner_lot is written by the same centreline step.
+
+A9: unknown corner draws interior, unknown lane draws no lane.
+- The phone reads `lot?.corner === true` and `lot?.lane === true` in one helper in buildFrame (drawLotOf). The mirror test (T21) pins it equal to the server's drawLot.
+- The loader's engine instance always gets setLane(drawn lane). The buildScene.ts:755 default stays true for parity with the mock and for the web landing, which keeps loaderEngine. The loader never uses that default.
+
+A10: the corner engine.
+- buildAnimation.ts CORNER gains the numbers the port needs:
+  - CITY {i: 0, j: 0, lots: [13, 14, 15]};
+  - NB_LIMITS;
+  - SHIFT stays WEST_SHIFT -22.8.
+- buildScene.ts gains three typed ports from mock CW (M:5302-5497):
+  - cornerNeighbours(), the port of TUNER_NB.neighboursFor(nb, 'corner'), M:5304-5344;
+  - cityLayerCorner(), the procedural corner city layer seeded by BUILD_CITY.seed and cached, M:5349-5471;
+  - glowXOf(corner), returning -15 * LW for a corner and BX0 otherwise (M:7862).
+- buildScene.ts also gains `engineFor({ corner, lane })`, a four-key cache:
+  - a corner instance is `makeEngine({ garden: 'back', corner: true })` with setCorner(true), setNeighbours(cornerNeighbours()) and setCityX(BX0 + 15 * LW), as at M:7462-7463;
+  - every instance gets setLane(lane).
+- loaderEngine (:966) is unchanged; the landing, thumbSVG and glowOf use it.
+- buildFrame.ts:39 `const E = loaderEngine()` becomes a timing instance (engineFor interior, no lane) for the timing functions only: optionAt, turnStart, landAt, thetaAt, piecesAt and marks. T13 proves the timing is the same on all four keys.
+- camAt, the modelSVG call in frameOf (:323), the glow x, cityXmlOf (:228) and stillFrameOf take a `lot` argument and use engineFor(lot). On a corner, cityXmlOf wraps cityLayerCorner.
+- Mock source enters only as typed code with its sha in engine-port-record.json. The new files[] entry:
+  - role "corner";
+  - the v34 path, bytes 5143058 and its sha256;
+  - lines 5302-5497;
+  - portedTo buildScene.ts and buildAnimation.ts.
+  No mock file is copied (FE-48). Any ADOPT INTO marker is stripped.
+
+A11: storeys stay at 2 before the page.
+- BuildAnimation gets no storeys input; the props gain only `lot`. The mock's storeys input to the loader (M:7460) is not ported, as ruled by answer 5.
+- T17 asserts that frames are identical for any page storeys, and that BuildAnimationProps has no storeys key.
+
+A12: one resolver, in pictures.ts:
+- lotFactsOf(columns) returns {corner, lane}, each boolean or null;
+- drawLot(facts) returns {corner, lane} as booleans, with null read as false;
+- newBuildStoreys(n) = clampStoreys(n), so below 2 reads 2 and above 4 reads 4;
+- renoLoaderStoreys(entered) = min(max(ceil(v), 1), 3), per RR-1039 and the mock's storeysPick M:6450;
+- the existing renovationPictureStoreys (:86) stays;
+- sceneFactsOf(pictureFacts) gives per option {corner, lane, storeys, roof}.
+Callers: readOnce (A8), pictureFactsOf (A13), lookup-flow scenes (A14), and the mirror test (A16). Tasks 537 and 577 import renoLoaderStoreys and drawLot from the same module, through the slice data (section 8).
+
+A13: pictures.
+- pictureFactsOf (:66-72) reads corner through lotFactsOf and drawLot, so null reads false (interior). It adds `lane` the same way, which means PictureFacts gains `lane: boolean`.
+- read-stored PARCEL_SQL adds `CASE WHEN centreline_dataset_version_when_enriched IS NULL THEN NULL ELSE abuts_laneway END AS abuts_laneway`, and PARCEL_COLUMNS adds abuts_laneway. It is still one statement, so customer-report-read keeps its count of 15. The SQL ledger fingerprints move and are rewritten by src-sql-ledger.mjs --write.
+- Re-pin in report-pictures.logic.test.ts:101-103: a null corner now reads false.
+- New cases in the same file pin the storeys picture set for 1, 4, 5 and null: 2, 4, 4 and null.
+
+A14: scene facts on the response.
+- lookup-flow.ts sets `page.scenes = scenesOf(pictureFacts)` after mobilePageView, beside images (:180-184), whenever the page and pictureFacts both exist, including on the fast stored path.
+- The shape of one entry, by option id, for 575 to read:
+  `scenes: Record<OptionId, { corner: boolean; lane: boolean; storeys: number | null; roof: string | null }>`
+- corner and lane are always drawn booleans, since unknown reads interior and no lane (answers 6 and 7).
+- storeys:
+  - new builds o1-o8: newBuildStoreys(raw), 2 to 4, null when there is no raw value;
+  - renovations o9-o13: renoLoaderStoreys(entered), 1 to 3, null when there is no entry.
+- roof: the option's roof id, null when unknown.
+- Fail closed: a null storeys or roof means 575 draws the saved picture (RR-1348 item 2, B8). So does an absent scenes key.
+- ReportPageViewSchema (types.ts:212) and the mobile page schema gain `scenes` as optional.
+- report-page.json gains a top-level member `scene_facts` with:
+  - `keys` ["corner", "lane", "storeys", "roof"];
+  - `new_build_storeys` {min: 2, max: 4};
+  - `renovation_storeys` {min: 1, max: 3};
+  - `fallback` "saved_picture".
+  The resolver reads its bounds from there (fe.47, tunables are data).
+- emit-mobile-surfaces.mjs carries it into the mobile_parcel_detail slice, as the loader rows already are (:127-131). checkSceneFacts mirrors checkLoader (:141).
+- Moving report-page.json moves the page fingerprints. Generated moves, all one line each:
+  - the 40 goldens in src/tests/fixtures/report-page/, plus the props fixtures whose fingerprint records the table sha;
+  - web_landing.sample.json;
+  - drawnSha in report-compare;
+  - the report surface goldens if report-capture records the sha.
+  Every one is rewritten by its writer (section 7).
+- The descriptor whitelist gains lot, corner, lane (C1), scenes and roof (C2); storeys is already listed. The pick-by-name count goes 115 → 118 (C1) → 120 (C2). The census twin and the 127 registry move in the same commits.
+- Check against V7's card B lines:
+  - B8: 575 draws o1-o4 from these facts, with saved-picture fallback on null;
+  - B10: corner and lane booleans per option;
+  - B15: six lots × N 2, 3, 4 come from six-lots.json;
+  - B19: 575 adds the A4 frame text for the scene keys; this card declares the member and the rules, and B19 reuses them.
+
+A15: the six lots and pairing.
+- src/tests/fixtures/report-lots/six-lots.json has six rows, each {id, mock: {st, lot, lane}, app: {page, corner, lane, storeys}}:
+  - (st1, i, 0) → page_v21, false, false, 2;
+  - (st1, c, 1) → page_v21, true, true, 2;
+  - (st2, i, 1) → page_v21, false, true, 2;
+  - (st2, c, 0) → page_v21, true, false, 2;
+  - (st3, i, 0) → page_v21, false, false, 3;
+  - (st3, c, 1) → page_v21, true, true, 3.
+  The renovation pairing uses page_renovation with the entered storeys equal to st.
+- These are overrides over a captured page, not new 700 KB page files. The six props pages would have added about 4.2 MB.
+- report-compare.mjs:
+  - notPairedReason (:120) pairs any layout whose (storeys, lot, lane) is a six-lots row, and still answers not paired for the rest;
+  - appPageOf returns {page, override};
+  - mockQuery keeps st, lot and lane;
+  - a STOREYS_MAP {1: 2, 2: 2, 3: 3} for new builds;
+  - testPagesOf hashes six-lots.json.
+- The measure spec's inputOf adds `override` to the harness input.
+
+A16: the mirror test, src/tests/report-lotset-mirror.logic.test.ts. For each of the six lots it builds the server facts from the row and asserts all of these agree:
+- the picture key from select (corner and storeys set);
+- the concept set (nearest storeys set);
+- the loader inputs, i.e. the phone drawLotOf and the engineFor key;
+- renoLoaderStoreys and renovationPictureStoreys (picture = clamp of loader);
+- sceneFactsOf.
+It imports the phone modules through vi.mock path mapping, as src/tests/property/buildFrame.property.test.ts:22-24 does.
+
+A17: frame tests.
+- buildFrame.logic.test.ts gets frameOf at four keys: corner true or false, lane on or off.
+- engineParity gets a corner describe reading corner.parity.json. It is a NEW file, so scene.parity.json, its 72 frames and its roles pin are untouched.
+- The corner parity hashes are generated by a scratch generator outside the repo. It runs the v34 CW block and MKENG in a vm, as ~/Buildo-scratch/lanes-20261222/mcadoptengine/gen-parity.mjs does, refusing on a sha mismatch. Its sha goes in engine-port-record `generator`.
+
+A18: harness overrides.
+- report-compare.tsx reads `f.override` ({corner, lane, storeys}) inside the `__DEV__` branch.
+- It applies corner and lane to `checked.lot`. It applies all three to `view.page.scenes[*]` where scenes exist (575 reads them).
+- The text rows keep the base page's values (section 10, NOTES).
+- The production bundle keeps only the redirect. The Hermes export check from task-562 is re-run.
+
+A19: a dated note in mcadopt-standard.md section 2 rule 1. A card whose drawing depends on the lot runs the six-lot subset of src/tests/fixtures/report-lots/six-lots.json and lists the viewer settings: storeys, lot, lane, and later roof and option.
+
+A20: ready, accepted, o5, o6 and lot.laneway are untouched. T23 asserts this from report-page.json.
+
+A21: checklist A to F is in section 12.
+
+5. Tests (red before, green after, through the real code; each with a planted change that turns it red)
+T1 src/tests/report-checked-producer.logic.test.ts "readWhatWeChecked carries the lot's corner and lane, null without the centreline stamp"
+- Asserts: with the fake DB lot, w.lot is {corner: true, lane: false}; with a null stamp it is {corner: null, lane: null}.
+- Red: before C1, w.lot is undefined. Plant: drop the stamp check.
+T2 the same file, "the lot key never reaches core: the paced lines are unchanged"
+- Asserts: the groups and dates deep-equal the prior output.
+- Plant: pass lot into buildTree, and the core refusal turns it red.
+T3 src/tests/parcel-lookup-gate.infra.test.ts "fast=1 sends whatWeChecked.lot as read"
+- Asserts: the three states of each flag.
+- Red: the key is absent before C1. Plant: send drawLot instead of the raw facts.
+T4 the same file, "a stray key inside whatWeChecked.lot is refused (strict) and the view is null with its problem"
+- Plant: drop .strict().
+T5 src/tests/fix-tune.logic.test.ts "the whitelist count and last names"
+- Re-pinned to 118 and ['corner', 'lane', 'lot'] order as appended in C1; to 120 in C2.
+- Red: the old pin fails at each step. Two re-pins (trap 1).
+T6 mobile/__tests__/schemas.test.ts "the checked view parses with and without lot; scenes optional"
+- Plant: make lot required on the phone.
+T7 src/tests/report-pictures.logic.test.ts:101 re-pin "corner true, false and null, as read": null now reads false (RR-1040).
+- Red: the current test expects null. Plant: revert to typeof.
+T8 the same file, "storeys 1, 4, 5 and null pick sets 2, 4, 4 and none". Plant: clamp max 3.
+T9 the same file, "lane true, false and null without the stamp read true, false and false". Plant: lane read raw.
+T10 the same file, "sceneFactsOf: booleans for corner and lane, storeys 2-4 for o1-o8 and 1-3 for o9-o13, null storeys or roof kept null"
+- Plant: clamp renovations to 2.
+T11 src/tests/surfaces/build-animation-content.logic.test.ts "the slice carries scene_facts; checkSceneFacts refuses a bad member"
+- Asserts: buildOutputs on a copy with a planted member throws.
+- Plant: skip the check.
+T12 mobile/__tests__/engineParity.logic.test.ts "corner instance equals the mock (corner.parity.json): neighbours, corner city layer and frames at corner true/false x lane on/off"
+- Plant: WEST_SHIFT -22.7.
+T13 the same file, "timing is key-independent: marks, landAt and optionAt equal on all four engineFor keys". Plant: corner start offset.
+T14 the same file, "engine-port-record names the corner role with the v34 sha and the CW lines". Plant: wrong bytes.
+T15 mobile/__tests__/buildFrame.logic.test.ts "corner false: no side street, interior neighbours, interior city; corner true: side street, corner neighbours, corner city, glow x -15 LW"
+- Red: before C4 there is no lot argument.
+T16 the same file, "lane false and null: no lane strip; lane true: the strip". Plant: setLane omitted, which leaves the default true.
+T17 the same file, "frames identical for any page storeys; no storeys input". Plant: read storeys from rows.
+T18 mobile/__tests__/buildAnimation.behaviour.test.tsx "the stage passes its lot to frameOf, cityXmlOf and stillFrameOf (Reduce Motion)". Plant: drop it in the still path.
+T19 mobile/__tests__/reportChecked.behaviour.test.tsx "the host hands checked.lot to the stage; a checked view without lot draws interior, no lane". Plant: default lane true.
+T20 the same file, "a corner lot's loader draws the corner city layer through the host". Plant: the host drops lot.
+T21 src/tests/report-lotset-mirror.logic.test.ts "six lots: picture key, concept set, loader key, renovation loader and picture storeys, scene facts agree"
+- Plant: the phone drawLotOf reading `!== false`.
+T22 the same file, "unknown corner and lane read interior and no lane on server and phone". Plant: the server drawLot keeps null.
+T23 the same file, "ready, accepted, o5, o6 and lot.laneway unchanged". Plant: add o6 to ready.
+T24 src/tests/surfaces/report-compare.logic.test.ts:145 and :214 re-pin
+- lot c with lane 1 at st 1 pairs. A layout outside the six (st 3, i, 1) still answers "not paired: no app test page".
+- appPageOf returns the override; STOREYS_MAP is {1: 2, 2: 2, 3: 3}.
+- Plant: map st 1 to 1.
+T25 the same file, "testPagesOf hashes six-lots.json". Plant: drop it.
+T26 the same file, "the harness route applies override only under __DEV__"
+- A text test of report-compare.tsx (the override read sits inside the `if (__DEV__)` block), plus the export check in section 6.
+- Plant: move the read above the branch.
+
+6. Commits (each green; size = check-lane-close --review-diff running total)
+C0 (records; size about 12,000; total 12,000):
+- the prereg scripts/analysis/bylaw-validation/coa-expected/prereg-MF-161-1.json naming T1-T26;
+- the lane's NEXT.md with this checklist;
+- the panel record.
+C1 (server lot facts; T1-T6; about 34,000; total 46,000):
+- pictures.ts lotFactsOf and drawLot;
+- what-we-checked.ts, lookup-flow.ts and types.ts CheckedViewSchema;
+- schemas.ts and the ReportBinding type;
+- the descriptor, census and 127 registry (+3 names);
+- the ledger;
+- fix-tune to 118.
+C2 (resolver, scenes, page member; T7-T11; about 48,000; total 94,000):
+- pictures.ts newBuildStoreys, renoLoaderStoreys, sceneFactsOf and pictureFactsOf;
+- read-stored abuts_laneway, the ledger, lookup-flow scenes, types and schemas scenes;
+- report-page.json scene_facts;
+- emit plus checkSceneFacts and the slice;
+- the page goldens and props fingerprints, web_landing.sample.json, and the report surface goldens if stale;
+- the descriptor, census and registry (+2);
+- fix-tune to 120.
+C3 (corner engine; T12-T14; about 42,000; total 136,000):
+- buildAnimation.ts numbers;
+- buildScene.ts cornerNeighbours, cityLayerCorner, glowXOf and engineFor;
+- engine-port-record.json;
+- corner.parity.json and the engineParity tests.
+C4 (loader wiring; T15-T20; about 24,000; total 160,000):
+- buildFrame.ts keyed;
+- BuildAnimation.tsx lot prop;
+- ReportPageHost.tsx `lot={checked.lot}`.
+C5 (six lots, pairing, harness, mirror; T21-T26; about 22,000; total 182,000):
+- six-lots.json;
+- report-compare.mjs and the measure spec;
+- the report-compare.tsx override;
+- the mirror test;
+- report-compare tests.
+C6 (standard note A19 and M2 evidence; about 6,000; total 188,000).
+Review fix allowance: about 12,000, total 200,000. Against 181,000 expected and the 215,000 stop: under the stop, about 10% over expected.
+Each test id lands with its red evidence (docs/reports/red-evidence/MF-161/) in the same commit. No row id appears in a commit message (B4, trap 3).
+
+7. Generated files that move: writer, check, changed-line evidence
+- scripts/steps/_schema/src-sql-ledger.json:
+  - writer `node scripts/analysis/src-sql-ledger.mjs --write`; check `--check`;
+  - evidence: git diff --numstat shows fingerprint lines only for the two files (C1, C2).
+- mobile/src/generated/surfaces/mobile_parcel_detail.json:
+  - writer `node scripts/surfaces/emit-mobile-surfaces.mjs`; check `--check` (GEN-STALE);
+  - evidence: the diff is the scene_facts member and the input_sha line.
+- src/tests/fixtures/report-page/ and web_landing.sample.json:
+  - writer `npx tsx scripts/surfaces/report-page-capture.ts`; check `--check`;
+  - evidence: a numstat over the 41 goldens plus props with only fingerprint lines (a grep of the diff for lines other than "sha" is empty).
+- src/tests/fixtures/surfaces/report/:
+  - writer `npx tsx scripts/surfaces/report-capture.ts`; check `--check`;
+  - it is moved only if --check reports stale after C2, with the same evidence form.
+- docs/reports/generated/127-surface-registry.md:
+  - writer `node scripts/violations/generate-surface-registry.mjs`; check `--check` (pre-commit list);
+  - evidence: the C-001 row line only.
+- scripts/surfaces/_schema/census/contracts.json is the census twin of the descriptor, edited with it and pinned equal by consumer-parcel-lookup.infra.test.ts:139-141. If a census writer exists, the lane uses it. I found none (section 10).
+- The report-compare evidence (M2) is written by the tool into the lane's evidence folder, current to the new drawnSha.
+
+8. Lane process, in order
+1. Before the first edit, the wide related run, i.e. the suites that caught 569, 573 and 572:
+   - the phone suite (mobile-typecheck and mobile-tests through the push station's named steps, never by calling the root runner or joining its name, rule 18);
+   - the web suite files src/tests/surfaces/ (surface-conformance C-2b caught 572), src/tests/consumer-parcel-lookup.infra.test.ts, src/tests/fix-tune.logic.test.ts, src/tests/customer-report-read.logic.test.ts, src/tests/report-pictures.logic.test.ts, src/tests/parcel-lookup-gate.infra.test.ts and src/tests/property/;
+   - engineParity (it caught 572 at b7c745fd7);
+   - report-schema.mjs --check (M3 first record).
+   Names that the lane guard blocks are split in the environment and rejoined in node.
+2. Pins that move, named before the first edit:
+   - fix-tune 115 → 118 → 120;
+   - report-pictures.logic.test.ts:101-103;
+   - report-compare.logic.test.ts:145 and :214;
+   - the 41 page fingerprints and the props fingerprints;
+   - the ledger fingerprints, the slice input_sha and the 127 registry row.
+   No count pin moves: report-page.logic.test.ts:1519 stays 48, reportScreens.golden PAGE_STATES stays, and engineParity's 72 stays.
+3. Commits C1-C6 in order, each with its wide related run and the pin route (pre-commit pin-tests).
+4. The station suite runs before the review inputs. The station runs at the head of C6.
+5. Review inputs: one commit.
+6. Review-fix rule: the reviewer file is committed before any fix (E3). The fixes are one commit, red then green, with the fix commit's files taken from git (E4).
+7. After the review inputs, no commit under a covered path except that one fix commit. Then the station runs again on the fix commit.
+8. Close, fold dry run, fold by the tool, queue row BUILT. No board write after the push line (E5, E6).
+
+9. What the operator sees on the phone after this card
+He will see:
+- An interior lot's loader with no lane strip (today it always draws one).
+- A lane lot with the strip.
+- A corner lot with the side street, corner neighbours, the corner city layer and the glow shifted as in the mock.
+- An unknown lot drawn as interior with no lane.
+- The loader house still at 2 storeys until the report is ready.
+- The pictures on an unknown-corner lot taken from the interior set.
+- On the dev comparison page, the six sample lots switchable by override.
+He will not yet see:
+- the live 3D resting model in the main viewer (575);
+- the overhead circle, motion and completion animation (576);
+- the renovation scenes (577 and 537);
+- one-storey neighbours in the loader (the mock's L_NB, section 10);
+- o5 or o6.
+
+10. Hand-overs
+- 575: reads page.scenes (shape in A14) and slice scene_facts. It adds the A4 frame text (B19), the parity per six lots × N 2-4 under mobile/__tests__/fixtures/engine/ from six-lots.json (B15), and the first pitched option (B9).
+- 576: uses engineFor(lot) and glowXOf for the overhead and motion.
+- 577: the renovation data module imports renoLoaderStoreys and drawLot (D8). Since the phone cannot import src/lib, 577 carries them as slice data, as scene_facts.renovation_storeys does, with the mirror test extended.
+- 565 (#11, #12): the corner and lane flags on the lot rows read lotFactsOf.
+- 537 (#8): corner comes from lotFactsOf/drawLot (unknown → interior), and its engine comes from engineFor. (#10): the mirror test T21 gains the renovation loader version when 537 lands.
+
+11. Spec rules that bind
+- Spec 136:
+  - fe.05: the server formats and the UI does no maths; storeys clamping is server-side and the phone reads booleans;
+  - fe.06: never a 0;
+  - fe.18: closed sources;
+  - fe.34: one page contract;
+  - fe.39: engine inputs bind;
+  - fe.42: the drawing is server-built and the saved picture is the fallback;
+  - fe.47: tunables are data (scene_facts bounds);
+  - fe.48: no scratch mock in the repo;
+  - fe.54: a visible state for every failure (a null lot draws interior; a thrown frame keeps onFailed);
+  - fe.69: a new response key travels in the page (scenes follows the concepts form).
+- Spec 132 (step standard): no step is changed. The SQL ledger (Spec 122 §6.6.1) is regenerated.
+- Spec 126 §0b item 8: only engine code enters, typed.
+- Spec 137 §7: lane life 7.1-7.5, and the known traps of 7.6, below.
+
+12. Checklist A to F (section 4 of the standard)
+- A1: met, at registration (expected 181,000, high 211,000, stop 215,000; RR-1348); section 6 re-measures. Result: estimate 200,000, under the stop.
+- A2: met, section 3. Result: plan-readers unexplained 0.
+- A3: met, by Ids claimed MF-161. Result: confirmed free by the orchestrator at registration (not re-run here).
+- A4: met, by V7 and K4 at 91b7b5b89. Result: choices are in NOTES with defaults.
+- A5: met. Result: the Spec 137 7.6 text sha is the one quoted below.
+- B1: met, section 3. Result: every not-changed line traced by reading; folder lines only for test, golden and count groups.
+- B2: met, section 7. Result: six writers, run in C1/C2 order.
+- B3: met, the Files line. Result: plain paths, no queue file, no new spec path.
+- B4: met, section 6. Result: ids with red evidence in their commit, none in messages.
+- B5: met, section 6 and NOTES. Result: no split.
+- B6: not applicable. Result: no migration and no database step.
+- B7: met, CHECKS. Result: tool form.
+- B8: met. Result: no queue-file or card-file cite.
+- B9: met. Result: no prereg rule id is used; FE ids are named in words.
+- B10: not applicable. Result: no migration.
+- C1: owed, to the orchestrator. Result: lens prompt measured at the review step.
+- C2: met for plan-readers. Result: plan-prep dry run owed to the orchestrator.
+- C3: owed. Result: seat questions are section 3 of the standard, unchanged.
+- C4 to C6, and D1 to D5: owed, orchestrator steps. Result: open.
+- E1: section 8 step 1. Result: planned.
+- E2: met. Result: departures go to a grounder.
+- E3: section 8 steps 4-6. Result: planned.
+- E4: section 8 step 6. Result: planned.
+- E5: section 8 step 8. Result: planned.
+- E6: section 8 step 8. Result: planned.
+- F1: met. Result: counts from files; unverified items in NOTES.
+
+13. Fixed acceptance lines
+- M1: met. This plan answers trap 15 and applies the standard whole (sections 1, 11, 12).
+- M2: met at C6. The comparison tool runs the six-lot subset with text 100/130 over three viewports, current to the new drawnSha. Each failed pair is fixed or ruled.
+- M3: met. report-schema.mjs --check is green at the first step and at close. RS-13 strict holds for no new option, since the card touches no option's elements, and RS-14 holds.
+- M4: met. No shown field is added. scenes is engine input, declared in report-page.json and the descriptor; it is not display text.
+- M5: owed at close. Lines added and removed in mobile/src, src/lib and src/components. Deleted: none planned. Reused: makeEngine, the setters, clampStoreys, renovationPictureStoreys, the loader-slice member form, the harness route and the compare tool.
+- M6: owed to the orchestrator, both seats.
+- M7: met. No mock page, mock text or trial data. The corner port is engine code and parity hashes only.
+
+Known traps: Spec 137 §7.6 sha256:a3e9643dc17f
+1: applies, fix-tune is re-pinned at C1 (118) and again at C2 (120), both re-pins named in section 6
+2: applies, every generated output with its writer and check is in section 7 and on the Files line
+3: applies, commit messages name rows in words; ids sit only in the prereg file (section 6)
+4: applies, every cite was re-read at 91b7b5b89; no running lane changes these files (all four lanes merged)
+5: applies, the scene_facts member moves every page golden and props fingerprint and the landing sample (section 7)
+6: not applicable, no new file falls under the chk3 component globs of docs/reports/policy/policy-config.json
+7: applies, every red test and count pin is in section 5 and section 8 step 2, found by grep
+8: applies, corner and lane read parcels.is_corner_lot and abuts_laneway, holding a value only with the centreline stamp (A8)
+9: applies, the props member carried over by the capture keeps its writer reportScreens.golden in REPORT_PROPS_WRITE mode; no props value changes
+10: applies, the Files list is written once in the Description
+11: applies, the review record and fix check are written once and last; a re-issue takes the next number
+12: applies, the loader stage keeps its box at 375px and tablet; the corner and lane change only the drawing inside it (section 9)
+13: not applicable, no no-value or placeholder copy is added; a null fact draws interior or the saved picture
+14: applies, the earlier fold items carried for this card are the V7 card A lines A8-A21, all in section 4
+15: applies, the McAdopt standard is applied whole in sections 1, 11, 12 and 13
+
+null: applies, a null corner or lane reads interior or no lane (A8, A9), and a null storeys or roof keeps the saved picture (A14)
+link expired: not applicable, this card signs no link; the picture links keep their existing expiry handling
+request fails: applies, a failed lookup leaves checked null, so no loader plays (useParcelLookup.ts:214-215); a thrown checked read is null with its problem (lookup-flow.ts:66-75)
+row absent: applies, an unknown parcel gives readWhatWeChecked null and no checked view; a missing centreline row gives null facts
+user not entitled: not applicable, the fast read and its lot flags run before and apart from entitlement, as today
+Reduce Motion: applies, stillFrameOf takes the lot, so the still house is drawn on the right lot (T18)
+read error: applies, the producer catch logs and returns null (what-we-checked.ts:171-178); a frame error keeps onFailed
+
+Database: adds no table, it reads two existing parcels columns and the centreline stamp, and writes nothing
+

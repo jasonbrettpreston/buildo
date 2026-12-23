@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T15:38:57.033Z file_sha256=608313b30d4591e859a3ad0b4dd758c562f8ef8c1084e7b439e948dcfd6e93e5 prompt_sha256=4e1af6132679eab84b9e84cbe7f3a593ba415013b5eb98c090adcbd17c183df2
+🔍 Lens review of docs/reports/reviews/task-574/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #2 M2 "the evidence is generated at the six-lot subset and the viewer settings: storeys 1 (paired to 2), 2 and 3 with 4 by server and headless-engine frames, lot i and c, lane 0 and 1, phone height s, m and l, width 390 and 360, text 100 and 130 (200 cut text accepted, standard rule 2), and state 0, rm and the data-poor states (RR-1347)." — plan M2 "The comparison tool runs the six-lot subset with text 100/130 over three viewports, current to the new drawnSha. Each failed pair is fixed or ruled." — clause unmet: M2 evidence omits phone heights s/m/l, widths 390/360, state 0, rm, data-poor and storeys 4 headless frames — add all listed viewer settings and 4-storey server/headless frames to the C6 M2 evidence run.
+BUG severity=HIGH — AC #15 "notPairedReason (report-compare.mjs:120) no longer answers \"no app test page\" for storeys 1 and 3, lot c or lane 1" — plan T24 "A layout outside the six (st 3, i, 1) still answers \"not paired: no app test page\"." — clause unmet: st3,i,1 has storeys 3 and lane 1 yet the plan keeps the forbidden not-paired reason — extend pairing or override so every named storeys/lot/lane setting pairs, or return a reason other than no app test page.
+BUG severity=HIGH — AC #15 "the compare map pairs mock st 1 to 2, 2 to 2, 3 to 3 and writes it in the standard" — plan A19 "A card whose drawing depends on the lot runs the six-lot subset of src/tests/fixtures/report-lots/six-lots.json and lists the viewer settings: storeys, lot, lane, and later roof and option." — clause unmet: STOREYS_MAP {1: 2, 2: 2, 3: 3} from plan A15 is not written in the standard note — add the pairing map to the dated mcadopt-standard.md note.
+DEFER severity=MED — AC #19 "A dated note in mcadopt-standard.md adds the six-lot subset and the viewer settings list to cards whose drawing depends on the lot." — plan A19 "lists the viewer settings: storeys, lot, lane, and later roof and option." — note's viewer settings list omits phone height s/m/l, width 390/360, text 100/130 and state 0/rm/data-poor required by AC #2 — list the full viewer settings in the note.
+DEFER severity=MED — AC #6 M6 "both seat answers are recorded as finding lines and ruled by the grounder." — plan M6 "owed to the orchestrator, both seats." — clause is only owed, not recorded or ruled — record both seat finding lines and the grounder rulings in the plan.
+DEFER severity=MED — AC #16 "A mirror test over the six lots asserts the picture key, the concept set, the loader inputs, the renovation-loader version and the scene facts agree." — plan hand-over 537 "(#10): the mirror test T21 gains the renovation loader version when 537 lands." — T21 as planned defers the renovation-loader version to 537, so the mirror test does not assert it now — assert a declared renovation-loader version in T21 for the six lots now.
+DEFER severity=MED — AC #9 "the lane strip is no longer always drawn (buildScene.ts:755 default)" — plan A9 "The buildScene.ts:755 default stays true for parity with the mock and for the web landing, which keeps loaderEngine. The loader never uses that default." — clause names the default; retaining it leaves any loaderEngine path always drawing the lane strip — set the buildScene.ts:755 default false or require every instance to pass lane explicitly.
+DEFER severity=MED — AC #12 "One resolver supplies corner, lane, storeys (nearest set) and roof to the loader, the picture facts, the scene facts and the renovation loader." — plan A9 "The phone reads lot?.corner === true and lot?.lane === true in one helper in buildFrame (drawLotOf). The mirror test (T21) pins it equal to the server's drawLot." — loader null-to-boolean mapping is a second implementation beside the server resolver drawLot — supply the drawn booleans or a generated shared helper through the declared slice and delete the phone duplicate.
+MET — AC #8 — plan A8 — LOT_SQL gains is_corner_lot, abuts_laneway and the centreline stamp; CheckedViewSchema carries nullable corner and lane; T1 and T3 pin null and three states.
+MET — AC #11 — plan A11 — BuildAnimation gets no storeys input and T17 asserts frames are identical for any page storeys.
+MET — AC #13 — plan A13 — pictureFactsOf reads corner through lotFactsOf and drawLot so null is false; T8 covers storeys 1, 4, 5 and null.
+MET — AC #17 — plan A17 — buildFrame tests cover corner true/false and lane on/off; corner.parity.json covers the keyed engine instance.
+MET — AC #18 — plan A18 — report-compare.tsx reads the override only inside __DEV__; T26 and the Hermes export check enforce the production bundle.
+MET — AC #20 — plan A20 — T23 asserts ready, accepted, o5, o6 and lot.laneway untouched.
+MET — AC #21 — plan section 12 — checklist A1 to F1 is in the plan.
+MET — AC #7 M7 — plan M7 — no mock page, mock text or trial data; the corner port is engine code and parity hashes.
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 21   Unmet: 7
+Rules met: none
+
+---
+⏱  97837ms (97.8s)
+📊 Tokens — total: 51810, input: 24808, output: 27002, reasoning: 25676

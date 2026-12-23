@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T15:38:57.034Z file_sha256=f31ecd1093251afd17bda7f35186a472e562dbdc957634741e8127ff0411aa71 prompt_sha256=350036ba3151cb5ef7e8b033ebaa9a2596d2130214b486a89039c64dfd20b74c
+🔍 Lens review of docs/reports/reviews/task-574/in-plan-compliance-mobile-99.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #9 "A null corner draws the interior loader; a null lane draws no lane strip; a lane lot draws the strip; the lane strip is no longer always drawn (buildScene.ts:755 default)." — plan A9 "The buildScene.ts:755 default stays true for parity with the mock and for the web landing, which keeps loaderEngine. The loader never uses that default." — The criterion names the buildScene.ts:755 default, but the plan leaves it true, so the lane strip remains the default for any caller that does not call setLane — Change the default to no-lane and make loaderEngine and the web landing pass lane true explicitly, or amend the criterion.
+BUG severity=HIGH — AC #2 M2 "storeys 1 (paired to 2), 2 and 3 with 4 by server and headless-engine frames, lot i and c, lane 0 and 1, phone height s, m and l, width 390 and 360, text 100 and 130 ... and state 0, rm and the data-poor states" — plan section 13 M2 "The comparison tool runs the six-lot subset with text 100/130 over three viewports, current to the new drawnSha." — The M2 evidence plan omits storeys 4, phone heights s/m/l, widths 360/390, states 0/rm/data-poor, server and headless-engine frames, and every option — Expand C6 M2 evidence to every listed setting, state and option.
+BUG severity=HIGH — AC #15 "notPairedReason (report-compare.mjs:120) no longer answers 'no app test page' for storeys 1 and 3, lot c or lane 1" — plan T24 "A layout outside the six (st 3, i, 1) still answers 'not paired: no app test page'." — T24 explicitly keeps a storeys-3, lane-1 layout unpaired, so notPairedReason still answers the forbidden message for a listed setting — Add that layout, and any other listed combination, to the pairing or obtain an amendment narrowing the ruling.
+BUG severity=HIGH — AC #15 "and writes it in the standard." — plan A19 "a dated note in mcadopt-standard.md section 2 rule 1 adds the six-lot subset and the viewer settings list to cards whose drawing depends on the lot." — The standard note adds the subset and settings list but not the required compare map st 1 to 2, 2 to 2, 3 to 3 — Add the storeys map to the dated note in mcadopt-standard.md.
+BUG severity=HIGH — Spec 99 §3 "This table is normative. Adding a field to the mobile app requires adding a row here. Modifying ownership requires a spec amendment." — plan A8 "CheckedViewSchema (types.ts:234) gains lot ... mobile mirror (schemas.ts:494-504) adds the same shape" and A14 "ReportPageViewSchema (types.ts:212) and the mobile page schema gain scenes as optional" — New mobile fields lot and scenes are added without a §3 row or a Spec 99 amendment in the Files line — Add the §3 rows and the required WF1 amendment, or state and justify that these are pure response contract fields outside the mobile state matrix.
+DEFER severity=MED — AC #12 "One resolver supplies corner, lane, storeys (nearest set) and roof to the loader, the picture facts, the scene facts and the renovation loader." — plan A12 "Callers: readOnce (A8), pictureFactsOf (A13), lookup-flow scenes (A14), and the mirror test (A16)." and A9 "The phone reads lot?.corner === true and lot?.lane === true in one helper in buildFrame (drawLotOf)." — The loader does not call the one resolver; it uses a second phone helper, and the renovation loader is deferred to task 537 — Route the loader through the shared slice/resolver or amend the criterion to name the mirror-tested duplicate.
+MET — AC #8 — plan A8 and T1/T3 — checked view gains lot with corner and lane, nulled on missing centreline stamp, and tests pin the three states.
+MET — AC #11 — plan A11 and T17 — BuildAnimation gets no storeys prop; frames identical for any page storeys.
+MET — AC #13 — plan A13 and T7/T8 — pictureFactsOf reads null corner as interior and tests storeys 1, 4, 5 and null.
+MET — AC #20 — plan A20 and T23 — no o5/o6/lot.laneway switch-on; asserted from report-page.json.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 6
+Rules met: none
+
+---
+⏱  66143ms (66.1s)
+📊 Tokens — total: 66219, input: 47269, output: 18950, reasoning: 17905

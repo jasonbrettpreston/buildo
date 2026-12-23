@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T15:38:57.025Z file_sha256=958f9b0496f7f1f2abce9cefef7515e7d323883ea9f586cc97f8f00f992b636c prompt_sha256=f09033428dadc4e9157c954612a26cd922f668d4fe28918180b4940301d65787
+🔍 Lens review of docs/reports/reviews/task-574/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+MET — 98 §4 "UI component snapshot testing is deliberately excluded (Maestro handles UI validation)" — plan section 5 "T12 mobile/__tests__/engineParity.logic.test.ts corner instance equals the mock (corner.parity.json)" — the added mobile tests are engine parity, frame logic and screen-behaviour tests, which the MF-35 dated note allows, and no UI component snapshot is added
+MET — 98 §4.1 "router branch coverage (AuthGate's 9 routing arms per §5.3)" — plan A18 "report-compare.tsx reads `f.override` ({corner, lane, storeys}) inside the `__DEV__` branch" — the route keeps its existing __DEV__ redirect and introduces no new AuthGate routing arm
+MET — 98 §4.1 "gate-stability tests (no `isFetching` in render gates per §6.5)" — plan A11 "BuildAnimation gets no storeys input; the props gain only `lot`" — no isFetching is introduced into any render gate
+MET — 98 dated note 2026-11-24 task-462 "the phone typecheck and phone tests also run before every push, as steps `mobile-typecheck` and `mobile-tests` of `.husky/pre-push-checks.sh`" — plan section 8 "mobile-typecheck and mobile-tests through the push station's named steps" — the plan runs the phone checks through the named pre-push steps and does not alter the hook
+MET — 98 dated note 2026-12-22 MF-147 "The route body runs only when __DEV__ is true and otherwise redirects" — plan A18 "The production bundle keeps only the redirect. The Hermes export check from task-562 is re-run" — the lot, lane and storeys override sits inside the __DEV__ guard and production keeps the redirect
+MET — 98 dated note 2026-12-22 MF-147 "writes evidence tables of keys and measures only, never a mock page, text or snapshot" — plan section 7 "The report-compare evidence (M2) is written by the tool into the lane's evidence folder, current to the new drawnSha" — the measurement stays a lane step writing key and measure tables, no CI step and no mock page
+MET — 98 §4.1 "every `create<*Store>(` in `mobile/src/store/*.ts` has a `.getState().reset()` call in `clearLocalSessionState`" — plan A8 "The mobile mirror (schemas.ts:494-504) adds the same shape as `.optional()`" — the change adds no `create<*Store>` under mobile/src/store, only schema keys
+MET — 98 dated note 2026-11-24 task-463 "there is no phone lint step" — plan section 3 "src/tests/biome-config.logic.test.ts: not changed, names buildScene.ts in the lint config list; the file keeps its path" — no phone lint step or mobile/package.json lint script is added
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 13   Unmet: 0
+Rules met: none
+
+---
+⏱  56701ms (56.7s)
+📊 Tokens — total: 41663, input: 24260, output: 17403, reasoning: 16709
