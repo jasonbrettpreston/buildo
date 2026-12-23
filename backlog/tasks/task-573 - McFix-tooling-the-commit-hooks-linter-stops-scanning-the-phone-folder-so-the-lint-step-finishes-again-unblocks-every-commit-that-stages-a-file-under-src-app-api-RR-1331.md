@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcfix573'
 created_date: '2026-12-23T04:01:00Z'
-updated_date: '2026-12-23T04:29:00Z'
+updated_date: '2026-12-23T04:32:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -304,4 +304,8 @@ regression#1 MED folded A later hang from an
 2026-12-23 taken on the board at lane launch (lane mcfix573, worktree /Users/brettpreston_macmini/Buildo-wt-mcfix573, branch wf2/mcfix573), RR-0240
 
 2026-12-23 C0 (lane mcfix573): checklist A to F copied into the lane NEXT.md (E1). BEFORE run on the base tree: biome check --no-errors-on-unmatched src/app/api/admin/app-health/cache.ts NOT FINISHED at 60.02 s (signal SIGKILL from the lane's 60 s limit, no Checked line); the wrapper and the native biome were stopped by their own process group, none left. Old tree b3058156e exported to the lane scratch folder: Checked 86 files in 8ms, exit 0.
+
+2026-12-23 T1 red: a commit attempt with only src/tests/biome-config.logic.test.ts and this task file staged, before the biome.json edit; the pre-commit related run refuses it on T1 (evidence T1-RED.out).
+
+2026-12-23 C1 (lane mcfix573): biome.json files.includes gains the last entry !!mobile/** (git diff: 1 file, 2 insertions, 1 deletion; no other key). AFTER: the probe command finished in 0.23 s, error empty, signal null, status 0, Checked 1 file in 151ms (docs/reports/lanes/2026-12-23/mcfix573/AFTER.md). b2: npx lint-staged --allow-empty in a scratch export of the post-edit tree with the probe file staged: exit 0 in 0.61 s, signal null; with --verbose the biome line prints Checked 1 file in 138ms (B2.md). COVER: Checked 86 files in both the old tree b3058156e and the lane tree, zero diagnostics both, the file lists and both git lists identical (COVER.md). T1 red: T1 failed (expected 1, received 0), T2 passed (T1-RED.out); green is this commit's hook run.
 <!-- SECTION:NOTES:END -->
