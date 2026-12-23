@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { CONTRACT, MediaDecodeError, decodeDataUrl, requestValidator, type MediaMime, type MediaUploadBody } from '@/lib/media/contract';
 import type { Queryable } from '@/lib/entitlements';
 import type { MediaStorage } from '@/lib/media/storage';
-import { buildMediaRow, checkPlace, storeMediaAsset, takenBlueprintPlace, type MediaRow } from '@/lib/media/write';
+import { buildMediaRow, checkPlace, findStoredConcept, storeMediaAsset, takenBlueprintPlace, type MediaRow } from '@/lib/media/write';
 import { outsideRepo, sha256 } from './report-pictures';
 import RULES from './media-import-rules.json';
 import IMAGES from './_schema/report-images.json';
@@ -298,7 +298,21 @@ export async function runWrite(plan: Plan, d: WriteDeps): Promise<0 | 1 | 2> {
     const row = buildMediaRow(r.body, r.decoded);
     if (r.group === 'blueprint') {
       if (runConcepts.has(r.conceptStem ?? '')) { toLoad.push({ r, row }); continue; }
-      refused.push({ file: r.file, reason: `its concept ${r.conceptStem} is in neither the run nor the store` });
+      // task-126 C5 (scope ruling D): a blueprint whose concept is not in the run takes the stored concept at the concept's place.
+      const c = r.concept as ConceptName; // every blueprint row carries its parsed concept (planFiles)
+      const found = await findStoredConcept(d.db, { scenario_key: keyOf(c), rule: { corner: c.corner, storeys: c.storeys, lot_size_band: c.band }, position: c.position });
+      if (found.length !== 1) { refused.push({ file: r.file, reason: found.length === 0 ? `its concept ${r.conceptStem} is in neither the run nor the store` : `${found.length} stored concepts stand at its concept's place; the tool never guesses` }); continue; }
+      const stored = found[0] as { asset_id: string; alt: string }; // length 1 checked just above
+      if (styleOfAlt(stored.alt) !== c.style) { refused.push({ file: r.file, reason: `its style ${c.style} differs from the stored concept's alt "${stored.alt}"` }); continue; }
+      const linked: MediaRow = { ...row, concept_asset_id: stored.asset_id };
+      const answer = await checkPlace(d.db, linked);
+      if (answer) { refused.push({ file: r.file, reason: answer.message }); continue; }
+      if (await takenBlueprintPlace(d.db, linked)) {
+        if (d.skipTaken) skipped.push(r.file);
+        else refused.push({ file: r.file, reason: 'the blueprint place is taken in the store (a re-run after a stop: --skip-taken)' });
+        continue;
+      }
+      toLoad.push({ r, row: linked });
       continue;
     }
     const answer = await checkPlace(d.db, row);

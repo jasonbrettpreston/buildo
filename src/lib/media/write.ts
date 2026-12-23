@@ -80,6 +80,19 @@ export async function takenBlueprintPlace(db: Queryable, row: MediaRow): Promise
   return r.rows.length > 0;
 }
 
+/** task-126 C5 (scope ruling D): the stored concept a later blueprint links to, by its place (file names are not stored). The rule is passed
+ *  as JSON.stringify(rule), as the route stores it. Read-only. */
+export const FIND_STORED_CONCEPT_SQL =
+  `SELECT asset_id, alt FROM media_assets WHERE role = 'concept' AND scenario_key = $1 AND rule IS NOT DISTINCT FROM $2::jsonb AND position = $3`;
+
+export async function findStoredConcept(
+  db: Queryable,
+  at: { scenario_key: string; rule: Record<string, unknown> | null; position: number },
+): Promise<Array<{ asset_id: string; alt: string }>> {
+  const r = await db.query<{ asset_id: string; alt: string }>(FIND_STORED_CONCEPT_SQL, [at.scenario_key, at.rule === null ? null : JSON.stringify(at.rule), at.position]);
+  return r.rows;
+}
+
 export type StoreFailureKind = 'commit_failed' | 'position_taken' | 'not_a_concept' | 'storage_session' | 'storage_upload_failed' | 'internal';
 export type StoreResult =
   | { ok: true; assetId: string; path: string; mime: MediaMime; bytes: number }

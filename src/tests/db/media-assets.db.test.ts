@@ -21,6 +21,7 @@ import path from 'node:path';
 import type { Pool, PoolClient } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { dbAvailable, getTestPool } from './setup-testcontainer';
+import { FIND_STORED_CONCEPT_SQL } from '@/lib/media/write';
 
 const ADMIN = '00000000-0000-0000-0000-00000000a370';
 const USER = '00000000-0000-0000-0000-00000000b370';
@@ -65,7 +66,8 @@ const row = (over: Record<string, unknown> = {}): [string, unknown[]] => {
 describe.skipIf(!dbAvailable())('migrations 300/301/341: media_assets, surface-media, Admin Media variables, picture roles (live DB)', () => {
   let pool: Pool;
   beforeAll(() => { pool = getTestPool() as Pool; });
-  afterAll(() => { expect(arms).toBe(8); });
+  // task-126 (C5, dated 2026-12-22): arm (i) DB1 joins; prior count 8.
+  afterAll(() => { expect(arms).toBe(9); });
 
   it('(a) columns, types, nullability and the CHECKs both ways', async () => {
     arms += 1;
@@ -226,5 +228,13 @@ describe.skipIf(!dbAvailable())('migrations 300/301/341: media_assets, surface-m
       expect(await ins(crypto.randomUUID(), 'blueprint', 'blueprint', null, 1, null, concept)).toBe('23505');
       expect(await ins(crypto.randomUUID(), 'blueprint', 'blueprint', null, 2, null, main)).toBe('23514');
     });
+  });
+
+  // task-126 (C5, DB1): the import's stored-concept read (FIND_STORED_CONCEPT_SQL) runs read-only on the live schema; zero rows passes.
+  it('(i) DB1 the stored-concept read of the batch import runs on the live schema (read-only)', async () => {
+    arms += 1;
+    const r = await pool.query(FIND_STORED_CONCEPT_SQL, ['o1/detached_house/pitched', JSON.stringify({ corner: false, storeys: 2, lot_size_band: '1000_2000' }), 1]);
+    expect(Array.isArray(r.rows)).toBe(true);
+    expect(r.fields.map((x) => x.name)).toEqual(['asset_id', 'alt']);
   });
 });

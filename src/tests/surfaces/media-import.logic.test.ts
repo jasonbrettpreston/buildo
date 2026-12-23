@@ -44,8 +44,9 @@ import { buildRule } from '@/lib/media/rule';
 import RULES from '../../../scripts/surfaces/media-import-rules.json';
 import IMAGES from '../../../scripts/surfaces/_schema/report-images.json';
 import { CONTRACT } from '@/lib/media/contract';
+import { FIND_STORED_CONCEPT_SQL } from '@/lib/media/write';
 import {
-  KEYS, SHARP_MISSING, dryRunText, legacyOptions, listInputs, parseName, planFiles, runCli, runExport, runWrite,
+  KEYS, SHARP_MISSING, conceptAlt, dryRunText, legacyOptions, listInputs, parseName, planFiles, runCli, runExport, runWrite,
   type CliDeps, type Plan, type Sharp, type WriteDeps,
 } from '../../../scripts/surfaces/media-import';
 
@@ -68,15 +69,21 @@ const tmp = (): string => fs.mkdtempSync(path.join(os.tmpdir(), 'media-import-')
 const C = (lot: string, st: number, band: string, p: number, style: string, ext = '.webp', opt = 'o1__') => `concept__${opt}detached_house-pitched__${lot}__${st}storey__${band}__p${p}-${style}${ext}`;
 const inp = (file: string, bytes: Buffer | null) => ({ file, bytes });
 
-type Fake = { calls: string[]; deps: WriteDeps; lines: string[]; records: unknown[] };
+type Fake = { calls: string[]; deps: WriteDeps; lines: string[]; records: unknown[]; inserts: unknown[][] };
 /** One call log over a fake db (taken main places by scenario_key), a fake transaction and fake storage (fails on the named upload number). */
-function fake(o: { taken?: string[]; failUpload?: number; skipTaken?: boolean; recordFails?: boolean } = {}): Fake {
+// task-126 C5: stored = the rows the stored-concept read answers; storedRole = the role the concept check reads; takenBp = a taken blueprint place.
+function fake(o: { taken?: string[]; failUpload?: number; skipTaken?: boolean; recordFails?: boolean; stored?: Array<{ asset_id: string; alt: string }>; storedRole?: string; takenBp?: boolean } = {}): Fake {
   const calls: string[] = [];
   const lines: string[] = [];
   const records: unknown[] = [];
   let uploads = 0;
+  const inserts: unknown[][] = [];
   const query = vi.fn(async (sql: string, params?: unknown[]) => {
     calls.push(sql.trim().split(/\s+/)[0] === 'SELECT' ? 'read' : `write:${sql.trim().split(/\s+/)[0]}`);
+    if (sql === FIND_STORED_CONCEPT_SQL) { calls.push('find'); return { rows: o.stored ?? [] }; }
+    if (sql.includes('SELECT role FROM media_assets')) return { rows: [{ role: o.storedRole ?? 'concept' }] };
+    if (sql.includes("kind = 'blueprint' AND concept_asset_id")) return { rows: o.takenBp ? [{ x: 1 }] : [] };
+    if (sql.startsWith('INSERT')) inserts.push(params ?? []);
     if (sql.includes("kind = 'report_image' AND scenario_key")) return { rows: (o.taken ?? []).includes(String(params?.[0])) && params?.[3] === 'main' ? [{ x: 1 }] : [] }; // taken = a stored main picture at that place
     return { rows: [], rowCount: 1 };
   });
@@ -94,7 +101,7 @@ function fake(o: { taken?: string[]; failUpload?: number; skipTaken?: boolean; r
     adminUid: UID, maxBytes: LIMIT, skipTaken: o.skipTaken ?? false, print: (l) => lines.push(l), from: '/x', now: () => '2026-12-22T00:00:00Z',
     writeRecord: (r) => { calls.push('record'); if (o.recordFails) throw new Error('disk full'); records.push(r); },
   };
-  return { calls, deps, lines, records };
+  return { calls, deps, lines, records, inserts };
 }
 const writes = (f: Fake) => f.calls.filter((c) => c !== 'read');
 
@@ -403,5 +410,82 @@ describe('task-126 media-import --export', () => {
     expect(await runCli(['--from', tmp(), '--export', '--out', out], { repo: REPO, print: (l: string) => lines.push(l) } as unknown as CliDeps)).toBe(1);
     expect(lines[0]).toMatch(/--out .* lies inside the repo; the tool writes nothing to the repo$/);
     expect(fs.existsSync(out)).toBe(false);
+  });
+});
+
+describe('task-126 media-import: a later blueprint links to a stored concept (C5, scope ruling D)', () => {
+  const STORED = '9f2504e0-4f89-41d3-9a0c-0305e82c3301';
+  const CONCEPT = { kind: 'concept' as const, option: 'o1', house: 'detached_house', form: 'pitched', corner: false, storeys: 2, band: '1000_2000', position: 1, style: 'modern' };
+  const BP = (b: number, style = 'modern', opt = 'o1__') => `blueprint__${opt}detached_house-pitched__interior__2storey__1000_2000__p1-${style}__b${b}.webp`;
+  const stored = [{ asset_id: STORED, alt: conceptAlt(CONCEPT) }];
+
+  it('D1 a concepts-only run needs no blueprint', async () => {
+    const f = fake();
+    expect(await runWrite(planFiles([inp(C('interior', 2, '1000_2000', 1, 'modern'), await img('webp'))], LIMIT), f.deps)).toBe(0);
+    expect(f.calls.filter((c) => c === 'find')).toEqual([]);
+    expect(f.inserts.map((p) => p[1])).toEqual(['report_image']);
+  });
+
+  it('D2 a blueprint-only run resolves the stored concept and its INSERT carries that asset_id', async () => {
+    const f = fake({ stored });
+    expect(await runWrite(planFiles([inp(BP(2), await img('webp'))], LIMIT), f.deps)).toBe(0);
+    expect(f.inserts.map((p) => [p[1], p[7], p[9], p[11]])).toEqual([['blueprint', 2, 'blueprint', STORED]]);
+  });
+
+  it('D3 a blueprint-only run with no stored concept is refused by name with zero writes', async () => {
+    const f = fake();
+    expect(await runWrite(planFiles([inp(BP(2), await img('webp'))], LIMIT), f.deps)).toBe(1);
+    expect(f.lines).toContain(`REFUSE ${BP(2)}: its concept concept__o1__detached_house-pitched__interior__2storey__1000_2000__p1-modern is in neither the run nor the store`);
+    expect(writes(f).filter((c) => c !== 'find')).toEqual([]);
+  });
+
+  it('D4 a dry run with no database says "concept to be resolved at write" and exits 0', async () => {
+    const { lines, code } = dryRunText(planFiles([inp(BP(2), await img('webp'))], LIMIT), '/x', LIMIT, 1);
+    expect(code).toBe(0);
+    expect(lines[1]).toMatch(/^LOAD   blueprint__.* -> blueprint place 2 of concept__o1__.*p1-modern \(concept to be resolved at write\)/);
+    expect(lines).toContain('Blueprints: 1.');
+  });
+
+  it('D5 a stored row of role main is refused (NOT_A_CONCEPT)', async () => {
+    const f = fake({ stored, storedRole: 'main' });
+    expect(await runWrite(planFiles([inp(BP(2), await img('webp'))], LIMIT), f.deps)).toBe(1);
+    expect(f.lines).toContain(`REFUSE ${BP(2)}: That picture is not a 3D concept, so a blueprint cannot be linked to it`);
+    expect(f.inserts).toEqual([]);
+  });
+
+  it('D6 place 6 is refused', async () => {
+    const plan = planFiles([inp(BP(6), await img('webp'))], LIMIT);
+    expect(plan.refused).toEqual([{ file: BP(6), reason: 'blueprint place 6 is outside 1 to 5' }]);
+  });
+
+  it('D7 a taken blueprint place is refused; --skip-taken prints SKIP', async () => {
+    const f = fake({ stored, takenBp: true });
+    expect(await runWrite(planFiles([inp(BP(2), await img('webp'))], LIMIT), f.deps)).toBe(1);
+    expect(f.lines).toContain(`REFUSE ${BP(2)}: the blueprint place is taken in the store (a re-run after a stop: --skip-taken)`);
+    expect(f.inserts).toEqual([]);
+    const s = fake({ stored, takenBp: true, skipTaken: true });
+    expect(await runWrite(planFiles([inp(BP(2), await img('webp'))], LIMIT), s.deps)).toBe(0);
+    expect(s.lines[0]).toBe(`SKIP   ${BP(2)}: the place is taken in the store; nothing is overwritten`);
+  });
+
+  it('D8 a blueprint in the same run takes the run concept id first, even with a stored concept at that place', async () => {
+    const f = fake({ stored });
+    expect(await runWrite(planFiles([inp(C('interior', 2, '1000_2000', 1, 'modern'), await img('webp')), inp(BP(1), await img('webp'))], LIMIT), f.deps)).toBe(0);
+    expect(f.calls.filter((c) => c === 'find')).toEqual([]);
+    expect(f.inserts).toHaveLength(2);
+    expect(f.inserts[1]?.[11]).toBe(f.inserts[0]?.[0]);
+  });
+
+  it('D9 a stem whose style word differs from the stored alt is refused', async () => {
+    const f = fake({ stored: [{ asset_id: STORED, alt: conceptAlt({ ...CONCEPT, style: 'farmhouse' }) }] });
+    expect(await runWrite(planFiles([inp(BP(2), await img('webp'))], LIMIT), f.deps)).toBe(1);
+    expect(f.lines.find((l) => l.startsWith(`REFUSE ${BP(2)}`))).toMatch(/its style modern differs from the stored concept's alt ".* · farmhouse"$/);
+    expect(f.inserts).toEqual([]);
+  });
+
+  it('D10 a legacy-named blueprint stem resolves through the rename rule', async () => {
+    const f = fake({ stored });
+    expect(await runWrite(planFiles([inp(BP(3, 'modern', ''), await img('webp'))], LIMIT), f.deps)).toBe(0);
+    expect(f.inserts.map((p) => [p[7], p[11]])).toEqual([[3, STORED]]);
   });
 });
