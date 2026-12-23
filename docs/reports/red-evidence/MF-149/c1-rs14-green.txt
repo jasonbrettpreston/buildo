@@ -4,4 +4,4 @@ report-schema current; RS-0 PASS · RS-1 PASS · RS-2 PASS · RS-3 PASS · RS-4 
    ✓ RS-14 the mock manifest (MF-149 C1) > T7 shape: a stale legacy row, legacy over legacy_max, owner rules, an unknown status or kind and an extra row field each FAIL 567ms
  Test Files  31 passed | 4 skipped (35)
       Tests  1762 passed | 36 skipped (1798)
-check-backlog-task: this commit changes code (scripts/analysis/report-schema.mjs, scripts/surfaces/_schema/field-table-v
+check-backlog-task: this commit changes code (scripts/analysis/report-schema.mjs, scripts/surfaces/_schema/field-table-v34.keys.json, scripts/surfaces/_schema/report-mock-manifest.json, ...) but its message has no trailer. Add a line "Task: task-N" naming the Backlog task (Spec 137 rule 3), and stage that task file in the same commit.

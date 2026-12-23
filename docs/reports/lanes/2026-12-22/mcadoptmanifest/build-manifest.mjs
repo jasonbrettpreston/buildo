@@ -137,12 +137,14 @@ for (const name of STANDARD_ELEMENTS) {
   if (Array.isArray(e.roles)) {
     for (const s of page.sections.filter((x) => x.kind === 'option')) for (const p of s.parts ?? []) if (e.roles.some((r) => rm(p.role, r))) {
       if (p.content) bindings.push({ element: name, kind: 'content', key: p.content, section: s.id });
+      if (typeof p.region === 'string') bindings.push({ element: name, kind: 'content', key: p.region, section: s.id }); // review#6: region is a content binding
       if (p.field) bindings.push({ element: name, kind: 'field', key: p.field, section: s.id });
     }
   } else if (typeof e.section === 'string') {
     const s = page.sections.find((x) => x.id === e.section); coveredSections.add(e.section);
     for (const p of s?.parts ?? []) {
       if (p.content) bindings.push({ element: name, kind: 'content', key: p.content, section: s.id });
+      if (typeof p.region === 'string') bindings.push({ element: name, kind: 'content', key: p.region, section: s.id });
       if (p.field) bindings.push({ element: name, kind: 'field', key: p.field, section: s.id });
     }
   } else if (Array.isArray(e.positions)) {
@@ -211,6 +213,8 @@ if (fs.existsSync(manAbs) && !REPIN) {
 }
 
 // ---- 7. write
+const fieldPairs = [...pairs.values()].filter((p) => p.kind === 'field').length;
+const legacyFieldPairs = rowList.filter((r) => r.status === 'legacy' && r.kind === 'field').length;
 // one object per line inside the entries and mock_only lists, so a later re-pin diffs by line
 const oneLine = (k, v) => (Array.isArray(v) && v.length && typeof v[0] === "object" ? `__LIST__${k}` : v);
 let extractText = `${JSON.stringify(extract, oneLine, 1)}\n`;
@@ -218,7 +222,7 @@ for (const k of ["entries", "mock_only"]) extractText = extractText.replace(`"__
 JSON.parse(extractText);
 const extractSha = sha(Buffer.from(extractText));
 const manifestHead = {
-  $comment: `MF-149 · task-561 (ADOPT.GEN-2; RR-1303 "Let's sign off on the mock", the table sha256 being the orchestrator's Reading of that sign-off, an operator confirm owed; RR-1276; RR-1287; RR-1292; ruled by docs/reports/reviews/task-561/GROUNDER-PLAN-3.md D1 to D9 and the A4 scope ruling): the mock manifest, built by docs/reports/lanes/2026-12-22/mcadoptmanifest/build-manifest.mjs from the signed field table through its key extract, keyed by standard element and key, never per option. Each row has exactly element, key, kind (content, field or position), status, source and owner. table: the signed table shows the key or field under a group mapped to that element (table_groups), source names the first option row that shows it, owner null. legacy: bound on the page with no table row under that element, source page-text:<key> or decl:<path>, owner one of task-564 to task-568; legacy_max is a shrink-only ratchet. mock_only: a mock-only key of the table, no text and no sample value, owner one of task-564 to task-568; a binding to it is refused until its adopting card adds the page-text key exactly as the table's key and flips the row to table in the same commit. Printed-key rule: the table prints the first six keys of each list; a key behind (+N) is legacy even where the mock shows it, because only a printed key can name a signed table row. Group other and the v33.ad keys get no rows. Gate RS-14 in scripts/analysis/report-schema.mjs reads this file and the extract.`,
+  $comment: `MF-149 · task-561 (ADOPT.GEN-2; RR-1303 "Let's sign off on the mock", the table sha256 being the orchestrator's Reading of that sign-off, an operator confirm owed; RR-1276; RR-1287; RR-1292; ruled by docs/reports/reviews/task-561/GROUNDER-PLAN-3.md D1 to D9 and the A4 scope ruling): the mock manifest, built by docs/reports/lanes/2026-12-22/mcadoptmanifest/build-manifest.mjs from the signed field table through its key extract, keyed by standard element and key, never per option. Each row has exactly element, key, kind (content, field or position), status, source and owner. table: the signed table shows the key or field under a group mapped to that element (table_groups), source names the first option row that shows it, owner null. legacy: bound on the page with no table row under that element, source page-text:<key> or decl:<path>, owner one of task-564 to task-568; legacy_max is a shrink-only ratchet. mock_only: a mock-only key of the table, no text and no sample value, owner one of task-564 to task-568; a binding to it is refused until its adopting card adds the page-text key exactly as the table's key and flips the row to table in the same commit. Printed-key rule: the table prints the first six keys of each list; a key behind (+N) is legacy even where the mock shows it, because only a printed key can name a signed table row. Group other and the v33.ad keys get no rows. AC 4 of the card is not met in part: ${legacyFieldPairs} of the ${fieldPairs} field pairs bound in the 12 standard elements are legacy rows naming a declaration path, not a signed table row, because the signed table prints a field only for the size, above and side, and cost elements and only the first six keys of each list (output review round 1 review#3). A part's content, field and region are read as bindings. Gate RS-14 in scripts/analysis/report-schema.mjs reads this file and the extract.`,
   version: 1,
   mock: MOCK,
   field_table: { name: TABLE_NAME, sha256: TABLE_SHA, extract: EXTRACT_PATH, extract_sha256: extractSha },

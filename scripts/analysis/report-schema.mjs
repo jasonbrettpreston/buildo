@@ -280,7 +280,8 @@ export function readKeyExtract(root) {
 /**
  * Every binding of the 12 standard elements (plan 5.2): { element, kind, key, section }. A role element is read over the option sections only,
  * through roleMatches, as standardCells does; a page-section element from its section's parts; the ad element from the ad sections' field
- * (kind position for one of its positions, else field). Content and field of a part are read; the part attribute key is not a page-text key.
+ * (kind position for one of its positions, else field). Content and field of a part are read, and its region (a page-text key the part names,
+ * read as a content binding: output review round 1 review#6); the part attribute key is the response key, not a page-text key.
  */
 export function elementBindings(page, elements) {
   const out = [];
@@ -290,6 +291,7 @@ export function elementBindings(page, elements) {
     if (!e) continue;
     const take = (s, p) => {
       if (typeof p.content === 'string') out.push({ element: name, kind: 'content', key: p.content, section: s.id });
+      if (typeof p.region === 'string') out.push({ element: name, kind: 'content', key: p.region, section: s.id });
       if (typeof p.field === 'string') out.push({ element: name, kind: 'field', key: p.field, section: s.id });
     };
     if (Array.isArray(e.roles)) { for (const s of sections) if (s.kind === 'option') for (const p of s.parts ?? []) if (e.roles.some((r) => roleMatches(p.role, r))) take(s, p); }
@@ -315,6 +317,13 @@ export function manifestProblems(manifest, keyExtract, page) {
     if (manifest.field_table?.sha256 !== recorded) bad.push(`manifest field_table.sha256 ${manifest.field_table?.sha256} differs from the extract's recorded table sha256 ${recorded}`);
     if (keyExtract.sha256 !== manifest.field_table?.extract_sha256) bad.push(`extract sha256 ${keyExtract.sha256} differs from the manifest pin field_table.extract_sha256 ${manifest.field_table?.extract_sha256}`);
   }
+  // Closure against the key extract (output review round 1 review#1 and review#2; GROUNDER-PLAN-3 D3): a table row (content or field) needs an
+  // extract entry of its kind and key under a group that table_groups maps to its element; a legacy row may not name a key the extract prints under
+  // its element or lists as mock-only, so adopting a printed or mock-only key goes only by the flip to table.
+  const entries = Array.isArray(keyExtract?.data?.entries) ? keyExtract.data.entries : null;
+  const mockOnlyKeys = new Set(Array.isArray(keyExtract?.data?.mock_only) ? keyExtract.data.mock_only.map((m) => m?.key) : []);
+  const tableGroups = manifest.table_groups && typeof manifest.table_groups === 'object' ? manifest.table_groups : {};
+  const mapsTo = (group, element) => Array.isArray(tableGroups[group]?.elements) && tableGroups[group].elements.includes(element);
   const rows = new Map();
   let legacy = 0;
   for (const r of manifest.rows) {
@@ -329,6 +338,8 @@ export function manifestProblems(manifest, keyExtract, page) {
     if (r.status === 'table' && r.owner !== null) bad.push(`table row ${id} has owner ${r.owner}; a table row's owner is null`);
     if ((r.status === 'legacy' || r.status === 'mock_only') && !MANIFEST_OWNERS.includes(r.owner)) bad.push(`${r.status} row ${id} owner ${r.owner} is not one of task-564 to task-568`);
     if (r.status === 'legacy') legacy += 1;
+    if (entries && r.status === 'table' && (r.kind === 'content' || r.kind === 'field') && !entries.some((e) => e?.kind === r.kind && e?.key === r.key && mapsTo(e?.group, r.element))) bad.push(`table row ${id} has no extract entry of kind ${r.kind} under a group mapped to ${r.element}`);
+    if (entries && r.status === 'legacy' && (mockOnlyKeys.has(r.key) || entries.some((e) => e?.key === r.key && mapsTo(e?.group, r.element)))) bad.push(`legacy row ${id} names a key the extract prints under ${r.element} or lists as mock-only`);
   }
   if (!Number.isInteger(manifest.legacy_max)) bad.push('manifest legacy_max must be an integer');
   else if (legacy > manifest.legacy_max) bad.push(`legacy rows ${legacy} exceed legacy_max ${manifest.legacy_max}`);

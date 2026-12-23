@@ -19,7 +19,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { createMockManifest, createMockManifestRow, createMockPagePart } from './factories'; // MF-149 (task-561): the planted RS-14 inputs
+import { createMockKeyExtract, createMockManifest, createMockManifestRow, createMockPagePart } from './factories'; // MF-149 (task-561): the planted RS-14 inputs
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- untyped .mjs module surface
 const ROOT = process.cwd();
@@ -623,6 +623,33 @@ describe('RS-14 the mock manifest (MF-149 C1)', () => {
     grown.manifest.rows.push(createMockManifestRow({ key: 'zz.grown' }));
     o1(grown).parts.push(createMockPagePart({ content: 'zz.grown' }));
     expect(failing(grown).join('\n')).toMatch(/legacy rows \d+ exceed legacy_max \d+/);
+    // review#1 (MF-149 output review round 1; GROUNDER-PLAN-3 D3): a flipped row whose key the extract does not print under its element fails closure
+    const unprinted = fresh();
+    o1(unprinted).parts.push(createMockPagePart({ role: 'gal.build', content: 'zz.unprinted' }));
+    unprinted.manifest.rows.push(createMockManifestRow({ element: 'concepts', key: 'zz.unprinted', status: 'table', source: 'FIELD-TABLE-v34.md option-1 · concepts', owner: null }));
+    expect(failing(unprinted)).toContain('table row concepts/zz.unprinted has no extract entry of kind content under a group mapped to concepts');
+    const wrongKind = fresh();
+    rowOf(wrongKind, 'lot_size', 'ls.title').kind = 'field';
+    expect(failing(wrongKind)).toContain('table row lot_size/ls.title has no extract entry of kind field under a group mapped to lot_size');
+  });
+  it('T11 review#2: a legacy row whose key the extract prints under that element, or lists as mock-only, FAILs (the D3 route is the only route)', () => {
+    const printed = fresh();
+    Object.assign(rowOf(printed, 'lot_size', 'ls.title'), { status: 'legacy', source: 'page-text:ls.title', owner: 'task-566' });
+    printed.manifest.legacy_max += 1;
+    expect(failing(printed)).toContain('legacy row lot_size/ls.title names a key the extract prints under lot_size or lists as mock-only');
+    const mockOnly = fresh();
+    o1(mockOnly).parts.push(createMockPagePart({ role: 'gal.build', content: 'v32.build' }));
+    Object.assign(rowOf(mockOnly, 'concepts', 'v32.build'), { status: 'legacy', source: 'page-text:v32.build', owner: 'task-567' });
+    mockOnly.manifest.legacy_max += 1;
+    expect(failing(mockOnly)).toContain('legacy row concepts/v32.build names a key the extract prints under concepts or lists as mock-only');
+  });
+  it('T12 review#6: the part attribute region is read as a content binding; the committed nbr.region rows are legacy; a planted region with no row FAILs', () => {
+    const inp = fresh();
+    const b = RS.elementBindings(inp.page, inp.page.standard.elements);
+    expect(b).toContainEqual({ element: 'variances', kind: 'content', key: 'nbr.region', section: 'o1' });
+    expect(rowOf(inp, 'variances', 'nbr.region')).toEqual({ element: 'variances', key: 'nbr.region', kind: 'content', status: 'legacy', source: 'page-text:nbr.region', owner: 'task-566' });
+    o1(inp).parts.push({ role: 'nbr.projects', brief: 'ZZ', region: 'zz.region', field: 'nbr_projects' });
+    expect(failing(inp)).toContain(`o1: variances content binding zz.region has no manifest row (${MAN})`);
   });
   it('T10 sentinels: a missing or unparsable manifest or extract is one named FAIL line, never a throw', () => {
     const a = fresh(); a.manifest = { absent: true };
@@ -645,10 +672,16 @@ describe('RS-14 the mock manifest (MF-149 C1)', () => {
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
     expect(RS.MANIFEST_PATH).toBe(MAN);
   });
-  it('the planted manifest factory alone fails closed: its pins do not match the real extract', () => {
+  it('review#5: the planted manifest and key extract factories fail closed: each pin line is named, and every binding has no row', () => {
     const inp = fresh();
     inp.manifest = createMockManifest();
-    expect(failing(inp).join('\n')).toContain('has no manifest row');
+    const f = failing(inp).join('\n');
+    expect(f).toContain(`manifest field_table.sha256 ${'0'.repeat(64)} differs from the extract's recorded table sha256 ${inp.keyExtract.data.table.sha256}`);
+    expect(f).toContain(`extract sha256 ${inp.keyExtract.sha256} differs from the manifest pin field_table.extract_sha256 ${'0'.repeat(64)}`);
+    expect(f).toContain('has no manifest row');
+    const ext = fresh();
+    ext.keyExtract = { data: createMockKeyExtract(), sha256: ext.manifest.field_table.extract_sha256 };
+    expect(failing(ext)).toContain(`manifest field_table.sha256 ${ext.manifest.field_table.sha256} differs from the extract's recorded table sha256 ${'0'.repeat(64)}`);
   });
 });
 

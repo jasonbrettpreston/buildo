@@ -21,8 +21,10 @@ const ROW_FIELDS = ['element', 'key', 'kind', 'status', 'source', 'owner'];
 const MOCK_SHA = '156fcf3517666d6508df220551318c90dbbc7712daa0a19fbe8effa6f875d076';
 const TABLE_SHA = 'cf2a3c8cb1c3e196459d708123e68cd9451aadb5c3f514acd7925394d9befe3f';
 const EXTRACT_SHA = '390dc849971df454c956ab75de96e8f0389c8c7cbb6b7cbf3fdd918924520eeb';
-// M4: the legacy count, shrink-only. Prior pin: none (first build, task-561 C1). A change lowers it and names the prior pin here.
-const LEGACY_PIN = 212;
+// M4: the legacy count, shrink-only. A change lowers it and names the prior pin here.
+// Prior pin 212 (task-561 C1); 213 (task-561 output review round 1 review#6: the region attribute is read as a content binding, so the bound
+// variances/nbr.region gains its legacy row; a binding that already existed, not growth).
+const LEGACY_PIN = 213;
 const COST_RE = /^parcel_cost_menu\['scenario:<building_type>\/<size field>'\]\.(total|per_sqm|area)$/;
 const KEY_RE = /^[a-z0-9_]+(\.[a-z0-9_]+)*$/;
 const SOURCE_RE = /^(FIELD-TABLE-v34\.md (option-[a-z0-9]+ · [a-z_]+|mock-only keys · [a-z0-9_]+)|page-text:[a-z0-9_.]+|decl:[a-z0-9_.[\]]+)$/;
@@ -102,22 +104,54 @@ function m5(m: Manifest, x: KeyExtract): string[] {
   if (m.rows.some((r) => EXCLUDED_KEY.test(r.key))) out.push('a v33.ad row');
   return out;
 }
-/** M6 (standard M7): every string, $comment aside, is a key, a fixed source or a pinned value; spaces only in $comment, source and the cost fields. */
+/**
+ * M6 (standard M7; review#4 of the output review: a closed value or pattern per field, not only "no space"): every string, $comment aside, is
+ * checked by the rule of the field that holds it (an array item by its array's field); a string field with no rule fails; the object keys of
+ * table_groups and hidden_totals have their own patterns. Spaces stay only in $comment, source and the three cost fields.
+ */
+const HEX64 = /^[0-9a-f]{64}$/;
+const ROW_ID = /^option-[a-z0-9]+$/;
 function m6(m: Manifest, x: KeyExtract): string[] {
   const out: string[] = [];
-  const walk = (v: unknown, at: string): void => {
+  const groups = Object.keys(m.table_groups);
+  const RULES: Record<string, (v: string) => boolean> = {
+    element: (v) => STANDARD_ELEMENTS.includes(v),
+    elements: (v) => STANDARD_ELEMENTS.includes(v),
+    key: (v) => KEY_RE.test(v) || COST_RE.test(v),
+    kind: (v) => ['content', 'field', 'position'].includes(v),
+    status: (v) => ['table', 'legacy', 'mock_only'].includes(v),
+    source: (v) => SOURCE_RE.test(v),
+    owner: (v) => /^task-56[4-8]$/.test(v),
+    row: (v) => ROW_ID.test(v),
+    ad_ruled_rows: (v) => ROW_ID.test(v),
+    group: (v) => groups.includes(v),
+    tags: (v) => groups.includes(v) || v === 'other',
+    list_group: (v) => /^[a-z]+[0-9]*$/.test(v),
+    basis: (v) => ['standard_comment', 'a4_label_data'].includes(v),
+    split: (v) => v === 'bound_element_else_side_if_key_holds_side_else_above',
+    version: (v) => /^v[0-9]+$/.test(v),
+    file: (v) => /^report-phone-v[0-9]+\.html$/.test(v),
+    name: (v) => /^FIELD-TABLE-v[0-9]+\.md$/.test(v),
+    extract: (v) => v === EXT,
+    sha256: (v) => HEX64.test(v),
+    extract_sha256: (v) => HEX64.test(v),
+  };
+  const walk = (v: unknown, at: string, field: string): void => {
     if (typeof v === 'string') {
-      if (at.endsWith('.$comment')) return;
-      if (at.endsWith('.source')) { if (!SOURCE_RE.test(v)) out.push(`${at}: source outside the fixed pattern`); return; }
-      if (v.includes(' ') && !COST_RE.test(v)) out.push(`${at}: a space outside source and the cost fields`);
-      if (at.endsWith('.key') && !KEY_RE.test(v) && !COST_RE.test(v)) out.push(`${at}: key outside the grammar`);
+      if (field === '$comment') return;
+      const rule = RULES[field];
+      if (!rule) out.push(`${at}: a string field with no rule`);
+      else if (!rule(v)) out.push(field === 'source' ? `${at}: source outside the fixed pattern` : `${at}: ${field} outside its closed values or pattern`);
+      if (v.includes(' ') && field !== 'source' && !COST_RE.test(v)) out.push(`${at}: a space outside source and the cost fields`);
       return;
     }
-    if (Array.isArray(v)) v.forEach((e, i) => walk(e, `${at}[${i}]`));
-    else if (v && typeof v === 'object') for (const [k, e] of Object.entries(v)) walk(e, `${at}.${k}`);
+    if (Array.isArray(v)) v.forEach((e, i) => walk(e, `${at}[${i}]`, field));
+    else if (v && typeof v === 'object') for (const [k, e] of Object.entries(v)) walk(e, `${at}.${k}`, k);
   };
-  walk(m, 'manifest');
-  walk(x, 'extract');
+  walk(m, 'manifest', '');
+  walk(x, 'extract', '');
+  for (const k of Object.keys(m.table_groups)) if (!/^[a-z_]+$/.test(k)) out.push(`manifest.table_groups.${k}: group name outside its pattern`);
+  for (const k of Object.keys(x.hidden_totals)) if (!/^option-[a-z0-9]+\/[a-z_]+\/(keys|fields)$/.test(k)) out.push(`extract.hidden_totals.${k}: list name outside its pattern`);
   return out;
 }
 /** M7: each table_groups pair is stated in report-page.json standard.$comment, or is one of the three A4 label-data groups. */
@@ -180,6 +214,17 @@ describe('the mock manifest and its key extract (MF-149 C1)', () => {
     expect(m6(manifest(), a).join('\n')).toContain('a space outside source and the cost fields');
     const b = manifest(); (b.rows[0] as Json).source = 'free words';
     expect(m6(b, extract()).join('\n')).toContain('source outside the fixed pattern');
+    // review#4: a one-word value in a field that is not a key or a source is refused by that field's own rule
+    const c = extract(); (c.entries[0] as Json).row = 'Sponsor';
+    expect(m6(manifest(), c).join('\n')).toContain('row outside its closed values or pattern');
+    const d = extract(); (d.mock_only[0] as Json).tags = ['Sample'];
+    expect(m6(manifest(), d).join('\n')).toContain('tags outside its closed values or pattern');
+    const e = manifest(); (e.rows[0] as Json).owner = 'Builder';
+    expect(m6(e, extract()).join('\n')).toContain('owner outside its closed values or pattern');
+    const g = extract(); (g as Json).note = 'Realty';
+    expect(m6(manifest(), g).join('\n')).toContain('extract.note: a string field with no rule');
+    const h = extract(); h.hidden_totals = { Sample: 1 };
+    expect(m6(manifest(), h).join('\n')).toContain('extract.hidden_totals.Sample: list name outside its pattern');
   });
   it('M7 table_groups: each pair is in standard.$comment or an A4 label-data group; red on a planted group', () => {
     expect(m7(manifest())).toEqual([]);
