@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T14:52:00Z'
+updated_date: '2026-12-23T14:54:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -67,6 +67,7 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 - [ ] #12 The opening's governed camera lands on the viewer's resting model (ADOPT.VIEWER-1, task-575).
 - [ ] #13 The settings button sits in the top bar as the mock draws it (the 44 pt round button at the right, label key shell.preferences) and opens the settings sheet with the mock's contents and motion; it is hidden where the mock hides it; its page-text keys are bound, none written in code.
 - [ ] #14 The three category chips (New Build, Rental Build, Renovate Existing) behave as the mock's: a press opens the category's first option and the viewer makes its move to it (ADOPT.VIEWER-2, task-576, draws the move), the locked Renovate chip opens the renovation question, the chips are hidden where the mock hides them, and each is proven at the mock's settings.
+- [ ] #15 The option chips under each category are the mock's toggles (mock railModel): New Build shows Flat roof, Secondary suite and the rear suite (garden suite, or laneway suite on a lane lot); Rental Build shows 6 Units and Flat roof; Renovate Existing shows two rows, Add on and Inside, of three chips each. Each combination of toggles selects one option, a locked combination shows the mock's lock and reason, a hidden option's chip is not offered, the pressed state follows the shown option, and the swipe-up page shows the selected option; every combination the report offers is tested against the mock's map.
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -85,4 +86,6 @@ Dated note 2026-12-23 (Scope-Grounder-H5, RR-1018, RR-1221): the opening's gover
 Dated note 2026-12-23 (orchestrator; RR-1346, operator, verbatim, the part on this card: "the main loader, the renovation loader and the main viewer all draw this picture/ animation that matches this setup"; RR-1347, operator, verbatim: "the app should mirror the mock 100%"; orchestrator decision RR-1348, scope grounder Scope-Grounder-V7, text at ~/Buildo-scratch/lanes-20261223/storeys-lot-lane/SCOPE-GROUNDER-V7.txt): two acceptance lines added before this card's plan: the picture slot's height for the live viewer and the opening camera landing on the resting model. It follows ADOPT.LOTSET (task-574) and comes before ADOPT.VIEWER-1 (task-575). Undo: remove the two lines.
 
 Dated note 2026-12-23 (orchestrator; RR-1349, operator, verbatim: "also ensure the settings button is capture and the chips for Rental Build, New Build and Renovate Existing"; orchestrator's reading, not a ruling): two acceptance lines added before this card's plan, for the top bar's settings button with its sheet and for the three category chips' behaviour. task-564 (built) draws the chips and their counts; the chip press was already this card's; holding a chip to light its part and the first-visit hint are on task-576. This card's scope grounder re-prices the size before the plan (RR-1238). Undo: remove the two lines.
+
+Dated note 2026-12-23 (orchestrator; RR-1350, operator, verbatim: "When you press rental build, two chips appear 6 Units and Flat roof and we you press them the animation changes depending on the option." and "Depending on the option selected the siwpe up page changes as per the mock"; orchestrator's reading, not a ruling): one acceptance line added before this card's plan, stating the option toggle chips in full as the mock's railModel has them. The viewer's move to the selected option is drawn by task-576; the swipe-up contents per option by task-566. Undo: remove the line.
 <!-- SECTION:NOTES:END -->
