@@ -104,6 +104,8 @@ function fake(o: { taken?: string[]; failUpload?: number; skipTaken?: boolean; r
   return { calls, deps, lines, records, inserts };
 }
 const writes = (f: Fake) => f.calls.filter((c) => c !== 'read');
+/** task-126 fix review#2: the sha256 and bytes the picture tool writes per manifest row. */
+const shaHex = (b: Buffer): string => crypto.createHash('sha256').update(b).digest('hex');
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -145,12 +147,15 @@ describe('task-126 media-import: names', () => {
 describe('task-126 media-import: the plan and the dry run', () => {
   it('I3 manifest main and side rows become main rows at position 0 with their rule; a stored main at 0 for the same place is refused as taken', async () => {
     const dir = tmp();
+    // task-126 fix review#2 (dated 2026-12-23): the rows carry the sha256 and bytes the picture tool writes; prior rows had file and upload only.
+    const pngs = [await img('png'), await img('png')] as const;
     const files = [
-      { file: 'o1-main.png', upload: { kind: 'report_image', role: 'main', scenario_key: 'o1/detached_house/pitched', corner: true, storeys: 3, frame: 'phone', alt: 'Option 1 main' } },
-      { file: 'o1-side.png', upload: { kind: 'report_image', role: 'main', scenario_key: 'o1/detached_house/pitched/side', corner: false, storeys: 2, frame: 'desktop', alt: 'Option 1 side' } },
+      { file: 'o1-main.png', sha256: shaHex(pngs[0]), bytes: pngs[0].length, upload: { kind: 'report_image', role: 'main', scenario_key: 'o1/detached_house/pitched', corner: true, storeys: 3, frame: 'phone', alt: 'Option 1 main' } },
+      { file: 'o1-side.png', sha256: shaHex(pngs[1]), bytes: pngs[1].length, upload: { kind: 'report_image', role: 'main', scenario_key: 'o1/detached_house/pitched/side', corner: false, storeys: 2, frame: 'desktop', alt: 'Option 1 side' } },
     ];
     fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ files }));
-    for (const f of files) fs.writeFileSync(path.join(dir, f.file), await img('png'));
+    fs.writeFileSync(path.join(dir, 'o1-main.png'), pngs[0]);
+    fs.writeFileSync(path.join(dir, 'o1-side.png'), pngs[1]);
     const plan = planFiles(listInputs(dir), LIMIT);
     expect(plan.refused).toEqual([]);
     expect(plan.rows.map((r) => [r.group, r.body.scenario_key, r.body.position, buildRule(r.body)])).toEqual([
@@ -181,6 +186,10 @@ describe('task-126 media-import: the plan and the dry run', () => {
       inp(C('corner', 2, '9000_plus', 1, 'modern'), await img('webp')), // (j) band
       inp('blueprint__o1__detached_house-pitched__interior__2storey__1000_2000__p3-traditional__b6.webp', await img('webp')), // (l)
       inp(C('corner', 3, '1000_2000', 1, 'modern', '.jpeg'), png), // (q)
+      // task-126 fix review#3 (dated 2026-12-23): a key outside report-images.json, an unknown house-form, an unknown option and a legacy stem.
+      inp('concept__o1__detached_castle-pitched__interior__2storey__1000_2000__p1-modern.webp', await img('webp')),
+      inp('concept__o99__detached_house-pitched__interior__2storey__1000_2000__p1-modern.webp', await img('webp')),
+      inp('concept__detached_castle-pitched__interior__2storey__1000_2000__p1-modern.webp', await img('webp')),
     ];
     const big = (inputs[7]?.bytes as Buffer).length; // index 7 is the (i) file, set above
     const plan = planFiles(inputs, big - 1);
@@ -196,6 +205,9 @@ describe('task-126 media-import: the plan and the dry run', () => {
     expect(reasons[C('corner', 2, '9000_plus', 1, 'modern')]).toMatch(/^the band 9000_plus is outside report-images.json/);
     expect(reasons['blueprint__o1__detached_house-pitched__interior__2storey__1000_2000__p3-traditional__b6.webp']).toBe('blueprint place 6 is outside 1 to 5');
     expect(reasons[C('corner', 3, '1000_2000', 1, 'modern', '.jpeg')]).toBe('the bytes fail the image check for image/jpeg (magic)');
+    expect(reasons['concept__o1__detached_castle-pitched__interior__2storey__1000_2000__p1-modern.webp']).toBe('o1 detached_castle pitched is not a picture place in report-images.json');
+    expect(reasons['concept__o99__detached_house-pitched__interior__2storey__1000_2000__p1-modern.webp']).toBe('o99 detached_house pitched is not a picture place in report-images.json');
+    expect(reasons['concept__detached_castle-pitched__interior__2storey__1000_2000__p1-modern.webp']).toBe('detached_castle-pitched matches no picture place in report-images.json');
     expect(plan.rows.map((r) => r.file)).toEqual([C('interior', 2, '1000_2000', 3, 'traditional')]);
     const f = fake();
     expect(await runWrite(plan, f.deps)).toBe(1);
@@ -318,8 +330,10 @@ describe('task-126 media-import --write', () => {
   });
 
   it('I15 --skip-taken prints SKIP for a taken place and writes the rest; without it the run is refused', async () => {
-    const plan: Plan = planFiles([inp('o1-main.png', await img('png')), inp(C('interior', 2, '1000_2000', 1, 'modern'), await img('webp'))].map((x, i) => i === 0
-      ? { ...x, manifest: { file: 'o1-main.png', upload: { kind: 'report_image' as const, role: 'main' as const, scenario_key: 'o1/detached_house/pitched', corner: true, storeys: 3, frame: 'phone', alt: 'main' } } } : x), LIMIT);
+    // task-126 fix review#2 (dated 2026-12-23): the manifest row carries the tool's sha256 and bytes; prior row had file and upload only.
+    const main = await img('png');
+    const plan: Plan = planFiles([inp('o1-main.png', main), inp(C('interior', 2, '1000_2000', 1, 'modern'), await img('webp'))].map((x, i) => i === 0
+      ? { ...x, manifest: { file: 'o1-main.png', sha256: shaHex(main), bytes: main.length, upload: { kind: 'report_image' as const, role: 'main' as const, scenario_key: 'o1/detached_house/pitched', corner: true, storeys: 3, frame: 'phone', alt: 'main' } } } : x), LIMIT);
     const skip = fake({ taken: ['o1/detached_house/pitched'], skipTaken: true });
     expect(await runWrite(plan, skip.deps)).toBe(0);
     expect(skip.lines[0]).toBe('SKIP   o1-main.png: the place is taken in the store; nothing is overwritten');
@@ -344,6 +358,78 @@ describe('task-126 media-import --write', () => {
     expect(code).toBe(2);
     expect(lines).toEqual(['media-import: STOP: --write needs POSTGRES_URL or DATABASE_URL (neither is set); nothing was signed in or written']);
     expect([signIn.mock.calls.length, db.mock.calls.length]).toEqual([0, 0]);
+  });
+
+  // task-126 fix (dated 2026-12-23; the reviewer's note under UNVERIFIED): the refused sign-in path of --write.
+  it('I19 a refused sign-in stops with exit 2 before the admin check: nothing written', async () => {
+    const from = tmp();
+    fs.writeFileSync(path.join(from, C('interior', 2, '1000_2000', 1, 'modern')), await img('webp'));
+    const lines: string[] = [];
+    const f = fake();
+    const isAdmin = vi.fn(async () => true);
+    const code = await runCli(['--from', from, '--write', '--admin-email', 'a@b.test'], {
+      repo: REPO, env: { DATABASE_URL: 'x', NEXT_PUBLIC_SUPABASE_URL: 'u', NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'k' }, print: (l) => lines.push(l), loadSharp,
+      readPassword: async () => 'p', now: () => 't', signIn: async () => { throw new Error('Invalid login credentials'); },
+      db: async () => ({ db: f.deps.db, withTx: f.deps.withTx, isAdmin, maxBytes: async () => ({ max_bytes: LIMIT, storage_timeout_ms: 1000 }), end: async () => undefined }),
+    });
+    expect([code, isAdmin.mock.calls.length]).toEqual([2, 0]);
+    expect(lines.at(-1)).toBe('media-import: STOP: the sign-in was refused; nothing was written');
+    expect(f.calls).toEqual([]);
+    expect(fs.readdirSync(from).filter((n) => n.startsWith(RULES.names.run_record_prefix))).toEqual([]);
+  });
+});
+
+// task-126 fix review#1 and review#2 (dated 2026-12-23; Output-Grounder-M8): nothing outside the given folder is read, and a manifest row's file
+// must be the one the picture tool wrote (its sha256 and bytes); one still serving four rows stays allowed.
+describe('task-126 media-import: the manifest is read only inside the folder and only as the picture tool wrote it', () => {
+  const U = { kind: 'report_image', role: 'main', scenario_key: 'o1/detached_house/pitched', corner: true, storeys: 3, frame: 'phone', alt: 'Option 1 main' };
+  it('I20 a manifest name with a path out, an absolute name, or a link out of the folder is refused by name; nothing is read and nothing written', async () => {
+    const outer = tmp();
+    const dir = path.join(outer, 'in');
+    fs.mkdirSync(dir);
+    const secret = await img('png');
+    fs.writeFileSync(path.join(outer, 'outside.png'), secret);
+    fs.symlinkSync(path.join(outer, 'outside.png'), path.join(dir, 'link.png'));
+    fs.symlinkSync(path.join(outer, 'outside.png'), path.join(dir, 'named-link.png'));
+    const row = (file: string) => ({ file, sha256: shaHex(secret), bytes: secret.length, upload: U });
+    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ files: [row('../outside.png'), row(path.join(outer, 'outside.png')), row('link.png')] }));
+    const inputs = listInputs(dir);
+    expect(inputs.every((f) => f.bytes === null)).toBe(true);
+    const plan = planFiles(inputs, LIMIT);
+    expect(plan.rows).toEqual([]);
+    const OUT = 'the file resolves outside the given folder (a link or a path out); nothing outside the folder is read';
+    expect(Object.fromEntries(plan.refused.map((r) => [r.file, r.reason]))).toEqual({
+      '../outside.png': 'the manifest file name "../outside.png" is not a plain file name in the folder; nothing outside the folder is read',
+      [path.join(outer, 'outside.png')]: `the manifest file name ${JSON.stringify(path.join(outer, 'outside.png'))} is not a plain file name in the folder; nothing outside the folder is read`,
+      'link.png': OUT,
+      'named-link.png': OUT,
+    });
+    const f = fake();
+    expect(await runWrite(plan, f.deps)).toBe(1);
+    expect(f.calls).toEqual([]);
+  });
+
+  it('I21 a manifest file that differs from its sha256 or bytes is refused; one side still serving four rows loads as four main rows', async () => {
+    const dir = tmp();
+    const wrote = await img('png');
+    const swapped = await img('png');
+    const still = await img('png');
+    fs.writeFileSync(path.join(dir, 'o1-main.png'), swapped);
+    fs.writeFileSync(path.join(dir, 'side.png'), still);
+    const side = (corner: boolean, frame: string) => ({ file: 'side.png', sha256: shaHex(still), bytes: still.length, side: true, upload: { ...U, scenario_key: 'o1/detached_house/pitched/side', corner, frame } });
+    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ files: [
+      { file: 'o1-main.png', sha256: shaHex(wrote), bytes: wrote.length, upload: U },
+      side(true, 'phone'), side(true, 'desktop'), side(false, 'phone'), side(false, 'desktop'),
+    ] }));
+    const plan = planFiles(listInputs(dir), LIMIT);
+    expect(plan.refused).toEqual([{ file: 'o1-main.png', reason: 'the file is not the one the picture tool wrote: its sha256 and bytes differ from manifest.json' }]);
+    expect(plan.rows.map((r) => r.file)).toEqual(['side.png (corner, desktop)', 'side.png (corner, phone)', 'side.png (interior, desktop)', 'side.png (interior, phone)']);
+    const f = fake();
+    expect(await runWrite(plan, f.deps)).toBe(1);
+    expect(f.calls).toEqual([]);
+    // the bytes alone differ (the same file named with a wrong byte count) is refused too
+    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ files: [{ file: 'side.png', sha256: shaHex(still), bytes: still.length + 1, upload: U }] }));
+    expect(planFiles(listInputs(dir), LIMIT).refused.find((r) => r.file === 'side.png')?.reason).toBe('the file is not the one the picture tool wrote: its sha256 and bytes differ from manifest.json');
   });
 });
 

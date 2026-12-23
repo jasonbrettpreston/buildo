@@ -22,6 +22,7 @@ import {
   PIXELS, diffPaths, drawnRoofs, gutVariants, option3Problems, optionState, outsideRepo, parseSet, rowToUpload, type Mapped, type PictureKey,
   SIDE_PIXELS, parseSideLine, sideDefault, sideManifestFiles, sideRowToUploads, sideValuesOf, type SideKey, type SideMapped, type SideRow,
 } from '../../../scripts/surfaces/report-pictures';
+import crypto from 'node:crypto'; // task-126 fix review#2: R8 writes the still's own sha256
 import os from 'node:os';
 import { listInputs, planFiles } from '../../../scripts/surfaces/media-import';
 
@@ -310,14 +311,17 @@ describe('task-126 --side: the From the side pictures', () => {
 
   it('R8 the manifest gains side rows (side: true, all four naming the one still), and the import reads them as four main rows', () => {
     const made = [sideRowToUploads(row('1', 3), SKEYS, SETS)].filter((m): m is Extract<SideMapped, { ok: true }> => m.ok);
-    const files = sideManifestFiles(made, { 'o1__detached_house__pitched__side__3storey.png': { sha256: 'ab', bytes: 9 } });
-    expect(files.map((f) => [f.file, f.side, f.side_row, f.upload.corner, f.upload.frame, f.sha256])).toEqual([
-      ['o1__detached_house__pitched__side__3storey.png', true, '1', true, 'phone', 'ab'], ['o1__detached_house__pitched__side__3storey.png', true, '1', true, 'desktop', 'ab'],
-      ['o1__detached_house__pitched__side__3storey.png', true, '1', false, 'phone', 'ab'], ['o1__detached_house__pitched__side__3storey.png', true, '1', false, 'desktop', 'ab'],
+    // task-126 fix review#2 (dated 2026-12-23): the info is the written still's own sha256 and bytes, which the import now checks; prior info { sha256: 'ab', bytes: 9 }.
+    const png = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
+    const sha = crypto.createHash('sha256').update(png).digest('hex');
+    const files = sideManifestFiles(made, { 'o1__detached_house__pitched__side__3storey.png': { sha256: sha, bytes: png.length } });
+    expect(files.map((f) => [f.file, f.side, f.side_row, f.upload.corner, f.upload.frame, f.sha256, f.bytes])).toEqual([
+      ['o1__detached_house__pitched__side__3storey.png', true, '1', true, 'phone', sha, 16], ['o1__detached_house__pitched__side__3storey.png', true, '1', true, 'desktop', sha, 16],
+      ['o1__detached_house__pitched__side__3storey.png', true, '1', false, 'phone', sha, 16], ['o1__detached_house__pitched__side__3storey.png', true, '1', false, 'desktop', sha, 16],
     ]);
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'side-manifest-'));
     fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ side: true, files }));
-    fs.writeFileSync(path.join(dir, 'o1__detached_house__pitched__side__3storey.png'), Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex'));
+    fs.writeFileSync(path.join(dir, 'o1__detached_house__pitched__side__3storey.png'), png);
     const plan = planFiles(listInputs(dir), 2_000_000);
     expect(plan.refused).toEqual([]);
     expect(plan.rows.map((r) => [r.file, r.group, r.body.scenario_key, r.body.position])).toEqual([

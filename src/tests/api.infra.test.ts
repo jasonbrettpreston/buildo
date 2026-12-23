@@ -1054,36 +1054,79 @@ describe('Admin mutations are audited (Spec 128 R-12 / Spec 33 §8.1)', () => {
   // a missing audit (the house shape of the sentinel-gate delegation below). Prior lock text, kept:
   //   if (!/writeAdminAudit\s*\(/.test(h.body)) offenders.push(`${rel} ${h.method}`);
   const AUDITED_HELPERS: ReadonlyArray<{ name: string; file: string }> = [{ name: 'storeMediaAsset', file: 'src/lib/media/write.ts' }];
+  // task-126 fix review#4 (dated 2026-12-23; Output-Grounder-M8): the scans below read code only. One pass blanks every comment (block, whole-line
+  // and trailing) to spaces, keeping each index; `code` also blanks every string and template literal, `kept` keeps them (the import specifier and
+  // the SQL text are strings). A call in a trailing comment or a string is no call.
+  const blankSource = (src: string): { code: string; kept: string } => {
+    let code = '', kept = '';
+    let i = 0;
+    const put = (c: string, inCode: boolean, inKept: boolean) => { const sp = c === '\n' ? '\n' : ' '; code += inCode ? c : sp; kept += inKept ? c : sp; };
+    while (i < src.length) {
+      const c = src[i]!, n = src[i + 1];
+      if (c === '/' && n === '/') { while (i < src.length && src[i] !== '\n') put(src[i++]!, false, false); continue; }
+      if (c === '/' && n === '*') { const end = src.indexOf('*/', i + 2); const stop = end === -1 ? src.length : end + 2; while (i < stop) put(src[i++]!, false, false); continue; }
+      if (c === "'" || c === '"' || c === '`') {
+        put(c, true, true); i++;
+        while (i < src.length && src[i] !== c) { if (src[i] === '\\') { put(src[i++]!, false, true); } if (i < src.length) put(src[i++]!, false, true); }
+        if (i < src.length) { put(src[i]!, true, true); i++; }
+        continue;
+      }
+      put(c, true, true); i++;
+    }
+    return { code, kept };
+  };
+  /** The index just past the bracket that closes the one at `open` (`{` or `(`), counted on blanked code; -1 when it never closes. */
+  const closeOf = (code: string, open: number): number => {
+    const o = code[open], c = o === '{' ? '}' : ')';
+    let depth = 0;
+    for (let i = open; i < code.length; i++) { if (code[i] === o) depth++; else if (code[i] === c && --depth === 0) return i + 1; }
+    return -1;
+  };
   const auditOffenders = (rel: string, src: string, helpers: ReadonlyArray<{ name: string; file: string }> = AUDITED_HELPERS): string[] => {
-    const code = stripComments(src);
+    const { kept } = blankSource(src); // task-126 fix review#4: prior `const code = stripComments(src);`
     const imported = (h: { name: string; file: string }): boolean => {
       const spec = `@/${h.file.replace(/^src\//, '').replace(/\.ts$/, '')}`;
-      return [...code.matchAll(/import\s*\{([^}]*)\}\s*from\s*'([^']+)'/g)].some((m) => m[2] === spec && m[1]!.split(',').map((x) => x.trim()).includes(h.name));
+      return [...kept.matchAll(/import\s*\{([^}]*)\}\s*from\s*'([^']+)'/g)].some((m) => m[2] === spec && m[1]!.split(',').map((x) => x.trim()).includes(h.name));
     };
     const out: string[] = [];
     for (const h of adminHandlerBodies(src)) {
       if (h.method === 'GET') continue;
-      const viaHelper = helpers.some((x) => imported(x) && new RegExp(`\\b${x.name}\\s*\\(`).test(stripComments(h.body)));
+      const viaHelper = helpers.some((x) => imported(x) && new RegExp(`\\b${x.name}\\s*\\(`).test(blankSource(h.body).code));
       if (!/writeAdminAudit\s*\(/.test(h.body) && !viaHelper) out.push(`${rel} ${h.method}`);
     }
     return out;
   };
-  /** The body of `export async function <name>(`, comments stripped, must hold, in order, the transaction callback, the INSERT INTO media_assets,
-   *  writeAdminAudit({...}, client) and storage.upload(. `client` is bound only inside the callback, so an audit outside it fails. */
+  /** task-126 fix review#4 (dated 2026-12-23): in the body of `export async function <name>(`, read on code with comments and strings blanked, the
+   *  transaction callback `withTx(async (client) => { ... })` must hold, in order: a `client.query(` whose SQL text starts INSERT INTO media_assets;
+   *  a statement `await writeAdminAudit(...)` whose last argument is `client`; a statement `await storage.upload(`. Each must sit before the
+   *  callback's closing brace. Prior form (C9): first regex matches on comment-stripped text (whole-line and block comments only), in order. */
   const helperAuditProblems = (src: string, name: string): string[] => {
-    const code = stripComments(src);
+    const { code, kept } = blankSource(src);
     const start = code.indexOf(`export async function ${name}(`);
     if (start === -1) return [`${name} is not declared`];
     const next = code.indexOf('\nexport ', start + 1);
-    const body = code.slice(start, next === -1 ? code.length : next);
-    const at = (re: RegExp): number => { const m = re.exec(body); return m ? m.index : -1; };
+    const end = next === -1 ? code.length : next;
+    const body = code.slice(start, end), text = kept.slice(start, end);
+    const cb = /withTx\(\s*async\s*\(\s*client\s*\)\s*=>\s*\{/.exec(body);
+    if (!cb) return [`${name} has no the transaction callback`];
+    const cbOpen = cb.index + cb[0].length - 1;
+    const cbEnd = closeOf(body, cbOpen);
+    const insert = [...body.matchAll(/client\.query\(\s*/g)].find((m) => /^\`\s*INSERT INTO media_assets\b/.test(text.slice(m.index + m[0].length)))?.index ?? -1;
+    const stmt = (call: string): number => { const m = new RegExp(`(?:^|[;{}])\\s*await\\s+${call}\\(`, 'm').exec(body); return m ? m.index + m[0].indexOf('await') : -1; };
+    const auditAt = stmt('writeAdminAudit');
+    let audit = -1;
+    if (auditAt !== -1) {
+      const open = body.indexOf('(', auditAt);
+      const close = closeOf(body, open);
+      if (close !== -1 && /,\s*client\s*,?\s*\)$/.test(body.slice(open, close))) audit = auditAt;
+    }
     const steps: Array<[string, number]> = [
-      ['the transaction callback', at(/withTx\(\s*async\s*\(\s*client\s*\)\s*=>/)],
-      ['the INSERT INTO media_assets', at(/INSERT INTO media_assets\b/)],
-      ['writeAdminAudit(..., client)', at(/writeAdminAudit\(\s*\{[\s\S]*?\}\s*,\s*client\s*,?\s*\)/)],
-      ['storage.upload(', at(/storage\.upload\(/)],
+      ['the INSERT INTO media_assets', insert],
+      ['writeAdminAudit(..., client)', audit],
+      ['storage.upload(', stmt('storage\\.upload')],
     ];
     const problems = steps.filter(([, i]) => i === -1).map(([w]) => `${name} has no ${w}`);
+    for (const [w, i] of steps) if (i !== -1 && (i < cbOpen || cbEnd === -1 || i >= cbEnd)) problems.push(`${name}: ${w} is outside the transaction callback`);
     for (let i = 1; i < steps.length; i++) if (steps[i - 1]![1] !== -1 && steps[i]![1] !== -1 && steps[i]![1] < steps[i - 1]![1]) problems.push(`${name}: ${steps[i]![0]} comes before ${steps[i - 1]![0]}`);
     return problems;
   };
@@ -1127,6 +1170,21 @@ describe('Admin mutations are audited (Spec 128 R-12 / Spec 33 §8.1)', () => {
     expect(helperAuditProblems(helper(''), 'storeMediaAsset')).toEqual(['storeMediaAsset has no writeAdminAudit(..., client)']);
     expect(helperAuditProblems(helper('// await writeAdminAudit({ adminUid }, client);'), 'storeMediaAsset')).toEqual(['storeMediaAsset has no writeAdminAudit(..., client)']);
     expect(helperAuditProblems(helper('await writeAdminAudit({ adminUid }, pool);'), 'storeMediaAsset')).toEqual(['storeMediaAsset has no writeAdminAudit(..., client)']);
+    // task-126 fix review#4 (dated 2026-12-23): a trailing comment, a string literal, a call that is not a statement start, and an audit after the callback closed.
+    expect(helperAuditProblems(helper('await other(); // await writeAdminAudit({ adminUid }, client);'), 'storeMediaAsset')).toEqual(['storeMediaAsset has no writeAdminAudit(..., client)']);
+    expect(helperAuditProblems(helper('const s = "await writeAdminAudit({ adminUid }, client)";'), 'storeMediaAsset')).toEqual(['storeMediaAsset has no writeAdminAudit(..., client)']);
+    expect(helperAuditProblems(helper('const t = \`; await writeAdminAudit({ adminUid }, client)\`;'), 'storeMediaAsset')).toEqual(['storeMediaAsset has no writeAdminAudit(..., client)']);
+    expect(helperAuditProblems(helper('void maybe && writeAdminAudit({ adminUid }, client);'), 'storeMediaAsset')).toEqual(['storeMediaAsset has no writeAdminAudit(..., client)']);
+    const after = `export async function storeMediaAsset(p: P): Promise<R> {
+      await p.withTx(async (client) => {
+        await client.query(\`INSERT INTO media_assets (asset_id) VALUES ($1)\`, [id]);
+        await storage.upload(path, row.bytes, row.mime);
+      });
+      await writeAdminAudit({ adminUid }, client);
+    }`;
+    expect(helperAuditProblems(after, 'storeMediaAsset')).toEqual(['storeMediaAsset: writeAdminAudit(..., client) is outside the transaction callback', 'storeMediaAsset: storage.upload( comes before writeAdminAudit(..., client)']);
+    const sqlInComment = helper('await writeAdminAudit({ adminUid }, client);').replace('await client.query(\`INSERT INTO media_assets (asset_id) VALUES ($1)\`, [id]);', '// await client.query(\`INSERT INTO media_assets (asset_id) VALUES ($1)\`, [id]);');
+    expect(helperAuditProblems(sqlInComment, 'storeMediaAsset')).toEqual(['storeMediaAsset has no the INSERT INTO media_assets']);
   });
 
   it('every mutating /api/admin/** export refuses the shared non-session sentinels', () => {

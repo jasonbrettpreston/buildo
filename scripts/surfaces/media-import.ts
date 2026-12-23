@@ -120,8 +120,11 @@ export function parseName(file: string, keys: readonly PictureKey[] = KEYS): Nam
 }
 
 /* ------------------------------------------------------------------ the plan --------------------------------------------------------------- */
-export type InputFile = { file: string; bytes: Buffer | null; manifest?: ManifestRow | undefined };
-export type ManifestRow = { file: string; side?: boolean; upload: { kind: 'report_image'; role: 'main'; scenario_key: string; corner: boolean; storeys: number; frame: string; alt: string } };
+// task-126 fix review#1 (dated 2026-12-23): refusal = a by-name refusal found while listing (a manifest name that is not a plain file name, or a file
+// whose real path leaves the folder); planFiles and runExport refuse it first and nothing is read. review#2: sha256 and bytes are what the picture
+// tool wrote for the row (report-pictures.ts main and --side); planFiles refuses a file that differs.
+export type InputFile = { file: string; bytes: Buffer | null; manifest?: ManifestRow | undefined; refusal?: string | undefined };
+export type ManifestRow = { file: string; sha256: string; bytes: number; side?: boolean; upload: { kind: 'report_image'; role: 'main'; scenario_key: string; corner: boolean; storeys: number; frame: string; alt: string } };
 export type PlanRow = {
   file: string; group: 'main' | 'concept' | 'blueprint'; body: MediaUploadBody; decoded: { mime: MediaMime; bytes: Buffer }; sha: string;
   place: string; notes: string[]; concept?: ConceptName; conceptStem?: string; style?: string; words: string;
@@ -154,7 +157,12 @@ export function planFiles(inputs: readonly InputFile[], limit: number, keys: rea
   const rows: PlanRow[] = [];
   for (const f of byName) {
     const refuse = (reason: string) => refused.push({ file: f.file, reason });
+    if (f.refusal) { refuse(f.refusal); continue; }
     if (!f.bytes) { refuse('the file could not be read'); continue; }
+    if (f.manifest && (f.bytes.length !== f.manifest.bytes || sha256(f.bytes) !== f.manifest.sha256)) {
+      refuse('the file is not the one the picture tool wrote: its sha256 and bytes differ from manifest.json');
+      continue;
+    }
     const plain = plainOf.get(f.file);
     const named = f.manifest ? null : parseName(f.file, keys);
     if (named && !named.ok) { refuse(plain ? `${named.reason}; same picture as ${plain}` : named.reason); continue; }
@@ -387,6 +395,7 @@ export async function runExport(o: { from: string; out: string; limit: number; l
   let present = 0;
   for (const { f, n } of named) {
     const refuse = (reason: string) => refused.push({ file: f.file, reason });
+    if (f.refusal) { refuse(f.refusal); continue; }
     if (!f.bytes) { refuse('the file could not be read'); continue; }
     const plain = plainOf(f.file);
     if (!n.ok) { refuse(plain ? `${n.reason}; same picture as ${plain}` : n.reason); continue; }
@@ -420,11 +429,25 @@ export function listInputs(dir: string): InputFile[] {
   const manifestPath = path.join(dir, 'manifest.json');
   const manifest = fs.existsSync(manifestPath) ? (JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as { files?: ManifestRow[] }).files ?? [] : [];
   const inManifest = new Set(manifest.map((m) => m.file));
+  // task-126 fix review#1 (dated 2026-12-23): a manifest name must be a plain file name, and every file's real path (a symlink followed) must stay
+  // in the folder; otherwise the input is refused by name and nothing is read.
+  const root = fs.realpathSync(dir);
+  const plainName = (n: unknown): n is string => typeof n === 'string' && n !== '' && n !== '.' && n !== '..' && !/[\\/]/.test(n) && path.basename(n) === n;
+  const outside = (n: string): string | undefined => {
+    let real: string;
+    try { real = fs.realpathSync(path.join(dir, n)); } catch { return undefined; } // a missing file is refused later as unreadable
+    return real.startsWith(`${root}${path.sep}`) ? undefined : 'the file resolves outside the given folder (a link or a path out); nothing outside the folder is read';
+  };
+  const guarded = (n: unknown): { bytes: Buffer | null; refusal?: string } => {
+    if (!plainName(n)) return { bytes: null, refusal: `the manifest file name ${JSON.stringify(n)} is not a plain file name in the folder; nothing outside the folder is read` };
+    const refusal = outside(n);
+    return refusal ? { bytes: null, refusal } : { bytes: read(path.join(dir, n)) };
+  };
   // task-126 C6: one input per manifest row; a side still (side: true) is named by its file and its place, so its four rows stay apart.
-  const rows: InputFile[] = manifest.map((m) => ({ file: m.side ? `${m.file} (${m.upload.corner ? 'corner' : 'interior'}, ${m.upload.frame})` : m.file, bytes: read(path.join(dir, m.file)), manifest: m }));
+  const rows: InputFile[] = manifest.map((m) => ({ file: m.side ? `${m.file} (${m.upload.corner ? 'corner' : 'interior'}, ${m.upload.frame})` : String(m.file), ...guarded(m.file), manifest: m }));
   const named = fs.readdirSync(dir)
     .filter((n) => !n.startsWith('.') && !N.ignored.includes(n) && !n.startsWith(N.run_record_prefix) && !inManifest.has(n) && fs.statSync(path.join(dir, n)).isFile())
-    .map((file) => ({ file, bytes: read(path.join(dir, file)) }));
+    .map((file) => ({ file, ...guarded(file) }));
   return [...rows, ...named].sort((a, b) => a.file.localeCompare(b.file));
 }
 

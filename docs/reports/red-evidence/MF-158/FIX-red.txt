@@ -1,0 +1,73 @@
+Fix of the output review (task-126; Output-Grounder-M8, review#1 to review#4 and the refused sign-in note): each new or changed test proven able to fail. Each planted change was applied to the fix tree, run through the guarded web test helper on the named file, and restored (restored: true). The unplanted tree: api.infra 125, media-import.logic 31, report-pictures-render.logic 36, admin-media.infra 53, all passed (245).
+
+Planted red: review#1 (a manifest name is read as given: no plain-name or folder check), at head 349723d913195dc2cdc4ea265a67518707a3a676 plus this commit's tree
+  mutation: scripts/surfaces/media-import.ts: "...guarded(m.file), manifest: m" -> "bytes: read(path.join(dir, String(m.file))), manifest: m"
+  command: the web test runner on src/tests/surfaces/media-import.logic.test.ts (two forks)
+     × task-126 media-import: the manifest is read only inside the folder and only as the picture tool wrote it > I20 a manifest name with a path out, an absolute name, or a link out of the folder is refused by name; nothing is read and nothing written 4ms
+   Test Files  1 failed (1)
+        Tests  1 failed | 30 passed (31)
+  restored: true
+
+Planted red: review#1 (a link out of the folder is followed: the real-path check off), at head 349723d913195dc2cdc4ea265a67518707a3a676 plus this commit's tree
+  mutation: scripts/surfaces/media-import.ts: "return real.startsWith(`${root}${path.sep}`) ? undefined :" -> "return real.length > 0 ? undefined :"
+  command: the web test runner on src/tests/surfaces/media-import.logic.test.ts (two forks)
+     × task-126 media-import: the manifest is read only inside the folder and only as the picture tool wrote it > I20 a manifest name with a path out, an absolute name, or a link out of the folder is refused by name; nothing is read and nothing written 3ms
+   Test Files  1 failed (1)
+        Tests  1 failed | 30 passed (31)
+  restored: true
+
+Planted red: review#2 (the manifest sha256 and bytes are not compared), at head 349723d913195dc2cdc4ea265a67518707a3a676 plus this commit's tree
+  mutation: scripts/surfaces/media-import.ts: "if (f.manifest && (f.bytes.length !== f.manifest.bytes" -> "if (f.manifest && false && (f.bytes.length !== f.manifest.bytes"
+  command: the web test runner on src/tests/surfaces/media-import.logic.test.ts (two forks)
+     × task-126 media-import: the manifest is read only inside the folder and only as the picture tool wrote it > I21 a manifest file that differs from its sha256 or bytes is refused; one side still serving four rows loads as four main rows 4ms
+   Test Files  1 failed (1)
+        Tests  1 failed | 30 passed (31)
+  restored: true
+
+Planted red: review#3 (the "is not a picture place" arm accepts any key), at head 349723d913195dc2cdc4ea265a67518707a3a676 plus this commit's tree
+  mutation: scripts/surfaces/media-import.ts: "if (!keys.some((k) => !k.view && k.option === option && k.house_type === house && k.form === form)) return" -> "if (false && !keys.some((k) => !k.view && k.option === option && k.house_type === house && k.form === form)) return"
+  command: the web test runner on src/tests/surfaces/media-import.logic.test.ts (two forks)
+     × task-126 media-import: the plan and the dry run > I4 each refusal by name with zero writes 11ms
+   Test Files  1 failed (1)
+        Tests  1 failed | 30 passed (31)
+  restored: true
+
+Planted red: review#3 (the legacy "matches no picture place" arm gives another sentence), at head 349723d913195dc2cdc4ea265a67518707a3a676 plus this commit's tree
+  mutation: scripts/surfaces/media-import.ts: "`${parts[1]} matches no picture place in report-images.json`" -> "`${parts[1]} is not a name`"
+  command: the web test runner on src/tests/surfaces/media-import.logic.test.ts (two forks)
+     × task-126 media-import: the plan and the dry run > I4 each refusal by name with zero writes 10ms
+   Test Files  1 failed (1)
+        Tests  1 failed | 30 passed (31)
+  restored: true
+
+Planted red: review#4 (trailing comments are not blanked), at head 349723d913195dc2cdc4ea265a67518707a3a676 plus this commit's tree
+  mutation: src/tests/api.infra.test.ts: "if (c === '/' && n === '/') {" -> "if (false && c === '/' && n === '/') {"
+  command: the web test runner on src/tests/api.infra.test.ts (two forks)
+     × Admin mutations are audited (Spec 128 R-12 / Spec 33 §8.1) > task-126 C9 INVERSE ARM: an unlisted or unimported helper is an offender; a helper body with no audit, or an audit only in a comment, fails 3ms
+   Test Files  1 failed (1)
+        Tests  1 failed | 124 passed (125)
+  restored: true
+
+Planted red: review#4 (string literals are not blanked), at head 349723d913195dc2cdc4ea265a67518707a3a676 plus this commit's tree
+  mutation: src/tests/api.infra.test.ts: "put(c, true, true); i++;\n        while (i < src.length && src[i] !== c) { if (src[i] === '\\\\') { put(src[i++]!, false, true); } if (i < src.length) put(src[i++]!, false, true); }" -> "put(c, true, true); i++;\n        while (i < src.length && src[i] !== c) { if (src[i] === '\\\\') { put(src[i++]!, true, true); } if (i < src.length) put(src[i++]!, true, true); }"
+  command: the web test runner on src/tests/api.infra.test.ts (two forks)
+     × Admin mutations are audited (Spec 128 R-12 / Spec 33 §8.1) > task-126 C9 INVERSE ARM: an unlisted or unimported helper is an offender; a helper body with no audit, or an audit only in a comment, fails 3ms
+   Test Files  1 failed (1)
+        Tests  1 failed | 124 passed (125)
+  restored: true
+
+Planted red: review#4 (the callback end is not checked), at head 349723d913195dc2cdc4ea265a67518707a3a676 plus this commit's tree
+  mutation: src/tests/api.infra.test.ts: "if (i !== -1 && (i < cbOpen || cbEnd === -1 || i >= cbEnd))" -> "if (i !== -1 && (i < cbOpen || cbEnd === -1))"
+  command: the web test runner on src/tests/api.infra.test.ts (two forks)
+     × Admin mutations are audited (Spec 128 R-12 / Spec 33 §8.1) > task-126 C9 INVERSE ARM: an unlisted or unimported helper is an offender; a helper body with no audit, or an audit only in a comment, fails 3ms
+   Test Files  1 failed (1)
+        Tests  1 failed | 124 passed (125)
+  restored: true
+
+Planted red: the refused sign-in (I19: exit 1 instead of 2), at head 349723d913195dc2cdc4ea265a67518707a3a676 plus this commit's tree
+  mutation: scripts/surfaces/media-import.ts: "d.print('media-import: STOP: the sign-in was refused; nothing was written');\n      return 2;" -> "d.print('media-import: STOP: the sign-in was refused; nothing was written');\n      return 1;"
+  command: the web test runner on src/tests/surfaces/media-import.logic.test.ts (two forks)
+     × task-126 media-import --write > I19 a refused sign-in stops with exit 2 before the admin check: nothing written 3ms
+   Test Files  1 failed (1)
+        Tests  1 failed | 30 passed (31)
+  restored: true
