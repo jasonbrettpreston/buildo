@@ -57,7 +57,7 @@ import { Text } from '@/vendor/rnr/components/ui/text';
 import { BUILD_STAGE, CLOSE_KINDS, type CloseKind } from '@/constants/buildAnimation';
 import { BUILD_STAGE_LAYOUT as L } from '@/constants/reportPage';
 import {
-  alertOf, BAND_FLEX, bandOf, bandRoomOf, bubbleOf, CARD, CLOSE_AT, closeFrameOf, closeHOf, closeSizeOf, closeTimeOf, skipFadeOf, skippedAt, cityXmlOf, elapsedAt, type CloseView, frameOf, heldAt, introHOf, introOf, listAt,
+  alertOf, BAND_FLEX, bandOf, bandRoomOf, bubbleOf, CARD, CLOSE_AT, closeFrameOf, closeHOf, closeSizeOf, closeTimeOf, skipFadeOf, skippedAt, cityXmlOf, drawLotOf, elapsedAt, type CloseView, frameOf, heldAt, introHOf, introOf, listAt,
   listClipHOf, listRowsOf, listSizeOf, listWinHOf, markXmlOf, pctOf, roomOf, STAGE_ASPECT, starterOf, stillFrameOf, storyOver, TICK_XML, wordAt,
   wordmarkParts, wordsOf, type AlertView, type BandView, type BubbleView, type IntroView, type ListRow, type ListWords, type StageFrame,
   type StoryRow, type Trade, type WordView,
@@ -119,6 +119,9 @@ export type BuildAnimationProps = {
   closing?: ClosingInput | null;
   /** task-572 C6: Skip was pressed (the hook's skipped): the stage draws the closing mark's frame, fading in from the press, even before any frame. */
   skipped?: boolean;
+  /** task-574 C4 (MF-161, plan A10, A11): the lot's corner and lane (the checked view's lot; absent or unknown: interior, no lane). The stage draws the
+   *  engine of that lot (engineFor); it takes no storeys input: the loader plays storeys 2 before the page (RR-1344, RR-1346 answer 5). */
+  lot?: { corner: boolean | null; lane: boolean | null } | null;
 };
 
 type Drawn = {
@@ -198,7 +201,9 @@ function countNode(c: CloseCount, i: number, kind: (typeof CLOSE_KINDS)[CloseKin
   );
 }
 
-export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, words, a11yLabel, onFailed, slotH = null, trade = NO_TRADE, closing = null, skipped = false }: BuildAnimationProps) {
+export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, words, a11yLabel, onFailed, slotH = null, trade = NO_TRADE, closing = null, skipped = false, lot = null }: BuildAnimationProps) {
+  const lotCorner = lot?.corner === true, lotLane = lot?.lane === true;
+  const stageLot = React.useMemo(() => drawLotOf({ corner: lotCorner, lane: lotLane }), [lotCorner, lotLane]);
   const [drawn, setDrawn] = React.useState<Drawn | null>(null);
   // task-572: the window's size class and text scale (the bubble's sizes, the list's rows); the word plan; the starter's address, latched once non-empty
   const win = useWindowDimensions();
@@ -237,7 +242,7 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
   }, []);
   const room = reduceMotion ? roomOf(slotH, box?.y ?? null) : bandRoomOf(roomOf(slotH, box?.y ?? null)); // task-572: less the band's row
   const size = listSizeOf(box?.w ?? null);
-  const stillFrame = React.useMemo(() => (reduceMotion ? stillFrameOf(sceneW) : null), [reduceMotion, sceneW]);
+  const stillFrame = React.useMemo(() => (reduceMotion ? stillFrameOf(sceneW, stageLot) : null), [reduceMotion, sceneW, stageLot]);
   // task-572 C5: the closing runs only with the screen ready and motion on; its clock starts at its first drawn frame (D6)
   const closingOn = !reduceMotion && closing?.ready === true;
   const closeStart = React.useRef<number | null>(null);
@@ -253,7 +258,7 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
       try {
         const t = skippedAt(elapsedAt(Date.now(), startAt), skipped && !reduceMotion);
         if (skipped && skipAt.current === null) skipAt.current = Date.now();
-        const frame = frameOf(heldAt(t), undefined, sizeRef.current, room);
+        const frame = frameOf(heldAt(t), undefined, sizeRef.current, room, stageLot);
         const alert = frame.label ? alertOf(sceneAt(t), frame.label.turn, rowsRef.current?.[frame.label.index] ?? null, arrivedRef.current) : null;
         let close: CloseView | null = null;
         if (closingOn && storyOver(t)) {
@@ -280,7 +285,7 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
     if (AppState.currentState !== 'background') start();
     const sub = AppState.addEventListener('change', (s) => (s === 'active' ? start() : stop()));
     return () => { stop(); sub.remove(); };
-  }, [reduceMotion, failed, startAt, words, room, listN, plan, bandWords, closingOn, closeTo, rootY, winW, closeKind, skipped]);
+  }, [reduceMotion, failed, startAt, words, room, listN, plan, bandWords, closingOn, closeTo, rootY, winW, closeKind, skipped, stageLot]);
 
   if (failed) return null;
   const close = reduceMotion ? null : drawn?.close ?? null;
@@ -293,7 +298,7 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
   const stage = (
     <V testID="build-stage" className={L.stage} style={stageStyle} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <V testID="build-scene" className={L.scene} style={{ aspectRatio: STAGE_ASPECT, opacity: drawn?.fade ?? 1 }} onLayout={onScene}>
-        {f && f.city.opacity > 0 ? <X testID="build-city" xml={cityXmlOf()} viewBox={f.city.viewBox} opacity={f.city.opacity} strokeWidth={f.city.stroke} width="100%" height="100%" style={{ position: 'absolute' }} /> : null}
+        {f && f.city.opacity > 0 ? <X testID="build-city" xml={cityXmlOf(stageLot)} viewBox={f.city.viewBox} opacity={f.city.opacity} strokeWidth={f.city.stroke} width="100%" height="100%" style={{ position: 'absolute' }} /> : null}
         {f && f.model.opacity > 0 ? (
           <X testID="build-model" xml={f.model.xml} viewBox={f.viewBox} opacity={f.model.opacity} width="100%" height="100%"
             style={{ position: 'absolute' }} />

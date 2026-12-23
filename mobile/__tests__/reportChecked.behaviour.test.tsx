@@ -853,3 +853,33 @@ describe('task-126 the pictures on the first open of a stored lot', () => {
     useSemiAnswersStore.getState().reset();
   });
 });
+
+// task-574 C4 (MF-161, plan A10; T19, T20): the host hands the checked view's lot to the stage; a checked view without lot draws interior, no lane.
+describe('task-574 the host hands the lot to the stage', () => {
+  jest.setTimeout(60000);
+  beforeEach(() => {
+    jest.spyOn(global, 'requestAnimationFrame').mockImplementation((cb) => setTimeout(() => cb(Date.now()), STEP) as unknown as number);
+    jest.spyOn(global, 'cancelAnimationFrame').mockImplementation((h) => clearTimeout(h as unknown as ReturnType<typeof setTimeout>));
+  });
+  it('T19 the host hands checked.lot to the stage; a checked view without lot draws interior, no lane', async () => {
+    const frame = jest.spyOn(frameLib, 'frameOf');
+    fast = () => Promise.resolve(FAST_STORY);
+    mount();
+    await tick(1500);
+    expect(screen.getByTestId('build-animation')).toBeTruthy();
+    expect(frame.mock.calls.at(-1)?.[4]).toEqual({ corner: false, lane: false });
+    screen.unmount();
+    fast = () => Promise.resolve(answer({ whatWeChecked: { ...CHECKED, lot: { corner: false, lane: true } }, lotForm: DETACHED }));
+    mount();
+    await tick(1500);
+    expect(frame.mock.calls.at(-1)?.[4]).toEqual({ corner: false, lane: true });
+  });
+  it('T20 a corner lot\'s loader draws the corner city layer through the host', async () => {
+    fast = () => Promise.resolve(answer({ whatWeChecked: { ...CHECKED, lot: { corner: true, lane: null } }, lotForm: DETACHED }));
+    mount();
+    await tick(1500);
+    const cityNode = () => String(screen.getByTestId('build-city', { includeHiddenElements: true }).props.xml); // the drawing is hidden from the screen reader (one image)
+    expect(cityNode()).toBe(frameLib.cityXmlOf({ corner: true, lane: false }));
+    expect(cityNode()).not.toBe(frameLib.cityXmlOf(frameLib.INTERIOR));
+  });
+});

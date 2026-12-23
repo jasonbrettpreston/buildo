@@ -34,9 +34,17 @@ import {
   BUILD_CARD_HEADER, BUILD_CARD_PAIRS, BUILD_LI_MARK, BUILD_LIST, BUILD_OPTION_KEYS, BUILD_ROLLER, BUILD_STAGE, BUILD_TIMING, CLOSE_KINDS, ENGINE_MOTION, ENGINE_NUMBERS, ENGINE_SIZES,
   type CloseKind,
 } from '@/constants/buildAnimation';
-import { ease, glowOf, growU, liftH, loaderEngine, restsOn, rowFix } from '@/lib/buildScene';
+import { cityLayerCorner, ease, engineFor, glowOf, growU, liftH, type LoaderLot, restsOn, rowFix } from '@/lib/buildScene';
 
-const E = loaderEngine();
+// task-574 C4 (MF-161, plan A10): the loader draws the engine of its lot (engineFor: corner, then lane). The timing (marks, optionAt, turnStart, landAt,
+// thetaAt, piecesAt, the first-in times and the sample sizes) reads the interior no-lane key only; T13 pins it equal on all four keys. The camera, the
+// model, the block glow, the city and the still take the lot. Prior: const E = loaderEngine() for all of it.
+/** The lot the loader draws with no lot given: interior, no lane. */
+export const INTERIOR: LoaderLot = Object.freeze({ corner: false, lane: false });
+/** The phone's lot facts as the loader's key: only a known true is a corner or a lane (drawLot, pictures.ts; RR-1040). */
+export const drawLotOf = (lot: { corner?: boolean | null; lane?: boolean | null } | null | undefined): LoaderLot =>
+  ({ corner: lot?.corner === true, lane: lot?.lane === true });
+const E = engineFor(INTERIOR);
 const PHONE_VIEW = ENGINE_NUMBERS.PHONE_VIEW;
 const TM = BUILD_TIMING, OP = TM.options, FD = TM.fold, ST = BUILD_STAGE;
 const NOPT = BUILD_OPTION_KEYS.length;
@@ -47,7 +55,7 @@ const BL = ST.blur, FBOX = `x="${BL.box[0] * 100}%" y="${BL.box[0] * 100}%" widt
 const SHADOW_DEFS = `<defs><filter id="soft" ${FBOX}><feGaussianBlur stdDeviation="${BL.soft}"/></filter><filter id="softer" ${FBOX}><feGaussianBlur stdDeviation="${BL.softer}"/></filter></defs>`;
 const { optionAt, turnStart, landAt, thetaAt, piecesAt } = E;
 /** The camera at drawing time t in the phone view (358 by 440): the plate held at pinY of the 424-point stage, fy = 0.672 x 424 / 440. */
-const camAt = (t: number): { s: number; fy: number; ts: number[] } => E.camAt(t, { W: PHONE_VIEW.W, H: PHONE_VIEW.H, K: 1, Hn: PHONE_VIEW.H });
+const camAt = (t: number, lot: LoaderLot = INTERIOR): { s: number; fy: number; ts: number[] } => engineFor(lot).camAt(t, { W: PHONE_VIEW.W, H: PHONE_VIEW.H, K: 1, Hn: PHONE_VIEW.H });
 
 /* ---------- the loader's marks and its thin functions over the engine ---------- */
 /** The story's marks: the engine's fold and ready line; HOLD_AT, the drawing time at which the build's last frame holds (fold.clear before the fold),
@@ -223,9 +231,12 @@ export function listAt(t: number, words: ListWords, still = false, shown: number
 
 /* ---------- the svg strings (F6): each engine string gets an svg root, because the parser keeps only the last top-level element ---------- */
 const wrap = (body: string): string => `<svg viewBox="0 0 ${PHONE_VIEW.W} ${PHONE_VIEW.H}">${body}</svg>`;
-let cityXml: string | null = null;
-/** The city in its own svg root, built once (the string never changes, so SvgXml parses it once; the camera moves through the view box prop). */
-export const cityXmlOf = (): string => (cityXml ??= wrap(E.cityLayer().replace(' stroke-width=".5"', ''))); // task-563: the width comes from the root prop (city.stroke), never the group
+const cityXml: { i: string | null; c: string | null } = { i: null, c: null };
+/** The city in its own svg root, built once per corner value (the string never changes, so SvgXml parses it once; the camera moves through the view box
+ *  prop). task-574 C4: a corner lot draws the corner city (cityLayerCorner); the city does not depend on the lane. Prior: one process cache. */
+export const cityXmlOf = (lot: LoaderLot = INTERIOR): string => (lot.corner
+  ? (cityXml.c ??= wrap(cityLayerCorner().replace(' stroke-width=".5"', '')))
+  : (cityXml.i ??= wrap(E.cityLayer().replace(' stroke-width=".5"', '')))); // task-563: the width comes from the root prop (city.stroke), never the group
 let markXml: string | null = null;
 /** The cover's house icon (BUILD_LI_MARK, I1) as one svg string, built once. */
 export function markXmlOf(): string {
@@ -290,8 +301,8 @@ export function wordmarkParts(word: string): { lead: string; tail: string } {
 /** task-572 C4 (PLAN-572-v2 D5; RR-0771 B): the Reduce Motion stage, the house at rest: the frame at HOLD_AT (the model drawn in full; the fold starts
  *  later, at T_FOLD) at stage width w (PHONE_VIEW.W before the stage is measured), with no label and no by-law card; the stage keeps its base box. Prior:
  *  the still cover (no city, no model, the cover whole, the stage the cover plus stillPad). */
-export function stillFrameOf(w: number | null): StageFrame {
-  const sw = w ?? PHONE_VIEW.W, f = frameOf(HOLD_AT, CARD_COUNTS, { w: sw, h: r2((sw * PHONE_VIEW.H) / PHONE_VIEW.W) });
+export function stillFrameOf(w: number | null, lot: LoaderLot = INTERIOR): StageFrame {
+  const sw = w ?? PHONE_VIEW.W, f = frameOf(HOLD_AT, CARD_COUNTS, { w: sw, h: r2((sw * PHONE_VIEW.H) / PHONE_VIEW.W) }, null, lot);
   return { ...f, label: null, bylaw: { ...NONE, rollY: 0, barWidth: '0%', ticks: [] } };
 }
 /** task-572 C4: the stage's drawn time: the story's time, held at the closing mark (the house stays as it is at CLOSE_AT until the closing takes it). */
@@ -302,10 +313,10 @@ export const heldAt = (t: number): number => Math.min(t, HOLD_AT + HOLD_MS);
  *  task-510: \`size\` is the base box (the scene's aspect box, never the grown stage); \`room\` the measured room (roomOf; null: the stage keeps its base);
  *  \`coverH\` the cover's laid-out height: deleted with the cover (task-572 C4). */
 export function frameOf(t: number, card: { roll: number; settled: number } = CARD_COUNTS, size: { w: number; h: number } = { w: PHONE_VIEW.W, h: PHONE_VIEW.H },
-  room: number | null = null): StageFrame {
+  room: number | null = null, lot: LoaderLot = INTERIOR): StageFrame {
   const s = sceneAt(t), settled = card.settled;
   const grow = stageGrowOf(s, size.h, room);
-  const th = thetaAt(s), c = camAt(s);
+  const th = thetaAt(s), c = camAt(s, lot), LE = engineFor(lot);
   const L = TM.lift, CO = TM.cityOut, B = TM.bylaw;
   // the city sinks and fades while the model lifts (DEMO:823-826)
   const cityOp = r2(1 - eInOut(prog(s, CO.start + CO.dur - ST.city.fadeTail, ST.city.fadeTail)));
@@ -320,7 +331,7 @@ export function frameOf(t: number, card: { roll: number; settled: number } = CAR
     lot: eOut(prog(s, TM.lotTint.in, TM.lotTint.fade)), ctx: r2(1 - cl((fdq - 0.7) / 0.3)), fill: r2(lotFillAt(s)), glow: blockGlowOf(s) };
   const ppu = (c.s * size.w) / PHONE_VIEW.W; // task-499 lines: the points one model unit is drawn at this frame (the view box is PHONE_VIEW.W / c.s wide)
   // task-563: the block outline (glowOf) under the engine's model, then every line to its screen width at this frame's ppu
-  const xml = modelOp > 0.003 ? wrap(SHADOW_DEFS + atScreenWidth((st.glow > 0.001 ? glowOf(th, st.glow, ST.lines.glow) : '') + E.modelSVG(th, st, piecesAt(s), false), ppu)) : wrap('');
+  const xml = modelOp > 0.003 ? wrap(SHADOW_DEFS + atScreenWidth((st.glow > 0.001 ? glowOf(th, st.glow, ST.lines.glow, lot) : '') + LE.modelSVG(th, st, piecesAt(s), false), ppu)) : wrap('');
   // the by-law card: in, roll the fourteen, settle the four with ticks, out (DEMO:841-853)
   const bin = eOut(prog(s, B.in, B.inDur)), bout = prog(s, B.out, B.outDur);
   const rp = prog(s, B.roll, B.rollDur), re = 1 - Math.pow(1 - rp, ST.bylaw.rollPow);

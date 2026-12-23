@@ -987,11 +987,11 @@ export const loaderEngine = (): Engine => (LOADER ??= makeEngine());
 /** Whether the one engine has been built (task-563 review#4: an import alone builds none). */
 export const engineBuilt = (): boolean => LOADER !== null;
 /** The block's amber outline at turntable angle th, opacity op (rounded to 2 places) and stroke width widthPt (the caller's units). */
-export function glowOf(th: number, op: number, widthPt: number): string {
-  const E = loaderEngine();
+export function glowOf(th: number, op: number, widthPt: number, lot?: LoaderLot): string {
+  const E = lot === undefined ? loaderEngine() : engineFor(lot);   /* task-574 C3/C4: a lot: the loader's engine and its glow x (M:6089 draws at state.glowX) */
   E.setTheta(th);
-  const { BX0, BW, BD } = E.scope();
-  return `<path d="${E.flatD(BX0, BX0 + BW, 0, BD, 0.36)}" fill="none" stroke="#e08a00" stroke-opacity="${Math.round(op * 100) / 100}" stroke-width="${widthPt}"/>`;
+  const { BX0, BW, BD } = E.scope(), x0 = lot === undefined ? BX0 : glowXOf(lot.corner);
+  return `<path d="${E.flatD(x0, x0 + BW, 0, BD, 0.36)}" fill="none" stroke="#e08a00" stroke-opacity="${Math.round(op * 100) / 100}" stroke-width="${widthPt}"/>`;
 }
 /* task-574 C3 (MF-161, plan A10; mock v34): the opening loader's engine per lot. The mock builds one loader engine LE per page (M:7462-7463) with the
    loader rows LDR_ROWS, the corner setters on a corner lot, and sets per frame its one-storey neighbours L_NB, the lane and the corner (M:6084,

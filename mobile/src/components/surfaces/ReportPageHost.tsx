@@ -263,6 +263,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
           <Stage
             key={story.key} startAt={story.startAt} reduceMotion={story.reduceMotion} options={storyWords.options} rows={storyRows}
             texts={{ ...storyWords.texts, address: storyAddress }} words={storyWords.words} a11yLabel={storyWords.a11y} onFailed={story.onFailed} slotH={slotH} trade={storyWords.trade} closing={closing} skipped={story.skipped === true}
+            lot={checked?.lot ?? null}
           />
         ) : null}
         {wall ? (

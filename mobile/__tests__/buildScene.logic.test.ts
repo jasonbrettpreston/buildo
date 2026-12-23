@@ -20,7 +20,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { BUILD_OPTION_KEYS, BUILD_STAGE, BUILD_TIMING, ENGINE_NUMBERS } from '@/constants/buildAnimation';
-import { loaderEngine, thumbSVG } from '@/lib/buildScene';
+import { engineFor, loaderEngine, thumbSVG } from '@/lib/buildScene';
 import { frameOf, lotFillAt, marks, rollerAt, sampleOf } from '@/lib/buildFrame';
 
 // task-563 C2 (MF-151; PLAN-563-v4 P2): the loader runs the one shared engine; the drawing names come from loaderEngine(), the thin functions (marks,
@@ -114,22 +114,26 @@ describe('task-481 A2 the phone animation engine (buildScene.ts) and its data (b
   });
 
   it('S5 with no target the counter rolls to the option\'s sample, never down, and lands on it with the last block (R2)', () => {
+    // task-574 C4 re-pin (GROUNDER-FILES-4): the counter times by the loader engine (engineFor interior, no lane); prior: this file's loaderEngine() turnStart and landAt
+    const { turnStart: LT, landAt: LL } = engineFor({ corner: false, lane: false });
     for (let k = 1; k <= BUILD_OPTION_KEYS.length; k++) {
-      const v = range(turnStart(k), turnStart(k) + EACH).map((t) => rollerAt(t, k, null));
+      const v = range(LT(k), LT(k) + EACH).map((t) => rollerAt(t, k, null));
       expect({ k, up: v.slice(1).every((x, i) => x >= (v[i] ?? x)), max: Math.max(...v) }).toEqual({ k, up: true, max: sampleOf(k) });
-      expect(rollerAt(turnStart(k) + landAt(k), k, null)).toBe(sampleOf(k));
+      expect(rollerAt(LT(k) + LL(k), k, null)).toBe(sampleOf(k));
     }
   });
   it('S6 with a target it lands exactly on the target as the turn\'s last piece lands, and stays there', () => {
+    // task-574 C4 re-pin (GROUNDER-FILES-4): the loader engine's timing, as S5; prior: this file's loaderEngine() turnStart and landAt
+    const { turnStart: LT, landAt: LL } = engineFor({ corner: false, lane: false });
     for (let k = 1; k <= BUILD_OPTION_KEYS.length; k++) {
-      const land = turnStart(k) + landAt(k);
+      const land = LT(k) + LL(k);
       expect(rollerAt(land, k, 4137)).toBe(4137);
-      expect(rollerAt(turnStart(k) + EACH - 1, k, 4137)).toBe(4137);
+      expect(rollerAt(LT(k) + EACH - 1, k, 4137)).toBe(4137);
       // task-499 D, a named re-pin (grounder ruling build#1): the approved Mock 10 counter slows near the end (RR-0728 (4)(b), RR-0757), so its tail
       // rounds onto the figure some 210 to 250 ms before the landing; 400 ms (about 25 frames) before it, the digits are still below the figure
       // under both the landed eased tail and F's quartic rise ((400/2500)^4 x 4137 = 2.7, above the 0.5 rounding line, for the longest build)
       expect(rollerAt(land - 400, k, 4137)).not.toBe(4137);
-      const v = range(turnStart(k), land + 1).map((t) => rollerAt(t, k, 4137));
+      const v = range(LT(k), land + 1).map((t) => rollerAt(t, k, 4137));
       expect(v.slice(1).every((x, i) => x >= (v[i] ?? x))).toBe(true);
     }
   });
@@ -252,7 +256,8 @@ describe('task-481 A2 the phone animation engine (buildScene.ts) and its data (b
   });
 
   it('S14 the eight sample sizes, worked out from the rows (sq ft; RR-0728 counter (a))', () => {
-    expect(BUILD_OPTION_KEYS.map((_, i) => sampleOf(i + 1))).toEqual([3184, 3184, 2198, 3184, 2476, 2847, 2045, 3484]);
+    // task-574 C4 re-pin (GROUNDER-FILES-4): the loader rows (LDR_ROWS, M:7450-7459) give the mock loader's own L_SAMPLE (M:7470); prior [3184, 3184, 2198, 3184, 2476, 2847, 2045, 3484]
+    expect(BUILD_OPTION_KEYS.map((_, i) => sampleOf(i + 1))).toEqual([2123, 2123, 2198, 3165, 2476, 2847, 2045, 3484]);
   });
 
   const holdsOne = (ops: number[]): boolean => ops.every((o) => o === 1);

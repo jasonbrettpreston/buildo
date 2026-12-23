@@ -25,18 +25,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { BUILD_LIST, BUILD_OPTION_KEYS, BUILD_STAGE, BUILD_TIMING } from '@/constants/buildAnimation';
-import { engineFor, loaderEngine, makeEngine } from '@/lib/buildScene';
+import { engineFor, glowXOf, loaderEngine, makeEngine } from '@/lib/buildScene';
 import { SEMI_CONTINUE_WAIT_MS } from '@/lib/semiQuestion';
 import * as frameLib572 from '@/lib/buildFrame';
 import {
-  alertOf, atScreenWidth, blockGlowOf, cityXmlOf, elapsedAt, figureOf, frameOf, groupDigits, listAt, listSizeOf, markXmlOf,
+  alertOf, atScreenWidth, blockGlowOf, cityXmlOf, drawLotOf, INTERIOR, elapsedAt, figureOf, frameOf, groupDigits, listAt, listSizeOf, markXmlOf,
   marks, readyParts, roomOf, sampleOf, sceneAt, stageGrowOf, STILL_FRAME, stillFrameOf, storyOver, titleAt, wordmarkParts, type AlertView,
   type ListWords, type StoryRow,
 } from '@/lib/buildFrame';
 
 // task-563 C2 (MF-151; PLAN-563-v4 P3): the frame draws the one shared engine; its option, turn, landing and camera come from loaderEngine() (the camera
 // in the phone view, 358 by 440), the thin functions from buildFrame.ts.
-const E = loaderEngine();
+// task-574 C4 (MF-161, plan A10): the loader times by its own interior no-lane engine (engineFor; T13 pins all four keys equal); prior: loaderEngine()
+const E = engineFor({ corner: false, lane: false });
 const { landAt, optionAt, turnStart } = E;
 const ISO_VB = E.ISO_VB as readonly number[]; // task-563 review#4: from the engine instance (buildScene.ts exports no ISO_VB, so its import builds no engine)
 const camAt = (t: number) => E.camAt(t, { W: 358, H: 440, K: 1, Hn: 440 });
@@ -558,5 +559,57 @@ describe('task-574 T30 engine isolation', () => {
     expect(engineFor(A)).not.toBe(loaderEngine());
     for (const f of ['mobile/src/lib/buildFrame.ts', 'mobile/src/components/surfaces/BuildAnimation.tsx', 'src/components/surfaces/web/sampleScene.ts'])
       expect({ f, tilt: /setEngineTilt\s*\(/.test(fs.readFileSync(path.resolve(__dirname, '../..', f), 'utf8')) }).toEqual({ f, tilt: false });
+  });
+});
+
+// task-574 C4 (MF-161, plan A10, A11, A17; T15-T17, T31): the frame draws its lot's engine. Four keys: corner true or false, lane on or off.
+describe('task-574 the loader frame per lot', () => {
+  const C = { corner: true, lane: false }, IL = { corner: false, lane: true }, CL = { corner: true, lane: true };
+  const at = (t: number, lot: { corner: boolean; lane: boolean }) => frameOf(t, CARD, undefined, null, lot);
+  const glowD = (t: number, corner: boolean): string => {
+    const L = engineFor({ corner, lane: false }), s = sceneAt(t), { BW, BD } = L.scope(), x0 = glowXOf(corner);
+    L.setTheta(L.thetaAt(s)); return `d="${L.flatD(x0, x0 + BW, 0, BD, 0.36)}"`;
+  };
+  it('T15 corner false: no side street, interior neighbours and city; corner true: side street, corner neighbours, corner city, glow x -15 LW', () => {
+    const { LW, BX0 } = E.scope();
+    expect(glowXOf(false)).toBe(BX0);
+    expect(glowXOf(true)).toBe(-15 * LW);
+    const t = 1500, fi = at(t, INTERIOR), fc = at(t, C);
+    expect(fi.model.xml).toContain(glowD(t, false));
+    expect(fc.model.xml).toContain(glowD(t, true));
+    expect(fc.model.xml).not.toContain(glowD(t, false));
+    expect(at(t, INTERIOR)).toEqual(frameOf(t, CARD)); // no lot: the interior, as before
+    expect(cityXmlOf(INTERIOR)).not.toContain('transform="translate(');
+    expect(cityXmlOf(C)).toContain('transform="translate(');
+    // the model frames differ (side street, corner neighbours) at the middle of each option's turn
+    for (let k = 1; k <= NOPT; k++) expect(at(turnStart(k) + 1200, C).model.xml).not.toBe(at(turnStart(k) + 1200, INTERIOR).model.xml);
+  });
+  it('T16 lane false and null: no lane strip; lane true: the strip', () => {
+    expect(drawLotOf({ corner: null, lane: null })).toEqual(INTERIOR);
+    expect(drawLotOf(undefined)).toEqual(INTERIOR);
+    expect(drawLotOf({ corner: true, lane: true })).toEqual(CL);
+    for (const k of [1, 5, 8]) {
+      const t = turnStart(k) + 1200;
+      expect(at(t, IL).model.xml).not.toBe(at(t, INTERIOR).model.xml);
+      expect(at(t, CL).model.xml).not.toBe(at(t, C).model.xml);
+    }
+  });
+  it('T17 frames identical for any page storeys; no storeys input', () => {
+    const src = fs.readFileSync(path.resolve(__dirname, '../src/components/surfaces/BuildAnimation.tsx'), 'utf8');
+    const props = src.slice(src.indexOf('export type BuildAnimationProps = {'), src.indexOf('};', src.indexOf('export type BuildAnimationProps = {')));
+    expect(props).toContain('lot?:');
+    expect(/\bstoreys\??:/.test(props)).toBe(false);
+    expect(frameOf.length).toBeLessThanOrEqual(5);
+    for (const k of [2, 4]) expect(at(turnStart(k) + 900, C)).toEqual(at(turnStart(k) + 900, C));
+  });
+  it('T31 two lots in one module: interior, corner, interior again, with the right city string and still frame each time', () => {
+    const ci = cityXmlOf(INTERIOR), si = stillFrameOf(null, INTERIOR);
+    const cc = cityXmlOf(C), sc = stillFrameOf(null, C);
+    expect(cc).not.toBe(ci);
+    expect(sc.model.xml).not.toBe(si.model.xml);
+    expect(cityXmlOf(INTERIOR)).toBe(ci);
+    expect(stillFrameOf(null, INTERIOR)).toEqual(si);
+    expect(stillFrameOf(null, INTERIOR)).toEqual(STILL_FRAME);
+    expect(cityXmlOf(C)).toBe(cc);
   });
 });
