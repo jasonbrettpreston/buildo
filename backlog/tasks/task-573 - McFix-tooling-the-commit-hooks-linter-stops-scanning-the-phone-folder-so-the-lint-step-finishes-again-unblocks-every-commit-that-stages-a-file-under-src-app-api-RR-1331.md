@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcfix573'
 created_date: '2026-12-23T04:01:00Z'
-updated_date: '2026-12-23T04:23:00Z'
+updated_date: '2026-12-23T04:29:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -302,4 +302,6 @@ regression#1 MED folded A later hang from an
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-23 taken on the board at lane launch (lane mcfix573, worktree /Users/brettpreston_macmini/Buildo-wt-mcfix573, branch wf2/mcfix573), RR-0240
+
+2026-12-23 C0 (lane mcfix573): checklist A to F copied into the lane NEXT.md (E1). BEFORE run on the base tree: biome check --no-errors-on-unmatched src/app/api/admin/app-health/cache.ts NOT FINISHED at 60.02 s (signal SIGKILL from the lane's 60 s limit, no Checked line); the wrapper and the native biome were stopped by their own process group, none left. Old tree b3058156e exported to the lane scratch folder: Checked 86 files in 8ms, exit 0.
 <!-- SECTION:NOTES:END -->
