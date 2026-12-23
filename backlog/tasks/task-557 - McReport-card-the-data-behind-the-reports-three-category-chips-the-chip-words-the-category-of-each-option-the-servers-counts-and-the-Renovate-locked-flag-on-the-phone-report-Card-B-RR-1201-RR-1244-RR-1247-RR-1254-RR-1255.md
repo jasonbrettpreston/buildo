@@ -9,7 +9,7 @@ status: RUNNING
 assignee:
   - '@lane-mcchips557'
 created_date: '2026-12-21T18:12:00Z'
-updated_date: '2026-12-23T05:58:00Z'
+updated_date: '2026-12-23T06:02:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -1005,4 +1005,6 @@ Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator;
 Dated note 2026-12-23 (lane mcchips557, task-557 C2; orchestrator decision RR-1333 of 2026-12-23, not a ruling, basis RR-0570, the form of 29b5ba5cb and 83aa24a3c; grounder Prereg-Remedy-Grounder-D2, ~/Buildo-scratch/lanes-20261223/mcchips557/FILES-LINE-RULING.txt): the Files line gains docs/specs/00-architecture/00_system_map.md, scripts/surfaces/_schema/surface-rule-map.json and src/tests/customer-report-read.logic.test.ts. The C2 commit was refused by check-task-files for each: "docs/specs/00-architecture/00_system_map.md is outside the Files: line of task-557 (Files: ...). Declare it on the task or move it to its own task.", "scripts/surfaces/_schema/surface-rule-map.json is outside the Files: line of task-557 (Files: ...). Declare it on the task or move it to its own task.", "src/tests/customer-report-read.logic.test.ts is outside the Files: line of task-557 (Files: ...). Declare it on the task or move it to its own task." (a) 00_system_map.md is the generated mirror (npm run system-map), whose Spec 135 row gains src/tests/report-categories.logic.test.ts; the system map drift lock refused the green attempt without it. (b) surface-rule-map.json is the output of generate-surface-handbook --write beside Spec 136 for the FE-75 row (15 added lines). (c) customer-report-read.logic.test.ts is a missed reader, a plan miss for the output-review grounder: plan line 537 said "not changed", while projectStoredPage always sends counts (plan lines 350 and 879); the five pins T4, T5, T5b, T7 (two cases) and T8 are re-pinned to the hand-written counts New Build 4 / Renovate 6 locked / Rental 2, each with the prior pin kept in a dated comment. Checked from the fixture: CURRENT_LOT and GATED_LOT carry no owner rows (the read returns owner_input null), so neither lot is marked vacant and Renovate reads its locked 6, not the vacant 0 (RR-1327 item 2).
 
 2026-12-23 output review round 1 inputs (lane mcchips557): STATION PASS 1c74c33f9; the single-form review diff docs/reports/lanes/2026-12-23/mcchips557/in-out-single.txt (check-lane-close.mjs --review-diff task-557 at 1c74c33f9, 180,593 bytes, under the 245,000 stop) and the TASK file. For the output-review grounder: src/tests/customer-report-read.logic.test.ts is a plan miss (plan line 537 said not changed), declared on the Files line by the dated note above.
+
+2026-12-23 output review round 1 (single form, reviewer Output-Grounder-T4, reviewed 8e12131ed): 1 finding (review#1 LOW, the fallback arm of unitsOf pinned by no test), 3 dropped after verifying; the reviewer file saved unchanged by save-report as GROUNDER.md (dry run first; 6447 bytes, byte-identical).
 <!-- SECTION:NOTES:END -->
