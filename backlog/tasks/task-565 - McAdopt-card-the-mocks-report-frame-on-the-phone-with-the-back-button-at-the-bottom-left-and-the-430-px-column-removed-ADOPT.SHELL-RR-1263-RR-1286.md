@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T23:09:00Z'
+updated_date: '2026-12-23T23:11:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -18,6 +18,9 @@ dependencies:
 references:
   - docs/reports/reviews/task-565/GROUNDER-PLAN.md
   - docs/reports/reviews/task-565/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-565/seat-integration-1.md
+  - docs/reports/reviews/task-565/seat-reality-check-1.md
+  - docs/reports/reviews/task-565/seat-regression-1.md
 priority: high
 type: build
 ordinal: 236210
@@ -524,6 +527,99 @@ scripts/surfaces/house-details-golden-capture.ts: not changed, draws houseSectio
 scripts/violations/generate-surface-registry.mjs: not changed, the G8 writer of the registry and the descriptors from the census
 
 Plan review round 1: 129 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-565/GROUNDER-PLAN.md; triage docs/reports/reviews/task-565/TRIAGE-PLAN.md
+plan-compliance-agents-s5-1to3#1 MED folded wordmark row: left 1
+plan-compliance-agents-s5-1to3#2 HIGH folded motion data: cardEas
+plan-compliance-agents-s5-1to3#3 HIGH folded address pill 48 high
+plan-compliance-agents-s5-1to3#4 MED folded 768x1024 at text 100
+plan-compliance-agents-s7-s11#1 MED folded page_v21.mobile.json
+plan-compliance-agents-s7-s11#2 MED folded Every new test is ma
+plan-compliance-agents-s7-s11#4 HIGH folded every duration is 0
+plan-compliance-inc-1#1 HIGH folded no sheet slide, no t
+plan-compliance-inc-1#2 MED folded through BottomSheetB
+plan-compliance-inc-1#3 MED folded build.wordmark from
+plan-compliance-inc-1#4 MED folded REPORT_SHEET, H.scri
+plan-compliance-inc-1#5 MED folded DOM collectors for #
+plan-compliance-inc-1#6 HIGH folded the lot heart in the
+plan-compliance-mobile-90#1 MED folded the lot heart POST a
+plan-compliance-mobile-90#2 MED folded Spec 90 dated except
+plan-compliance-mobile-90#3 MED folded Haptics through mobi
+plan-compliance-mobile-90#4 MED folded the measured onLayou
+plan-compliance-mobile-98#1 HIGH folded Reduce Motion: card
+plan-compliance-mobile-98#2 HIGH folded back 44 round with i
+plan-compliance-mobile-98#5 MED folded gradient stops #fefe
+plan-compliance-mobile-99-p1#1 HIGH folded The slide is the gor
+plan-compliance-mobile-99-p1#2 MED folded T-B6, red: drawn bac
+plan-compliance-mobile-99-p1#3 MED folded The background is an
+plan-compliance-mobile-99-p2#1 MED folded Spec 99 gets an addi
+plan-compliance-mobile-99-p2#2 HIGH folded hides after toastHol
+plan-compliance-mobile-99-p2#3 HIGH folded 64 high, paper H.inn
+plan-compliance-mobile-99-p2#4 MED folded set shell: the subse
+plan-compliance-mobile-99-p2#7 MED folded REPORT_SHEET (report
+plan-compliance-ms-1#2 HIGH folded T-U4, red: no slide
+plan-compliance-ms-1#3 HIGH folded inside the pill, the
+plan-compliance-ms-1#4 MED folded 29 Wordmark | M:1324
+plan-compliance-ms-1#5 MED folded (shadow-report-card
+plan-compliance-ms-1#6 MED folded T-H3, red: set shell
+plan-compliance-ms-1#7 MED folded 15 Card ease and gra
+plan-compliance-plan-protocol#1 HIGH folded (sheetSlideMs, toast
+plan-compliance-plan-protocol#2 HIGH folded T-B7, red: the pill
+plan-compliance-plan-protocol#3 MED folded T-U1, red: the gear
+plan-compliance-plan-protocol#5 MED folded the frame (card, bub
+plan-compliance-surface-136#1 MED folded on a tracked lot onl
+plan-compliance-surface-136#2 HIGH folded No motion under Redu
+plan-compliance-surface-136#3 MED folded a deviations[] row u
+plan-engineering-eng-all#1 MED folded withSpring is not us
+plan-error-paths#1 MED folded A per-parcel in-flig
+plan-error-paths#2 MED folded removedFor clears on
+plan-error-paths#3 MED folded T-B3b, red: a POST 5
+plan-error-paths#5 MED folded useReportShell keeps
+plan-ux#1 HIGH folded T-S6, T-F3, T-U4, T-
+plan-ux#2 MED folded T-W7, red: the optio
+plan-ux#3 MED folded No shown option (pag
+plan-ux#4 HIGH folded the address pill (48
+plan-ux#5 MED folded a 48 hit Button hold
+plan-ux#6 MED folded The picture card wit
+integration#1 HIGH folded G6: node scripts/sur
+integration#2 HIGH folded The unit word is bui
+integration#3 HIGH folded never in the four bi
+integration#4 HIGH folded three controls with
+integration#5 MED folded the .92 white fill a
+integration#6 MED folded a new topBackProps w
+integration#7 MED folded T-F4, red: with no l
+integration#8 MED folded the nearest row not
+integration#9 MED folded with vars {address}
+integration#10 MED folded Its two labels are t
+integration#11 MED folded or its value equals
+integration#12 MED folded the saving ref becom
+integration#13 MED folded C10: motion mechanis
+reality-check#1 HIGH folded cost.value is pendin
+reality-check#2 HIGH folded T-W2b, red: o4 in bo
+reality-check#3 MED folded o5, o6 and o8 are hi
+reality-check#4 MED folded size.sub, size.suffi
+reality-check#5 MED folded a missing section, a
+reality-check#6 MED folded o1 and o2 read the s
+reality-check#7 MED folded the address without
+reality-check#8 MED folded the shell rows of o1
+reality-check#9 MED folded 360x600 at 100 gives
+reality-check#12 MED folded the page sends no ac
+reality-check#13 HIGH folded null (list not loade
+regression#1 HIGH folded keys shell.preferenc
+regression#2 HIGH folded that scan runs after
+regression#3 HIGH folded applied as a derived
+regression#4 MED folded backButton and REPOR
+regression#5 HIGH folded The shown option pic
+regression#6 MED folded report-card keeps a
+regression#7 MED folded costNote and setting
+regression#8 MED folded slotH stays for the
+regression#9 MED folded called only when the
+regression#10 MED folded T-B8, red: a heart p
+regression#11 MED folded Undo only after a tr
+regression#12 MED folded both draw as a role
+regression#13 MED folded The host wraps only
+regression#14 MED folded with its own testID
+regression#15 MED folded Skip: a 48 hit box w
+regression#16 MED folded the host owns the Un
+regression#17 MED folded topbubble (its own m
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
