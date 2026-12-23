@@ -25,7 +25,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { BUILD_LIST, BUILD_OPTION_KEYS, BUILD_STAGE, BUILD_TIMING } from '@/constants/buildAnimation';
-import { loaderEngine } from '@/lib/buildScene';
+import { engineFor, loaderEngine, makeEngine } from '@/lib/buildScene';
 import { SEMI_CONTINUE_WAIT_MS } from '@/lib/semiQuestion';
 import * as frameLib572 from '@/lib/buildFrame';
 import {
@@ -535,5 +535,28 @@ describe('task-572 the closing, the working word and the list rows (buildFrame.t
     expect(F.bandOf(name1, F.CLOSE_AT, words).label).toBe('Options · 0% complete');
     expect(F.bandOf(F.CLOSE_AT, F.CLOSE_AT, words)).toMatchObject({ label: 'Options · 100% complete', segs: [1, 1, 1] });
     expect([F.sizeOf(700, 390).bubble, F.sizeOf(800, 390).bubble, F.sizeOf(950, 390).bubble].map(F.bubbleClass)).toEqual(['label1', 'label2', 'label3']);
+  });
+});
+
+// task-574 C3 (MF-161, plan A10, T30): the loader's engines are its own. Each engineFor key is an instance of the one factory with its flags inside
+// the MKENG closure; a viewer instance built with makeEngine and mutated cannot reach them, and no loader or landing file sets the shared tilt.
+describe('task-574 T30 engine isolation', () => {
+  const A = { corner: true, lane: true }, B = { corner: false, lane: false };
+  const loaderFrame = (lot: { corner: boolean; lane: boolean }): string => {
+    const L = engineFor(lot), t = L.turnStart(4) + 1000, th = L.thetaAt(t), dz = L.dzAt(t);
+    return L.modelSVG(th, { dz, g: dz + 0.6, disc: 1, plinth: 1, lot: 1, ctx: 1, fill: 0.22 }, L.piecesAt(t));
+  };
+  it('T30 engine isolation: a mutated viewer instance leaves the loader frame unchanged; key A, key B, key A give equal A frames; no setEngineTilt on the loader or landing path', () => {
+    const a1 = loaderFrame(A);
+    const viewer = makeEngine({ garden: 'back' });
+    viewer.setNeighbours([]); viewer.setLane(false); viewer.setCorner(false); viewer.setCityX(0);
+    viewer.modelSVG(viewer.thetaAt(9000), { dz: 0, g: 0.6, disc: 1, plinth: 1, lot: 1, ctx: 1, fill: 0.22 }, viewer.piecesAt(9000));
+    expect(loaderFrame(A)).toBe(a1);
+    const b = loaderFrame(B);
+    expect(b).not.toBe(a1);
+    expect(loaderFrame(A)).toBe(a1);
+    expect(engineFor(A)).not.toBe(loaderEngine());
+    for (const f of ['mobile/src/lib/buildFrame.ts', 'mobile/src/components/surfaces/BuildAnimation.tsx', 'src/components/surfaces/web/sampleScene.ts'])
+      expect({ f, tilt: /setEngineTilt\s*\(/.test(fs.readFileSync(path.resolve(__dirname, '../..', f), 'utf8')) }).toEqual({ f, tilt: false });
   });
 });

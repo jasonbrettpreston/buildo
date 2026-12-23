@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mclotset574'
 created_date: '2026-12-23T14:50:00Z'
-updated_date: '2026-12-23T17:17:00Z'
+updated_date: '2026-12-23T17:31:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -629,4 +629,6 @@ Dated note 2026-12-23 (lane mclotset574; grounder ruling GROUNDER-FILES-1 in the
 2026-12-23 C2 (lane mclotset574): tests T7-T11, T27, T28, T34-T36 and the re-pins (report-pictures pure-facts pin gains lane and entered, beside the :100-103 re-pin; parcels-lookup-page FACTS and scenes; fix-tune 120) written first. Departure: the phone page schema's scenes landed in C1 with T6.
 
 Dated note 2026-12-23 (lane mclotset574; grounder ruling GROUNDER-FILES-2 in the lane dir): the Files line gains src/tests/customer-report-read.logic.test.ts; its route page pin gains scenes (A14) and its lot columns pin gains abuts_laneway (A13), test-only; the 15-statement pin holds. Plan section 3 called the file not changed.
+
+Dated note 2026-12-23 (lane mclotset574, C3): engineFor and its loader parity landed; the four keys equal the v34 LE at first run. The generator runs the v34 page itself in headless Chromium per key rather than a vm over the same code (the page edited in memory only to expose closure values). cityLayerCorner is the engine's cityLayer(true), one function with two caches.
 <!-- SECTION:NOTES:END -->

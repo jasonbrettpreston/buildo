@@ -75,10 +75,36 @@
         "mobile/src/lib/buildSections.ts"
       ],
       "scope": "edits at :66, :67-68, :69-70 and :71"
+    },
+    {
+      "role": "corner",
+      "name": "~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html",
+      "version": "v34",
+      "bytes": 5143058,
+      "sha256": "156fcf3517666d6508df220551318c90dbbc7712daa0a19fbe8effa6f875d076",
+      "portedTo": [
+        "mobile/src/lib/buildScene.ts",
+        "mobile/src/constants/buildAnimation.ts"
+      ],
+      "lines": "5302-5497",
+      "scope": "the CW block: TUNER_NB (NB_DEF, NB_LIMITS, sizedHouse, neighboursFor, corner), CORNER_CITY and cityLayerCorner (lines 5302-5497); task-574 C3"
+    },
+    {
+      "role": "loader",
+      "name": "~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html",
+      "version": "v34",
+      "bytes": 5143058,
+      "sha256": "156fcf3517666d6508df220551318c90dbbc7712daa0a19fbe8effa6f875d076",
+      "portedTo": [
+        "mobile/src/lib/buildScene.ts",
+        "mobile/src/constants/buildAnimation.ts"
+      ],
+      "lines": "3410, 7450-7461, 7752-7762",
+      "scope": "the opening loader engine: V21S.nbRoof (3410), LDR_ROWS and LE with its corner setters (7450-7461, 7462-7463), L_NB (7752-7762); task-574 C3"
     }
   ],
   "spliceRule": "sections: lines 11-81 of the sections file with the splice edits at :66, :67-68, :69-70 and :71 applied in that order; the extension file is inserted whole at :71 and its lines 7-63 are ported",
-  "generator": "node ~/Buildo-scratch/lanes-20261222/mcadoptengine/gen-parity.mjs scene|sections (scratch only, never in the repo; it refuses on a missing pinned file or a sha mismatch and renames over the frames file only after the whole run succeeds); node ~/Buildo-scratch/lanes-20261222/mcadoptmotion/gen-motion.mjs (task-563, the motion frames; scratch only, same refusals, copies over the frames file only after the whole run succeeds)",
+  "generator": "node ~/Buildo-scratch/lanes-20261222/mcadoptengine/gen-parity.mjs scene|sections (scratch only, never in the repo; it refuses on a missing pinned file or a sha mismatch and renames over the frames file only after the whole run succeeds); node ~/Buildo-scratch/lanes-20261222/mcadoptmotion/gen-motion.mjs (task-563, the motion frames; scratch only, same refusals, copies over the frames file only after the whole run succeeds); node ~/Buildo-scratch/lanes-20261223/mclotset574/tools/gen-loader.mjs <worktree> --write (task-574, the loader frames and LOADER_ROWS; scratch only; runs the v34 page itself in headless Chromium once per lot key, edits it in memory only to expose closure values, refuses on a mock sha or size mismatch, renames over the frames file only after the whole run; sha256 aefdd2a529c5ffc7bdf119cac65be48d98c8f99d38a692efff29cf1427bbf95a)",
   "dated": [
     "2026-12-22 (task-562, MF-150, lane mcadoptengine): written once at C1; the six files hashed with shasum -a 256 at the plan and again at the lane first step, all equal",
     "2026-12-22 (task-563, MF-151, lane mcadoptmotion, C1): the motion file's remaining rules and the size table ported into mobile/src/lib/buildFrame.ts; the motion and settings files re-hashed equal; standard moved from v32 (~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v32.html, sha256 c7bb82118f733c422bef7a1921844aa7f0c7780427289090407175c07d8b51b2) to v34, the signed mock (RR-1303), whose page holds every line of the three pinned engine, motion and settings files (the v34 page is built from v33 by text edits that touch no engine or motion text)",
@@ -86,6 +112,7 @@
     "2026-12-22 (task-563 C2): the phone loader runs the one engine: buildFrame.ts reads loaderEngine() (buildScene.ts, below the port END line, with glowOf and MODEL_ROWS); the port returns thumbSVG and ISO_VB; marks, sceneAt, titleAt, sampleOf, lotFillAt and rollerAt stay thin in buildFrame.ts; line widths through atScreenWidth",
     "2026-12-22 (task-563 C4): the root typecheck now reaches the port (the web imports buildScene.ts); 42 port-region lines take typed fallbacks that never trigger (x[i] ?? 0, a?.b ?? [], destructuring defaults, the gs groups typed by key), at buildScene.ts 61, 73, 79, 80, 200, 215, 268-272, 333-357, 382, 417-476, 491-492, 545-553, 679, 697, 714, 749-774, 808-836, 883-936; the parity frames are unchanged. Below END: OPTION_EACH",
     "2026-12-22 (task-563 review#1, #3, #4, #6): the C4 port-region fallbacks are replaced by non-null assertions on the same 50 lines (no runtime branch, the mock text exact in behaviour; the fallbacks had added about 190 branches no path takes); the comment naming the deleted old engine reworded; below END: engineBuilt added, the top-level ISO_VB export dropped (an import builds no engine); the shadow filter defs are drawn by buildFrame.ts (BUILD_STAGE.blur, the mock v34 values)",
-    "2026-12-22 (task-563 review fix-2): each of the non-null assertions in the port carries a why comment on its line (Spec 00 section 2.3); no code change; the review fix files are listed together in this commit"
+    "2026-12-22 (task-563 review fix-2): each of the non-null assertions in the port carries a why comment on its line (Spec 00 section 2.3); no code change; the review fix files are listed together in this commit",
+    "2026-12-23 (task-574, MF-161, lane mclotset574, C3): roles corner and loader added on the v34 path (bytes and sha256 as standard); loader.parity.json and LOADER_ROWS from gen-loader.mjs"
   ]
 }

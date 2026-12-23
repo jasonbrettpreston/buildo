@@ -12,7 +12,7 @@
 // so only makeEngine, setEngineTilt, engineTiltNow, ease, liftH, rowFix, growU and restsOn leave it. The mock's function text, its inline literals
 // and its order of arithmetic are kept as written, so the repo engine equals the pinned mock files (mobile/__tests__/fixtures/engine/scene.parity.json);
 // its tables are ENGINE_NUMBERS in mobile/src/constants/buildAnimation.ts, deep-copied per instance by a JSON round-trip (Hermes-safe).
-import { ENGINE_MOTION, ENGINE_NUMBERS, type EngineIn, type EngineNumbers, type EnginePiece, type EngineRow } from '../constants/buildAnimation';
+import { ENGINE_MOTION, ENGINE_NUMBERS, LOADER_NUMBERS, LOADER_ROWS, type EngineIn, type EngineNumbers, type EnginePiece, type EngineRow } from '../constants/buildAnimation';
 
 export type { EngineIn, EnginePiece, EngineRow };
 /** The renovation loader's plan wiring: a typed hook interface only; no renovation data enters with this card (task-537 wires it). */
@@ -401,13 +401,22 @@ const ENGINE_PORT = (() => {
   const LW = CFG.lot ? CFG.lot.w : 7.6, LD = CFG.lot ? CFG.lot.d : 37, LANE = 6,   /* plan test E1: the lot as a parameter */ BW = 16 * LW, BD = LD * 2 + LANE, ST = 20;
   const BX0 = -7 * LW;
   const MODEL_LOTS = [6, 7, 8];
-  let cityCache: Dyn = null;
-  /** The opening city as one svg group string (cached: the same string every call). */
-  function cityLayer() {
-      if (cityCache !== null)
+  const cornerCityX0 = BX0 + LOADER_NUMBERS.CORNER_CITY.lot * LW;   /* task-574 C3: the corner lot's west lot line in city metres (M:5368, BX0 + 15 LW) */
+  let cityCache: Dyn = null, cityCacheC: Dyn = null;
+  /** The opening city as one svg group string (cached: the same string every call).
+   *  task-574 C3 (MF-161, plan A10): corner true is the mock's cityLayerCorner (v34 M:5346-5471, the CW block's own copy of this function): the three
+   *  model lots 6 to 8 drawn as plain city lots from a second stream (seed + 1, so every other lot keeps its draw), the corner lot and its two neighbours
+   *  (LOADER_NUMBERS.CORNER_CITY lots 13 to 15) drawn and dropped, and the whole city moved by -x0 on the screen at the city angle. One function, two
+   *  caches; corner false is unchanged. */
+  function cityLayer(corner = false) {
+      if (!corner && cityCache !== null)
           return cityCache;
+      if (corner && cityCacheC !== null)
+          return cityCacheC;
       let seed = BUILD_CITY.seed;
       const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+      let seed2 = BUILD_CITY.seed + 1; const rnd2 = () => ((seed2 = (seed2 * 9301 + 49297) % 233280) / 233280);
+      const __drop: Dyn[] = [], CC = LOADER_NUMBERS.CORNER_CITY;
       setTheta(BUILD_THETA_CITY);
       const g = 0.35;
       const parts: Dyn[] = [], shadows: Dyn[] = [];
@@ -449,20 +458,21 @@ const ENGINE_PORT = (() => {
               for (const row of [1, 0]) {
                   if (detail) {
                       for (let l = 0; l < 16; l++) {
-                          if (b.i === 0 && b.j === 0 && row === 0 && MODEL_LOTS.includes(l))
+                          const mOld = b.i === 0 && b.j === 0 && row === 0 && MODEL_LOTS.includes(l), mNew = corner && b.i === CC.i && b.j === CC.j && row === 0 && (CC.lots as readonly number[]).includes(l), R0 = corner && mOld ? rnd2 : rnd;
+                          if (!corner && mOld)
                               continue;
-                          const lx = b.x + l * LW, sb = 5.5 + rnd() * 1.6, dp = 11 + rnd() * 4, h = 5.6 + rnd() * 1.8, flat = rnd() < 0.16;
+                          const lx = b.x + l * LW, sb = 5.5 + R0() * 1.6, dp = 11 + R0() * 4, h = 5.6 + R0() * 1.8, flat = R0() < 0.16;
                           const y0 = row === 0 ? b.y + sb : b.y + BD - sb - dp, y1 = y0 + dp;
-                          const list = row === 0 ? gs.north : gs.south;
+                          const list = mNew ? __drop : row === 0 ? gs.north : gs.south;
                           list!.push({ s: boxS([lx + 0.9, lx + LW - 0.9, y0, y1, g, g + h]), m: MAT.city, top: !flat });   // !: list is gs.north or gs.south (set a few lines above), both keys of the six-group literal; the mock pushes to it unguarded
                           if (!flat)
-                              list!.push({ s: gableS([lx + 0.9, lx + LW - 0.9, y0, y1, g + h, g + h + 2 + rnd() * 0.6], 'y'), m: MAT.city });   // !: list is gs.north or gs.south, both keys of the six-group literal; the mock pushes to it unguarded
-                          if (rnd() < 0.32) {
+                              list!.push({ s: gableS([lx + 0.9, lx + LW - 0.9, y0, y1, g + h, g + h + 2 + R0() * 0.6], 'y'), m: MAT.city });   // !: list is gs.north or gs.south, both keys of the six-group literal; the mock pushes to it unguarded
+                          if (R0() < 0.32) {
                               const gy0 = row === 0 ? b.y + LD - 6.2 : b.y + LD + LANE + 0.6;
-                              (row === 0 ? gs.northG : gs.southG)!.push({ s: boxS([lx + 1.2, lx + 5, gy0, gy0 + 5.6, g, g + 2.6]), m: MAT.city });   // !: northG and southG are keys of the six-group literal gs; the mock pushes to them unguarded
+                              (mNew ? __drop : row === 0 ? gs.northG : gs.southG)!.push({ s: boxS([lx + 1.2, lx + 5, gy0, gy0 + 5.6, g, g + 2.6]), m: MAT.city });   // !: northG and southG are keys of the six-group literal gs; the mock pushes to them unguarded
                           }
                           if (l % 2 === 0)
-                              (row === 0 ? gs.northTrees : gs.southTrees)!.push({ tree: [lx + 3.8, row === 0 ? b.y - 3.4 : b.y + BD + 3.4, 2.3 + rnd() * 0.7] });   // !: northTrees and southTrees are keys of the six-group literal gs; the mock pushes to them unguarded
+                              (mNew ? __drop : row === 0 ? gs.northTrees : gs.southTrees)!.push({ tree: [lx + 3.8, row === 0 ? b.y - 3.4 : b.y + BD + 3.4, 2.3 + R0() * 0.7] });   // !: northTrees and southTrees are keys of the six-group literal gs; the mock pushes to them unguarded
                       }
                   }
                   else {
@@ -523,8 +533,15 @@ const ENGINE_PORT = (() => {
           parts.push(treeParts(gs.southTrees), solidParts(gs.south), solidParts(gs.southG), solidParts(gs.northG), solidParts(gs.north.filter((x: Dyn) => !('tree' in x))), treeParts(gs.north.filter((x: Dyn) => 'tree' in x)), treeParts(gs.northTrees));
       }
       parts[shadowAt] = `<path d="${shadows.join('')}" fill="rgb(96,78,50)" fill-opacity=".1"/>`;
-      cityCache = `<g stroke="rgba(110,92,64,.12)" stroke-width=".5" stroke-linejoin="round">${parts.join('')}</g>`;
-      return cityCache;
+      const body = `<g stroke="rgba(110,92,64,.12)" stroke-width=".5" stroke-linejoin="round">${parts.join('')}</g>`;
+      if (!corner) {
+          cityCache = body;
+          return cityCache;
+      }
+      /* the corner city moved -x0 (a pure shift on the screen at the city angle; M:5468-5469) */
+      setTheta(BUILD_THETA_CITY); const q0 = R(0, 0, 0), q1 = R(-cornerCityX0, 0, 0), s0 = S(q0[0]!, q0[1]!, q0[2]!), s1 = S(q1[0]!, q1[1]!, q1[2]!);   // !: R returns the three rotated coordinates of its three inputs; the mock reads them unguarded
+      cityCacheC = `<g transform="translate(${(s1[0]! - s0[0]!).toFixed(3)} ${(s1[1]! - s0[1]!).toFixed(3)})">${body}</g>`;   // !: S returns the two screen coordinates; the mock reads them unguarded
+      return cityCacheC;
   }
   const specOf = (row: Dyn) => { const map: Record<string, Dyn> = {}; row.pieces.forEach((p: Dyn) => { map[p.id] = p; }); return { pieces: row.pieces, out: row.out, map }; };
   const EMPTY = { pieces: [], map: {} } as unknown as { pieces: Dyn[]; out: Dyn; map: Record<string, Dyn> };
@@ -959,7 +976,8 @@ export const growU = ENGINE_PORT.growU;
 export const restsOn = ENGINE_PORT.restsOn;
 // ENGINE CORE PORT END
 // task-563 C2 (MF-151; PLAN-563-v4 sections 1.2 and 4.3; RR-1248 "The policy is one engine as we have done with Mock"): the one engine instance the
-// phone loader (buildFrame.ts) and the web landing (sampleScene.ts) run, built at its first read and kept (task-537 turns it into a keyed getter);
+// phone loader (buildFrame.ts) and the web landing (sampleScene.ts) run, built at its first read and kept; task-574 (2026-12-23) adds engineFor beside
+// it for the loader; loaderEngine keeps lane on as the mock engine default for the landing; task-537 reads engineFor;
 // glowOf, the block's amber outline the mock draws in page code over the engine's own flatD (v34 :6088-6090), one copy for the phone and the web;
 // MODEL_ROWS, the engine's row count (the existing house and the eight options), read without building an engine. task-563 review#4: nothing
 // below builds the engine at import (the cover frame is read from the instance, E.ISO_VB; prior: a top-level ISO_VB export built it).
@@ -974,6 +992,76 @@ export function glowOf(th: number, op: number, widthPt: number): string {
   E.setTheta(th);
   const { BX0, BW, BD } = E.scope();
   return `<path d="${E.flatD(BX0, BX0 + BW, 0, BD, 0.36)}" fill="none" stroke="#e08a00" stroke-opacity="${Math.round(op * 100) / 100}" stroke-width="${widthPt}"/>`;
+}
+/* task-574 C3 (MF-161, plan A10; mock v34): the opening loader's engine per lot. The mock builds one loader engine LE per page (M:7462-7463) with the
+   loader rows LDR_ROWS, the corner setters on a corner lot, and sets per frame its one-storey neighbours L_NB, the lane and the corner (M:6084,
+   M:7752-7762, M:7861); the lot cannot change within a run, so each instance is set once. The flags sit inside the MKENG closure (one set per
+   instance); these instances are the loader's and read-only after creation: cards 575 to 577 build their own with makeEngine. */
+type NbSize = { w: number; d: number; h: number };
+const nbRows = (): EnginePiece[] => JSON.parse(JSON.stringify(ENGINE_NUMBERS.BUILD_NEIGHBOURS)) as EnginePiece[];
+const r4n = (x: number): number => Math.round(x * 10000) / 10000;
+const f2 = (x: number): number => Math.round(x * 100) / 100;
+const sameSize = (a: NbSize, b: NbSize): boolean => Math.abs(a.w - b.w) < 1e-9 && Math.abs(a.d - b.d) < 1e-9 && Math.abs(a.h - b.h) < 1e-9;
+const boxOf = (p: EnginePiece): number[] => [0, 1, 2, 3, 4, 5].map((i) => p.b[i] ?? 0);
+/** The default neighbour sizes, read from the engine's neighbour rows (n1, n1r, n2, n2r, n3; M:5308). */
+export const NB_DEF: { west: NbSize; east: NbSize } = (() => {
+  const N = nbRows(), [w0, w1, e0, e1] = [boxOf(N[0]!), boxOf(N[1]!), boxOf(N[2]!), boxOf(N[3]!)];   // !: BUILD_NEIGHBOURS is the five-row list n1, n1r, n2, n2r, n3 of the engine table
+  return { west: { w: f2(w0[1]! - w0[0]!), d: f2(w0[3]! - w0[2]!), h: w1[5]! }, east: { w: f2(e0[1]! - e0[0]!), d: f2(e0[3]! - e0[2]!), h: e1[5]! } };   // !: boxOf returns six numbers
+})();
+/** One neighbour house (walls and roof) at size s; keep names the side that stays fixed, shift moves it in x (M:5312-5319). */
+function sizedHouse(walls: EnginePiece, roof: EnginePiece, s: NbSize, def: NbSize, keep: 'x0' | 'x1', shift: number): EnginePiece[] {
+  if (sameSize(s, def) && !shift) return [walls, roof];
+  const wb = boxOf(walls), rb = boxOf(roof);
+  if (sameSize(s, def)) return [{ ...walls, b: [r4n(wb[0]! + shift), r4n(wb[1]! + shift), wb[2]!, wb[3]!, wb[4]!, wb[5]!] }, { ...roof, b: [r4n(rb[0]! + shift), r4n(rb[1]! + shift), rb[2]!, rb[3]!, rb[4]!, rb[5]!] }];   // !: boxOf returns six numbers
+  const x0 = keep === 'x0' ? r4n(wb[0]! + shift) : r4n(wb[1]! + shift - s.w), x1 = keep === 'x0' ? r4n(wb[0]! + shift + s.w) : r4n(wb[1]! + shift);   // !: boxOf returns six numbers
+  const y0 = wb[2]!, y1 = r4n(wb[2]! + s.d), wallTop = r4n(wb[5]! * (s.h / rb[5]!));   // !: boxOf returns six numbers
+  return [{ ...walls, b: [x0, x1, y0, y1, 0, wallTop] }, { ...roof, b: [x0, x1, y0, y1, wallTop, r4n(s.h)] }];
+}
+/** The neighbour list for sizes nb on an interior or a corner lot (TUNER_NB.neighboursFor, M:5320-5331); null when interior and both at the default.
+ *  On a corner the second house is the next lot west of the west neighbour: the east house moved WEST_SHIFT (-22.8 m) with its rear garage. */
+export function neighboursFor(nb: { west: NbSize; east: NbSize }, lot: 'interior' | 'corner'): EnginePiece[] | null {
+  const N = nbRows(), g = N[4]!;   // !: BUILD_NEIGHBOURS is the five-row list n1, n1r, n2, n2r, n3 of the engine table
+  const west = sizedHouse(N[0]!, N[1]!, nb.west, NB_DEF.west, 'x0', 0);   // !: as above
+  if (lot !== 'corner') {
+    if (sameSize(nb.west, NB_DEF.west) && sameSize(nb.east, NB_DEF.east)) return null;
+    return [...west, ...sizedHouse(N[2]!, N[3]!, nb.east, NB_DEF.east, 'x1', 0), g];   // !: as above
+  }
+  const SHIFT = ENGINE_NUMBERS.CORNER.WEST_SHIFT, gb = boxOf(g);
+  return [...west, ...sizedHouse(N[2]!, N[3]!, nb.east, NB_DEF.east, 'x0', SHIFT), { ...g, b: [r4n(gb[0]! + SHIFT), r4n(gb[1]! + SHIFT), gb[2]!, gb[3]!, gb[4]!, gb[5]!] }];   // !: as above; boxOf returns six numbers
+}
+/** The corner lot's neighbours at the default sizes (TUNER_NB.corner, M:5333). */
+export const cornerNeighbours = (): EnginePiece[] => neighboursFor(NB_DEF, 'corner') ?? [];
+/** The loader's one-storey neighbours (L_NB, M:7752-7762): walls 3.0 m as the tuner sizes walls and ridge together, then each gable's rise above the
+ *  wall top set to NB_ROOF (west 2.4 m, east 2.2 m). */
+export function loaderNeighbours(corner: boolean): EnginePiece[] {
+  const N = nbRows(), D = NB_DEF;
+  const nb = { west: { ...D.west, h: f2((D.west.h * 3) / (N[0]!.b[5] ?? 1)) }, east: { ...D.east, h: f2((D.east.h * 3) / (N[2]!.b[5] ?? 1)) } };   // !: BUILD_NEIGHBOURS is the five-row list of the engine table
+  const list = neighboursFor(nb, corner ? 'corner' : 'interior');
+  if (list === null) throw new Error('loaderNeighbours: the one-storey sizes equal the default sizes');
+  return list.map((p) => { if (p.k !== 'gable') return p; const r = LOADER_NUMBERS.NB_ROOF[p.id === 'n1r' ? 'west' : 'east'], b = boxOf(p); return { ...p, b: [b[0]!, b[1]!, b[2]!, b[3]!, b[4]!, Math.round((b[4]! + r) * 10000) / 10000] }; });   // !: boxOf returns six numbers
+}
+/** The lot's two facts the loader reads (the checked view's lot, both known). */
+export type LoaderLot = { corner: boolean; lane: boolean };
+const loaderRows = (S: EngineRow[]): void => { for (const k of [0, 1, 2, 4, 5] as const) S[k] = JSON.parse(JSON.stringify(LOADER_ROWS[k])) as EngineRow; };
+const ENGINES = new Map<string, Engine>();
+/** The loader engine for a lot: four keys (corner, then lane), each built once and kept (LE, M:7462-7463, set as M:6084 sets it per frame). */
+export function engineFor(lot: LoaderLot): Engine {
+  const key = `${lot.corner ? 'c' : 'i'}${lot.lane ? 'L' : '-'}`;
+  let E = ENGINES.get(key);
+  if (E === undefined) {
+    E = makeEngine(lot.corner ? { garden: 'back', corner: true, rows: loaderRows } : { garden: 'back', rows: loaderRows });
+    E.setCorner(lot.corner); E.setNeighbours(loaderNeighbours(lot.corner)); E.setLane(lot.lane);
+    if (lot.corner) { const sc = E.scope(); E.setCityX(sc.BX0 + LOADER_NUMBERS.CORNER_CITY.lot * sc.LW); }
+    ENGINES.set(key, E);
+  }
+  return E;
+}
+/** The corner lot's city (CW.cityLayerCorner, M:5346-5471), from the corner loader engine and cached there. */
+export const cityLayerCorner = (): string => engineFor({ corner: true, lane: false }).cityLayer(true);
+/** The x where the loader's block glow starts (glowX, M:7862): the corner block 15 lots west, else BX0. */
+export function glowXOf(corner: boolean): number {
+  const sc = engineFor({ corner, lane: false }).scope();
+  return corner ? -LOADER_NUMBERS.CORNER_CITY.lot * sc.LW : sc.BX0;
 }
 /** The engine's model rows: the existing house at 0, then the animated options. */
 export const MODEL_ROWS = ENGINE_NUMBERS.BUILD_SEQUENCES.length;
