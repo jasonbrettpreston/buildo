@@ -1,0 +1,29 @@
+{
+  "task": "MF-159",
+  "item": "task-572: McAdopt card ADOPT.LOADER-2, the mock's loader drawn on the phone report: the bubble in its three size classes with the starter state and the Trade working word, the Skip pill to the closing, the check list at 3, 2 or 0 one-line rows by phone height, the closing with the brand line, the ready line, the headline, the three numbers from the server counts with the Locked or Unlocked mark and View report (one closing with a kind parameter), the closing timings as BUILD_TIMING rows, the intro and the band; the Mock 10 cover deleted; the bubble tick, Achieved forms and Max Build label removed in their own commit.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-23",
+  "head": "C0 prereg-MF-159-1 (round 300), this record and the review context (records only); C1 tables, words, emit shape check and binding keys; C2 pure frame functions; C3a stage drawing; C3b the tick and Achieved forms leave the bubble; C4 the cover deletion and the Reduce Motion stage; C5 the closing whole; C6 Skip whole; a fix commit only if the output review finds one",
+  "cards": [
+    "Operator, verbatim (RR-1329): \"yes re-use existing components and never build any component from scratch unless no alternatives exist\"",
+    "Operator, verbatim (RR-1163): \"With skip button\"",
+    "Operator, verbatim (RR-1166): \"Ensure there is a skip option\"",
+    "Operator, verbatim (RR-1175): \"Working Words - Trade\"",
+    "Operator, verbatim (RR-1198): \"We don't want more lines\"",
+    "Operator, verbatim (RR-1330): \"can you also run 564\""
+  ],
+  "plan": "The task-572 Implementation Plan (PLAN-572-v2), reviewed by the repo review tool on docs/reports/reviews/task-572/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-572/GROUNDER-PLAN.md and TRIAGE-PLAN.md, fold checked in FOLD-CHECK.md and GROUNDER-PLAN-2.md.",
+  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff) after the station pass; its text saved as GROUNDER.md in docs/reports/lanes/2026-12-23/mcloader572/ before any fix.",
+  "seats": [
+    "DeepSeek plan lens set (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "separate output reviewer, single form (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [],
+  "evidence": "docs/reports/lanes/2026-12-23/mcloader572/",
+  "notes": []
+}

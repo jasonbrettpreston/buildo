@@ -1,0 +1,120 @@
+{
+ "$comment": "Pre-registration, task MF-159 (task-572, McAdopt card ADOPT.LOADER-2: the mock's loader drawn on the phone report: the bubble in its three size classes from SIZE.of with the starter state and the Trade working word, the Skip pill to the closing, the check list at 3, 2 or 0 rows by phone height with one-line rows, the closing with the brand line, the ready line, the headline, the three numbers from the server counts with the Locked or Unlocked mark and View report in one closing with a kind parameter, the closing timings as BUILD_TIMING rows, the intro and the band; the Mock 10 cover deleted; the bubble tick, Achieved forms and Max Build label removed in their own commit; regular path; lane mcloader572; plan PLAN-572-v2), prereg 1, round 300 (claimed in ~/Buildo-scratch/ids/round-300 for this lane), committed alone with the panel record and the review context (commit 0) before any frontend path of task-572 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-159-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card moves phone drawing code, one content file and its generated slice; nothing is stored. Every CoA total is copied by script from prereg-MF-158-2.json (round 301, the newest prereg on this tip), not typed. rules[] holds the RULED Spec 135 rows the plan rests on (FE-02, FE-05, FE-06, FE-15, FE-18, FE-31, FE-35, FE-54, FE-74, FE-75), each read RULED at the commit 0 parent 76bfe948e by cite-parse.mjs isRuled; FE-54 reads RULED although the plan ruling flags its mixed cell. The device-state rule FE-44, FE-45 (device state, here Skip for the visit), FE-47 and FE-48 (no mock page text in the repo) read OWED and are named in words only.",
+ "schema": "coa-round-prereg-v1",
+ "round": 300,
+ "task": "MF-159",
+ "rules": [
+  "FE-02",
+  "FE-05",
+  "FE-06",
+  "FE-15",
+  "FE-18",
+  "FE-31",
+  "FE-35",
+  "FE-54",
+  "FE-74",
+  "FE-75"
+ ],
+ "rulings": [
+  "RR-1329 (\"yes re-use existing components and never build any component from scratch unless no alternatives exist\"): the loader and the closing are drawn from COMPONENTS (View, T, Button, Icon, SvgXml); no new component file",
+  "RR-1163 (\"With skip button\") and RR-1166 (\"Ensure there is a skip option\"): the Skip pill ends the story and goes to the closing",
+  "RR-1175 (\"Working Words - Trade\") and RR-1173: the working word at the right of the size row",
+  "RR-1198 (\"We don't want more lines\"): the check list draws 3, 2 or 0 one-line rows; long rows are cut",
+  "RR-1238, RR-1292, RR-1337, RR-1338: the scope ruling, re-ruling, size and Achieved ruling and design rulings D1 to D16 of the plan review, each reversible",
+  "RR-1242 (\"are A thru F in the plan\"): the plan carries checklist stages A to F",
+  "RR-1330 (\"can you also run 564\"): the card runs after task-564"
+ ],
+ "plan_ref": "backlog task-572 Implementation Plan PLAN-572-v2, plan review round 1 ruled by docs/reports/reviews/task-572/GROUNDER-PLAN.md with TRIAGE-PLAN.md, fold checked by FOLD-CHECK.md and GROUNDER-PLAN-2.md",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "T1-T5 T8 T33-T35 mobile/__tests__/buildFrame.logic.test.ts closeFrameOf at 0, 900, 1200 ms, the word plan and cross-fade, list rows, cover re-pins, F10 re-pin, settleBeat fits",
+  "T6 T7 T9 T15-T18 T26-T28 T36-T39 T41 T42 mobile/__tests__/buildAnimation.behaviour.test.tsx bubble sizes, starter, list window 3/2/0, counts, lock marks, intro and band, word fit, cover gone, Reduce Motion, closing throw, size row as the mock, closing kinds, closing clock, count word width, Trade keys absent",
+  "T10-T14 T21 T22 mobile/__tests__/reportPage.behaviour.test.tsx Skip paths, one View report, loaderOf bad row, content key re-pins",
+  "T19 T20 src/tests/surfaces/build-animation-content.logic.test.ts BC2 re-pin and the emit shape check on a planted bad row",
+  "T23 mobile/__tests__/buildScene.logic.test.ts marks kept",
+  "T24 T40 mobile/__tests__/useParcelLookup.test.ts storyDone at CLOSE_AT, Skip survives reopening",
+  "T25 mobile/__tests__/reportChecked.behaviour.test.tsx story ticks and cover readers re-pointed",
+  "T29 mobile/__tests__/surfaceRenderer.smoke.test.tsx the skip action",
+  "T30 mobile/__tests__/reportScreens.golden.test.ts backProps default off",
+  "T31 src/tests/surfaces/report-colours.logic.test.ts count 7 kept",
+  "T32 src/tests/property/buildFrame.property.test.ts properties"
+ ],
+ "expected_repin": [
+  "BC2 want list, STORY_CONTENT_KEYS 57 to 81, slice pin +25 (C1); list rows F24 BA11 BA27 (C3a); bubble forms (C3b); cover parts and F10 (C4); story end and STORY_MS (C5); each with a prior-pin comment"
+ ],
+ "expected_other_moves": [
+  "no engine value and no stored row moves; the mobile slice gains 25 content keys; report-page.json, the page goldens and the props goldens do not move"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ }
+}

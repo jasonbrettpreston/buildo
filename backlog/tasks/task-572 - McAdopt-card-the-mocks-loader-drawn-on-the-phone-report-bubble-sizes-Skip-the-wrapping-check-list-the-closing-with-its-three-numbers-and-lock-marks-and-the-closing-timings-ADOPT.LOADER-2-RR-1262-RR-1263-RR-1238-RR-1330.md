@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcloader572'
 created_date: '2026-12-23T02:28:00Z'
-updated_date: '2026-12-23T11:23:00Z'
+updated_date: '2026-12-23T11:28:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -676,4 +676,6 @@ Card text readings ruled by the plan grounder:
 - Description item 5: the words the ported MOTION rules govern the closing reframe only read the ported MOTION rules govern the closing reframe and the layer's grow, as the mock's govT does. Undo: a fixed grow of 700 ms.
 
 2026-12-23 taken on the board at lane launch (lane mcloader572, worktree /Users/brettpreston_macmini/Buildo-wt-mcloader572, branch wf2/mcloader572), RR-0240
+
+2026-12-23 commit 0 (lane mcloader572): prereg-MF-159-1.json (round 300) with rules FE-02, FE-05, FE-06, FE-15, FE-18, FE-31, FE-35, FE-54, FE-74, FE-75 each read RULED by cite-parse.mjs isRuled at the parent 76bfe948e (FE-44, FE-45, FE-47, FE-48 read OWED, named in words); CoA totals copied by script from prereg-MF-158-2.json (round 301); docs/reports/panels/MF-159.json; the launch review context docs/reports/reviews/task-572/context-r2.md. Records only.
 <!-- SECTION:NOTES:END -->
