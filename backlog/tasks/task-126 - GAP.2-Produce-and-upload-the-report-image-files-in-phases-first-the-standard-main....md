@@ -4,11 +4,11 @@ title: >-
   GAP.2 Pictures in: the phone shows a stored report's pictures on the first
   open, a batch import loads a folder of named picture files, the From the side
   pictures come out of the tuner, an upload outside the storey sets is refused
-status: LATER
+status: RUNNING
 assignee:
-  - '@operator'
+  - '@lane-mcreport126'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-23T03:46:00Z'
+updated_date: '2026-12-23T03:49:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -34,6 +34,17 @@ references:
   - docs/reports/reviews/task-126/seat-integration-2.md
   - docs/reports/reviews/task-126/seat-regression-2.md
   - docs/reports/reviews/task-126/seat-reality-check-2.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 documentation:
   - backlog/docs/increments/doc-4 - Increment-1-requirements.md
 priority: high
@@ -845,4 +856,6 @@ Dated note 2026-12-22 (M-246, prior text kept; Size-Remedy-Grounder-V6; RR-0716;
 Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1264, operator, verbatim: "they just need to be opened with the right best fit size"; RR-1269, operator, verbatim: "2. this will be the nomenclature for the saved iamge file names", read as list B item 2 and confirmed by RR-1270, operator, verbatim: "1-4 yes"; RR-1272, operator, verbatim: "the lot size doesnt make sense - but the current max build size for the option does"; RR-1274, operator, verbatim: "We are design the house from the image of the front - we just make the plans fit the max build or close to it.. with rules for decks etc. should be straightforward we drive the process"; RR-1267, operator, verbatim: "4. yes" (the label McAdopt); adoption plan revision 9, Part 2): this card is now a McAdopt card and applies docs/specs/02-web-admin/mcadopt-standard.md whole; it carries the Standard line in its Description and the acceptance lines M1 to M7, each answered for this card. The 3D concepts ship to the customer report and open at best fit (RR-1264). The concept naming form of this card's plan stays as written (concept__o<n>__<house_type>[-<form>]__<corner|interior>__<N>storey__<band>__p<position>-<style>), with no house-size part added: the engine fits a concept to the option's max build, so a concept has no size of its own (RR-1274). The style stays the last part of the name: the saved file names are the nomenclature (RR-1269), and the name bubble shows the option's max build, not the lot size (RR-1272). The adoption card task-567 (ADOPT.CONCEPTS) waits on this card. Its plan carries the older trap hash (Known traps: Spec 137 §7.6 sha256:dd765dcdab10) and trap 15 now exists (docs/specs/00-architecture/137_mcqueue.md:241), so its plan review needs a new round with a line for known trap 15 when it is next taken.
 
 Dated note 2026-12-22 (M-246, prior text kept; Plan-Grounder-Q9, plan review round 2, the seven findings on acceptance line 17 and fold item F10; RR-1315, RR-1316; RR-1311): acceptance line 17 (the import loads on the test stack first; the dev load runs only on the operator's typed GO) is re-pointed to task-544, whose acceptance lines 3 and 4 hold the test-stack load, the typed GO and the walk. The line's text is kept as it stands. This card closes line 17 as handed off and folds with status WAITS. Undo: the load returns to this card by a note.
+
+2026-12-23 taken on the board at lane launch (lane mcreport126, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport126, branch wf2/mcreport126), RR-0240
 <!-- SECTION:NOTES:END -->
