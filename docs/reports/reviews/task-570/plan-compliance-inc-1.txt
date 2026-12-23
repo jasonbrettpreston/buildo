@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T15:06:23.762Z file_sha256=86477431b47bb9eaccff08436fa5e12746e44356aeaec7bfd0dbe9e71ef0978f prompt_sha256=8cecf0014247fed7dc2cea838789c714b1fe7d44be92ac43bf4b22b6cd6b99df
+🔍 Lens review of docs/reports/reviews/task-570/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — acceptance #7 "M-461 and M-499 each carry a dated note as a separate dated-note row below the table (Spec 69a section 1a, M-246 form, 69a:136-141), their own text unchanged and no long row rewritten" — Plan 4.4 "Spec 78 P5, dated note 2026-12-23 beside the kept-slope reading note" and section 16 "G 34,300: Spec 78 note 15,700" — an authored 15,700-byte Spec 78 note is named by no pasted clause, ruling or acceptance criterion; only the M-521 row and the two Spec 69a dated notes are named — drop the Spec 78 note from C2 or obtain a grounder ruling that names it.
+DEFER severity=LOW — acceptance #4 "The switchboard reading row reading:pitched_peak_at_overall_height_limit has id, ruling (RR-1340), reason, confidence (medium) and evidence" — Plan 3.6 "the kept-slope formula returns the height limit on 329 of 332 computed lots and 2.51 m under it on 2" — 329 plus 2 is 331, one of the 332 lots is unaccounted for inside the committed evidence string — name the remaining lot's state or restate the evidence before the row is committed.
+DEFER severity=LOW — acceptance #3 "proven by a test independent of the catalogue (H - dropped x 2.512)" — Plan T1 "n and w from the unedited rows storeys_max and wall_storeys_fit_pitched" — the expected-value check reads two catalogue rows, so only the peak ≤ height_max_m bound is catalogue-independent — compute the expected peak from the input cells and the literal 2.512, keeping the cell-based bound.
+DEFER severity=LOW — Description "It is written as an edit of three catalogue rows: roof_allowance_pitched_m (the datum, with height_fit_pitched_m left unchanged because it already adds the allowance back), and main_wall_height_fit_pitched_m (the wall, so the report's peak and wall are a pair), plus one switchboard reading row with confidence and evidence and one register row." — Plan 3.1 "clauses gain 10.80.40.10(1) and 10.60.40.10(1) (the height limit read on the (b) branch)" — two clause cites are added to the row metadata that no pasted clause or ruling names and whose correctness cannot be seen in the pasted context — confirm both cites against the by-law text or leave the clauses field unchanged.
+DEFER severity=LOW — increment requirement "every cost, CoA, neighbour, setback, coverage, FSI, height and wall-height part renders ruled pending text because no field is declared or served." — Plan M2 "the report draws the new peak and wall only after the recompute of task-571" — the recompute alone cannot make the report draw the field while no field is declared or served, so the M2 sentence overstates what task-571 changes — reword M2 to say task-571 stores the values and the page keeps its pending text until a binding card.
+MET — acceptance #4 — Plan 3.6, T8, T15 — reading row carries id "reading:pitched_peak_at_overall_height_limit", ruling "RR-1340; M-190; M-186; M-478; M-481; M-521", "confidence":"medium" and evidence, and the reading count is re-pinned at + 23.
+MET — acceptance #7 — Plan 4.1 to 4.3 and C0a — M-521 row with RR-1340 verbatim, decision file in C0a, two separate section 1a dated-note rows after M-461 and M-499 with their long rows untouched.
+MET — acceptance #17 — Plan 3.4 and 11 — no guard added, E7 tested, q2 to q4 counted on the test stack with the stop rule at any count above 0.
+MET — acceptance #18 — Plan 11 q5 and 12 — unlabelled RM houseplex lots counted by stored height_m, reported not fixed, M-201 lock untouched in T16.
+MET — acceptance #6 — Plan 10 step 5 and 11 — MB122-RECAP runs on the test stack only (127.0.0.1:55322, JOB_TARGET=teststack) outside the repo, q1 before and after, no dev write.
+MET — acceptance #2 — Plan 5 and 7 C1 — result table and affected-lots.sql committed in C1 before the C2 seed edit, with B_ROWS run on the parent keys and E1 to E9 edges.
+MET — acceptance #16 — Plan 3.9 and T17 — both fitted-family own texts edited and locked, F4 unedited and green.
+MET — acceptance #8 — Plan T9 — gfa_pitched_m2 equals gfa_flat_m2 and roof_pitch_a states (not_applicable RM, unregulated RT) asserted as locks.
+REJECT — acceptance #16 "the family test F4 and the catalogue pin stay green" — the T12 re-pin of PINNED_SHA is accused of breaking the catalogue pin — not a real issue: a named re-pin (MB-122) to the new raw bytes is the only way the pin can be green after the seed edit the card requires.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 26   Unmet: 0
+Rules met: none
+
+---
+⏱  84022ms (84.0s)
+📊 Tokens — total: 53496, input: 30154, output: 23342, reasoning: 22116

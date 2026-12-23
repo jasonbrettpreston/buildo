@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-23T15:06:23.750Z file_sha256=88c697159e8ab94dcff6529a2ee4d224efca4af2035d940bf3ce62b07adcf1ee prompt_sha256=f71a95f0d7d391c1568dea4562c97d955a38cd9be3dd983f01ba2132c87e93bb
+🔍 Lens review of docs/reports/reviews/task-570/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — 12.12 "Pure functions with arithmetic invariants — scoring formulas, key normalizers, distance/unit conversions, cursor comparators — MUST have at least one `fast-check` property test asserting the invariant." — plan §6 T1 "Also, on all 75 cases and every edge with both numbers, peak ≤ height_max_m (1e-9); the bound is computed from the cell, never from the edited rows (acceptance #3)" — the new arithmetic derivation (peak = H − (n − w) × (c + f)) is pinned only by example-based tests on 75 lots + 9 edges, no property test exists for the invariant over all inputs — add one `src/tests/property/*.property.test.ts` property asserting, for arbitrary H, n ≥ w, c, f, that peak ≤ H and 0 ≤ peak − wall ≤ H
+DEFER severity=LOW — 11 "Pre-Review Self-Checklist (always applies, every WF)" "Output PASS/FAIL per item in the response BEFORE running tests." — plan §10 "The lane's process steps (MCINC-1 to MCINC-8 and checklist E)" — the plan schedules the McAdopt A1 to F1 and M1 to M7 checklists but never the mandated 5-10 item self-skeptical checklist with PASS/FAIL lines before the test run — add that step to section 10's lane process list
+MET — 5.3 — plan §7 C1 "the pitched test (B_ROWS, OLD_ROWS, T10a)" and "before C2 the lane runs the new tests on the C1 tree with only the test files changed and saves the output to docs/reports/red-evidence/MB-122/red-run.txt" — failing tests land and are run before the seed edit
+MET — 5.5 — plan §8 "node scripts/generate-bylaw-handbook.mjs --write, then --check" and T6 "the regulated-lot differential test reproduces the stored peak" — parity batteries (every generated output with its --check) plus a regression lock for the derivation
+MET — 11 (Cross-Layer Contracts) — T1 "c and f read from scripts/seeds/logic_variables.json" and §3.1 "lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)" — the 2.512 storey height is read from settings, not duplicated as a literal in the row or the bound test
+MET — 5.2 — "New tests sit in src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts" — the right layer (`*.logic.test.ts`) for a pure derivation, pin tests in the existing *.logic.test.ts siblings, no .db/.infra/.ui layer mandated for a seed-JSON edit
+REJECT — 10.2 — the change edits scripts/seeds/bylaw/layer3-catalogue.json and docs/specs and is accused of a frontend WF touching scripts/ — not a breach: plan "Domain: Backend/Pipeline", and the MF-160 part only rewrites generated goldens through their own writers (section 8)
+REJECT — 5.1 — the inline B_ROWS / OLD_ROWS row constants are accused of being untyped inline mocks — they are catalogue expression texts used as test inputs through the golden25 harness, not DB row mocks
+REJECT — 3.3 / 4.3 — affected-lots.sql queries are accused of unbounded SELECT — they are read-only analysis SQL files in docs/reports/red-evidence/, not API routes, and no SELECT * is used
+REJECT — 5.4 — the test-stack run is accused of not shipping scripts/seed-[scenario].js — it replays the committed seed files through the existing MB121-RECAP job harness in ~/Buildo-scratch/dbjobs, not a fabricated DB scenario
+
+VERDICT: PASS on the pasted engineering rules
+Clauses checked: 22   Unmet: 2 (both DEFER: MED, LOW)
+
+---
+⏱  39699ms (39.7s)
+📊 Tokens — total: 47363, input: 37741, output: 9622, reasoning: 8729

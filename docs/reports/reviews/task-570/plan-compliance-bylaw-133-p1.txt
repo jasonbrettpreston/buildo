@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T15:06:23.747Z file_sha256=86a21c40b2eac485ab1d3942d80f4bea840099a15777414c27170d5f327eb3f1 prompt_sha256=3bf3a9ce8151d935038dfa1e6be9370268248e81dc6204c788d3317d41f3a371
+🔍 Lens review of docs/reports/reviews/task-570/in-plan-compliance-bylaw-133-p1.txt (model: deepseek-reasoner)
+
+BUG severity=MED — acceptance #5 "every existing key line and every regulated lot is byte-unchanged" — plan section 3.7 "Values on regulated lots ... are unchanged; only switches lists change after task-571" and T6 "the three rows under the real catalogue equal those under an in-memory copy holding today's text" — the plan rewrites the switches list of the allowance and wall rows on every lot, the 553 non-movement houseplex lots included, and T6 compares only {status, value, reason}, so the byte-unchanged claim is neither true nor proven on regulated lots — fix: attach reading:pitched_peak_at_overall_height_limit only where the wall cell is not a number, or record the switches-only change as an operator-approved exception and widen T6 to compare the whole row including switches.
+
+BUG severity=MED — m.186 "RT has no main-wall rule" / "Spec 78 §Phase-5 RT vector: walls = height" — plan section 3.8 "wall = s2 + w × 2.512 + 0.212" and section 3.4 "not_applicable (RM), unregulated (RT), unlimited: regulated() is false (:499) and (b) runs" — on the 2 RT lots the plan stores a pitched wall below the height limit (for example 7.748 against 10.0) while the rows' rules field names M-186, and the M-381 conflict check in 4.1 only lists M-186 without saying how the "walls = height" rule is answered — fix: on an unregulated RT wall cell report the wall equal to the height, or disclose the difference and count the 2 RT lots apart from the 1,366 RM lots in q1.
+
+DEFER severity=LOW — acceptance #3 "proven by a test independent of the catalogue (H - dropped x 2.512)" — T1 "n and w from the unedited rows storeys_max and wall_storeys_fit_pitched" — the equality proof reads two catalogue rows instead of the pinned literals, so it is not independent of the catalogue — fix: take n and w from the pinned literal list (n = 4, w = 4 and 3) and the cell values only.
+
+DEFER severity=LOW — acceptance #2 "reading (b) is run on every answer key: ... the CoA expected sets and the real CoA decisions on the affected lots" — section 5 "the CoA expected sets (expected-172, expected-4d, cumulative, floors: totals only, copied by the prereg, unchanged)" — the expected sets are covered by totals and a prereg copy, not by a per-key (b) run, so "b in full on every key" cannot be checked there — fix: record the (b) verdict for each affected case in those sets, or state with the count that the sets hold no affected lot.
+
+MET — acceptance #7 — plan 4.1 to 4.3 and 3.6 — RR-1340 verbatim ("2. definitely b") in the new M-521 row, the C0a decision file and the switchboard evidence, with M-461 and M-499 as two separate section 1a dated-note rows and no long row rewritten.
+
+MET — acceptance #4 — plan 3.6 and T15 — reading:pitched_peak_at_overall_height_limit carries id, ruling (RR-1340), reason, confidence medium and evidence, and the confidence test is re-pinned to READINGS.length + 23.
+
+MET — acceptance #17 — plan 3.4, 3.5, T5 E7 and section 11 — no guard and no new word, E7 pins the unlimited peak, q2 to q4 count both cases, and a count above 0 stops the card for the operator.
+
+MET — acceptance #16 — plan 3.9, T17, T12 — both fitted-family own texts are edited to name the (b) branch, F4 stays unedited and the catalogue pin is re-pinned by name.
+
+MET — acceptance #18 — plan section 11 q5 and section 12 — M-201 is reported by the test-stack count and its lock bylaw-m201-rm-houseplex-height.logic.test.ts is left untouched.
+
+MET — acceptance #6 — plan section 10 step 5 — one read-only test-stack run in ~/Buildo-scratch/dbjobs/MB122-RECAP with the five counts before and after, no dev connection, the dev recompute left to task-571 on the typed GO.
+
+MET — m.190 "The main-wall family is mapped by provision; an RM houseplex has no main-wall cap" — plan 3.1 and 3.3 — the (b) branch is entered exactly where regulated(main_wall_height_m) is false, and the 63 numeric-wall cases are held byte-identical by T6.
+
+MET — acceptance #3 STOP rule — plan section 5 "if a key line contradicts (b), the card stops and the operator is asked in his terms, one item; it never falls back to (c)".
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 26   Unmet: 4
+Rules met: m.190, m.183, m.461, m.478, m.499, m.201, m.240, m.404
+
+---
+⏱  125267ms (125.3s)
+📊 Tokens — total: 62231, input: 42507, output: 19724, reasoning: 18557

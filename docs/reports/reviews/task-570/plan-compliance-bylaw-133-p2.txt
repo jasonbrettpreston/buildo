@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T15:06:23.752Z file_sha256=3195d823f84dc8959f9cacd57f89296a282687420bc3023bd23c6fc07f32e0fe prompt_sha256=1c29bf0888a72738d81bb587dfdccdc5be5572ebceb4548e94b37a03d452c783
+🔍 Lens review of docs/reports/reviews/task-570/in-plan-compliance-bylaw-133-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — lc.20 "Walls ≤ max(7.0 m, H − 2.5 m) on one pair: the side walls for 70 %, or front and rear for 60 / 50 / 40 % by frontage tier." — PLAN section 3.8 "wall 7.748 on 1,357 lots and 10.26 on 11" and "wall 4 × 2.512 + 0.212 = 10.26" — clause unmet: on the 1,368 (b) lots the main wall is 7.748 m at H=10 and 10.26 m at H=11 or 12, above max(7.0, H - 2.5) of 7.5, 8.5 and 9.5 m on 1,366 lots, and the plan neither cites lc.20 nor lc.67 to scope the envelope out, T2 checks only wall ≤ peak — fix: cite M-190 and lc.67 to show the envelope does not bind these lots, or cap main_wall_height_fit_pitched_m at max(7.0, H - 2.5), add the envelope bound to T2 and recount q1
+
+DEFER severity=LOW — acceptance #4 "the switchboard confidence test is green with the new reading count" — PLAN 3.6 "appended at index 218 after the last switch" against T13 "toHaveLength(219)" — an append to a 219-row switchboard lands at index 219, not 218, and 3.6 and T16 label the new switch 218 — fix: write the new index as 219 and the new length as 220
+
+DEFER severity=LOW — acceptance #4 "has id, ruling (RR-1340), reason, confidence (medium) and evidence" — PLAN 3.6 evidence "returns the height limit on 329 of 332 computed lots and 2.51 m under it on 2" — 329 plus 2 is 331, so one of the 332 computed lots is unaccounted in the evidence recorded on the reading row (same gap in section 2) — fix: name the third figure or restate the count
+
+DEFER severity=LOW — Description "It is written as an edit of three catalogue rows ... plus one switchboard reading row with confidence and evidence and one register row." — PLAN 4.4 "Spec 78 P5, dated note 2026-12-23 beside the kept-slope reading note" — a spec edit named by no pasted acceptance criterion or ruling (the What names the catalogue, switchboard and register edits, #7 names only the M-521, M-461 and M-499 notes) — fix: drop the Spec 78 note or have the card name it
+
+MET — m.481 — PLAN 3.6 — the new reading row carries confidence medium and an evidence pointer naming RR-1340, M-190, M-186 and M-478; T8 pins it and T15 re-pins the reading count.
+
+MET — m.475 — PLAN 3.4 — an undecided wall cell returns its own not-evaluated reason through regulated() and all three rows stay not_evaluated; E3 locks it.
+
+MET — m.461 — PLAN 4.3 — a separate dated-note row records that the steepest-pitch rule applies where a main wall limit exists and (b) where none does, with the M-461 row text unchanged.
+
+MET — lc.19 — PLAN 3.1 and 3.3 — after the edit the pitched arm computes on the 1,368 RM and RT lots instead of refusing, so both roof forms are evaluated.
+
+MET — m.381 — PLAN 4.1 — the M-521 row carries a conflict check naming M-190, M-183, M-186, M-240, M-461, M-478, M-481, M-499, M-520 and M-475.
+
+MET — m.385 — PLAN 3.4 — an undecided wall cell keeps all three rows not_evaluated rather than a zero.
+
+MET — lc.53 — PLAN 6 — each new test is named red on the parent and green after with a named plant; T12 to T15 name the re-pinned locks.
+
+MET — lc.67 — PLAN 3.3 and 3.7 — the main-wall share caps are not applied on the (b) lots where main_wall_height_m is not a number.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 38   Unmet: 1
+Rules met: m.61, m.68, m.246, m.343, m.378, m.381, m.385, m.425, m.461, m.475, m.478, m.481, m.499, m.520, lc.19, lc.21, lc.53, lc.67
+
+---
+⏱  147270ms (147.3s)
+📊 Tokens — total: 98282, input: 55554, output: 42728, reasoning: 41642

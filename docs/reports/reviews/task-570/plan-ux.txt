@@ -1,0 +1,16 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-23T15:06:23.755Z file_sha256=9bf3c993c1c151240881c251b56cc21618b26a998fa7a03fda9d913db260a4a8 prompt_sha256=fe206b000e022248fcf5e8aa02d3a1ca0ecddea59594696b127fee4a1b6c95ff
+🔍 Lens review of docs/reports/reviews/task-570/context-r1.md (model: deepseek-reasoner)
+
+DEFER severity=MED — plan §3.6 "no roof pitch is read or stored" — on a (b) lot the customer sees Option 1 pitched roof while the pitch field stays not applicable, so the report can show a pitched option with no slope to explain it — approved design says "roof_pitch_a (stays not applicable)" and RR-1340 rules reading (b), so this is approved and belongs outside this card.
+DEFER severity=MED — plan §3.8 "The 0.74 m rise on 4-storey 11 m lots is reported in the result table." — on those 11 lots the pitched roof option will have only 0.74 m of rise and can look like a flat roof to the customer — design silent on a rise caption; the value is required by RR-1340, so no customer copy change is required here.
+DEFER severity=LOW — plan §3.5 "the page shows Not yet evaluated (standard rule 6)" — on E3, E4 and E8 the person sees the generic Not yet evaluated word and no reason why the pitched option is unavailable — approved design has "Can you build bigger shows Not yet evaluated" and "Status word where no row is stored: Not yet estimated; never 0"; the card changes no page copy, so the existing word is not a new departure.
+REJECT — plan §3.4 "No guard (ruled, section 15); tested (E7) and counted (section 11); a count above 0 stops the card for the operator (acceptance #17)." — a person could reach an unlimited peak if such a lot exists, with no guard and no customer wording for that state — acceptance #17 and RR-1329 rule no guard, and the same line stops the card before merge when the count is above 0, so it is not shipped to the person.
+REJECT — plan §3.9 "the overall height limit less the storeys not built where none does (RR-1340)" — the family text reads like internal jargon and names RR-1340, which would confuse a customer if shown — design silent on customer display; T17 pins this as fitted-family catalogue text, not a report string, so the person's copy is unchanged.
+
+VERDICT: PASS on the person's experience
+States checked: first view (unchanged), loading (unchanged), answered (peak and wall on 1,368 lots after task-571), empty/not-evaluated edge (E3, E4, E8), error (ridge-b refusal), offline (not drawn), back/repeat visit (stored record unchanged until task-571)   Dead ends found: 0
+
+---
+⏱  49399ms (49.4s)
+📊 Tokens — total: 55165, input: 43799, output: 11366, reasoning: 10797

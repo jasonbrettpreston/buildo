@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T15:06:23.748Z file_sha256=04caf0eb3816590d13b7cecddfd93b5ad4dc0561d2b88d0999cd38963662d21e prompt_sha256=8b9eceffced5ac628a7a800654b64d5b89c548aa53249f13fe24acaa75664be6
+🔍 Lens review of docs/reports/reviews/task-570/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — acceptance #5 "every existing key line and every regulated lot is byte-unchanged" — Implementation Plan section 3.7 "only switches lists change after task-571" — plan changes the switches lists of the three rows on every lot, including regulated lots, so regulated lots are not byte-unchanged; T6 compares only status, value and reason — fix: keep the new reading attachment off regulated lots or obtain a ruling, and add a byte-level regulated-lot test.
+BUG severity=HIGH — acceptance #14 "M6: the integration seat and the reality-check seat answers are on record as finding lines, each ruled by the grounder" — Implementation Plan section 14 "Both seat answers go on record as finding lines and are ruled by the grounder." — plan only promises the record and marks C3 and C4 result owed; no finding lines or grounder rulings are in the plan — fix: paste both finding lines and the grounder rulings into section 14 or 17 before lock.
+BUG severity=HIGH — acceptance #3 "proven by a test independent of the catalogue (H - dropped x 2.512)" — Implementation Plan T1 "n and w from the unedited rows storeys_max and wall_storeys_fit_pitched" — the expected peak formula reads n and w from catalogue rows, so the proof is not independent of the catalogue — fix: compute dropped from the case cells or literal values and use 2.512 from logic_variables, not catalogue rows.
+MET — acceptance #1 — Implementation Plan section 1 — quotes RR-1340 MORNING-DECISIONS.md:7290, the 69a lines, evaluator lines and catalogue lines; Process 1 is named by words.
+MET — acceptance #2 — Implementation Plan section 5 — result table covers golden-25, five example lots, fitted-pitched.json, CoA expected sets, real decisions and E1 to E9, with affected-lots.sql.
+MET — acceptance #4 — Implementation Plan section 3.6 — reading:pitched_peak_at_overall_height_limit has id, RR-1340 ruling, reason, medium confidence and evidence; T15 re-pins the confidence test.
+MET — acceptance #7 — Implementation Plan sections 4.1 to 4.3 — M-521 plus separate section 1a dated-note rows for M-461 and M-499, no long row rewritten.
+MET — acceptance #16 — Implementation Plan section 3.9 — exact new family own texts and T17 lock.
+MET — acceptance #17 — Implementation Plan sections 3.4 and 11 — no guard, E7 test, q2 to q4 counts, count above 0 stops.
+MET — acceptance #18 — Implementation Plan section 11 q5 and section 12 — M-201 reported by test-stack count, not fixed.
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 3
+Rules met: none
+
+---
+⏱  92466ms (92.5s)
+📊 Tokens — total: 55772, input: 28170, output: 27602, reasoning: 26970

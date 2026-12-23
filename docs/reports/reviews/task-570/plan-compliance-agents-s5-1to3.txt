@@ -1,0 +1,37 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T15:06:23.753Z file_sha256=c9f6ed537ba2ac3a083db55f19c6a680280e6442582fe97e85992f6c670cac5c prompt_sha256=07c0c31c4e92d057de4dd3b971d1c831425490a7fdf742ce24b79a48fdc63b5e
+🔍 Lens review of docs/reports/reviews/task-570/in-plan-compliance-agents-s5-1to3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — acceptance #5 "every existing key line and every regulated lot is byte-unchanged" — plan 3.7 "only switches lists change after task-571" — clause unmet: the plan itself states the stored switches of the allowance and wall rows move on every lot, regulated lots included, and T6 compares only {status, value, reason}, dropping the switches from the byte-unchanged claim, while the grounder note that set this default is marked "reversible; not a ruling beyond RR-1340" — fix: keep the kept_slope reading on rows where the wall cell is numeric, or put N1 to the operator for his yes and record it on the card before C2.
+
+DEFER severity=MED — 08_agents §5.3 dated note 2026-11-20 (task-366) "refuses a commit that sets a lane's task BUILT or DONE unless `docs/reports/lanes/<date>/<lane>/` holds one compliance lens output per attached list and a `GROUNDER.md` whose `Grounder:` is not the `Lane:`" — plan section 10 "7. Close, fold dry run, fold by the tool, queue row BUILT; the operator pushes." — no commit and no Files entry in the plan names the lane report directory, so the close as planned is refused by the commit-msg check — fix: add a close commit staging docs/reports/lanes/<date>/mcbylaw570/ with one compliance output per attached list and GROUNDER.md whose Grounder: is not the lane.
+
+DEFER severity=MED — acceptance #2 "the CoA expected sets and the real CoA decisions on the affected lots" and #3 "a key that contradicts (b) stops the card and goes to the operator" — plan section 5 "A0428 and A0497 at 11.77 m over 11 m with variance rows pending, not a contradiction" — two real decisions on affected lots, one approving 11.77 m over an 11 m limit, are ruled non-contradictory in prose and are not rows of b_table ("one entry per golden case, 75") or b_edges (E1 to E9), so the committed result table does not carry them — fix: add A0428 and A0497 as b_table rows with their (b) values and put the contradiction ruling to the grounder before C1.
+
+DEFER severity=LOW — 08_agents dated note 2026-12-02 "one file over the room is never cut inside" and "a generated file with a check that proves it may get an exempt row by the operator's ruling" — plan 4.5 "Spec 133 is 139,949 bytes against a cap of 140,000" and section 14 C1 "the real lens prompt is measured before the first run and the bound set once" — the plan records neither the review room nor the size of the largest single changed file (the handbook, 139,949 bytes before the M-521 and two note rows), so a file over the room is discovered only at the review run — fix: record DEEPSEEK_REVIEW_MAX_CHARS and the handbook size against it in C1, naming the operator's exempt ruling if it exceeds the room.
+
+DEFER severity=NIT — pasted Decisions "larger cards (names RR-0544)" and the scope note "the report shows the peak and the wall as a pair (RR-1221, RR-0544)" — plan section 1 "RR-1341 (MORNING-DECISIONS.md:7294) is an orchestrator decision list, not a ruling" — RR-0544, a pasted decision naming this task and cited by the scope grounder for the three-row scope, is not quoted with its file:line in section 1 — fix: quote RR-0544 at MORNING-DECISIONS.md:2809 under its own heading in section 1.
+
+MET — acceptance #1 "The rule is quoted with file:line in the plan" — plan section 1 "M-190 (:315)", "evaluate-l3.mjs ... :204", ":349-354" — every listed cite is present and Process 1 is named by its words (B8).
+
+MET — acceptance #3 "proven by a test independent of the catalogue" — plan T1 "the bound is computed from the cell, never from the edited rows" — bound from the height cell and the 2.512 storey height, literal list, STOP rule in section 5.
+
+MET — acceptance #7 "M-461 and M-499 each carry a dated note as a separate dated-note row" — plan 4.2 and 4.3 "*Dated note 2026-12-23 (M-246, prior text kept" — two section 1a rows, cells copied from the :704 precedent, no long row rewritten.
+
+MET — acceptance #9 "carries a 15: line in its Known traps block and every checklist item A1 to F1" — plan "15: applies, section 14" and section 14 A1 to F1 — every item carries its section and its result line.
+
+MET — acceptance #17 "No guard is added for an unlimited pitched peak" — plan T5 "E7 the peak and the allowance have status 'unlimited' and value null" and section 11 q2, q3 — no guard, tested and counted, any count above 0 stops the card for the operator.
+
+MET — Choice-Grounder-R3 item 5 "The two preregs go in two commits" — plan C0a "prereg-MB-122-1.json alone as the only layer23 path" and C0b — one layer23 path per commit.
+
+MET — 08_agents §5.2 "verify it against the live code / DB / behavior" — plan known trap 4 "every line cite was re-read at 02c041cef" and Choice-Grounder-R3 items 1 to 3 — the grounder pass precedes the lens and corrects the cited lines.
+
+MET — Choice-Grounder-R3 item 3 "an absent main wall cell would take reading (b) is refuted" — plan 3.4 "readL2 returns missing_input:absent_target (:354)" and T5 E4 — absent refuses, (b) not taken.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 2
+Rules met: none
+
+---
+⏱  84529ms (84.5s)
+📊 Tokens — total: 54148, input: 30264, output: 23884, reasoning: 22484

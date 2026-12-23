@@ -1,0 +1,45 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T15:06:23.763Z file_sha256=7cbf3675b58c713e5aa0ed55d3f0e11e451025601fcf4886f8261a2fac09609e prompt_sha256=a09cd89c029b4245fa9f9dd8777e8867dd3e77933f4d4f0e494a8ffc28889532
+🔍 Lens review of docs/reports/reviews/task-570/in-plan-compliance-agents-s7-s11.txt (model: deepseek-reasoner)
+
+BUG severity=NONE not used; findings below follow the required forms.
+
+DEFER severity=MED — 08_agents §11.1 "a SQL shape is **parse-tested** against a real DB before any reviewer approves it; a data claim carries its query **run** (host + `current_database()` printed — lessons `:83`)" — section 5 "all five run on the test stack before and after (section 11), never on dev in this card" and section 2 "The data check of 2026-12-23 (read-only, dev; rows stale at catalogue_sha 0f006042313a): 1,368 lots" — clause unmet: the five query shapes of affected-lots.sql are described only in words and are first run at C1/C3, after the plan panel approves, and the 1,368-lot census rides into the plan with no host or current_database() printed and with the Description's own note "Database counts below are the trace's and were not re-run by the grounder" — fix: paste q1 to q5 SQL into section 5 and record one read-only test-stack run of them, host and current_database() printed, before the plan panel approves.
+
+DEFER severity=MED — 08_agents §11.1 "a census grep runs at the **full scope** its conclusion covers" — section 2 "Where the wall cell is a number the rows compute (332 lots: 329 at the height limit exactly, 2 RD lots at 2.51 m under it)" — clause unmet: 329 + 2 = 331, one of the 332 computed lots is unaccounted for, and the same "329 of 332 computed lots" figure is repeated in the section 3.6 switchboard evidence — fix: state the 332nd lot's value or reason from q1, or correct the count before the row's evidence is written.
+
+DEFER severity=MED — 08_agents §7 rule 6 note "the plan folds PLAN_FOLD (CRITICAL, HIGH, MED); others are TRIAGE-PLAN.md pile lines" and "the lane close now refuses unless every CONFIRMED or CONFLICT finding of the lane's GROUNDER.md ... has one outcome line in the lane's TRIAGE.md" — section 10 step 7 "Close, fold dry run, fold by the tool, queue row BUILT; the operator pushes." — clause unmet: the plan's fold and close steps name no TRIAGE-PLAN.md pile lines for the non-PLAN_FOLD plan findings, no TRIAGE.md outcome line forms for the grounder and seat findings (which acceptance #14 puts on record), and no Final Summary round line plus one line per CRITICAL, HIGH or MED finding — fix: add the TRIAGE-PLAN.md pile step to the fold (section 14 C5) and the TRIAGE.md outcome-line forms and Final Summary lines to step 7.
+
+DEFER severity=LOW — 08_agents §7 rule 10 note "(C2) a rule is cited by its id and anchor first, with the line number as a hint dated by the commit sha (form: `R-KG (124a; :1015 at <sha>)`)" — section 1 "- M-190 (:315): \"The main-wall family is mapped by provision; an RM houseplex has no main-wall cap\"" — clause unmet: every register and evaluator line hint is given without the commit sha that dates it — fix: add the sha to each hint, e.g. 69a:315 at 02c041cef and MORNING-DECISIONS.md:7290 at its commit.
+
+DEFER severity=LOW — pasted ruling "RR-1326, operator, verbatim: \"Why doesn't a real lot have both roof types - they can build either in all cases.\"" — section 1 "Ruling: RR-1326 \"they can build either in all cases\"" — clause unmet: a fragment of the operator's words is presented in quote marks as the verbatim ruling with no elision marked, and the same fragment is cited in section 4.1 — fix: quote the pasted ruling in full or mark the cut with an ellipsis.
+
+DEFER severity=LOW — pasted Description "F 44,000" and "the plain group sum is about 160,000" — section 16 "F 44,000 floor (preregs, panels and decision 23,000 plus red evidence 17,200 = 40,200)" — clause unmet: the F parts sum to 40,200, not the 44,000 the size line and the 192,000 expected figure are computed on, and the stated groups sum to 159,700 or 163,500, not 160,000 — fix: name the missing 3,800 bytes or restate F, the plain sum and the expected figure from the stated parts.
+
+DEFER severity=LOW — 08_agents §7 rule 4 note "the launch gate (`scripts/analysis/backlog-lane.mjs`, `planGateErrors` in `scripts/hooks/check-lane-close.mjs`) requires their Seat lines in GROUNDER-PLAN.md" — section 14 C3 "seats asked as standard section 3; the integration seat asked for all files and tests that read what the plan moves; result: owed." — clause unmet: the plan never names GROUNDER-PLAN.md or the `Seat: <name> <repo path> sha256:<12 hex>` line form the launch gate checks for Integration and Reality-Check, though M6 claims both answers go on record — fix: name GROUNDER-PLAN.md and the Seat line form in section 14 C3 and D3.
+
+DEFER severity=LOW — acceptance #5 "the regulated-lot differential test reproduces the stored peak" — T6 "under the real catalogue equal those under an in-memory copy holding today's text (constant OLD_ROWS, the three row objects as at the parent)" — clause unmet: T6's expected side is OLD_ROWS text output only, no test or step compares the 332 stored computed peaks against the differential output — fix: add the stored height_fit_pitched_m values of the computed lots as the expected side of the differential, or state where the stored peak is reproduced.
+
+MET — acceptance #3 — section 5 "STOP rule (acceptance #3): if a key line contradicts (b), the card stops and the operator is asked in his terms" and T1 bound "the bound is computed from the cell, never from the edited rows".
+
+MET — acceptance #4 — section 3.6 row with "ruling":"RR-1340; M-190; M-186; M-478; M-481; M-521", "confidence":"medium", evidence, pinned by T8 and T15.
+
+MET — acceptance #7 — sections 4.1 to 4.3, the M-521 row carries RR-1340 verbatim, M-461 and M-499 each get a separate section 1a dated-note row, C0a adds the decision file and 3.6 the evidence.
+
+MET — acceptance #17 — section 11 "q2 (unlimited height with a numeric storeys cell): 0 expected. q3 (wall above peak): 0. q4 (peak above height_max_m): 0" and T5 E7, no guard added.
+
+MET — 08_agents §11.3 — section 6 "E3, E4, E6 and E8 are green both ways (locks)" with a stated plant for every test T1 to T17.
+
+MET — 08_agents §11.8 MCINC-7 — section 10 step 5 "JOB_TARGET=teststack ... Then step-validate --staged and gate --ci. No dev connection."
+
+MET — 08_agents §11.9 TKT-1 — header "Ticket: MB-122 · lane mcbylaw570 · stage plan", Rule, Scope, Done-condition, "max_fix_rounds: 2".
+
+MET — acceptance #6 — section 11 q1 predicted counts before and after on the test stack, no dev write, section 10 step 5 runs them.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 34   Unmet: 8
+Rules met: none
+
+---
+⏱  94139ms (94.1s)
+📊 Tokens — total: 65821, input: 39849, output: 25972, reasoning: 24163

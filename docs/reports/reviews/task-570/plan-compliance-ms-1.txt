@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T15:06:23.766Z file_sha256=521e4a43cdb332691d51eb00310b7746038f223257b80d8332ce68fe5055453b prompt_sha256=afaa4f68af203e7b4996107ea0da3c99345f25feefaf152d3a0da09d28fda760
+🔍 Lens review of docs/reports/reviews/task-570/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — acceptance #5 "every existing key line and every regulated lot is byte-unchanged" — Implementation Plan 3.7 "only switches lists change after task-571" and section 11 "the switches lists of the three rows change on every lot (3.7)" — 3.1 and 3.3 set reading to reading:pitched_peak_at_overall_height_limit on roof_allowance_pitched_m and main_wall_height_fit_pitched_m unconditionally, so the 63 regulated golden cases and the 18 existing fitted-pitched.json lines move in their readings/switches while T6 compares only "{status, value, reason}" and section 18 lists no such conflict — add the reading/switch change to section 18 Conflicts and either scope the #5 claim in the plan text to stored values or extend T6 and T3 to pin that delta
+DEFER severity=LOW — acceptance #3 "proven by a test independent of the catalogue (H - dropped x 2.512)" — T1 "n and w from the unedited rows storeys_max and wall_storeys_fit_pitched" — the proof test takes n and w from two catalogue rows, so a wrong storeys_max or wall_storeys_fit_pitched row would be copied into the expected value and the bound is not catalogue-independent — take n and w from the input cell and a pinned fixture, or pin them as literals in the bound test
+DEFER severity=MED — rule ms-1 "Five principles, keep it simple, no scope creep (~/Buildo-scratch/panel-tools/PLAN-PROTOCOL.md:3)" — Implementation Plan 4.5 "The cap is raised to max_bytes 150,000 (K5 and N3 ruled)" and "not an operator ruling" — this card raises the Spec 133 manifest cap from 140,000 to 150,000 to fit its own new row, relying on RR-1292 and RR-1311 which are not pasted, so the authority cannot be checked — paste RR-1292 and RR-1311 or put the cap raise to the operator, or trim the M-521 row under the existing 140,000 cap
+DEFER severity=LOW — acceptance #3 "(b) contradicts no answer-key lot. If a key contradicts it, the card stops and the operator is asked in his terms" — section 5 "A0428 and A0497 at 11.77 m over 11 m with variance rows pending, not a contradiction" — the plan rules on its own that two real CoA decisions 0.77 m above the computed peak are not a contradiction, with no named ruling for that reading, so the STOP rule is pre-judged by the planner — record the variance-pending reading as a ruled item in section 15 with its ruling, or route A0428 and A0497 to the operator under the STOP rule
+REJECT — rule ms-1 "Increment 1 adds the detached house core numbers only" — accused of changing a houseplex pitched-height rule inside milestone m-3 — not a real issue: RR-1325 "That's good news! Accepted" and RR-1340 "2. definitely b", pasted operator rulings, accepted this McAdoption card for the houseplex pitched-roof reading
+MET — RR-1340 "2. definitely b" — section 3.1 and 3.8 — allowance and wall take the overall height limit less (n − w) × 2.512, peak = H, which is reading (b)
+MET — RR-1329 "re-use existing components" — section 13 "scripts/lib/compute/compute-maxbld-scenarios.js: not changed" — no evaluator edge, no new refuse word, no grammar change, existing harness reused
+MET — acceptance #4 "has id, ruling (RR-1340), reason, confidence (medium) and evidence" — section 3.6 — all five fields present on reading:pitched_peak_at_overall_height_limit, T15 re-pins the reading count
+MET — acceptance #6 "counted by reason before and after on the test stack, read-only" — section 10 step 5 "the job MB122-RECAP on the test stack only (127.0.0.1:55322, JOB_TARGET=teststack" — before and after counts, no dev connection
+MET — acceptance #17 "No guard is added for an unlimited pitched peak ... Both are tested (E7; ...) and counted on the test stack" — section 3.4 and section 11 q2, q3, q4 — no guard, E7 and T2 tests, stop the card above 0
+MET — acceptance #18 "the test-stack run counts unlabelled RM houseplex lots by stored height_m" — section 11 q5 and section 12 — M-201 reported by count, not fixed, its lock listed unchanged in T16
+MET — RR-1238 "seperating a card after the plan" — Description size re-priced 2026-12-23 and section 16 "no split" — sized at registration, no split after the plan
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 41   Unmet: 1
+Rules met: none
+
+---
+⏱  54997ms (55.0s)
+📊 Tokens — total: 41031, input: 26404, output: 14627, reasoning: 13488

@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T15:06:23.758Z file_sha256=9abdde646f52a4ad043366a12a402af1312dd4b434f625ff21b185826b68f708 prompt_sha256=f3bf4b30d5b58eccc3ebc60d6af116e5ace54ee225930e4af0ed3a6f1135ee05
+🔍 Lens review of docs/reports/reviews/task-570/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — fe.48 "Mocks, briefs, Stitch exports and research in ~/Buildo-scratch/ are references, never copied into the repo" — plan §7 C3 "docs/reports/red-evidence/MB-122/teststack-counts.md (copied from the job folder; the five query counts before and after)" where the job folder is "~/Buildo-scratch/dbjobs/MB122-RECAP" — text is copied out of a scratch folder into the repo, the one shape fe.48 names — state in the commit that the file carries only the counts printed by the committed affected-lots.sql, no scratch prose or scratch paths
+DEFER severity=LOW — fe.16 "Q-MF1: all McFrontend specs in docs/specs/02-web-admin; 135 = register; 136 = handbook. No tooling change." — plan §4.5 "The cap is raised to max_bytes 150,000 (K5 and N3 ruled)" with a why that says "not an operator ruling" — the card edits a spec-split tooling cap on orchestrator/grounder authority, and no pasted operator ruling (RR-1340, RR-1326, RR-0544) names a cap change — keep it as the FYI item it already is in §12 so the operator sees the edit, the honest why and its one-line undo
+REJECT — fe.11 — opening a new McFrontend row MF-160 for a one-line seed-hash move is MF work outside the ruled set — MF-160 covers the report page declaration and goldens, Phase 1 REPORT work inside Phase 0-2 (fe.01 "Phase 1 (the report page) is open since 2026-11-06"), and the plan cites the precedent "MB-121 with MF-134"
+REJECT — fe.14 — the card adds frontend behaviour nothing names — it adds no component, page or binding ("The bindings, ids and units do not move, so the 'Not in scope' line stands"); the frontend paths move only as their writers rewrite them
+MET — fe.03 — plan §6 "red on the parent, green after, through the real hooks" and "Red evidence: before C2 the lane runs the new tests on the C1 tree with only the test files changed" — proofs are executable tests and a committed red run, not review prose
+MET — fe.05 — plan §13 "scripts/lib/compute/compute-maxbld-scenarios.js: not changed, runs any catalogue row by its expression; the edited rows need no code (RR-1329)" — the new arithmetic lives in the catalogue expression evaluated by McBylaws, no UI maths
+MET — fe.06 — plan §3.5 "Lots that stay not evaluated keep their existing word; the page shows Not yet evaluated." — statuses stay in the closed list and no new word is coined
+MET — fe.09 — plan §4.1 "Status: RULED 2026-12-23, lock landed in its own commit." with "Enforced by: src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts P8 (T1 to T11, T17)" — the new M-521 row carries a Lock that resolves to a landed test
+MET — fe.30 — plan §8 "scripts/surfaces/_schema/report-v2.decl.json: node scripts/surfaces/_schema/seed-report-v2.mjs --write, then --check; 1 line (provenance.inputs_sha256_16); catalogue-fields.json, the rulings and presentation files do not move." — rows keep their ids, no row added, switched off or listed twice, and the declaration and goldens move by their writers
+MET — fe.44 — plan §3.8 "wall = s2 + w × 2.512 + 0.212" and Description "the report page and the report schema (their bindings, ids and units do not change)" — values are stored metric and no unit, format or conversion changes
+MET — fe.47 — plan §6 T1 "with H from cellOf(input, 'height_m'), c and f read from scripts/seeds/logic_variables.json" — the storey height and floor assembly are read from the settings seed, not typed into src/ as thresholds
+MET — fe.56 — plan §6 "Plant: + lv(s1_parapet_m) on the (b) branch in a copy gives 0.3 m too high and breaks the bound, red." — each new lock carries a planted defect that is proven to turn it red
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 0
+Rules met: fe.03, fe.05, fe.06, fe.09, fe.11, fe.14, fe.18, fe.24, fe.30, fe.44, fe.45, fe.47, fe.56
+
+---
+⏱  50003ms (50.0s)
+📊 Tokens — total: 52773, input: 39558, output: 13215, reasoning: 12123
