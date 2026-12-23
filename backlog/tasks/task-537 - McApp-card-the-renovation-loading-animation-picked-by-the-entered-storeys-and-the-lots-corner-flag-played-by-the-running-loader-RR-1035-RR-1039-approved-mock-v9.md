@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-09T21:05:00Z'
-updated_date: '2026-12-23T02:09:00Z'
+updated_date: '2026-12-23T02:28:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -86,4 +86,6 @@ The other two numbers:
 This card draws the numbers and the locked and unlocked words, computes nothing, and decides with task-564 how a zero is shown.
 
 Update 2026-12-22 (RR-1327, operator, verbatim: 1 yes 2 yes 3 yes): the two items this note calls pending are ruled. A not yet evaluated card counts on its chip; a lot marked vacant reads Renovate 0, locked.
+
+Dated note 2026-12-22 (Scope-Grounder-N8): the main closing's box, three numbers and Locked mark are built by ADOPT.LOADER-2 (task-572) with a locked/unlocked parameter; this card reuses it for the unlocked renovation closing and adds no second closing. It also depends on ADOPT.LOADER-2.
 <!-- SECTION:NOTES:END -->

@@ -1,12 +1,13 @@
 ---
 id: TASK-564
 title: >-
-  McAdopt card: the mock's loader on the phone report, and the option lists
-  moved from code into page-table data (ADOPT.LOADER; RR-1262, RR-1263, RR-1267)
+  McAdopt card: the option lists moved from code into page-table data and the
+  three category chips drawn from the server counts (ADOPT.LOADER part 1;
+  RR-1262, RR-1263, RR-1267, RR-1330)
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T02:09:00Z'
+updated_date: '2026-12-23T02:28:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -24,48 +25,52 @@ ordinal: 235210
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Full title: McAdopt card: the mock's loader on the phone report, and the option lists moved from code into page-table data (ADOPT.LOADER; RR-1262, RR-1263, RR-1267)
+Full title: McAdopt card: the option lists moved from code into page-table data and the three category chips drawn from the server counts (ADOPT.LOADER part 1; RR-1262, RR-1263, RR-1267, RR-1330)
 
-This card is ADOPT.LOADER, card 6 of the 11 McAdopt cards.
+This card is ADOPT.LOADER part 1, card 6 of the McAdopt cards. The loader draw was split to ADOPT.LOADER-2 at registration (RR-1238; Scope-Grounder-N8, 2026-12-22, ~/Buildo-scratch/lanes-20261222/card564/A4-SCOPE-RULING.txt).
 
 What it builds:
-1. The loader of the approved phone report mock on the phone report, running on the one shared engine.
-2. The option lists move into data. STORY_OPTION_KEYS and STORY_OPTION_IDS at mobile/src/components/surfaces/ReportBinding.tsx:1169 and :1172 move into page-table data in scripts/surfaces/_schema/report-page.json.
-3. scripts/analysis/proof-slices.json:14, which reads blockedBy task-317, is repointed in its own code commit.
-4. It takes item 3 of task-545. The board rewrite drops that item from task-545 as superseded by this card.
+1. The option lists move into data. STORY_OPTION_KEYS and STORY_OPTION_IDS at mobile/src/components/surfaces/ReportBinding.tsx:1169 and :1172 become a `loader` list of eight rows in scripts/surfaces/_schema/report-page.json, emitted into the report slice by scripts/surfaces/emit-mobile-surfaces.mjs and read by storyWordsOf and storyRowsOf.
+2. The three category chips (New Build, Renovate Existing, Rental Build) are drawn as their own tree from the server's `counts` (task-557): the word, the order and the lock only, no number; a zero chip is dimmed and disabled; a press selects the category. The response fixtures for the entered and v21 states gain `counts`.
+3. The six VIEW-S owed entries tagged task-126 in report-page.json and their pins are closed.
+4. scripts/analysis/proof-slices.json:14, which reads blockedBy task-317, is repointed to task-267 in its own code commit.
 
-Not on this card: the report frame and the back button (ADOPT.SHELL, task-565); the option component (ADOPT.OPTION, task-566); the data behind the category chips and their counts (task-557); the engine itself (ADOPT.ENGINE-2, task-563).
+Not on this card: the loader's drawing, Skip, the closing with its three numbers and the Locked and Unlocked marks, and item 3 of task-545 (the new card ADOPT.LOADER-2, RR-1238); the renovation loader (task-537); the report frame and the back button (task-565); the option component, each roof form as its own card and the lot_size and lot_details rows (task-566); the engine (task-563).
 
 Standard: docs/specs/02-web-admin/mcadopt-standard.md
 
 Design source: the approved phone report mock, pinned by sha at this card's plan.
 
-Size: expected about 269,000 bytes of review diff, stop 325,000. R 150k, D 20k, G 10k, F 44k. Sized at registration, RR-1238; RR-1270 item 1.
+Size: expected about 140,000 bytes of review diff, stop-and-report 185,000, stop 215,000, at registration after the split (RR-1238; Scope-Grounder-N8, 2026-12-22). The registered 269,000 and 325,000 are prior text, kept.
 
-Order and dependencies: it depends on ADOPT.ENGINE-2 (task-563), ADOPT.GEN-2 (task-561) and task-557. Card zero (task-558) is built and folded. Cards 6 to 10 share ReportBinding.tsx and ReportPageHost.tsx, so they run one after another, and each is planned only after the one before it folds. ADOPT.SHELL (task-565) waits on this card.
+Order and dependencies: It depends on task-563, task-561 and task-557 and is planned after task-126 folds. ADOPT.LOADER-2 waits on this card; ADOPT.SHELL (task-565) waits on ADOPT.LOADER-2. Cards 6 to 10 share ReportBinding.tsx and ReportPageHost.tsx, so they run one after another, and each is planned only after the one before it folds.
 
 Ids claimed in the ledger: MF-152, round-293. FE ids are claimed at plan time. No migration.
 
-Named readers: the many tests that read mobile/src/components/surfaces/ReportBinding.tsx and mobile/src/components/surfaces/ReportPageHost.tsx; every reader of STORY_OPTION_KEYS and STORY_OPTION_IDS; scripts/analysis/proof-slices.json and its readers. The reader list comes first, at A2.
+Named readers: the many tests that read mobile/src/components/surfaces/ReportBinding.tsx and mobile/src/components/surfaces/ReportPageHost.tsx; every reader of STORY_OPTION_KEYS and STORY_OPTION_IDS; scripts/analysis/proof-slices.json and its readers. The reader list comes first, at A2, re-run on the folded head; the ruled draft Files line and the importers to name one by one are in section D of the scope ruling.
 
-Known failure points: the plan goes stale after the previous fold, so every cite is re-read on the folded tree (trap 4); the cites above are from b80c87129. The first step runs node scripts/analysis/report-schema.mjs --check green. Shared failure points: readers in the plan-readers form, one path per line with a reason of 30 or more characters (scripts/analysis/plan-readers.mjs:286-295); triage quotes hold no asterisk, backtick or double quote; posting the plan review moves the plan hash, so the grounder re-issues after the post; a path under src/tests/surfaces needs a prereg file, a panel record and the McFrontend-Task trailer; the output review is one separate reviewer.
+Known failure points: the plan goes stale after the previous fold, so every cite is re-read on the folded tree (trap 4). The first step runs node scripts/analysis/report-schema.mjs --check green. report-page.json line 2 (21,905 bytes) and line 635 are never edited. No FE id is claimed unless the planner finds one is needed (Spec 135 line 17 counts twice if rewritten). Generated files (the slice, the reference md, the goldens) are regenerated by their writers, never hand-edited. Shared failure points: readers in the plan-readers form, one path per line with a reason of 30 or more characters (scripts/analysis/plan-readers.mjs:286-295); a generated-output folder is cleared only by being on the Files line; triage quotes hold no asterisk, backtick or double quote; posting the plan review moves the plan hash, so the grounder re-issues after the post; a path under src/tests/surfaces needs a prereg file, a panel record and the McFrontend-Task trailer; the output review is one separate reviewer.
 
 The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
+
+Dated note 2026-12-22 (RR-1238; RR-1330): prior title, kept: "McAdopt card: the mock's loader on the phone report, and the option lists moved from code into page-table data (ADOPT.LOADER; RR-1262, RR-1263, RR-1267)". Prior items 1 and 4 of What it builds (the loader of the approved mock on the phone report; item 3 of task-545) moved to ADOPT.LOADER-2.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
-- [ ] #2 M2: applies; the loader's switch subset's evidence from ADOPT.COMPARE is regenerated at the current page-table sha and green, each failed pair fixed or ruled.
-- [ ] #3 M3: the schema check is green at the first step and at close, and RS-13 runs strict for every option the loader touches.
-- [ ] #4 M4: every field the loader shows traces to the signed field table or a page-text key; the option lists are data, not literals in code.
+- [ ] #2 M2: not applicable: the compare maps no chips group (report-compare.mjs:97) and accepted is empty.
+- [ ] #3 M3: met when the schema check is green at the first step and at close; RS-13 strict is vacuous while accepted is empty.
+- [ ] #4 M4: every field the chips and the slots show traces to the signed field table or a page-text key; the option lists are data, not literals in code.
 - [ ] #5 M5: lines added and removed in the three named source trees are reported, with the two option lists named as deleted from code and the existing components named as reused.
 - [ ] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
-- [ ] #7 M7: the loader is rebuilt with existing components; no mock page file, mock-only text or trial data is in the diff.
+- [ ] #7 M7: the chips and the slot reads are built with existing components (Renderer, select_chip, the chip classes, Icon Lock); no mock page file, mock-only text or trial data is in the diff.
 - [ ] #8 STORY_OPTION_KEYS and STORY_OPTION_IDS are gone from ReportBinding.tsx and the lists are read from page-table data.
 - [ ] #9 proof-slices.json:14 is repointed in its own code commit.
-- [ ] #10 Item 3 of task-545 is met by this card.
+- [ ] #10 Moved 2026-12-22 to ADOPT.LOADER-2 (RR-1238): item 3 of task-545; not met by this card.
 - [ ] #11 The checklist stages A to F are in the plan (RR-1242).
+- [ ] #12 The six VIEW-S owed entries tagged task-126 are removed and TG3's PINNED_OWNERS, TG4's count, the report-gallery owed pins and the gap pin are re-pinned with prior-pin comments.
+- [ ] #13 The chips draw word and lock from counts only; a zero chip is dimmed and disabled; a locked chip is pressable; with no counts no chip row is drawn; no chip tree is mounted while the loading branch shows.
 <!-- AC:END -->
 
 ## Implementation Notes

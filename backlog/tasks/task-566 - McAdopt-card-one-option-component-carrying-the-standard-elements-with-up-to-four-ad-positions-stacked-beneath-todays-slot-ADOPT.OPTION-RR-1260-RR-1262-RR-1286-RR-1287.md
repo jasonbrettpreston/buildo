@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T02:09:00Z'
+updated_date: '2026-12-23T02:28:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -93,4 +93,6 @@ The titles:
 - The short bubble titles are the existing option.oN.title keys (pinned by task-557).
 - The roof-form rows the chips count (`roof_forms` on each option section) are count data, not titles. The roof word in a title stays with this card's and task-564's roof-arm logic.
 - Whether each roof form is drawn as its own card, as in the mock, is put to this card and task-564 (RR-1326 reading).
+
+Dated note 2026-12-22 (Scope-Grounder-N8, RR-1326, operator, verbatim: it should read what the lot can deliver): whether each roof form is drawn as its own card as the mock rows option-3/3F, 4/4F and 8/8P do is this card's. task-564 draws one card per option and the chips draw no number, so no mismatch shows until the closing.
 <!-- SECTION:NOTES:END -->

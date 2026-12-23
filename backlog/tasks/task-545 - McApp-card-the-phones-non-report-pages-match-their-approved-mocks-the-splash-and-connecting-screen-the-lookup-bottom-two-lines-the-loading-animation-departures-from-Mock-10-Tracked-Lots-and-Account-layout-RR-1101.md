@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-11T16:47:00Z'
-updated_date: '2026-12-22T15:00:00Z'
+updated_date: '2026-12-23T02:28:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -90,4 +90,6 @@ Text: drafter Sonnet-Draft-PhonePages (read-only), ~/Buildo-scratch/lanes-202612
 Dated note 2026-12-11 (orchestrator, records only; RR-1104, operator, verbatim: "1. changed text size to normal 2. load the right version of the app 3. where is the release build? so i can see it . Wha tis diffrent about the animation is also Not only the option name is not in the top bubble the top bubble doesn't exist.  We should also add the addition of the corner lot loading animation as well to this card.  Questions 1. Keep but reduce the size both on the mock and the phone screen 2. 5. this should be removed. Let's leave the other issues with the account page for now"). For the planner: (a) step 0 (a): he set the phone's text size to normal; what still differs after that is read from his next look. (b) The top bubble of the loading animation does not exist on the phone (the card's W4 item). (c) ADDED to this card: the corner-lot loading animation (the corner report loading mock, latest file ~/Buildo-scratch/lanes-20261209/mock-animation-corner/loading-animation-mock-v12.html, made on RR-1054 (2); no approval of v12 is on record, and RR-1090 wants the mock approved before the build). (d) Lookup pill: the words stay and the pill is made smaller, on the mock and on the phone; the new size is shown to him on the mock first. (e) Account: the monthly extra-report limit row is removed from the mock; the other Account differences are left for now, so only the layout items of the draft's table 5 stay on this card. (f) Step 0 (b) and (c): a release build with the regenerated launch image is being put on his phone (scratch lane phone-build-2).
 
 Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1265, operator, verbatim: "we need to eliminate all tasks designed to do the same thing"; RR-1267, operator, verbatim: "2. yes"; RR-1018, operator, verbatim: "When you say not in this card you ned to find an existing card and add"; adoption plan revision 9, Part 2): item 3 (the loading animation departures from Mock 10) is DROPPED from this card, superseded by task-564 (ADOPT.LOADER), which builds the approved phone report mock's loader. Its acceptance lines #5 to #11 stay in the text and are answered not applicable at close, citing this note. The other items stay on this card.
+
+Dated note 2026-12-22 (Scope-Grounder-N8, RR-1238): item 3's supersession by task-564 now reads ADOPT.LOADER-2 (task-572; the loader draw, split from task-564 at registration); task-564 no longer meets it.
 <!-- SECTION:NOTES:END -->
