@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mclotset574'
 created_date: '2026-12-23T14:50:00Z'
-updated_date: '2026-12-23T20:44:00Z'
+updated_date: '2026-12-23T21:11:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -649,4 +649,6 @@ Dated note 2026-12-23 (lane mclotset574; grounder ruling GROUNDER-SIZE-6): the r
 2026-12-23 C8 (GROUNDER-STATION-9): the station on 5bc9c88d0 failed two tests: the option-literal scan (C2 added the 'o7' literal list and left the 'o10' baseline entry stale) and buildFrame.property (it read loaderEngine timing while the frame reads engineFor(INTERIOR) since C4; GROUNDER-FILES-4 had called it shape-only). Fix: pictures.ts reads the renovation sections from the page table; the scan baseline shrinks by 'o10'; the property reads engineFor(frame.INTERIOR). Files line widened with the two test paths.
 
 2026-12-23 M2 set lots at 5bc9c88d0: 1320 pairs passed, no open row depends on the lot (lotDependentLayouts 0 for every option); the 60 nf rows per option are marked no override; owners per GROUNDER-COMPARE-7 follow-up, with the nf miss-screen rows unowned (question to the orchestrator). State slow re-run at 6ca1c32a3: 120 pairs passed. Evidence docs/reports/red-evidence/MF-161/m2-compare-lots-after.txt.
+
+2026-12-23 output review round 1 (GROUNDER.md, Output-Reviewer-574): 3 findings. review#1 LOW fixed (validScenes takes a storeys of one or more; T42 red first); review#2 LOW and review#3 NIT closed in TRIAGE.md as the plan's own choices.
 <!-- SECTION:NOTES:END -->

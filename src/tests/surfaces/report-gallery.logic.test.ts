@@ -334,4 +334,11 @@ describe('task-574 validScenes (T34)', () => {
     expect(core.validScenes({ o2: { ...good, roof: 7 } })).toBeNull();
     for (const notObj of [null, [], 'x', undefined]) expect(core.validScenes(notObj)).toBeNull();
   });
+  // T42 (task-574 review#1, round 1 fix): a storeys count below one is not drawable, so the entry is dropped and the option keeps its saved picture.
+  it('T42 validScenes drops a storeys of 0 or below and keeps 1 to 4', async () => {
+    const core = (await import('../../lib/surfaces/report/core')) as unknown as { validScenes: (x: unknown) => Record<string, unknown> | null };
+    const good = { corner: false, lane: true, storeys: 1, roof: null };
+    for (const n of [0, -3, -0]) expect(core.validScenes({ o1: good, o2: { ...good, storeys: n } })).toEqual({ o1: good });
+    for (const n of [1, 2, 3, 4]) expect(core.validScenes({ o2: { ...good, storeys: n } })).toEqual({ o2: { ...good, storeys: n } });
+  });
 });

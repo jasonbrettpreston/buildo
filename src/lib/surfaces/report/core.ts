@@ -594,9 +594,9 @@ export const validConcepts = (o: unknown): ConceptView[] | null => {
   return list.length ? list : null;
 };
 // task-574 (MF-161, fe.69): the scene facts by option, checked in the validConcepts form: closed keys, all four present, corner and lane booleans, storeys an
-// integer or null, roof a string or null. An invalid entry is DROPPED WHOLE (that option keeps its saved picture); none left is null.
+// integer of one or more or null, roof a string or null. An invalid entry is DROPPED WHOLE (that option keeps its saved picture); none left is null.
 const SCENE_KEYS = ['corner', 'lane', 'storeys', 'roof'];
-const WHOLE = /^-?\d+$/; // a whole storeys count, read as text (FE-05: no maths in this file)
+const WHOLE = /^[1-9]\d*$/; // a whole storeys count of one or more, read as text (FE-05: no maths in this file); review#1: prior /^-?\d+$/ took 0 and below
 const validScene = (x: unknown): x is SceneView => closed(x, SCENE_KEYS) && SCENE_KEYS.every((k) => k in x) && typeof x.corner === 'boolean' && typeof x.lane === 'boolean'
   && (x.storeys === null || (typeof x.storeys === 'number' && WHOLE.test(JSON.stringify(x.storeys)))) && (x.roof === null || typeof x.roof === 'string');
 export const validScenes = (o: unknown): Record<string, SceneView> | null => {
