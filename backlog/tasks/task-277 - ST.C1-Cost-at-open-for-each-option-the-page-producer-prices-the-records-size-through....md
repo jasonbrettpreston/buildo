@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-22T15:00:00Z'
+updated_date: '2026-12-23T01:45:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -66,6 +66,7 @@ Standard: docs/specs/02-web-admin/mcadopt-standard.md
 - [ ] #13 M5: lines added and removed in mobile/src, src/lib and src/components are reported, with what was deleted and reused (Spec 88 lineCost, unchanged).
 - [ ] #14 M6: the integration seat and the reality-check seat answers for this card are on record as finding lines, each ruled by the grounder.
 - [ ] #15 M7: the diff holds no mock page file, mock-only text or trial data.
+- [ ] #16 Every manifest row of kind field and status table resolves to a declaration entry (by name or by its table_key); report-schema.mjs RS-14 fails with 'table field row <element>/<key> has no declaration entry' when one does not, proven red on the three cost keys parcel_cost_menu['scenario:<building_type>/<size field>'].area, .per_sqm and .total before the entries are added, and green after, with the at-open source kind named in binding-sources.json and the entries not stored (RR-0934, RR-0943).
 <!-- AC:END -->
 
 ## Definition of Done
@@ -110,4 +111,6 @@ Dated note 2026-12-09 (orchestrator; RR-1022 Q4; Spec 88 :146; PLAN-191-v3b): th
 Dated note 2026-12-09 (orchestrator; RR-1022 Q4; RR-1025; Spec 88 :146; PLAN-191-v3e): this note supersedes the note of the same date above. After task-191, renovation_addition/reno_back_gfa_m2 is the capped Back, set to 0 where the fitted Back is shallower than 3 m (revision switch formula:reno_back_gfa_m2:increment_6b carries both), and parcel-cost.js prices that value; no uncapped row is kept. The Back price at open falls where the room is short (for example L-A0175 52.18 to 0 m2) and is never above Back and up. reno_addition_gfa_m2 moves on one numeric key case (N6-31, 27.978 to 0), because Back and up counts only the up part where no Back fits; on test-only lots with no wall width it reads not evaluated. No cost line id changes.
 
 Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1185 (2026-12-18), operator, verbatim: "yes", to question 1 as pasted back to him (the three lines of the approved report to trim, one of them: keep "From recent Toronto building costs" and drop the date), ruled: the three lines are trimmed as recommended; RR-1267, operator, verbatim: "4. yes" (the label McAdopt); adoption plan revision 9, Part 2): this card is now a McAdopt card and applies docs/specs/02-web-admin/mcadopt-standard.md whole; it carries the Standard line in its Description and the acceptance lines M1 to M7, each answered for this card. Added: the cost panel's basis line shows the fixed words From recent Toronto building costs, with no date. The words exist in no schema or text file today, so they are added as a new page-text key, not bound from existing text.
+
+Dated note 2026-12-22 (orchestrator; RR-1324, RR-1325, operator, verbatim: "That's good news! Accepted" and "ensure they are listed as Mcadoption cards so they dont get lost with a different lane name"; source: the database gap check ~/Buildo-scratch/lanes-20261222/field-db-check/GAP-TRACE.txt and the ruling of Gap-Grounder-R7, ~/Buildo-scratch/lanes-20261222/gapcards/GAP-GROUNDER-RULING.txt; database counts are the trace's): scope added to this card. (1) A declaration entry for the three printed cost keys (area, per_sqm, total of the scenario cost line; field-table-v34.keys.json:89-91; manifest rows report-mock-manifest.json:347-349, owner null today). (2) A source kind for a price made when the report opens; the closed set of binding sources has none today (report-schema.mjs RS-1); the plan names it. (3) The record that the printed key is the name of an at-open price and not a stored column: no stored cost menu holds a scenario key (0 of 416,187 per the trace). The existing stored menu lines stay. (4) The generator rule in the new acceptance line, so a field the signed table prints can no longer pass with no declaration entry. (5) The declaration's status word set to live for fields that hold data (171 read planned today) and the exception_number type corrected (declared text, stored integer). Cost stays priced at open, not stored (RR-0934, RR-0943); no stored-cost recompute is run. Order: after task-557 folds, because the declaration, its schema and report-schema.mjs are on task-557's Files line. task-566 (the cost row on the page) needs this card's entry.
 <!-- SECTION:NOTES:END -->

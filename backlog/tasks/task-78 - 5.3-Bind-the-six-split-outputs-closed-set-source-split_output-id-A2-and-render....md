@@ -7,7 +7,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-02T15:25:00Z'
+updated_date: '2026-12-23T01:45:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -22,6 +22,7 @@ labels:
   - comp:DN
   - R07
   - LANE-ENGINE
+  - McAdopt
 milestone: m-6
 dependencies:
   - TASK-62
@@ -55,6 +56,8 @@ landingPush: push 7 (6c.37)
 slicePart: (3)
 who (plan text): lane
 element ids delivered: GS-HS, GS-SS, RULING, VIEW-A
+
+Standard: docs/specs/02-web-admin/mcadopt-standard.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -67,6 +70,13 @@ element ids delivered: GS-HS, GS-SS, RULING, VIEW-A
 - [ ] #6 Built red first, then green, on the tip — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
 - [ ] #7 OUTPUT panel record committed with the work — "is committed with the work (R-KM)." (.cursor/MCBYLAWS-QUEUE.md:116)
 - [ ] #8 McFrontend build only: queue row first — "No McFrontend work starts without its row in" (docs/specs/02-web-admin/126_maxbld_surface_standard.md:72)
+- [ ] #9 M1: this card's plan carries a 15: line in its Known traps block and every checklist item A1 to F1 with the section that meets it and its result line.
+- [ ] #10 M2: applies where this card changes what Option 5 draws: the comparison evidence for its switch subset is generated, current and green.
+- [ ] #11 M3: report-schema.mjs --check is green, strict (RS-13) for every option the card touches.
+- [ ] #12 M4: every field the card binds traces to the signed field table or a page-text key, checked from the evidence.
+- [ ] #13 M5: the card reports lines added and removed in mobile/src, src/lib and src/components, and what it deleted and reused.
+- [ ] #14 M6: the integration seat and the reality-check seat answers for this card are on record as finding lines, each ruled by the grounder.
+- [ ] #15 M7: no mock page file, mock-only text or trial data is in the diff.
 <!-- AC:END -->
 
 ## Definition of Done
@@ -82,3 +92,9 @@ element ids delivered: GS-HS, GS-SS, RULING, VIEW-A
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-22 (orchestrator; RR-1324, RR-1325, operator, verbatim: "That's good news! Accepted" and "ensure they are listed as Mcadoption cards so they dont get lost with a different lane name"; source: the database gap check ~/Buildo-scratch/lanes-20261222/field-db-check/GAP-TRACE.txt and the ruling of Gap-Grounder-R7, ~/Buildo-scratch/lanes-20261222/gapcards/GAP-GROUNDER-RULING.txt; database counts are the trace's): this card is listed as an adoption card (label McAdopt, the Standard line and the lines M1 to M7 added) and shares the scope added to task-135 on the same date: Option 5's size fields bound to the stored addon names or through the split output, the stale no-stored-total text corrected, and the side-setback structure decided. See the note of this date on task-135. Order: after task-557 folds.
+<!-- SECTION:NOTES:END -->

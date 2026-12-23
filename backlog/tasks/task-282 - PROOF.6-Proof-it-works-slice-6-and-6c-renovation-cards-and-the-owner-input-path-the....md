@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-22T15:00:00Z'
+updated_date: '2026-12-23T01:45:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -70,6 +70,7 @@ Standard: docs/specs/02-web-admin/mcadopt-standard.md
 - [ ] #16 M5: one repo change, the accepted entry; lines in mobile/src, src/lib and src/components are reported (none expected).
 - [ ] #17 M6: the integration seat and the reality-check seat answers for this card are on record as finding lines, each ruled by the grounder.
 - [ ] #18 M7: evidence files and the accepted entry only; no mock page file, mock-only text or trial data.
+- [ ] #19 C0 turn-on: the dev release of task-556's later planned stop (one migration sets house_details_entry_enabled to 1, the seed bound raised in the same commit) runs on the operator's typed GO, after a rehearsal on the test stack, and only when the five conditions of task-556 acceptance line 24 are recorded.
 <!-- AC:END -->
 
 ## Definition of Done
@@ -94,4 +95,6 @@ Dated note 2026-12-20 (orchestrator; RR-1018; PLAN-555-v3 section 9.4): the owne
 Dated note 2026-12-21 (orchestrator; RR-1018; corrects the note of 2026-12-20 on this card; plan review round 1 of task-555, ruling Sonnet-Grounder-555, regression#4; PLAN-555-v4 section 9.4): the earlier note said the whole-path proof "needs the switch lifted on the test stack and is this card's". The switch's seed bounds are 0 to 0 in the repo and are raised only by task-556 under its five conditions, and this card lands evidence files only. So the whole-path proof (entry, stored rows, stamp, record recomputed, the six renovation options shown) runs after the flip of task-556, or before it on a test copy of the seed with the bound lifted, as the route tests lift it, with no repo change by this card. The live-database arm stays part (g) of src/tests/db/parcel-owner-inputs.db.test.ts, run by the DB job MF143-347.
 
 Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1269, operator, verbatim: "1. yes", read as list B item 1 (merge the older check cards into the switch-on card of the same increment) and confirmed by RR-1270, operator, verbatim: "1-4 yes"; RR-1267, operator, verbatim: "3. yes" and "4. yes"; RR-1018; RR-0544; adoption plan revision 9, Part 2): this card is the switch-on card for the six renovation options and the 6c owner-input path: it proves them and then flips them. It is now a McAdopt card and applies docs/specs/02-web-admin/mcadopt-standard.md whole; it carries the Standard line and the acceptance lines M1 to M7, each answered for this card. Criteria (a) to (e) stay; (f) to (h) are added as acceptance lines, and (h) is the accepted entry. The line landingPush: none (evidence files; no repo change beyond the tool in PROOF.TOOL) now reads: one repo change, the accepted entry. Lane label LANE-REPORT added. task-139 (the measured renovation check) is merged into this card as criterion (f), and TASK-139 is removed from its dependencies, because a dependency merged into the card that depends on it is never DONE (scripts/analysis/backlog-next.mjs isDone). Not a light card: report-page.json is on the refused list (src/tests/backlog/rule-lists-table.logic.test.ts:563).
+
+Dated note 2026-12-22 (orchestrator; RR-1324, RR-1325, operator, verbatim: "That's good news! Accepted" and "ensure they are listed as Mcadoption cards so they dont get lost with a different lane name"; source: the database gap check ~/Buildo-scratch/lanes-20261222/field-db-check/GAP-TRACE.txt and the ruling of Gap-Grounder-R7, ~/Buildo-scratch/lanes-20261222/gapcards/GAP-GROUNDER-RULING.txt; database counts are the trace's): this card is the home of the renovation turn-on. Renovation figures are made per lot from the house details and never in a batch, so the store holds 0 renovation rows by design; the one real gap is that the house-details entry switch is 0 on dev. task-556 (BUILT) planned the turn-on as its own later stop; it is carried here as step C0 so it is not lost. Conditions still open at this date: task-213 (admin revert) is LATER, task-276 states WAITS, and the footprint-against-lot limit has no card found. Operator-only and still open: whether always on (RR-1259 item 3) also means the house-details entry is on as soon as it is built. The migration number is claimed when the step is planned.
 <!-- SECTION:NOTES:END -->

@@ -8,7 +8,7 @@ status: BUILT
 assignee:
   - '@lane-mchousepage556'
 created_date: '2026-12-20T16:58:00Z'
-updated_date: '2026-12-21T23:19:00Z'
+updated_date: '2026-12-23T01:45:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -1372,6 +1372,8 @@ Dated note 2026-12-21. Author: the orchestrator. Basis: RR-1255, RR-1241, RR-124
 2026-12-21 lane mchousepage556: the hook header of the review#1 fix is folded back to the reviewed line count, so the piled review#2 quote stands on its reviewed line (the close check re-reads at the Reviewed commit only the quotes of fixed ids).
 
 2026-12-21 lane mchousepage556: round 1 records: STATION.pass of adabb86c4 (the newest fix), FIX-CHECK.md signed by Sonnet-Reviewer-556 (review#1 and review#3), TRIAGE.md (2 fixed, 2 piled). The close commit waits for AC#23: the migration 337 dev job (operator's typed GO, MB38-337) and its closed job log in the lane folder.
+
+Dated note 2026-12-22 (orchestrator; RR-1324, RR-1325, operator, verbatim: "That's good news! Accepted" and "ensure they are listed as Mcadoption cards so they dont get lost with a different lane name"; source: the database gap check ~/Buildo-scratch/lanes-20261222/field-db-check/GAP-TRACE.txt and the ruling of Gap-Grounder-R7, ~/Buildo-scratch/lanes-20261222/gapcards/GAP-GROUNDER-RULING.txt; database counts are the trace's): the later planned stop of this card (acceptance line 24, the turn-on of house_details_entry_enabled) is carried by task-282 as its step C0, with the same five conditions. No label change on this card.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
