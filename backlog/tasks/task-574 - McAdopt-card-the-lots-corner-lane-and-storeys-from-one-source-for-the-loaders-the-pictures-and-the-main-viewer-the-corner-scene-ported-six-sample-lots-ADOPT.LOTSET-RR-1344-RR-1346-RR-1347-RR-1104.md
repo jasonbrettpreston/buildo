@@ -4,10 +4,11 @@ title: >-
   McAdopt card: the lot's corner, lane and storeys from one source for the
   loaders, the pictures and the main viewer, the corner scene ported, six sample
   lots (ADOPT.LOTSET; RR-1344, RR-1346, RR-1347, RR-1104)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mclotset574'
 created_date: '2026-12-23T14:50:00Z'
-updated_date: '2026-12-23T16:44:00Z'
+updated_date: '2026-12-23T16:48:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -20,6 +21,19 @@ references:
   - docs/reports/reviews/task-574/seat-reality-check-1.md
   - docs/reports/reviews/task-574/seat-regression-1.md
   - docs/reports/reviews/task-574/TRIAGE-PLAN.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 245210
@@ -603,4 +617,6 @@ regression#8 MED folded Its instances are re
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-23 (plan fold of Plan-Grounder-J6; RR-1358, RR-1359; orchestrator decision under RR-1357 and RR-1311): the Files line gains docs/reports/generated/127-surface-review-queue.md, src/lib/surfaces/report/core.ts, docs/specs/03-mobile/99_mobile_state_architecture.md, src/tests/report-pictures.property.test.ts, src/tests/parcels-lookup-page.logic.test.ts, src/tests/factories.ts and src/tests/surfaces/report-gallery.logic.test.ts; mobile/__tests__/fixtures/engine/loader.parity.json replaces corner.parity.json. The standard gains M8 in section 5 and a whole-mock line under the integration seat question, both as dated lines (undo: drop the two lines).
+
+2026-12-23 taken on the board at lane launch (lane mclotset574, worktree /Users/brettpreston_macmini/Buildo-wt-mclotset574, branch wf2/mclotset574), RR-0240
 <!-- SECTION:NOTES:END -->
