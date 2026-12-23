@@ -1,0 +1,18 @@
+# task-572 station fix red: the push-station suite on c5d145c64 (C6), step mobile-tests (run c5d145c64-20261223-075917).
+# engineParity hashes SIZE.of's record; the k member C3a added moved the size.740.360 hash. Excerpt:
+  ● engine parity frames (task-562, PLAN-562-v4 3.6) › motion frames: the ported motion rules and size table equal the pinned motion file (task-563, PLAN-563-v4 4.7; T1, C1) › the repo motion rules and size table equal all 93 motion frames
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "id": "size.740.360",
+        "v": Object {
+    -     "h": "c5fe387a28a8f20857984c8f0e5ac8b368797d359c106fc735cbfb3ff9adc13c",
+    +     "h": "515c5dfe15dfa3dc3493ae20b7b8702985c86436d3807d4bd36c294df9abde81",
+        },
+      }
+Test Suites: 1 failed, 87 passed, 88 total
+Tests:       1 failed, 1693 passed, 1694 total

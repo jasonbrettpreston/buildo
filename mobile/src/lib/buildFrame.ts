@@ -466,9 +466,12 @@ export const MOTION = makeMotion();
 /** The size table's one function (v29-motion.js :142-147): the phone height class and its row of the table, text sizes scaled for a narrow phone. */
 export function makeSize(Z: Dyn = ENGINE_SIZES) {
   const cls = (h: number) => (h >= 900 ? 'Large' : h < 770 ? 'Shorter' : 'Standard');
-  function of(h: number, w: number) { const S = Z, row = S[cls(h)], k = w < 375 ? S.narrow : 1;
-    return { cls: cls(h), k, bubble: row.bubble, open: row.open.map((x: number) => Math.round(x * k * 2) / 2), cap: Math.round(row.cap * k * 2) / 2, head: Math.round(row.head * k * 2) / 2, closeNum: Math.round(row.closeNum * k), concept: row.concept, gap: row.gap }; }
-  return { cls, of };
+  // task-572 (station fix, dated 2026-12-23): the narrow factor is its own function so the closing reads it without SIZE.of returning it (engine parity
+  // hashes SIZE.of's record; C3a's added k moved the size.740.360 hash). Prior: k = w < 375 ? S.narrow : 1 inside of, and of returned k.
+  const kOf = (w: number) => (w < 375 ? Z.narrow : 1);
+  function of(h: number, w: number) { const S = Z, row = S[cls(h)], k = kOf(w);
+    return { cls: cls(h), bubble: row.bubble, open: row.open.map((x: number) => Math.round(x * k * 2) / 2), cap: Math.round(row.cap * k * 2) / 2, head: Math.round(row.head * k * 2) / 2, closeNum: Math.round(row.closeNum * k), concept: row.concept, gap: row.gap }; }
+  return { cls, of, kOf };
 }
 export const SIZE = makeSize();
 // MOTION PORT END
@@ -603,7 +606,7 @@ export type BubbleView = {
   intro: { fontSize: number; lineHeight: number }[];
 };
 export function bubbleOf(h: number, w: number): BubbleView {
-  const z = SIZE.of(h, w), half = (x: number): number => Math.round(x * z.k * 2) / 2; // z.k: SIZE's narrow factor (task-572 returns it; no literal added)
+  const z = SIZE.of(h, w), k = SIZE.kOf(w), half = (x: number): number => Math.round(x * k * 2) / 2; // k: SIZE's narrow factor (SIZE.kOf; no literal added)
   const b = ST.bubble[Math.min(ST.bubble.length, Math.max(1, z.bubble)) - 1] ?? ST.bubble[0];
   const key = bubbleClass(z.bubble);
   const n = z.bubble <= 1 ? 1 : z.bubble === 2 ? 2 : 3;

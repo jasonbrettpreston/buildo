@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcloader572'
 created_date: '2026-12-23T02:28:00Z'
-updated_date: '2026-12-23T12:57:00Z'
+updated_date: '2026-12-23T13:02:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -694,4 +694,6 @@ Card text readings ruled by the plan grounder:
 2026-12-23 lane mcloader572 C5: the closing drawn in the stage once the screen is ready (brand line, ready line, headline, three server counts with the locked kind, View report, dates); the story ends at CLOSE_AT 35,300 in buildFrame and useParcelLookup; the host hides the end area while the closing shows. T14 written in reportChecked.behaviour (the story host harness), not reportPage.behaviour: E2, intent kept. Re-pin BA7 xml 4 to 5 (the closing's mark).
 
 2026-12-23 lane mcloader572 C6: the Skip pill in the top bar (backProps 4th parameter, default off; the closed skip action), from checked.skip.after_ms until the story ends; Skip ends the story at once, passes the lines minimum (route linesFull or skipped), and the stage jumps to the closing mark's frame with a 250 ms fade; Skip is kept per lot in reportClock so reopening on the same mark starts skipped. T10-T13 and the T40 remount written in reportChecked.behaviour (the route harness): E2, intent kept. useParcelLookup.ts and the route keep their line counts so the cited entitlement call site (:354) and route lines do not move.
+
+2026-12-23 lane mcloader572 station fix: the station suite on C6 failed at engineParity (the ported size record gained a k member at C3a); SIZE.of returns its prior record and the narrow factor is read from SIZE.kOf. No visible change.
 <!-- SECTION:NOTES:END -->
