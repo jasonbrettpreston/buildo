@@ -1,0 +1,111 @@
+{
+ "$comment": "Pre-registration, task MF-158 (task-126, GAP.2 Pictures in: the phone stores a found fast page stale so the report read follows and the pictures show on the first open; the storey enum [2,3,4] in media-contract.json refused by the upload route and the import; src/lib/media/write.ts takes the route INSERT, audit and storage block; scripts/surfaces/media-import.ts with its dry run, --write and --export pass and media-import-rules.json; the later blueprint link onto a stored concept; report-pictures.ts --side at the tuner default view; the six renovation From the side keys; regular path; lane mcreport126; plan PLAN-126-v3), prereg 1, round 299 (claimed in ~/Buildo-scratch/ids/round-299 by the orchestrator for this lane), committed alone (commit 0) before any frontend path of task-126 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-158-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card loads pictures and refuses bad uploads; it computes nothing. Every CoA total is copied by script from prereg-MF-157-1.json (round 298, the newest prereg on this tip), not typed. rules[] is empty: no Spec 135 row is cited; the OWED scratch-mock and tunables rules are named in words only.",
+ "schema": "coa-round-prereg-v1",
+ "round": 299,
+ "task": "MF-158",
+ "rules": [],
+ "rulings": [
+  "RR-1315 (\"they have not been exported smaller - we need a process for this\"): the --export pass of media-import.ts makes each original a WebP of up to 2000 px on the long side under the byte cap",
+  "RR-1316 (\"The filename also need to be updated.\"): the export pass renames each file by a rule taken from report-images.json picture_keys",
+  "RR-1321 (\"not every 3D concept needs a build prints.\") and RR-1323 (\"No it does not - just when it has build prints associated with it\"): blueprints are optional and can be loaded later onto a stored concept",
+  "RR-0485 (\"Always - except for a tracked/stored lot or one that has previously been opened\"): the fast read and the check lines stay; a cached lot still skips them",
+  "RR-0709 (\"1 yes 2 yes\"): the test-stack and dev loads are task-544 steps on the operator typed GO; this card writes no database",
+  "RR-1329 (\"yes re-use existing components and never build any component from scratch unless no alternatives exist\"): the import reuses the upload validator, buildRule, readMediaLimits, createMediaStorage, writeAdminAudit, withTransaction and isProfileAdmin",
+  "RR-1221 (\"all the tasks need to be done\"): nothing is cut or deferred"
+ ],
+ "plan_ref": "backlog task-126 Implementation Plan PLAN-126-v3, plan review rounds 1 and 2 ruled by docs/reports/reviews/task-126/GROUNDER-PLAN.md with TRIAGE-PLAN.md",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "P1 P2 mobile/__tests__/useParcelLookup.test.ts (red: the found page is written fresh)",
+  "P3 P7 P9 P11 P12 mobile/__tests__/reportChecked.behaviour.test.tsx (red: no report read follows a stored fast page); P4 P5 P5b P6 P8 locks by mutation",
+  "P10 mobile/__tests__/reportPage.behaviour.test.tsx (lock by mutation)",
+  "S1 src/tests/media-contract.logic.test.ts storeys 1, 5, 9 refused (red: range 1 to 9)",
+  "S2 W1 W2 W4 W5 I6 src/tests/admin-media.infra.test.ts (red: storeys accepted; write.ts absent)",
+  "W3 DB1 src/tests/db/media-assets.db.test.ts (W3 red once the INSERT leaves route.ts; DB1 live read-only, the orchestrator test-database turn only)",
+  "I2 src/tests/migration-341-media-assets-picture-role.infra.test.ts (re-pointed to write.ts)",
+  "I1 to I18 and D1 to D10 src/tests/surfaces/media-import.logic.test.ts (red: tool absent)",
+  "R1 to R10 src/tests/surfaces/report-pictures-render.logic.test.ts (red: --side absent)",
+  "K1 to K6 src/tests/report-pictures.logic.test.ts and src/tests/media-contract.logic.test.ts (red: six renovation side keys absent)"
+ ],
+ "expected_repin": [
+  "E1 the six useParcelEntitlement line cites in contract_parcels_entitlement.descriptor.json and census/contracts.json",
+  "E2 report-pictures.logic side key count 8 to 14 and the label-file wording",
+  "E3 media-contract.logic KEPT_O7, the side key list and the help-line key count 26 to 32",
+  "E4 migration-341 ROUTE and the media-assets db routeCols read write.ts"
+ ],
+ "expected_other_moves": [
+  "no engine value moves; the 10 admin media goldens restamp by buildGoldens; src-sql-ledger.json moves the route statements to write.ts; the surface registry follows its generator; the report-page and report goldens do not move"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ }
+}
