@@ -90,7 +90,7 @@ const collectMock = ({ mockId, hostState }: { mockId: string; hostState: boolean
   // task-565 C9 (acceptance #27): a control's own label (the state screens' buttons, .v23-sb) is measured by its text, as the app measures its label Text,
   // not by the control's box. Prior: the element box always (a 200x48 button against the app's label).
   const textBox = (e: Element): Box => { const r = document.createRange(); let u: Box | null = null; for (const n of own(e)) { r.selectNodeContents(n); const q = r.getBoundingClientRect(); if (q.width > 0) u = u === null ? bx(q) : { x: Math.min(u.x, q.left), y: Math.min(u.y, q.top), w: Math.max(u.x + u.w, q.right) - Math.min(u.x, q.left), h: Math.max(u.y + u.h, q.bottom) - Math.min(u.y, q.top) }; } return u ?? bx(e.getBoundingClientRect()); };
-  const out = els.map((e) => ({ key: e.getAttribute('data-key'), el: e.getAttribute('data-el'), text: own(e).map((n) => n.nodeValue).join(' '), box: e.matches('button, [role="button"]') ? textBox(e) : bx(e.getBoundingClientRect()), drawn: drawn(e), textWidth: textWidth(e) }));
+  const out = els.map((e) => ({ key: e.getAttribute('data-key'), el: e.getAttribute('data-el'), text: own(e).map((n) => n.nodeValue).join(' '), box: e.matches('button, [role="button"]') ? textBox(e) : bx(e.getBoundingClientRect()), drawn: drawn(e), textWidth: textWidth(e), cut: Math.max(0, e.scrollWidth - e.clientWidth) }));
   return { container: art ? bx(art.getBoundingClientRect()) : null, els: out, counts: { withText: out.length, keyed: out.filter((e) => e.key).length, bypass: out.filter((e) => !e.key).length, drawn: out.filter((e) => e.drawn).length, groups: new Set(out.map((e) => e.el)).size } };
 };
 

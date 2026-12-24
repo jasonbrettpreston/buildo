@@ -24,7 +24,7 @@ import path from 'node:path';
 import {
   DEFAULT_LAYOUT, OPTION_IDS, appPageOf, homeRel, lotsSet, STOREYS_MAP, testPagesOf, triplesSet, TOLERANCES, drawnSha, fullSet, judge, layoutProblems, mockQuery, notPairedReason, pair, ruledProblems, run, sha256, shaRefusal, subset,
   STATE_PAGE, tableFor, tableName, viewportOf, writeRun,
-  CAMERA_LINE, ELEMENT_MAP, HIT_RULED_OPEN, hostContainerOf, LOADER_LT, RULED_DIFF, RULED_OPEN, ruledDiffOf, ruledOpenOf, SHELL_GROUPS, SHELL_MOCK, layoutsOf, parseArgs, shellPairs, shellSet,
+  CAMERA_LINE, ELEMENT_MAP, HIT_RULED_OPEN, hostContainerOf, cutWithMockOf, LOADER_LT, RULED_DIFF, RULED_OPEN, ruledDiffOf, ruledOpenOf, SHELL_GROUPS, SHELL_MOCK, layoutsOf, parseArgs, shellPairs, shellSet,
 } from '../../../scripts/analysis/report-compare.mjs';
 
 const ROOT = process.cwd();
@@ -557,6 +557,21 @@ describe('task-565 the shell rows (T-H1 to T-H5)', () => {
     expect(src).toContain('tool.hostContainerOf(app.container');
     expect(src).toContain("e.matches('button, [role=");
   });
+  it('T-H5e the state screens: the button label (the mock draws 400 through its font:inherit trap), its growth and the bar address growth are ruled, in set lots too', () => {
+    const at = (text: string, state: string) => ({ ...DEFAULT_LAYOUT, text, state });
+    const r = (key: string, l: Record<string, string>, set: string) => ruledDiffOf({ tier: 'text', key }, l, set)?.ruling ?? null;
+    expect(r('back_to_search.text', at('100', 'nf'), 'lots')).toContain('RR-1191 (9)');
+    expect(r('retry.text', at('200', 'err'), 'shell')).toContain('G-M2-SHELL-REMAINDER item 2');
+    expect(r('checked.skip', at('130', 'nf'), 'lots')).toContain('G-C9-NF-REMAINDER item 3');
+    expect([r('checked.skip', at('100', 'nf'), 'lots'), r('back_to_search.text', at('100', '0'), 'lots'), r('miss.note', at('130', 'nf'), 'lots'), r('costnote', at('100', '0'), 'lots')]).toEqual([null, null, null, null]);
+  });
+  it('T-H5f a cut row counts only where the app cuts more than the paired mock element (the mock cuts its state lines too, M:2064-2065)', () => {
+    const pairs = [{ kind: 'pair', tier: 'text', testID: 'report-miss>t1', mockCut: 11 }];
+    const c = cutWithMockOf({ kind: 'cut', testID: 'report-miss>t1', group: null, px: 11 }, pairs);
+    expect([judge(c), judge(cutWithMockOf({ kind: 'cut', testID: 'report-miss>t1', group: null, px: 20 }, pairs)), judge(cutWithMockOf({ kind: 'cut', testID: 'x', group: null, px: 11 }, pairs))]).toEqual([[], ['cut'], ['cut']]);
+    const src = stripComments(fs.readFileSync(path.join(ROOT, 'tests/e2e/report-compare.measure.ts'), 'utf8'));
+    expect(src).toContain('cut: Math.max(0, e.scrollWidth - e.clientWidth)');
+  });
   it('T-H5c the bubble at text 130 to 200 is a ruled difference (100 is not); the unit opener is task-579s; the override line leaves the slot alone', () => {
     const at = (text: string) => ({ ...DEFAULT_LAYOUT, text });
     expect(['100', '130', '160', '200'].map((x) => ruledDiffOf({ tier: 'shell', key: 'topbubble' }, at(x), 'shell')?.ruling ?? null)).toEqual([null, ...Array(3).fill('G-M2-SHELL-REMAINDER item 2 (open question for the operator)')]);
@@ -582,7 +597,8 @@ describe('task-565 the shell rows (T-H1 to T-H5)', () => {
     expect(ruledDiffOf({ tier: 'shell', key: 'costnote' }, { ...DEFAULT_LAYOUT }, 'lots')).toBeNull();
     expect(ruledOpenOf({ kind: 'hit', testID: 'report-o1-cost-open', group: null }, { ...DEFAULT_LAYOUT }, 'lots')).toBeNull();
     // re-pin 2026-12-23 task-565 C8 (G-M2-SHELL-REMAINDER item 2): six ruled differences (prior: 5)
-    expect([RULED_DIFF.length, HIT_RULED_OPEN.length, ELEMENT_MAP.card, SHELL_MOCK.card]).toEqual([6, 2, ['report-card'], { scene: 'rest', state: 'v12.card' }]);
+    // re-pin 2026-12-24 task-565 C10 (G-C9-NF-REMAINDER: three ruled differences). Prior: 6.
+    expect([RULED_DIFF.length, HIT_RULED_OPEN.length, ELEMENT_MAP.card, SHELL_MOCK.card]).toEqual([9, 2, ['report-card'], { scene: 'rest', state: 'v12.card' }]);
     const src = stripComments(fs.readFileSync(path.join(ROOT, 'tests/e2e/report-compare.measure.ts'), 'utf8'));
     expect(src).toContain("hostState ? document.querySelector('.v4-app')");
   });

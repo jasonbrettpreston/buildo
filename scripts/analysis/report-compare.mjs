@@ -196,10 +196,14 @@ export const RULED_DIFF = Object.freeze([
   { key: 'gear', states: ['nf', 'err', 'off'], reason: 'mock element not drawn', ruling: 'plan C4 and T-B4; G-C7-shell-rows item 7b (a plan-level deviation)', why: 'the app draws the gear on every state; the mock hides it on its state screens (M:2067)' },
   { states: ['nf', 'err', 'off'], reason: 'app testID absent', ruling: 'plan 5.10 and T-N1; G-C7-shell-rows item 7a', why: 'the state screen replaces the page; the mock keeps the page rects behind its state screen' },
   { keys: ['topbubble', 'topbubble@units'], texts: ['130', '160', '200'], ruling: 'G-M2-SHELL-REMAINDER item 2 (open question for the operator)', why: 'OS text scaling at k=1 grows the bubble; the mock tsz holds it' },
+  // task-565 C10 (acceptance #27; grounder ruling G-C9-NF-REMAINDER): the state screens' rows where the mock and the rulings differ; sets: lots and shell
+  { keys: ['back_to_search.text', 'retry.text'], texts: ['100'], states: ['nf', 'err'], sets: ['lots', 'shell'], ruling: 'RR-1191 (9) precedent (M:1903, M:1905); G-M2-SHELL-REMAINDER item 3; G-C9-NF-REMAINDER item 1', why: 'the mock button draws 400: .v4-app button{font:inherit} (M:915) beats .v23-sb font:700 16px/20px (M:2066), the trap RR-1191 (9) fixed for .v4-adddet; the app draws the declared 700' },
+  { keys: ['back_to_search.text', 'retry.text'], texts: ['130', '160', '200'], states: ['nf', 'err'], sets: ['lots', 'shell'], ruling: 'G-M2-SHELL-REMAINDER item 2 (open question for the operator); G-C9-NF-REMAINDER item 2', why: 'OS text scaling grows the button label; the mock .v23-sb has no text-size rule and holds it' },
+  { keys: ['checked.skip'], texts: ['130', '160', '200'], states: ['nf', 'err'], sets: ['lots', 'shell'], ruling: 'G-M2-SHELL-REMAINDER item 2 (open question for the operator); G-C9-NF-REMAINDER item 3', why: 'the mock labels its bar address with this key and caps it at x1.15 as a wrapping block, heart 26 wide (M:1936, M:1979); the app follows OS scaling and ellipsizes in the pill' },
 ]);
 export const ruledDiffOf = (row, layout, set = 'shell') => {
-  if (set !== 'shell' || row.tier !== 'shell') return null;
-  return RULED_DIFF.find((d) => (d.keys ? d.keys.includes(row.key) : d.key === undefined || d.key === row.key) && (d.texts === undefined || d.texts.includes(layout.text)) && (d.states === undefined || d.states.includes(layout.state)) && (d.reason === undefined || String(row.reason ?? '').startsWith(d.reason))) ?? null;
+  // task-565 C10: an entry naming sets applies in those sets at any tier; the others stay the shell set's shell rows
+  return RULED_DIFF.find((d) => (d.sets ? d.sets.includes(set) : set === 'shell' && row.tier === 'shell') && (d.keys ? d.keys.includes(row.key) : d.key === undefined || d.key === row.key) && (d.texts === undefined || d.texts.includes(layout.text)) && (d.states === undefined || d.states.includes(layout.state)) && (d.reason === undefined || String(row.reason ?? '').startsWith(d.reason))) ?? null;
 };
 
 /** mcadopt-standard rule 2 (RR-1263 item 2, RR-1198; grounder ruling G-C6-ruled-open item 6): at text 200 cut text is accepted; such a cut row counts in
@@ -381,7 +385,7 @@ export const pair = (mock, app, option, elementMap = ELEMENT_MAP) => {
     if (cands.length === 0) { unpaired.push({ tier: 'text', key, group: e.el, reason: 'no app text inside the paired container' }); continue; }
     if (cands.length > 1) { unpaired.push({ tier: 'text', key, group: e.el, reason: 'ambiguous: the text twice on the app side' }); continue; }
     const a = cands[0];
-    pairs.push({ kind: 'pair', tier: 'text', key, group: e.el, testID: a.testID, mock: rel(e.box, scopeM), app: rel(a.box, scopeA), mockTextWidth: e.textWidth ?? e.box.w, appTextWidth: a.textWidth ?? a.box.w });
+    pairs.push({ kind: 'pair', tier: 'text', key, group: e.el, testID: a.testID, mockCut: e.cut ?? 0, mock: rel(e.box, scopeM), app: rel(a.box, scopeA), mockTextWidth: e.textWidth ?? e.box.w, appTextWidth: a.textWidth ?? a.box.w });
   }
   const counts = { byMap: pairs.filter((p) => p.tier === 'map').length, byText: pairs.filter((p) => p.tier === 'text').length, unpaired: unpaired.length };
   return { pairs, unpaired, counts };
@@ -396,7 +400,7 @@ export const judge = (row, tol = TOLERANCES) => {
     if (Math.max(...Object.values(d)) > tol.edgePx) fails.push('edge');
     if (row.mockTextWidth > 0 && row.appTextWidth !== undefined && Math.abs(row.appTextWidth - row.mockTextWidth) / row.mockTextWidth > tol.textWidthShare) fails.push('text width');
   } else if (row.kind === 'cut') {
-    if (row.px > tol.cutPx) fails.push('cut');
+    if (row.px - (row.mockPx ?? 0) > tol.cutPx) fails.push('cut');
   } else if (row.kind === 'overlap') {
     if (row.px > 0) fails.push('overlap');
   } else if (row.kind === 'hit') {
@@ -406,6 +410,9 @@ export const judge = (row, tol = TOLERANCES) => {
 };
 
 /** The four edge differences of a pair, in px. */
+/** task-565 C10 (acceptance #27): an app cut carries the cut of the mock element its text paired with (the mock cuts its state lines too, M:2064-2065);
+ *  judge counts only the part beyond it. Prior: every app cut counted in full. */
+export const cutWithMockOf = (cut, pairs) => { const p = pairs.find((x) => x.kind === 'pair' && x.testID === cut.testID && x.mockCut !== undefined); return p ? { ...cut, mockPx: p.mockCut } : cut; };
 export const edgeDeltas = (p) => ({
   left: Math.abs(p.app.x - p.mock.x), top: Math.abs(p.app.y - p.mock.y),
   right: Math.abs(p.app.x + p.app.w - (p.mock.x + p.mock.w)), bottom: Math.abs(p.app.y + p.app.h - (p.mock.y + p.mock.h)),
@@ -441,7 +448,7 @@ export const tableFor = (option, set, results, header, tol = TOLERANCES, ruledEn
     counts.byText += r.pairs.filter((p) => p.tier === 'text').length;
     counts.unpaired += r.unpaired.length;
     for (const u of r.unpaired) bump(counts.unpairedReasons, u.reason.replace(/ \(.*$/, ''));
-    const all = [...r.pairs, ...(r.cut ?? []), ...(r.overlap ?? []), ...(r.hit ?? [])];
+    const all = [...r.pairs, ...(r.cut ?? []).map((c) => cutWithMockOf(c, r.pairs)), ...(r.overlap ?? []), ...(r.hit ?? [])];
     for (const row of all) {
       const fails = judge(row, tol);
       const out = { layout: lay, kind: row.kind, tier: row.tier ?? null, key: row.key ?? null, group: row.group ?? null, testID: row.testID ?? null };
