@@ -1,0 +1,743 @@
+LIST eng-all sha256:e4ad258c2dde33284080daf24062fd026b24026e6aa4e18ce631199a5cb3eb3c material sha256:14735dbf9979f3674dcb7e9a1b5efdaa99bb95f0c5b82f432e5364aee97ebd1b part 1 of 1
+RULE LIST eng-all (docs/specs/00_engineering_standards.md, whole file), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+# Engineering Standards & Stability Guardrails
+
+> ⚠ **Supabase migration in progress** (2026-07-18 program — Spec 113 `docs/specs/00-architecture/113_supabase_infrastructure.md`). Firebase/Cloud-SQL/GCS content in this doc reflects the **current implementation**; it is rewritten in **Phase 1** of `.cursor/active_task.md`.
+
+This document outlines the strict engineering standards, stability rules, and defensive programming patterns that all AI agents and human developers must adhere to when contributing to the Buildo codebase.
+
+---
+
+## 🏗️ 1. Architecture & UI Standards
+
+### 1.1 Mobile-First UI Mandate
+- **Rule:** All Tailwind CSS styling MUST be written mobile-first.
+- **Execution:** The base (unprefixed) utility classes must dictate the layout for mobile screens (<=640px). You may only use `sm:`, `md:`, and `lg:` prefixes to enhance or reflow the layout for larger viewports. Do not start with a desktop view and attempt to retrofit mobile breakpoints.
+- **Touch Targets:** All interactive elements (buttons, links, toggles, icons) MUST have a minimum tappable area of **44px x 44px**. Use `min-h-[44px] min-w-[44px]` or equivalent padding.
+- **Responsive Layout:** Card and row layouts MUST stack vertically on mobile and flow horizontally on desktop. Use `flex flex-col md:flex-row` (not `flex` alone). Dense metadata rows MUST use `flex-wrap`. Tooltips and popovers MUST be capped at `max-w-[calc(100vw-2rem)]` on mobile.
+
+### 1.2 Component Isolation
+- **Rule:** Shared UI components (`src/components/ui/`) must remain pure and stateless where possible. They should not directly fetch data via API calls or rely on global context unless explicitly engineered to do so.
+
+### 1.3 Mobile Front-End Patterns & UX
+
+**Touch Targets:** All `Pressable` and `TouchableOpacity` elements must satisfy a minimum tappable area of **44px × 44px**. Use `min-h-[44px]` or explicit `hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}` when the visual size is smaller. Bare text nodes used as CTAs are not permitted — wrap in a `TouchableOpacity` with the required minimum height.
+
+**Micro-animations & Haptics:** Primary interactive cards and buttons must use Reanimated `withSpring` for press-state feedback (scale or opacity). Critical state transitions — save confirmation, destructive delete, error toasts — must trigger a haptic: `lightImpact()` for neutral actions, `successNotification()` for confirms, and the error variant for failures. Silent state changes that affect financial or account data are not acceptable.
+
+**TanStack Query Hardening (Expo):**
+- **Cold-boot offline:** `onlineManager.setEventListener` must be called synchronously at app boot (before any query fires) so TanStack Query's network state matches the device state from the first render, not after the first poll cycle.
+- **Safe MMKV hydration:** `JSON.parse()` output from MMKV must be structurally validated (e.g. `safeParse` via Zod or a shape-check guard) before casting to `PersistedClient`. A corrupt or schema-mismatched cache must be discarded with a warning — not silently cast.
+- **401 interceptor:** When `fetchWithAuth` receives a 401, it must call `firebase.auth().currentUser?.getIdToken(true)` to force a token refresh and retry once before propagating `ApiError(401)` to TanStack Query. Expired-token 401s must not surface as user-visible errors on the first failure.
+
+**Design System Fidelity:** `font-mono` is reserved strictly for data values (permit numbers, distances, currency amounts, timestamps). It must never be applied to human-readable labels, headings, or button text. Dark-mode colour tokens must use NativeWind `dark:` variants (e.g. `dark:bg-zinc-900`) rather than hardcoded `bg-zinc-950` so the system colour scheme is respected.
+
+---
+
+## 🚨 2. Error Handling & Stability
+
+### 2.1 The "Unhappy Path" Test Mandate
+- **Rule:** When writing integration tests (`.infra.test.ts`), you MUST include tests for **error paths and silent failures**.
+- **Execution:** Do not merely test "Loading," "Success," and "Error" states. Force errors in the deepest layer of the call stack (e.g., forcing a database `ROLLBACK` to throw, or simulating a network timeout) and explicitly assert that the top layer recovers gracefully or returns a safe HTTP 500 without leaking the raw `.message`.
+
+### 2.2 The Try-Catch Boundary Rule
+- **Rule:** Every newly created API route (`export async function GET/POST/PUT/DELETE/PATCH` inside `src/app/api/`) MUST have an overarching `try-catch` block wrapping the entire handler body.
+- **Execution:** The catch block MUST return `{ error: 'Human-readable message' }` with an appropriate HTTP status (e.g., 500) and log the raw error server-side only. **Never expose `err.message` to clients.** The guardrail tests in `api.infra.test.ts` scan route files to enforce this.
+
+### 2.3 Assumption Documentation
+- **Rule:** Before accessing nested object properties, explicitly check for `null` or `undefined`.
+- **Execution:** Use TypeScript Optional Chaining (`?.`) or explicit type guards. Do NOT use the non-null assertion operator (`!`) unless the value's existence is mathematically guaranteed by a prior validation step. If using `!`, you must document why in an inline comment.
+
+---
+
+## 🗄️ 3. Database Management & Scaling
+
+### 3.1 Zero-Downtime Migration Pattern
+- **Rule:** When altering existing columns in a database table larger than 100,000 rows, do NOT use `ALTER TABLE ... ALTER COLUMN` directly.
+- **Execution:** Use the **Add-Backfill-Drop** pattern to avoid table-locking:
+  1. Add the new column.
+  2. Backfill data into the new column.
+  3. Swap application references to the new column.
+  4. Drop the old column in a subsequent deployment.
+- **Execution:** `CREATE INDEX` on large tables should use the `CONCURRENTLY` keyword when applicable.
+
+### 3.2 Migration Rollback Safety
+- **Rule:** Every migration file in `migrations/` MUST contain both `UP` and `DOWN` blocks so any schema change can be reversed with a single rollback.
+- **Execution:** Write `-- UP` (create/alter/add) and `-- DOWN` (drop/revert) SQL in the same `NNN_[feature].sql` file. If Database Impact is YES in the Active Task, the migration file is a mandatory deliverable — never skip it.
+
+### 3.3 Pagination Enforcement
+- **Rule:** Any API route that reads from growing database tables (`permits`, `coa_applications`) MUST enforce pagination boundaries. Unbounded `SELECT *` without `LIMIT` is strictly forbidden.
+
+---
+
+## 🔐 4. Security & API Contracts
+
+### 4.1 Route Guarding
+- **Rule:** All endpoints within `src/app/api/` must be analyzed for protection. Never leave administrative routes unprotected.
+- **Rule (amended 2026-09-15, WF3 SEC-1):** `src/middleware.ts` is a **presence-only pre-filter, not the gate**. Its admin/API arm performs no authorization: it passes any request carrying a non-empty `sb-*-auth-token` cookie (of any shape) OR any `x-admin-key` header value (the secret comparison lives solely in `verify-admin.ts` mode 2 — the P1-F4 break-glass transport decision, 2026-07-19), and Spec 13 §3.5 states plainly that middleware performs no cryptographic verification. The **authoritative gate for every `/api/admin/**` route is `verifyAdminAuth(request)` as the FIRST statement of the handler** (Spec 33 §8). Measured 2026-09-15: 11 of 29 admin routes relied on the middleware and had no guard at all — two of them said so in a header comment. Enforcement is locked by the source scan in `src/tests/api.infra.test.ts` (*"every /api/admin/** handler export calls verifyAdminAuth as its FIRST statement"*), plus an integration lock in `src/tests/admin-route-guard.infra.test.ts` proving an `x-admin-key: anything` request no longer reaches a handler. Route **classification** (`classifyRoute` returning `'admin'`) is a label; it enforces nothing.
+
+### 4.2 Parameterization
+- **Rule:** Raw SQL statements must utilize Drizzle parameterized queries to prevent SQL injection. String concatenation for dynamic queries (especially via `order by` or search terms) is forbidden unless rigorously validated against a static whitelist.
+
+### 4.3 Frontend Security
+- **Rule:** Never place API keys, admin SDK credentials, or database connection strings in `use client` components. Firebase client config (public keys) is the only exception.
+- **Rule:** Never use `dangerouslySetInnerHTML` without explicit sanitization. Prefer React JSX which escapes by default.
+- **Rule:** API routes must return only the fields the UI needs. Never `SELECT *` — always project specific columns. This limits exposure if an API route is accessed directly.
+- **Rule:** All authorization must be enforced server-side in API routes or middleware. Client-side route hiding (e.g., hiding an admin link) is cosmetic, not security. Both must exist.
+- **Rule:** User-provided input displayed in the UI (search terms, company names, addresses) must be treated as untrusted. Watch for reflected XSS in query params rendered into page content.
+
+### 4.4 API Design for Multi-App Consumption
+- **Rule:** API routes are the **contract boundary** between frontend and backend. They must be designed as stable, versioned interfaces that could serve multiple client apps.
+- **Response shape:** All API routes must return a consistent envelope: `{ data, error, meta }`. Never return raw arrays or ad-hoc shapes.
+- **No client assumptions:** API routes must not assume which frontend is calling. Do not embed UI-specific logic (pagination styles, component-shaped responses) in the API layer. Return normalized data; let each client transform it.
+- **Auth via tokens, not cookies (future):** Current cookie-based auth works for the Next.js app. When a second client app is added, migrate to Bearer token auth (Firebase ID tokens in `Authorization` header) so non-browser clients can authenticate.
+- **Rate limiting:** Public-facing API routes must include rate limiting before a second app is connected. Use middleware-level throttling, not per-route logic.
+- **CORS:** When a second app is added, configure explicit CORS origins in `next.config.js`. Never use `Access-Control-Allow-Origin: *` in production.
+
+---
+
+## 🧪 5. Testing Standards
+
+### 5.1 Typed Factories Only
+- **Rule:** Never write untyped inline mocks (e.g., `const permit = {id: 1}`). You MUST always import typed factories from `src/tests/factories.ts`.
+
+### 5.2 Test File Pattern
+| Pattern | Tests | Mandated when | Example |
+|---------|-------|---------------|---------|
+| `*.logic.test.ts` | Pure functions, scoring, classification | Any pure/derivation logic | `scoring.logic.test.ts` |
+| `*.ui.test.tsx` | React component rendering, interactions | Any new/changed component | `admin.ui.test.tsx` |
+| `*.infra.test.ts` | API routes, DB queries, external calls | New API route / DB mutation (unhappy path first, §5.3) | `api.infra.test.ts` |
+| `*.security.test.ts` | Negative/abuse — blocks malicious payloads and unauthorized users | Auth-guarded / externally-reachable surfaces | `auth.security.test.ts` |
+| DB replay (`*.db.test.ts` under `BUILDO_TEST_DB=1 npm run test:db`; Spec 124 R-DH) | Real Postgres: IMMUTABLE/NOT NULL/FK/length/index errors a SQL-string test misses | Any migration touching schema/constraints/indexes (run before push) | `assert-data-bounds.infra.test.ts` |
+| `*.regression.test.ts` | Pin a load-bearing behavior a diff must NOT retire (past bug fix, edge-case guard) | When altering/deleting code the Regression Guardian flags as a fence | `coa-cost-model.regression.test.ts` |
+| Parity battery (`*.infra.test.ts` / `*.logic.test.ts`) | Two parallel implementations stay in sync (§7 dual-path; seed-JSON ↔ TS defaults; generated doc ↔ generator) | Any dual-surface or generated artifact (drift guard) | `control-panel.logic.test.ts`, `logic-vars-registry.infra.test.ts` |
+
+### 5.3 Red-Green Test Cycle (Golden Rule)
+- **Rule:** You MUST write and run a **failing test** (Red Light) BEFORE writing any feature or fix code. Code may not be written until the test demonstrably fails.
+- **Execution:** For new API routes and database mutations, the failing test MUST be an `.infra.test.ts` that exercises the **unhappy path** (error responses, invalid input, missing auth). For pure logic, use `.logic.test.ts`. Run the test and confirm it fails — only then implement the code to make it pass (Green Light). This is the single strongest defense against hallucinated or untested code.
+
+### 5.4 Test Data Seeding
+- **Rule:** To set up specific DB scenarios for testing or demos, create `scripts/seed-[scenario].js`. Define a JSON state object, insert it, and verify DB contents.
+
+### 5.5 Test-Layer Map — which layer proves what
+The six layers of §5.2 are complementary, not interchangeable. Pick the layer that *proves the claim*; a green suite in the wrong layer is false confidence.
+
+| Layer | Proves | Runs in | Consequence of skipping |
+|-------|--------|---------|-------------------------|
+| `*.logic.test.ts` | The pure function computes the right value on happy + edge inputs. | `npm run test` (default) | Un-pinned derivation logic silently changes value. |
+| `*.ui.test.tsx` | The component renders each state + wires interactions. | `npm run test` | UI regressions ship unseen. |
+| `*.infra.test.ts` (no DB) | API envelope / query shape / error paths (§5.3 unhappy-path-first). | `npm run test` | Hallucinated/untested routes. |
+| DB replay — `BUILDO_TEST_DB=1 npm run test:db` | The migration/query survives **real Postgres**: IMMUTABLE, NOT NULL, FK, length, CHECK, index build. A SQL-string assertion does NOT catch these. | Local opt-in (Docker) / CI | A migration that passes string tests but throws on apply — caught only in production. **Run before pushing any schema change.** |
+| `*.regression.test.ts` | A load-bearing behavior (a documented fence — a past `fix(...)` carrying a Spec 05 §5 severity/lesson footer, an edge-case guard, a workaround) is preserved across a change. | `npm run test` | Chesterton's-Fence: a diff silently drops a behavior that existed for a reason. Authored whenever the Regression Guardian finds an unguarded fence. |
+| Parity battery | Two surfaces that MUST agree stay in lockstep: dual code paths (§7), seed JSON ↔ TS `LOGIC_VAR_DEFAULTS`, and **generated doc ↔ its generator** (the drift guard — regenerate to a buffer, diff the committed file). | `npm run test` | Silent divergence — exactly the doc-rot the generated AI-operator docs (Spec 47 §5, `docs/reference/*`) are gated against. |
+
+**Rule:** a change that adds a schema constraint AND a value-derivation AND a generated artifact needs all three of DB-replay + regression-lock + parity — not just the one that is easiest to write.
+
+---
+
+## 📡 6. Centralized Logging
+
+### 6.1 logError Mandate
+- **Rule:** All server-side error logging MUST use `logError()` from `src/lib/logger.ts` — never bare `console.error()` in API routes or lib modules. Client-side components (React `'use client'`) may use `console.error` since `logError` imports server-only modules.
+- **Execution:** `logError(tag, err, context)` writes to `console.error` locally and reports to Sentry when `SENTRY_DSN` is configured in production. The guardrail tests in `api.infra.test.ts` enforce that critical paths import `logError`.
+
+---
+
+## 🔀 7. Dual Code Path Safety
+
+### 7.1 Classification Sync Rule
+- **Rule:** Trade classification logic exists in two parallel implementations that MUST stay in sync:
+  - `src/lib/classification/classifier.ts` — TypeScript API used by the web app
+  - `scripts/classify-permits.js` — standalone Node.js script for batch DB processing
+- **Execution:** When modifying classification rules (tag-trade matrix, tier rules, narrow-scope codes, confidence thresholds), you MUST update **both** files. Before committing, verify both paths produce identical output for the same input by running the classification test suite: `npx vitest run src/tests/classification.logic.test.ts`.
+
+### 7.2 Scope Classification Sync
+- **Rule:** The same dual-path constraint applies to scope classification:
+  - `src/lib/classification/scope.ts` — TypeScript API
+  - `scripts/classify-scope.js` — standalone batch script
+- **Execution:** Changes to scope tags, project types, or the `classifyScope()` algorithm must be mirrored in both files.
+
+---
+
+## ⚙️ 8. Next.js & TypeScript Constraints
+
+### 8.1 API Route Export Rule
+- **Rule:** Next.js App Router `route.ts` files may ONLY export HTTP handler functions (`GET`, `POST`, `PUT`, `DELETE`, `PATCH`). Exporting any other function, constant, or type from a `route.ts` file will cause a build error or silent runtime failure.
+- **Execution:** If a route file needs shared helper logic, extract it to a module under `src/lib/` and import it. Never `export function` or `export const` from route files unless it is a named HTTP handler.
+
+### 8.2 TypeScript Target Gotchas
+- **Rule:** The project `tsconfig.json` targets **ES2017**. Be aware of these constraints:
+  - Regex `s` flag (dotAll) requires ES2018+ — use `[\s\S]` instead.
+  - `process.env.NODE_ENV = 'test'` fails due to literal type narrowing — use `(process.env as Record<string, string>).NODE_ENV = 'test'`.
+  - `typeof globalThis.google` breaks in Next.js client bundles — use `(window as any).google`.
+  - The `functions/` directory (Cloud Functions, deleted 2026-07-20 — Supabase migration Phase 3.1, zero live references) formerly had its own `tsconfig.json` excluded from the root config.
+
+---
+
+## 🛢️ 9. Pipeline & Script Safety
+
+### 9.1 Transaction Boundaries
+- **Rule:** Pipeline scripts (`scripts/*.js`) that write to the database MUST wrap multi-row mutations in explicit transactions (`BEGIN` / `COMMIT`). The `ROLLBACK` in the catch block MUST itself be wrapped in a nested try-catch to prevent crash-on-rollback-failure.
+
+### 9.2 PostgreSQL Parameter Limit
+- **Rule:** PostgreSQL has a hard limit of **65,535 parameters** per prepared statement. Batch `INSERT` statements in pipeline scripts MUST use sub-batch chunking (e.g., `MAX_ROWS_PER_INSERT = 4000` for a table with 16 columns: 4000 x 16 = 64,000 params).
+- **Execution:** When adding columns to a table that has a batch insert script, recalculate `MAX_ROWS_PER_INSERT` to stay under 65,535. The formula is: `Math.floor(65535 / number_of_columns)`.
+
+### 9.3 Idempotent Scripts
+- **Rule:** All pipeline scripts MUST be safe to re-run. Use `INSERT ... ON CONFLICT DO UPDATE` (upsert) or `DELETE + INSERT` within a transaction rather than bare `INSERT` which fails on duplicate keys.
+
+### 9.4 Pipeline SDK Mandate
+- **Rule:** All pipeline scripts (`scripts/*.js`) MUST use the shared Pipeline SDK (`scripts/lib/pipeline.js`) for infrastructure concerns. No inline `new Pool({...})` instantiation, no bare `console.error()` for error handling.
+- **Execution:** Every script must:
+  1. `const pipeline = require('./lib/pipeline');`
+  2. Wrap its main logic in `pipeline.run('script-name', async (pool) => { ... })`
+  3. Use `pipeline.createPool()` (handled by `run()`) — never instantiate `Pool` directly
+  4. Use `pipeline.log.{info,warn,error}()` for structured JSON logging
+  5. Use `pipeline.withTransaction(pool, fn)` for all multi-row write operations
+  6. Call `pipeline.emitSummary({ records_total, records_new, records_updated })` before exit
+  7. Call `pipeline.emitMeta(reads, writes, external?)` to declare I/O schema
+- **SDK exports:** `createPool`, `run`, `log`, `withTransaction`, `emitSummary`, `emitMeta`, `progress`, `BATCH_SIZE`, `maxRowsPerInsert`, `isFullMode`
+
+### 9.5 Streaming Ingestion
+- **Rule:** Data loaders that fetch from external APIs (CKAN, etc.) MUST NOT accumulate all records in memory before processing. Use async generator (yield-per-page) streaming to keep peak memory at O(batch_size) rather than O(total_records).
+- **Execution:** Replace array-accumulation fetch patterns with `async function*` generators that `yield` each page of results. Consumers process each batch immediately via `for await...of`.
+
+### 9.6 Pipeline Manifest
+- **Rule:** Pipeline metadata (chain definitions, script paths, table reads/writes, feature flags) MUST be declared in `scripts/manifest.json` as the single source of truth.
+- **Execution:** The chain orchestrator (`scripts/run-chain.js`) reads chain definitions from the manifest rather than hardcoding them. The UI (`FreshnessTimeline.tsx`) exports chain/registry data that must stay consistent with the manifest. Test coverage validates that every manifest entry points to an existing script file and that chain definitions match the UI registry.
+
+### 9.7 Pipeline Observability (Opt-In)
+- **Rule:** The Pipeline SDK (`scripts/lib/pipeline.js`) instruments `run()`, `withTransaction()`, and `progress()` with OpenTelemetry spans and events. Tracing is **opt-in** — it silently no-ops when `@opentelemetry/api` is not installed or no SDK is registered.
+- **Execution:** The tracing bootstrap (`scripts/lib/tracing.js`) attempts `require('@opentelemetry/api')` with a try-catch fallback to no-op stubs. Individual pipeline scripts require zero changes — all instrumentation is SDK-internal. To enable tracing:
+  1. `npm install @opentelemetry/api @opentelemetry/sdk-node @opentelemetry/exporter-trace-otlp-http`
+  2. Set `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318` (or Honeycomb/Datadog endpoint)
+  3. Run any pipeline script — spans are exported automatically
+- **Span hierarchy:** `pipeline.run.{name}` (root) → `pipeline.transaction` (per write batch) → `pipeline.progress` events (per progress tick)
+- **Attributes:** `pipeline.name`, `pipeline.duration_ms`, `pipeline.status`, `db.system=postgresql`
+
+---
+
+## 🧱 10. Frontend/Backend Boundary
+
+### 10.1 Data Flow Direction
+- **Rule:** The data flow is strictly one-directional: `[Pipelines] → [Database] → [API Routes] → [Frontend]`. Frontend components never write to pipeline tables. Pipelines never read frontend state. API routes are the only bridge.
+
+### 10.2 Boundary Rules During Frontend Phase
+- **Rule:** Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`. If a frontend feature needs data that doesn't exist, add an API route that queries and transforms existing tables — do not change how data enters the database.
+- **Rule:** Database schema is frozen during frontend work unless a feature genuinely requires a new column. Convenience columns ("I wish this was pre-computed") should be computed in the API layer instead.
+- **Rule:** If a `src/lib/` module is imported by both API routes and frontend components, any modification requires `npx vitest related` to verify no API regression. Shared modules are the highest-risk cross-boundary files.
+
+### 10.3 API Route Discipline
+- **Rule:** API routes must be thin — validate input, call a lib function, return the result. Business logic belongs in `src/lib/`, not in route handlers. This keeps logic testable and reusable across future apps.
+- **Rule:** New API routes must define Request/Response TypeScript interfaces in a shared types file (`src/lib/[feature]/types.ts`), not inline in the route. This enables type-safe consumption by any client.
+- **Rule:** Avoid returning database column names directly. Map to a stable API field name (e.g., `est_const_cost` → `estimatedCost`). This decouples the API contract from the schema, so future DB refactors don't break clients.
+
+---
+
+## ✅ 11. Plan Compliance Checklist
+
+Before presenting "PLAN LOCKED", the plan MUST address each applicable item below. These are not optional — if the condition applies, the corresponding items must appear in the plan.
+
+### If Database Impact = YES:
+- [ ] UP + DOWN migration in `migrations/NNN_[feature].sql` (§3.2)
+- [ ] Backfill strategy for ALTER on 100K+ row tables (§3.1)
+- [ ] `src/tests/factories.ts` updated with new fields (§5.1)
+- [ ] `npm run typecheck` planned after `db:generate` (§8.2)
+
+### If API Route Created/Modified:
+- [ ] Request/Response TypeScript interface in `src/lib/[feature]/types.ts` (§10.3)
+- [ ] Consistent response envelope: `{ data, error, meta }` (§4.4)
+- [ ] Overarching try-catch with `logError(tag, err, context)` (§2.2, §6.1)
+- [ ] Unhappy-path test cases listed: 400, 404, 500 (§2.1)
+- [ ] Route guarded by `verifyAdminAuth(request)` as the handler's FIRST statement — middleware is a presence-only pre-filter, never the gate (§4.1, Spec 33 §8)
+- [ ] Every mutating admin export writes an `admin_audit_log` row inside the mutation's own transaction, and refuses the shared non-session sentinels with 403 (§4.1, Spec 33 §8.1, Spec 128 R-12)
+- [ ] No `.env` secrets exposed to client components (§4.3)
+- [ ] Returns projected fields only, not `SELECT *` (§4.3)
+- [ ] No client-specific assumptions in response shape (§4.4)
+
+### If UI Component Created/Modified:
+- [ ] Mobile-first layout: base classes = mobile, `md:`/`lg:` = desktop (§1.1)
+- [ ] Touch targets ≥ 44px (§1.1)
+- [ ] 375px viewport test in test plan
+- [ ] No API keys or secrets in `use client` components (§4.3)
+- [ ] User-provided input escaped/sanitized before display (§4.3)
+
+### If Shared Logic Touched (classification, scoring, scope):
+- [ ] All dual-code-path consumers identified (§7.1, §7.2)
+- [ ] Update plan covers both TS module and JS script
+- [ ] `npx vitest related` planned for cross-boundary validation (§10.2)
+
+### If Pipeline Script Created/Modified:
+- [ ] Uses Pipeline SDK: `pipeline.run`, `withTransaction`, `emitSummary` (§9.4)
+- [ ] Streaming ingestion for external API data (§9.5)
+
+### Frontend Boundary Check (all frontend WFs):
+- [ ] No modifications to `scripts/`, `migrations/`, or `scripts/lib/` (§10.2)
+- [ ] API route returns stable field names, not raw DB columns (§10.3)
+- [ ] Business logic in `src/lib/`, not in route handlers (§10.3)
+
+### Frontend Foundation Check (new code in `src/features/`):
+- [ ] Biome check passes (§12.1)
+- [ ] No `useEffect` for data fetching — TanStack Query only (§12.2)
+- [ ] No `useState` for form fields — React Hook Form + Zod (§12.3)
+- [ ] No React Context inside `src/features/leads/` — Zustand only (§12.4)
+- [ ] All `onClick`/`onSubmit` handlers call `captureEvent()` (§13.1)
+- [ ] Centered modals replaced with Shadcn `<Drawer>` on mobile (§12.5)
+- [ ] Lists >50 items wrapped in TanStack Virtual (§12.6)
+- [ ] Toast notifications via Sonner — no custom alert banners (§12.7)
+
+### Pre-Review Self-Checklist (always applies, every WF):
+- [ ] Before declaring Green Light, generate a 5-10 item self-skeptical checklist from the spec section that governs the change (Behavioral Contract / API Endpoints / Operating Boundaries / §4 Edge Cases). Walk each item against the ACTUAL diff. Output PASS/FAIL per item in the response BEFORE running tests. See `CLAUDE.md` WF1/WF2/WF3 execution plans for the per-workflow phrasing.
+- [ ] WF3 variant: list 3-5 sibling bugs that could share the same root cause and verify the fix covers them (or document why each doesn't apply).
+
+### Cross-Layer Contracts Check (always applies):
+- [ ] Any numeric threshold that crosses spec ↔ SQL ↔ Zod ↔ migration is sourced from `docs/specs/_contracts.json`, not duplicated as a literal across files (§12.10)
+- [ ] If a new threshold is introduced, a row is added to `src/tests/contracts.infra.test.ts` mapping the JSON key to its consumer file(s) so drift becomes a CI failure
+- [ ] If a threshold is changed, EVERY consumer file listed in `contracts.infra.test.ts` is updated in the same commit
+
+### Database/Migration Check:
+- [ ] New migration has DOWN block (§3.2, §12.8)
+- [ ] SQLFluff lint passes for new migration files (§12.8)
+- [ ] `validate-migration.js` passes (no DROP without confirmation, no non-CONCURRENTLY indexes on tables >100K rows) (§12.8)
+- [ ] No raw SQL string concatenation — parameterized only (§4.2)
+
+---
+
+## 🛠️ 12. Frontend Foundation Tooling
+
+> **Status:** Adopted as of 2026-04-07 for the lead feed feature build (`src/features/leads/`). To be expanded to other frontend code as proven valuable.
+
+> Dated note 2026-11-22 (M-246, prior text kept; RR-0382 · task-435 · Backlog; operator, verbatim: "yes add"): §12.3 (React Hook Form) and §12.5 (Shadcn UI, Shadcn `<Drawer>`), and the same library names in the Frontend Foundation Check of §11, are superseded for the front end by Spec 126 §11b.4 "The libraries" (`docs/specs/02-web-admin/126_maxbld_surface_standard.md`; see also its dated note 2026-11-09, §5.4). This note rules nothing on §12.7 (Sonner): Spec 126 does not name a toast library, and `sonner` is installed and in use.
+
+### 12.1 Biome (React Logic Linting)
+- **Rule:** Biome MUST pass on all files in `src/features/leads/` before commit. Initially scoped to leads; expand after 2-4 weeks of validation.
+- **Critical rules (never disable):** `useHookAtTopLevel`, `noFloatingPromises`, `useExhaustiveDependencies`, `useExhaustiveDependencies`, `noUnusedVariables`
+- **Why:** These three rules catch the React logic failures we want to prevent: hook ordering bugs, unawaited promises, stale closures
+- **Note:** ESLint (`next lint`) continues to run on `scripts/` and the rest of `src/`. Do NOT replace ESLint repo-wide.
+
+### 12.2 Server State (TanStack Query)
+- **Rule:** All API data fetching uses `useQuery` / `useMutation` / `useInfiniteQuery`. NEVER use `useEffect` for data fetching.
+- **Cache persistence:** Use `PersistQueryClientProvider` with IndexedDB (`idb-keyval`) for offline support. 24h `maxAge`.
+- **Query key normalization:** Round geographic coordinates to 3 decimals (~110m) before including in query keys to prevent GPS jitter from creating unbounded cache entries.
+- **Why:** Eliminates race conditions, automatic loading/error states, automatic background refetching, cache deduplication.
+
+### 12.3 Form Management (React Hook Form + Zod)
+- **Rule:** All forms use React Hook Form for state management and Zod for schema validation. Resolver: `@hookform/resolvers/zod`.
+- **Never:** Use local `useState` for form fields. Use uncontrolled inputs registered via RHF.
+- **Why:** RHF is uncontrolled, eliminating per-keystroke re-renders. Zod schemas double as TypeScript types.
+
+### 12.4 Global State (Zustand, NOT React Context)
+- **Rule (scoped):** Inside `src/features/leads/`, NEVER use `React.createContext` or `useContext` for global state. Use Zustand stores. AST-grep enforces.
+- **Persistence:** Use `zustand/middleware` `persist` for filter state that should survive page reloads.
+- **Allowed Context exceptions:** 3rd-party providers (`QueryClientProvider`, `ThemeProvider`, etc.) are not in scope of this rule because they are wrappers, not application state.
+- **Why:** Context triggers re-renders on every consumer for any state change. Zustand subscribes per-selector, avoiding the cascade.
+
+### 12.5 UI Primitives (Shadcn UI + Mobile-First)
+- **Rule:** Use Shadcn UI for foundational primitives — Modals, Drawers, Dropdowns, Forms, Date Pickers. Run `npx shadcn@latest add [component]` to install each.
+- **Mobile rule:** On mobile viewports, NEVER use centered `<Dialog>` modals. Use Shadcn `<Drawer>` (powered by Vaul) for all popups, sheets, contextual menus, and forms.
+- **Why:** Shadcn provides accessible, touch-friendly primitives out of the box. Vaul provides iOS-grade gesture physics (`cubic-bezier(0.32, 0.72, 0, 1)`) that reaching the close button on a centered modal cannot match on mobile.
+
+### 12.6 List Virtualization (TanStack Virtual)
+- **Rule:** Any list/feed/grid expected to render more than 50 items MUST be wrapped in `useVirtualizer` from `@tanstack/react-virtual`.
+- **Why:** Rendering thousands of DOM nodes crashes mobile browsers and tanks frame rate. Virtualization renders only visible items + a small overscan buffer.
+
+### 12.7 Toast Notifications (Sonner)
+- **Rule:** Use Shadcn's Sonner integration for all success/error/info notifications. Use `toast.success()`, `toast.error()`, `toast.info()`.
+- **Never:** Build custom alert banners. Never use `alert()`, `confirm()`, or `prompt()` (they freeze the entire mobile browser).
+- **Why:** Sonner stacks neatly, supports swipe-to-dismiss, and never blocks the UI thread.
+
+### 12.8 SQL Linting & Migration Safety
+- **Rule:** All NEW migration files must pass `sqlfluff lint --dialect postgres`. Existing migrations (001-069) are grandfathered.
+- **Rule:** All NEW migrations must pass `scripts/validate-migration.js`, which catches:
+  - `DROP TABLE` or `DROP COLUMN` without explicit user confirmation comment
+  - `CREATE INDEX` (non-CONCURRENT) on tables with >100K rows
+  - Missing `-- DOWN` block
+  - `UPDATE` without `WHERE` clause (full-table scan risk)
+- **Rule:** All migrations must include a DOWN section that reverses the UP changes.
+- **Why:** Backwards compatibility, rollback safety, no production lock incidents.
+
+### 12.10 Real-DB Integration Tests (testcontainers + CI service)
+- **Status:** Adopted 2026-04-08 after the Phase 0+1+2 holistic review. Mocked-pool tests cannot catch SQL syntax errors, constraint violations, FK cascades, geography casts, or column-width truncation — that bug class accounted for ~40% of recent holistic-review findings.
+- **Rule:** Every NEW migration that adds a CHECK constraint, FK with cascade, or PostGIS expression MUST land with a `*.db.test.ts` file under `src/tests/db/` that exercises the constraint against a real Postgres.
+- **Local opt-in:** `BUILDO_TEST_DB=1 npm run test:db` spawns a container of the target engine image, `docs/specs/_contracts.json` `db_target.test_image` (`public.ecr.aws/supabase/postgres:17.6.1.167`: PG 17 / PostGIS 3.3, the image the local Supabase stack runs), via testcontainers, connects as the non-superuser `postgres` role, applies migrations 001..NNN via `scripts/migrate.js`, runs the suite, tears down. Requires Docker. The CI service container runs the same image. The pin is locked by T-PIN-1 (`src/tests/db-test-harness-target.infra.test.ts`) and T-PIN-2 (`src/tests/db/db-target-version.db.test.ts`) (WF3 PostGIS pin, 2026-10-03).
+- **CI:** `.github/workflows/db-tests.yml` provides a Postgres service container; runs on every PR that touches migrations, db client, or db tests.
+- **Skip semantics:** When neither `DATABASE_URL` nor `BUILDO_TEST_DB=1` is set, every `*.db.test.ts` self-skips via `describe.skipIf(!dbAvailable())`. The standard `npm run test` is unaffected.
+- **Target guard (WF3 2026-10-03):** the globalSetup picks its target with the pure `decideTestDbTarget(env)` in `src/tests/db/setup-testcontainer.ts`. An exported `DATABASE_URL` is migrated only when it is a disposable test DB: a loopback host with `CI=true` (the CI service container) or `BUILDO_TEST_DB_EXTERNAL=1`, or a non-loopback host with `BUILDO_TEST_DB_EXTERNAL=1`. The local Supabase dev stack (loopback port 54322) is never migrated, whatever flags are set. A qualifying URL wins over `BUILDO_TEST_DB=1` (CI runs `npm run test:db`, which always sets it). A URL that does not qualify is replaced by a testcontainer when `BUILDO_TEST_DB=1` is set; otherwise the suite aborts with a `REFUSING` error that names the target with the password redacted. Locked by `src/tests/test-db-setup-guard.logic.test.ts`.
+- **Why:** A real DB catches the bugs that locked our team into "reading SQL by eye" for 3+ phases. The migration 030 self-heal that this section's WF shipped removes the 1a blocker that was forcing the mock-only fallback.
+
+### 12.11 Footgun Lint Gate (AST-grep + grep)
+- **Status:** Adopted 2026-04-08. Five pattern bans wired into pre-commit + manual `npm run ast-grep:leads`. Initially scoped to `src/features/leads/` and (rule-by-rule) `src/lib/`. Expand per the §12 conservative model.
+- **Rules enforced** (each maps to a bug class the holistic reviews keep flagging):
+  1. **silent-catch-fallback** — bans `try/catch { return [] / null / emptyResult() }`. Caught Phase 2 holistic CRIT (`getLeadFeed` swallowing DB errors as 200 empty feeds, commit 0a3e680).
+  2. **env-default-in-lib** — bans `process.env.X || 'default'` inside `src/features/leads/`. A typo silently uses the default instead of failing loud. Suppressable per-line with justification.
+  3. **comment-rot** — grep heuristic: any file with `// never throws` / `// always returns` AND a `throw` statement is flagged. Caught Phase 0+1+2 holistic HIGH (stale "never throws" comment in feed/route.ts, commit 449fb2a).
+  4. **silent-row-drop** — grep heuristic: any file with `.filter((x): x is _ => x !== null)` AND no `logWarn` call is flagged. Caught Phase 0+1+2 holistic MED (`mapRow` silent null filter).
+  5. **pool-boundary** — bans `new Pool(` instantiation outside `src/lib/db/`, `src/tests/`, `scripts/`. Per CLAUDE.md Backend Mode rule 3.
+- **Suppression:** `// ast-grep-disable-next-line <rule-id>` with a one-line justification. Audited in code review.
+- **Files:** rule definitions live in `scripts/ast-grep-rules/*.yml`; the grep-based heuristics + runner live in `scripts/hooks/ast-grep-leads.sh`.
+
+### 12.12 Property-Based Tests (`fast-check`)
+- **Status:** Adopted 2026-04-08 after Phase 0+1+2 holistic review caught arithmetic-invariant violations (fit_score=23, buildLeadKey '0'/'00' drift) that example-based tests missed.
+- **Rule:** Pure functions with arithmetic invariants — scoring formulas, key normalizers, distance/unit conversions, cursor comparators — MUST have at least one `fast-check` property test asserting the invariant. Example-based tests are still required for happy paths and explicit edge cases.
+- **What counts as an invariant:** a property that holds for ALL inputs of the type. Examples: `forAll(input => relevance_score(input) <= 100)`, `forAll(input => buildLeadKey(input) === buildLeadKey(normalize(input)))`, `forAll(a < b => format(a) <= format(b))`.
+- **Files:** `src/tests/property/*.property.test.ts`. Run via `npm run test:property` or as part of the standard `npm run test`.
+- **Why:** A counterexample-finding test does the work that human review can't — it tries 100+ inputs and shrinks failures to a minimal reproduction. The Phase 0+1+2 buildLeadKey fix would have shipped 4 phases earlier with this in place.
+
+### 12.13 Mutation Testing (Stryker)
+- **Status:** Adopted 2026-04-08. **Automated** via `.github/workflows/mutation.yml` — runs weekly (Monday 12:00 UTC) AND on every PR that touches a mutation target file. **Not** manual: relying on humans to remember a weekly task is how the value gets lost.
+- **Rule:** The 4 high-stakes pure modules (`cost-model.ts`, `distance.ts`, `record-lead-view.ts`, `builder-query.ts`) and their `.test.ts` siblings are the mutation surface. Mutation score must stay ≥ 50% (script breaks below; CI job fails).
+- **What it catches:** "snapshot-style change-detector tests" where `expect(result).toBe(20)` locks the value but doesn't exercise it in any meaningful behavior assertion. Stryker injects mutations (flip `>=` to `>`, swap constants, remove conditionals, etc.) and watches for surviving mutants — every survivor is a test gap.
+- **Local usage:** `npm run test:mutation:dry` (verifies the runner setup, ~1 min) and `npm run test:mutation` (full run, ~3-5 min on 4 files / 439 mutants).
+- **CI usage:** Triggered by:
+  1. Weekly cron — Mondays 12:00 UTC, surfaces drift in test quality even when no PR is open
+  2. Per-PR — only when a target file or its test changed (path filter in the workflow)
+  3. Manual `workflow_dispatch` — one-off audits from the Actions tab
+- **Triage:** For each surviving mutant, EITHER add a focused test that kills it (preferred) OR add a `// stryker disable next-line <mutator>` with justification. Stryker HTML reports are uploaded as a build artifact for 30 days.
+- **Why not pre-commit:** Full runs take minutes. Pre-commit gates must be sub-second to avoid friction. CI absorbs the cost without blocking dev iteration.
+
+### 12.14 Semantic-Diff Narrator (Pre-Commit, Opt-In)
+- **Status:** Adopted 2026-04-08. Opt-in via `BUILDO_DIFF_NARRATOR=1`. Default OFF.
+- **Rule:** When enabled, every `git commit` runs the staged diff through Gemini and appends a 3-5 bullet summary to the commit message footer. Catches stale comments, contract drift, side effects in pure functions, and unexpected files in the diff BEFORE the commit lands.
+- **Critical:** **Fails open** on any error (missing key, network timeout, parse failure, empty diff). Never blocks a commit on its own. Test coverage in `src/tests/diff-narrator.logic.test.ts` locks the fail-open contract.
+- **Cost:** ~$0.0001 per commit, ~2-5s latency. Negligible for the value when enabled.
+- **Enable:** `echo 'export BUILDO_DIFF_NARRATOR=1' >> ~/.bashrc` (or your shell rc).
+- **Files:** `scripts/diff-narrator.js` (the Node script), `scripts/hooks/diff-narrator.sh` (the wrapper), `.husky/prepare-commit-msg` (the git hook).
+
+### 12.9 Animation & Gestures (Motion for React)
+- **Rule:** Use `motion` package (formerly Framer Motion) for swipe-to-delete, layout transitions, drag interactions, and button press animations.
+- **Spring config standard:** `{ type: 'spring', stiffness: 400, damping: 20, mass: 1 }` for button interactions. The Motion default (stiffness 1, damping 10) is intentionally weak and feels sluggish.
+- **Never:** Write custom CSS keyframes for complex interactions. Never animate layout properties (use `transform` / `opacity`).
+- **Why:** Hardware-accelerated, gesture-tracking, declarative.
+
+---
+
+## 📊 13. Observability Standards
+
+> **Status:** Adopted as of 2026-04-07. Building observability in from day one of the frontend rebuild — lessons learned from the painful retrofit on the backend pipeline.
+
+### 13.1 Product Telemetry (PostHog)
+- **Tool:** PostHog (self-hosted free tier covers 1M events/month)
+- **Wrapper:** All event capture goes through `src/lib/observability/capture.ts` exporting `captureEvent(name, properties)`. The wrapper handles SSR safety, type-safe event names, and provider abstraction.
+- **Type-safe event names:** Define a `EventName` union type. New events require adding to the union (catches typos at compile time).
+- **Mandatory coverage:** Every interactive handler in `src/features/leads/` (`onClick`, `onSubmit`, `onChange` for filters) MUST call `captureEvent()`. AST-grep enforces inside the leads feature.
+- **PII handling:** Never include user names, emails, addresses in event properties. Use Firebase UID (pseudonymous) for user identification.
+
+### 13.2 Error Tracking (Sentry)
+- **Tool:** Sentry (free tier covers 5K events/month)
+- **Wiring:** All `app/[...]/error.tsx` route boundaries call `Sentry.captureException(error, { extra: { digest: error.digest } })` in their `useEffect`.
+- **Source maps:** Uploaded to Sentry on every production build via `@sentry/nextjs` plugin.
+- **Local dev:** Errors logged to console only (Sentry disabled in dev to preserve free tier).
+
+### 13.3 Backend Structured Logging (`logInfo` / `logWarn` / `logError`)
+- **Tool:** `src/lib/logger.ts` exports `logError`, `logWarn`, `logInfo`. Each emits a structured JSON line: `{ level, tag, event, timestamp, ...context }`.
+- **Rule:** API routes MUST emit at least one `logInfo` per successful request with `{user_id, duration_ms, ...key_params}` for observability.
+- **Rule:** All catch blocks use `logError(tag, err, context)`. NEVER bare `console.error`. ESLint enforces.
+- **Rule:** Pipeline scripts use `pipeline.log.info/warn/error` from the SDK, which routes to the same underlying logger.
+
+### 13.4 Performance Monitoring (Lighthouse CI)
+- **Tool:** Lighthouse CI in GitHub Actions, runs on every PR.
+- **Hard budgets (CI fails below these):**
+  - Performance: ≥90 mobile (Moto G4 emulation)
+  - Accessibility: ≥95
+  - Best Practices: ≥90
+  - LCP: <2.5s
+  - CLS: <0.1
+  - TBT: <200ms
+- **Why:** Catches performance regressions before merge. Enforces the "right foundation" goal.
+
+### 13.5 Feature Flags (PostHog Flags)
+- **Tool:** PostHog feature flags (included in free tier, integrated with telemetry)
+- **Rule:** Any new user-facing feature MUST be wrapped in a feature flag check at the route level. The lead feed launches behind `feature_lead_feed_v1`.
+- **Rollout pattern:** 0% → 10% (internal testing) → 25% → 50% → 100%. Each step gated on no-error-rate-spike in Sentry.
+- **Why:** Decouples deploy from release. Enables instant rollback without redeploy.
+
+---
+
+## 🛡️ 14. The Prevention Loop (findings → protocols → gates)
+
+Detection is not enough. **Every CRITICAL/HIGH review finding (Spec 08 roster) is triaged with a second question beyond "fix it": *"what standing rule would have prevented this whole CLASS, and where does it live?"*** The rule is placed here (or in the domain doc), and where deterministic, **promoted to a machine-read GATE** (husky footgun / ESLint / migration hook) — the strongest form: *a NO-GO the machine reads cannot be shipped past; a guideline eventually will* (operating-manual §2.4). This is the rule-oriented mirror of Spec 05's lesson-routing; the Roster Manager (Spec 08 §5.9) recommends new entries.
+
+**Registry (extracted from real findings — domain-tagged; promote guideline → gate as effort allows):**
+
+| Rule | Class it prevents | Domain | Form |
+|------|-------------------|--------|------|
+| Every `INSERT` provides all **NOT-NULL** columns; every `SELECT` feeding a typed client includes **every field the client type declares** | `lead_analytics` NOT-NULL crash; `DETAIL_COLUMNS` omission → dead UI | backend + admin | Schema-Fidelity agent → *candidate footgun* |
+| An `ON CONFLICT` INSERT **`GROUP BY`s the arbiter expression**, never the raw inputs it's derived from | the `21000` LPAD `lead_key` double-hit | backend | Schema-Fidelity → *candidate lint* |
+| Every **privileged mutation + its audit row** commit in ONE `withTransaction` (extends §R9 from `scripts/` to API routes) | reconcile/retry-cancel unaudited-mutation hole | admin + backend | guideline → *extend footgun* |
+| A **behavior-changing ruling updates ALL cited specs + runbooks in the SAME commit** | period-end drift (Spec 95/97 stale vs code) | cross-cutting | Ground-truth/Compliance |
+| Every source/test file's `SPEC LINK` points at the spec **AND the section (§N)**; new couplings update **Cross-Spec Dependencies both directions** | traceability rot; stale cross-refs | cross-cutting | *candidate gate* (Spec 08 §5.10) |
+| A webhook/event that can arrive from a **superseded object** must match the CURRENT owning id before mutating state | the P26 stale-subscription downgrade | backend | guideline |
+
+**Domain protocol specs own their domain-tagged rows and point back here** (this §14 is the cross-cutting canonical registry): **Spec 47** (`docs/specs/01-pipeline/47_pipeline_script_protocol.md`, backend/pipeline), **Spec 34** (`docs/specs/02-web-admin/34_web_admin_testing_protocol.md`, admin), **Spec 90** (`docs/specs/03-mobile/90_mobile_engineering_protocol.md`, frontend/mobile).
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+Why: the phone is sent one roof form per option although the stored rows hold both forms on most lots (o3 on 1,700 lots, o4 on 1,899, Seat-Reality-J2 on task-578), so the roof toggle the mock draws cannot go live (RR-1350).
+
+What: one optional page key roof_forms by option id, for every option whose page-table section has two roof forms; per form: stored (true when that form's fitted rows are computed), the option section built for that form with its own title and size, the scene for that form, and its main picture or null; and which form is shown. Derived from the stored rows by the projection; no new SQL; no page-table, presentation, declaration or contract-whitelist change; no phone file; no catalogue change, so no stored-record stamp moves and no recompute is needed. The current phone draws exactly what it draws today.
+
+Ruling: RR-1393, operator, verbatim: "maybe just 10K for both and the upper limit - can we combine this will another similar task - like this - let's resolve these with one card or task for the side lane if possible" and "Let's create the task if the grounder agrees." RR-1350 (the roof chips change the picture and the page).
+
+Dated note 2026-12-24 (RR-1394, orchestrator decision under RR-1238 and RR-1292, reversible): SPLIT BEFORE THE PLAN. The planner measured the three-part card at about 420,000 to 460,000 bytes against the 350,000 stop and found the limit part regenerates report goldens that task-578 holds. This card keeps Part A. The build size limit, the cost-rate refresh and the recompute are task-587 (MB-124), launched after task-578 folds.
+
+Not in scope: any phone file (the phone read of roof_forms and the pressable roof chip are an owed row on task-575); the page table, presentation, declaration, page text and report goldens (task-578 holds them); per-form unit area and per-form by-law list (need a record-shape change; named for a later card); concept and side pictures per form; the build size limit (task-587).
+
+Size at registration (RR-1238, planner's measure): about 60,000 to 80,000 bytes; stop 120,000. The lane reports size at each commit.
+
+Shares no file with task-578 (planner and Scope-Grounder-E3; the plan repeats the check with plan-readers, generated files included).
+
+Operator-only: nothing; the push is his as always.
+
+Ids: MF-171 and round-315 (claimed). Queue: the McFrontend queue; the row is written at launch. Scope reports: ~/Buildo-scratch/mcbylaws/roof-q8/SCOPE-GROUNDER-E3.txt; planner ~/Buildo-scratch/mcbylaws/card586/PLANNER-REPORT-1.txt.
+
+Files: src/lib/report-projection/project.ts, src/lib/report-projection/pictures.ts, src/lib/surfaces/report/core.ts, src/lib/parcels/lookup-flow.ts, src/app/api/parcels/lookup/types.ts, src/tests/report-roof-forms.logic.test.ts, docs/reports/panels/MF-171.json, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-171-1.json, docs/reports/red-evidence/MF-171/, docs/reports/reviews/task-586/, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/
+
+
+## Acceptance criteria
+- #1 Tests first, proven red then green: report-roof-forms (two forms per roof option; stored flags; a form's section carries that form's title and size; flat-stored, pitched-stored, both and none lots; an unrelated option untouched; not-entitled and read-error responses carry no key).
+- #2 The page response carries roof_forms for every option with two roof forms, validated by a closed server schema; with the key removed the response is byte-identical to today's; no file on task-578's Files line is changed, generated files included; the 40 report-page goldens and 32 surface goldens do not move.
+- #3 The owed row on task-575 (the phone reads roof_forms; the roof chip is pressable when that form is stored; pressing swaps section, scene and picture) is confirmed present at close.
+- #4 The checklist stages A to F are in the plan (RR-1242); the lane reports size at each commit against the stop.
+
+
+## Implementation Plan
+Ticket: task-586, ROOF.FORMS, side-lane server card, MF-171 (McFrontend queue). Head 427e36566. Split from the limit work by RR-1394 (MORNING-DECISIONS.md:7569).
+
+Rule:
+- Spec 126 maxbld surface standard: the server page view is additive.
+- fe.41: no value sends no part.
+- fe.69: scene facts are checked and dropped whole (core.ts:597-606).
+- The phone page schema is plain, so a server-added key is stripped (mobile/src/lib/schemas.ts:469-488). The current phone draws exactly what it draws today, with no phone file changed.
+
+Ruling: RR-1393 "maybe just 10K for both and the upper limit - can we combine this will another similar task - like this - let's resolve these with one card or task for the side lane if possible"
+Ruling: RR-1350 "Depending on the option selected the siwpe up page changes as per the mock"
+(Copy both with node scripts/analysis/rule-lists.mjs quote. RR-1393 is at MORNING-DECISIONS.md:7565 and RR-1350 at :7351.)
+
+Known traps: Spec 137 §7.6 sha256:a3e9643dc17f
+(Recomputed at 427e36566 with knownTraps(); 15 items, 7 cases.)
+1: not applicable, no count moves in more than one commit; C1 changes no catalogue, switchboard, row-count or whitelist pin, and C0 only adds a new test file
+2: applies, Generators section: no generated output moves. The capture checks (report-page-capture.ts --check, report-capture.ts --check) are run at C0 and C1 to prove it, and their result is in the red evidence.
+3: applies, Commits section: no M-, LC-, R-, INV- or FE token in a message; rules are named in words.
+4: applies, every cite here was read at 427e36566. The lane re-reads them at launch; no running lane changes these five files (task-578's line holds none of them).
+5: applies, roof_forms is a lookup response key attached in lookup-flow after mobilePageView, never a page-table key. Fixtures, page goldens and the landing fill do not move (RF-7 and the capture checks).
+6: not applicable, no new file is created under a chk3 component glob; the only new source-side file is one test under src/tests
+7: applies, Readers block: every test that reads a touched file was listed by plan-readers. The design constraints (Design section, item 6) keep each green, and the wide related run at C0 proves it. Any red one goes to a grounder before C1.
+8: applies, Design section: stored reads the stored row of the form's footprint part (project.ts boundFieldOf, :367). It holds a value only when the option is shown and that row is computed.
+9: not applicable, no golden is captured or carried over by this card; the capture scripts are run in check mode only and write nothing
+10: applies, the Files line is written once, in the card Description, by the plan-prep save.
+11: not applicable, no loop round is written: the loop gate reads layer23 paths only and the prereg commit is the R-LE(a) sole-prereg form
+12: not applicable, no UI is drawn: the server only adds an optional key the phone strips, and the drawing is owed on task-575
+13: not applicable, no new no-value or placeholder copy: a form that is not stored sends null members and the page text is unchanged
+14: applies, Scope-Grounder-E3 items are in this plan or in Not built (per-form unit area, per-form by-law list, concept and side pictures per form, the phone read).
+15: applies, checklist A to F below with result lines. No mock is adopted and no phone file changes, so the mock, seat-question and M1 to M7 items are answered not applicable there.
+
+null: applies, Design 2: a form that is not stored gets section, scene and picture null (RF-4); a hidden or unshown option gets no member (RF-5).
+link expired: applies, Design 3: a per-form picture is signed in the same read, sign batch and deadline as images (pictures.ts:392); a lapsed cached link is re-signed on the next lookup, as images are today.
+request fails: applies, Design 4: if a per-form page build throws, the error is logged with logError and that option's member is dropped whole; a failed picture read gives picture null; the page still serves.
+row absent: applies, Design 2: no stored footprint row for a form means stored false (RF-2); no rows at all means the option is not shown and gets no member (RF-5).
+user not entitled: applies, the route refuses with 403 and no payload before any body is sent (route.ts:135); RF-6 asserts the body has no roof_forms.
+Reduce Motion: not applicable, this card draws and animates nothing; the phone's toggle drawing is owed on task-575
+read error: applies, a stored-read error throws to the route's catch (500) before the attach point (lookup-flow.ts:162); RF-6 asserts no roof_forms in that body.
+
+Database: adds no table, no migration and no SQL; roof_forms is derived at read time from the stored rows the projection already reads
+
+Ids claimed: MF-171
+(The ledger owner is task-586 ROOF.FORMS. round-315 is still to be claimed for the prereg; see the Files line section.)
+
+Size (review diff bytes, estimated from the counts precedent 1c74c33f9, which measured 13,588 for four source files and 14,369 for its test):
+- project.ts about 14,000; pictures.ts about 5,000; core.ts about 4,000; lookup-flow.ts about 4,000; types.ts about 1,500.
+- report-roof-forms.logic.test.ts about 30,000.
+- prereg about 7,300 (prereg-MF-161-1 is 7,314) and panel about 2,600 (MF-161 is 2,582).
+- Red evidence about 5,000. Reviews are size-exempt.
+- Total about 73,000 against the 120,000 stop. The lane reports measured size after C0 and after C1.
+
+#### Red tests (C0; src/tests/report-roof-forms.logic.test.ts)
+
+Inputs are built with the row builders of report-roof-pair.logic.test.ts (permitted, headline, A0175_PITCHED). The lookup is driven with the mocks of parcels-lookup-page.logic.test.ts. The route is driven in the parcel-routes.security.test.ts form.
+
+- **RF-1:** o3 and o4 each get roof_forms with flat and pitched, and shown equal to roofArmOf's fit for that option (project.ts:220-233, :712-715). The other form's picture comes from the same single read: one select, one sign call. Red: roof_forms and the facts forms member do not exist.
+- **RF-2:** stored is true exactly when the row bound by <o>.row.footprint (flat) or <o>.row.footprint_pitched (pitched) is computed. Four lots: flat only, pitched only, both, none. Red: no forms.
+- **RF-3:** each stored form's section carries that form's title part (title_flat or title_pitched) and its size text. The size comes from gfa_flat_m2 or gfa_pitched_m2, formatted by the same binding rule as <o>.size.value (area_sqft), and likewise for size.unit, size.m2, size.badge and row.max. Red: no forms.
+- **RF-4:** a form that is not stored has section, scene and picture null. Red: no forms.
+- **RF-5:** o1, o2, o5 to o7 and o9 to o13 get no member, and neither does o8. o8 has roof_forms 2 in the page table (report-page.json section o8) but no scenario, no roof_flat_o8 flag and is not ready, so it is hidden (project.ts:701-709). Their sections are deep-equal to today's. Red: the same test first requires the o3 member to be present.
+- **RF-6:** the not-entitled 403 body, the read-error 500 body and a held lot (page null, lookup-flow.ts:158) carry no roof_forms. This is a guard and is green on today's tree. Its lock is proven the other way in the red evidence: a scratch edit attaches roof_forms unconditionally, RF-6 turns red, and the edit is reverted.
+- **RF-7:** additive. A lookup whose facts carry forms gives a page with roof_forms. With roof_forms deleted, its JSON is byte-identical to the page from the same inputs without the forms member. Red: roof_forms is absent.
+  - The 40 report-page goldens can be read by the test without changing them. They are plain JSON read with fs.readFileSync, holding response_fixture, rendered_tree and fingerprint, and are written only when report-page-capture.ts runs. But they hold synthetic responses, not stored rows, and roof_forms never enters a response, so they cannot show the additive property.
+  - AC #2 is therefore proven by RF-7 plus both capture --check runs and git diff --exit-code on src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/ and web_landing.sample.json at C0 and C1.
+- **RF-8:** validRoofForms (core.ts) drops an entry with an unknown key, a shown outside {flat, pitched, none}, a non-boolean stored or a bad scene. The strict zod in types.ts accepts a valid roof_forms and refuses an extra key inside it. Red: validRoofForms is not exported, and today's strict page schema refuses the roof_forms key.
+- **RF-9:** each form's scene uses that arm's storeys: the <o>.side.storeys field for flat and <o>.side.storeys_pitched for pitched, as storeysOfArm does (project.ts:919-924). The scene's roof is the form's roof (project.ts:208-209). The existing facts members (corner, lane, entered, storeys, frontage_m, lot_size_m2, roof) are deep-equal to today's. Red: no forms.
+
+#### Commits
+
+- C0 (records): prereg-MF-171-1.json alone with the card file, docs/reports/panels/MF-171.json and docs/reports/reviews/task-586/ context (the 37cacb439 form). This is the R-LE(a) sole-prereg commit.
+- C0b: the red test and red evidence (docs/reports/red-evidence/MF-171/c0-red.txt, the capture --check outputs, the RF-6 mutation proof).
+- C1 (build): the five source files, then green evidence. Message trailers: Task: task-586 and McFrontend-Task: MF-171.
+- Close: lane records, output review, fold. At close, confirm that task-575's owed row (AC #3) is present; if it is missing, write it through the backlog CLI with AC #3's text.
+
+#### Design (cites at 427e36566)
+
+1. **src/lib/report-projection/project.ts**
+   - Extract the catalogue text and number branches of the binding loop (:782-802) into one pure helper, catalogueText(binding, row). The loop calls it; its output is unchanged, guarded by the existing read tests.
+   - In projectStoredPage (:654), for each id in ROOF_OPTIONS (:201) that is in shownPermitted (:668), where the page section has roof_forms 2, build forms as follows.
+   - shown is roofArms[id].fit (:712-715).
+   - Per form (flat, pitched), each form produces:
+     - stored: true when the row of boundFieldOf(id, 'row.footprint') or boundFieldOf(id, 'row.footprint_pitched') (:367) is computed. This follows the boundFieldOf precedent at :688 and :833.
+     - roof: FLAT_ROOF_FORM or PITCHED_ROOF_FORM (:208-209).
+     - storeys: storeysOf of the arm's side.storeys key (:911-916).
+     - values: every binding of section id whose field equals sizeFieldOf(id) (:362), recomputed by catalogueText with the form's size row. That row is the size.value field of the page section whose scenario names that roof form: o2's flat_or_shallow_roof gives gfa_flat_m2, o1's pitched gives gfa_pitched_m2. These rows are stored for every record type (report-record.ts:102-103 keeps RECORD_FIELDS for each RECORD_TYPE).
+     - flags: the six roof_ and title_ flags of id with only that form's pair true (the roofFlags form, :238-247).
+     - A form that is not stored has empty values and flags and null storeys.
+   - Ids come only from ROOF_OPTIONS and the page table, never written as o3 or o4 (option-literal-scan.logic.test.ts:57 baseline).
+   - The forms member is attached to picture_facts (:928) only for those options. The response is untouched.
+   - Size is consistent: footprint_fit_pitched_m2 refuses unless gfa_pitched_m2 equals pitched A (catalogue footprint_fit_pitched_m2 formula), so a stored pitched form's size matches its fitted rows.
+2. **src/lib/report-projection/pictures.ts**
+   - PictureFacts (:28) gains an optional forms member: { shown, flat, pitched } of FormFacts { stored, roof, storeys, values, flags }.
+   - readOptionPictureSet (:392) adds, for each option with forms, the main key mainKeyOf(option, {...facts, roof: form.roof}) of each stored form that is not shown. It goes into the same select, sign batch and deadline.
+   - It returns an optional forms map of option to form to ViewImage only when one exists, so NO_PICTURES and every existing whole-object assert keep their shape.
+   - The signer is still imported only here (supabase-report-media-signer.security.test.ts:36).
+3. **src/lib/surfaces/report/core.ts**
+   - Types RoofFormView { stored, section: PageSection | null, scene: SceneView | null, picture: ViewImage | null } and RoofFormsView { shown, flat, pitched }.
+   - PageView (:434) gains roof_forms?.
+   - validRoofForms in the validScenes form (:602-606): closed keys; shown in the closed set; stored boolean; section null or a closed section object; scene validScene or null; picture closed ViewImage leaves or null. An invalid entry is dropped whole; none left is null.
+   - No arithmetic (report-no-maths.logic.test.ts) and no new non-null assertion (non-null-assertion-comment.logic.test.ts:93 pins core.ts at 1).
+4. **src/lib/parcels/lookup-flow.ts**
+   - After the page and scenes (:181-185), when page and pictureFacts exist, for each form that some option has stored and not shown, build one request-scoped copy of the page response. The copy merges every option's values and flags for that form and carries the same concepts and sides as :181. Run mobilePageView(copy) once and take those options' sections.
+   - The shown form's section is the page's own section, so it is not rebuilt.
+   - The scene is validScenes(sceneFactsOf({[id]: {...facts, storeys, roof}})) (pictures.ts:142). The picture is set.forms, or set.images for the shown form, or null.
+   - The result goes through validRoofForms and is set as page.roof_forms when non-null.
+   - A throw in a copy build is caught: logError('[lookup-flow]', err, { parcel }) and the option's member is dropped.
+   - The fast read sends roof_forms with null pictures (the scenes precedent at :182).
+   - pictureFacts is passed to readOptionPictureSet unchanged, so parcels-lookup-page.logic.test.ts:248-249 (one call, facts equal) stays green.
+5. **src/app/api/parcels/lookup/types.ts**
+   - Next to scenes (:226), add roof_forms: z.record(z.string(), z.object({ shown: z.enum([...]), flat: Form, pitched: Form }).strict()).optional().
+   - Form is z.object({ stored: z.boolean(), section: PageSectionSchema.nullable() (:181), scene: the scene object (lifted from :226 into one const, same text), picture: PageImageSchema.nullable() (:189) }).strict().
+   - The contract field_whitelist is not edited. It is not a superset rule: counts and house are absent from it today, and fix-tune.logic.test.ts:86-90 stays at 120.
+6. **Constraints that keep listed readers unchanged:**
+   - no option literal;
+   - no new signer importer;
+   - no new importer of read-stored (customer-report-read.logic.test.ts:807);
+   - no maths in core.ts;
+   - forms is optional and absent unless the facts carry it;
+   - every existing return shape is unchanged when it is absent.
+
+#### Cost of the per-form build
+
+Measured read-only with tsx on the v21 mobile golden fixture: buildPage plus pageViewOf takes 2.23 ms. The view is 118,131 bytes, with sections o3 at 17,858 bytes and o4 at 17,450.
+
+There is no simpler derivation inside buildPage:
+- The response values already hold both arms' part values, since the loop at :793-802 reads every computed binding of a shown option whatever the arm.
+- But the rendered section drops parts whose when flag is false, and the phone draws from rendered sections and cannot rebuild them.
+
+The cheapest correct form:
+- One extra build per form that is not shown, serving both roof options at once, so at most 2 builds (about 4.5 ms per request), not 4.
+- The shown form reuses the page's section.
+
+Payload, sending a section for both forms as the card says: up to 4 × about 18 KB, about 71 KB on a 118 KB view, before compression.
+
+#### Checklist A to F (mcadopt-standard §4)
+
+A. Registration
+- A1: about 73,000 against the stop of 120,000. Result: under the stop.
+- A2: plan-readers run on this line at 427e36566: 23 importers, 58 tests, 312 goldens, 13 pins and 3 generated outputs unexplained before the block below. Result: done.
+- A3: MF-171 read free and owned by task-586. Result: done; round-315 is still to be claimed.
+- A4: no operator-only choice; the open choices below are settled by rule. Result: done.
+- A5: §7.6 sha recomputed at 427e36566. Result: re-print at launch.
+
+B. Plan
+- B1: each reader traced (block below). Result: done, except the two generated folders the tool cannot take; see the Files line section.
+- B2: no generator is run in write mode; the two capture checks are run. Result: done.
+- B3: plain paths; no generated output; no new spec path; not the queue file. Result: done.
+- B4: the MF-171 prereg, panel and red evidence in C0; the id left out of messages. Result: planned.
+- B5: size by file above. Result: done.
+- B6: no database step. Result: not applicable, no migration.
+- B7: traps and failure block in the tool's form. Result: done.
+- B8: no queue or card file cited as evidence. Result: done.
+- B9: the prereg rules are fe.41 and fe.69, read RULED in Spec 135 at the launch head. Result: lane checks at C0.
+- B10: no migration, so no step-report refresh. Result: not applicable.
+
+C. Review
+- C1 to C6: lens prompt measured; plan-readers done here; plan-prep dry run; integration seat asked for every reader below; one fold; post re-run after any edit. Result: pending.
+
+D. Launch
+- D1 to D5: McFrontend queue row before the re-issue; name scan; launch dry run. Result: pending.
+
+E. Lane
+- E1: copy the checklist to NEXT.md; wide related run at the first edit. Result: lane.
+- E2: an off-list path or a red listed test goes to a grounder. Result: lane.
+- E3 to E6: station, output review, fold, push line. Result: lane.
+
+F. Close
+- F1: counts from files; unverified items marked. Mock, seat questions and M1 to M7: not applicable, because no mock is adopted and no phone file changes.
+
+#### Open choices (rule; undo)
+
+1. stored reads the form's footprint row.
+   - Rule: the boundFieldOf precedent (project.ts:688, :833) and the card's "that form's fitted rows".
+   - Undo: require every row under the form's flag.
+2. The form's size row is the size.value field of the page section whose scenario names that roof form.
+   - Rule: page table data, no literal.
+   - Undo: name the field in the headline pairing on a later card.
+3. Both forms carry a section, the shown one as the page's own section.
+   - Rule: the card's text, "per form ... the option section built for that form".
+   - Undo: send the shown form's section as null by ruling.
+4. most_space stays on the shown form.
+   - Rule: the card asks only for a per-form section and size.
+   - Undo: per-form most space on a later card.
+5. o8 gets no member. Rule: fe.41 and the ready rule (project.ts:701-709).
+6. The fast read sends roof_forms with null pictures. Rule: the scenes precedent (lookup-flow.ts:182-185).
+
+#### Not built (owner)
+
+- The phone read of roof_forms and the pressable roof chip: task-575.
+- The build size limit, cost refresh and recompute: task-587.
+- Per-form unit area and per-form by-law list: a later card (they need a record-shape change).
+- Concept and side pictures per form: a later card.
+
+#### Listed for the tool, must not change (RR-1395)
+
+The Files line holds src/tests/fixtures/report-page/ and src/tests/fixtures/surfaces/report/ only because the readers check takes a generated folder nowhere else. This card changes no byte in either folder or in web_landing.sample.json. At C0b, C1 and close the lane runs both capture checks (report-page-capture.ts --check, report-capture.ts --check) and git diff --exit-code on the three paths against the launch head, and pastes the result in the red evidence. A changed byte there stops the lane and goes to a grounder; it is never committed. The folders are also on task-578, which does change them; this card leaves them alone, so the two lanes do not meet there.
+
+#### Readers block (not changed)
+
+- scripts/surfaces/report-capture.ts: not changed, it writes the surface goldens from buildPage, whose output this card leaves the same; run in check mode only
+- scripts/surfaces/report-page-capture.ts: not changed, it writes the page goldens and landing fill from projectStoredPage responses, which do not change; run in check mode only
+- src/app/(maxbld)/parcel-tool/[parcelId]/page.tsx: not changed, the web page renders the page view and never reads the optional roof_forms key
+- src/app/admin/placements-preview/page.tsx: not changed, the ad placement preview reads no page key or fact this card adds
+- src/app/admin/report-preview/page.tsx: not changed, the admin preview renders stored pages and ignores the optional forms facts
+- src/app/api/parcels/lookup/route.ts: not changed, it calls the flow and the strict schema; both additions are optional, and refusals send no body
+- src/components/report/ReportPage.tsx: not changed, the web report draws the sections it draws today and never reads roof_forms
+- src/components/report/ReportView.tsx: not changed, it renders page view sections and ignores the new optional key
+- src/components/surfaces/web/LandingSampleAnimation.tsx: not changed, it reads the landing sample fill, which this card does not regenerate
+- src/components/surfaces/web/sampleScene.ts: not changed, it reads landing scene facts, and the scene members are unchanged
+- src/components/surfaces/web/StaticBinding.tsx: not changed, it binds surface values by key and no surface key is added or removed
+- src/lib/admin/report-preview-live/stored-page.ts: not changed, it uses projectStoredPage's response, which is unchanged; the forms facts sit beside it
+- src/lib/parcels/consumer-lookup.ts: not changed, it reads the lookup response types, whose new member is optional
+- src/lib/parcels/lot-form.ts: not changed, the lot form read shares the types file but reads no page member this card adds
+- src/lib/parcels/report-compute.ts: not changed, it passes picture_facts through as a value, so the optional forms member rides with no edit
+- src/lib/parcels/report-page.ts: not changed, mobilePageView is called as today; the extra calls are made by the flow and it is not edited
+- src/lib/parcels/report-record.ts: not changed, it stores RECORD_FIELDS only; picture facts and roof_forms are never stored and no stamp moves
+- src/lib/parcels/tracked.ts: not changed, tracked lots read stored pages and pictures; forms are ignored outside the lookup flow
+- src/lib/parcels/what-we-checked.ts: not changed, it reads lot facts and the checked list; no per-form by-law list is built
+- src/lib/placements/preview.ts: not changed, the ad slot preview reads no page member or fact this card adds
+- src/lib/report-projection/read-stored.ts: not changed, it calls projectStoredPage and returns its picture_facts value unchanged in shape
+- src/lib/surfaces/maxbld-landing.ts: not changed, it reads the landing sample, which this card does not regenerate or edit
+- src/lib/surfaces/report/data.ts: not changed, it assembles reportCtx from the tables; no table and no new member of reportCtx is added
+- scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json: not changed, the capture check shows no byte moves because the page build output is unchanged
+- src/tests/: not changed, these tests and pins read a touched file but assert no member this card adds; the additions are optional and absent unless forms facts exist
+- tests/e2e/: not changed, the two end-to-end specs drive the lookup and assert no member this card adds
+- src/tests/fixtures/: not changed, these fixtures feed responses and surfaces whose build output this card leaves the same
+- scripts/analysis/report-compare.mjs: not changed, it reads the page golden folder for its comparison lots, and this card changes no file in that folder
+- scripts/surfaces/house-details-golden-capture.ts: not changed, it writes the house details goldens beside the page goldens and is not run by this card
+- src/app/admin/report-preview/goldens.ts: not changed, it lists the page golden files by name and this card adds, removes or renames none
+- mobile/__tests__/: not changed, the phone tests and pins read the page golden files, which this card leaves byte for byte the same (both capture checks green)
+
+**Tests E3 listed:**
+- src/tests/customer-report-read.logic.test.ts: unchanged. It asserts single members (:983) and an importer list (:807) that this card does not grow.
+- src/tests/parcels-lookup-page.logic.test.ts: unchanged. Its FACTS fixture has no forms, so there is no roof_forms key and the call-count asserts (:248-249) hold.
+- report-pictures.logic.test.ts and report-pictures.property.test.ts: unchanged. Existing facts and set shapes keep their members, and forms is absent from returns unless present in the input.
+- src/tests/factories.ts: unchanged. A new optional member breaks no builder.
+- src/tests/report-lotset-mirror.logic.test.ts: unchanged. It asserts corner, storeys and scenes members only (:43, :50).
+
+All five are covered by the src/tests/ folder line and proven by the wide related run at C0.
+

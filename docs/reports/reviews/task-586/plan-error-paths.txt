@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-24T19:55:31.110Z file_sha256=9202251c20dbb2ff574e894f97cf9a021c5d4258f479647d09eaaecda94aaa9c prompt_sha256=b9bcbf7a13077e0bb6963e3e969f71221d1b25c9bdb43327e6081d9dacee0cce
+🔍 Lens review of docs/reports/reviews/task-586/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — src/lib/parcels/lookup-flow.ts (Design 4) "A throw in a copy build is caught: logError('[lookup-flow]', err, { parcel }) and the option's member is dropped." — Only the copy build sits in the catch; a throw from validScenes(sceneFactsOf(...)), the picture attach or the member assembly propagates to the route catch and turns an additive optional key into a 500 on a lookup that serves today, contradicting the stated "the page still serves" — Wrap the whole per-option member construction (copy build, scene, picture, validRoofForms) in one try/catch that logs with logError and drops the member whole.
+
+BUG severity=MED — src/lib/parcels/lookup-flow.ts (Design 4) "A throw in a copy build is caught: logError('[lookup-flow]', err, { parcel }) and the option's member is dropped." — One shared copy serves both options ("One extra build per form that is not shown, serving both roof options at once"), yet the plan drops "the option's member" singular, and core.ts "section null or a closed section object" accepts stored true with a null section, so a partial attach would pass the closed schema and reach the phone as a stored chip with no section — State that a failed copy drops the member whole for every option served by it, and have validRoofForms and the strict zod refuse stored true with a null section.
+
+BUG severity=MED — src/lib/report-projection/project.ts (RF-4) "a form that is not stored has section, scene and picture null." — Contradicts lookup-flow "The shown form's section is the page's own section, so it is not rebuilt." for a shown option whose shown form is not stored (the RF-2 "none" lot); the plan never says which wins and the schema accepts both, so the empty-lot response is undefined — Fix the precedence (shown form keeps the page's own section even when not stored, the other not-stored form gets null) and align RF-4 and RF-2.
+
+BUG severity=MED — src/lib/parcels/lookup-flow.ts (Design 4) "The copy merges every option's values and flags for that form and carries the same concepts and sides as :181." — The plan does not say the copy is a deep clone; if nested values/flags objects are shared with the page response, a throw mid-merge leaves the served page carrying the other form's values and flags, a wrong number on the shown option — Deep-clone the page response (structuredClone or JSON round-trip) before merging and never mutate page-owned nested objects.
+
+DEFER severity=MED — src/lib/parcels/lookup-flow.ts (Failure block) "a failed picture read gives picture null; the page still serves." — No catch is named for the sign call or for the shared deadline now carrying 2 to 4 extra form keys, and the pasted material cannot show what an expiry does to roof_forms versus the existing images — Confirm in the build that sign failure or deadline expiry yields null form pictures with the page still served, and assert it in a red/green test.
+
+DEFER severity=LOW — src/lib/surfaces/report/core.ts (Design 3) "An invalid entry is dropped whole; none left is null." — A server-side contract regression that invalidates every entry silently omits roof_forms with no log, though the phone falls back to today's drawing so the degrade is safe — Add one warn log on drop; bounded blast radius.
+
+REJECT — src/lib/parcels/lookup-flow.ts (Database) "adds no table, no migration and no SQL; roof_forms is derived at read time from the stored rows the projection already reads" — Two taps or a re-sent lookup could be suspected to double-write or double-sign — No write and no count is added, and the sign call stays single ("pictureFacts is passed to readOptionPictureSet unchanged, so parcels-lookup-page.logic.test.ts:248-249 (one call, facts equal) stays green"), so no dedup key is needed.
+
+REJECT — src/lib/report-projection/pictures.ts (link expired) "a per-form picture is signed in the same read, sign batch and deadline as images (pictures.ts:392); a lapsed cached link is re-signed on the next lookup, as images are today." — A stale signed link for the other form looks unsafe — Same expiry and re-sign path as images, and a null picture degrades without any wrong value.
+
+VERDICT: FAIL on error-path safety
+Paths walked: copy-build throw, scene and picture assembly throw, shared-copy partial attach, shown-but-not-stored empty lot, no stored rows (member omitted), 403 no payload, 500 read error, held lot page null, fast read null pictures, picture sign failure and deadline, link expiry, double-submit and retry (read-only)   Unguarded: 4
+
+---
+⏱  61304ms (61.3s)
+📊 Tokens — total: 42044, input: 26617, output: 15427, reasoning: 14358
