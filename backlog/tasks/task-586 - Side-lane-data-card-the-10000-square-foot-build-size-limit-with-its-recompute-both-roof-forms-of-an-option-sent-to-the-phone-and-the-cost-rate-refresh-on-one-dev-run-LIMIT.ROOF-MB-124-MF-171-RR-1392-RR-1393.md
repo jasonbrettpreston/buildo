@@ -4,10 +4,11 @@ title: >-
   Side-lane server card: both roof forms of an option sent to the phone,
   additive and server only (ROOF.FORMS; MF-171; RR-1393, RR-1350; split from the
   limit work, RR-1394)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcroof586'
 created_date: '2026-12-24T19:16:00Z'
-updated_date: '2026-12-24T20:20:00Z'
+updated_date: '2026-12-24T20:23:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -19,6 +20,13 @@ references:
   - docs/reports/reviews/task-586/seat-integration-1.md
   - docs/reports/reviews/task-586/seat-reality-check-1.md
   - docs/reports/reviews/task-586/seat-regression-1.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 257210
@@ -504,3 +512,9 @@ regression#5 MED folded The first readOption
 regression#6 MED folded RF-12: lot.response
 regression#7 MED folded which states that th
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-24 taken on the board at lane launch (lane mcroof586, worktree /Users/brettpreston_macmini/Buildo-wt-mcroof586, branch wf2/mcroof586), RR-0240
+<!-- SECTION:NOTES:END -->
