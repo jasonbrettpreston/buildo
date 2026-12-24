@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcnav578'
 created_date: '2026-12-23T15:43:00Z'
-updated_date: '2026-12-24T21:09:00Z'
+updated_date: '2026-12-24T21:12:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -810,4 +810,6 @@ Dated note 2026-12-24 (lane mcnav578, Size-Grounder-V4 under RR-1238, RR-1311 an
 2026-12-24 P5 built (New Build rail): railModelOf (live, lock, soon per stored roof form; rear chip not offered while o5 and o6 are hidden; locks tested on planted o5 and o6), railProps and the lock note (role status, 2,600 ms hold, 260 ms fade, cleared on a new tap, a lot change and unmount), useRail (lastChip, 380 ms centring, cut-chip target, 24 px edge fades, 250 ms fade-in, all instant under Reduce Motion), railTopOf, RAIL_H, RAIL_H2, RAIL_GAP; three amber tokens (report-rail-on, -ring, -check), colour count 43 to 46. Red: docs/reports/red-evidence/MF-165/p5-red.txt. Phone suites 467 passed; mobile typecheck clean. Size is measured after this commit and recorded in NEXT.md.
 
 2026-12-24 size after P5 (commit 49c53b61a): review diff 225,643 bytes cumulative (check 256,000); P5 alone 44,695 (check 62,000). No stop. Scanner rules read by eye against the P5 changes (NEXT.md S9); the five src tests run at the station.
+
+2026-12-24 P6 built (Rental Build rail). Dated note: RR-1382 (operator) supersedes card #12's Rental targets as drawn today and #17's o8 mention: 6 units is drawn Coming soon and never on at o3 while o8 is not ready (Design ruling E5; RAIL_SOON_WHEN_HIDDEN in reportPage.ts, undo: drop the entry); Flat roof at o3 is pressed with the Coming soon tag where o3 is stored flat, the dashed soon look where pitched or unknown; neither is pressable. The rail list keeps the o3/3F and o8/8P targets for the cards that make them live. Red: docs/reports/red-evidence/MF-165/p6-red.txt (the press test is a guard, no red claimed). Phone suites 470 passed.
 <!-- SECTION:NOTES:END -->

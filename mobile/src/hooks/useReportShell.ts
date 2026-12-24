@@ -248,7 +248,9 @@ export function useChipLoop(cat: string | null, loopMs: number, color: string): 
 // draw (o5, o6 while hidden) is not offered. No rail for a category without a toggle row (Renovate's rows are task-585's) or the question screen.
 export type RailChip = { key: string; text: string; on: boolean; state: 'live' | 'lock' | 'soon'; to: string; why: string | null };
 export type RailModel = { category: string; lane: boolean; chips: RailChip[] };
-export function railModelOf(view: PageView | null, rail: RailList, shown: string | null): RailModel | null {
+// soonHidden (task-578 P6; RR-1382, Design ruling E5): per category, the chips the operator ruled drawn Coming soon while their target is hidden (6 units at
+// o3 until o8 is ready), in place of the not-offered rule of RR-1356 item 1.
+export function railModelOf(view: PageView | null, rail: RailList, shown: string | null, soonHidden: Readonly<Record<string, readonly string[]>> = {}): RailModel | null {
   const s = view?.sections.find((x) => x.id === shown);
   if (view === null || s === undefined || s.kind !== 'option') return null;
   const row = rail.rows.find((r): r is RailToggleRow => r.kind === 'toggle' && r.category === s.category);
@@ -264,11 +266,12 @@ export function railModelOf(view: PageView | null, rail: RailList, shown: string
     const t = st.to[c.key];
     if (t === undefined) return [];
     const to = lane && t.lane_option !== undefined ? t.lane_option : t.option;
-    if (!drawn(to)) return [];
+    const held = !drawn(to);
+    if (held && !(soonHidden[row.category] ?? []).includes(c.key)) return [];
     const unsure = exact === undefined && cands.some((o) => o.on.includes(c.key) !== st.on.includes(c.key));
-    const soon = unsure || (t.roof !== undefined && (exact === undefined || view.scenes?.[to]?.roof !== t.roof));
+    const soon = held || unsure || (t.roof !== undefined && (exact === undefined || view.scenes?.[to]?.roof !== t.roof));
     const text = lane && c.lane_text !== undefined ? c.lane_text : c.text;
-    return [{ key: c.key, text, on: st.on.includes(c.key) && !unsure, state: t.lock !== undefined ? 'lock' : soon ? 'soon' : 'live', to, why: t.lock ?? null }];
+    return [{ key: c.key, text, on: st.on.includes(c.key) && !unsure && !held, state: t.lock !== undefined ? 'lock' : soon ? 'soon' : 'live', to, why: t.lock ?? null }];
   });
   return { category: row.category, lane, chips };
 }

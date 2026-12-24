@@ -62,7 +62,7 @@ import { markXmlOf, readyParts } from '@/lib/buildFrame';
 import { openMaxbldPage } from '@/lib/maxbldHelp';
 import { backProps, bubbleProps, settingsProps, categoryLoopProps, railNoteProps, railProps, REPORT_SLICE, toastProps, type ToastKind, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, HOUSE_UI_EMPTY, type HouseBasementChoice, type HouseUi, storyAddressOf, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type PageSide, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
 import { categoryOfShown, openTargetOf, railModelOf, rearWordOf, shortAddressOf, useChipLoop, useRail, useReportShell, type RailList } from '@/hooks/useReportShell';
-import { REPORT_DETAIL as DETAIL, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_SHEET as SHEET } from '@/constants/reportPage';
+import { REPORT_DETAIL as DETAIL, REPORT_HEX as H, RAIL_SOON_WHEN_HIDDEN, REPORT_PAGE_LAYOUT as L, REPORT_SHEET as SHEET } from '@/constants/reportPage';
 import type { WallView } from '@/hooks/useWallState';
 
 /** task-578 (MF-165 P3): the rail list of the slice (report-page.json rail, the mock's own map as data; RS-17 checks it). */
@@ -235,7 +235,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   const loop = useChipLoop(shownCat, shell.sizing.motion.loopMs, H.inner);
   // task-578 P5 (railModel M:6766-6783; lockNote M:6855): the rail of the shown option, its centring, and the lock note (screen state: the sentence key; a
   // new locked tap restarts the hold, the hold ends in the fade; the timer is cleared on a new note, a lot change and unmount).
-  const railModel = React.useMemo(() => railModelOf(shown, RAIL, shell.shownOption), [shown, shell.shownOption]);
+  const railModel = React.useMemo(() => railModelOf(shown, RAIL, shell.shownOption, RAIL_SOON_WHEN_HIDDEN), [shown, shell.shownOption]);
   const rail = useRail(railModel, shell.shownOption, shell.sizing.motion.railMs, H.inner, shell.sizing.motion.railFadeMs);
   const [note, setNote] = React.useState<{ why: string } | null>(null);
   React.useEffect(() => { setNote(null); }, [lotKey]);

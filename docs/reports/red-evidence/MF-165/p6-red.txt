@@ -1,0 +1,7 @@
+task-578 P6 red (2026-12-24): the P6 tests against the HEAD e1787b3c4 sources (P6 source edits set aside, then restored).
+cd mobile && npx jest reportNav.behaviour -t P6
+  ● P6 the Rental Build rail › one fixture per stored form: flat (Flat roof pressed, soon), pitched A and pitched B (lane 0 and 1: soon, off
+  ● P6 the Rental Build rail › drawn at o3: the mock words, the Coming soon tag on both, disabled; the flat-stored Flat roof is the pressed 
+  ● P6 the Rental Build rail › guard (no red claimed): a press on either Rental chip does nothing
+Tests:       3 failed, 29 skipped, 32 total
+The guard test is named a guard with no red claimed (plan P6): on HEAD it fails only because the 6 units chip is not drawn, not on the press.

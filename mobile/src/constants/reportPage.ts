@@ -660,3 +660,7 @@ export const BUILD_STAGE_LAYOUT = {
 /** task-578 (MF-165 P4; orchestrator decision RR-1356 item 2, E2): the category chips show the plain mock words; task-564's digit counts and Lock glyph
  *  return only when this is true. The hint house.form_h and the zero rule do not depend on it. Undo: true. */
 export const SHOW_CATEGORY_COUNTS: boolean = false;
+/** task-578 P6 (MF-165; RR-1382 "show both chips (6 Units, Flat roof) as the mock draws them, marked and not pressable, until their data exists"; Design
+ *  ruling E5): per category, the rail chips drawn Coming soon and never on while their target option is hidden by the ready list (6 units, whose target o8
+ *  is not ready); every other chip with a hidden target is not offered (RR-1356 item 1). Undo (E5, hide it): drop the entry. */
+export const RAIL_SOON_WHEN_HIDDEN: Readonly<Record<string, readonly string[]>> = { rent: ['six'] };

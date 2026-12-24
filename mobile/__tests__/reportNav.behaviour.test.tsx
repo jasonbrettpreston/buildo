@@ -423,3 +423,42 @@ describe('P5 the New Build rail', () => {
   });
 });
 const StyleSheetFlat = (s: unknown): Json => (require('react-native') as typeof import('react-native')).StyleSheet.flatten(s as never) as Json;
+
+// task-578 P6 (MF-165; RR-1350, RR-1382, RR-1388 item 3; Design rulings E3, E5, E10; .v4-chip.soon and .soon-t M:934-935): the Rental Build rail. 6 units is
+// Coming soon and never on (its target o8 is not ready); Flat roof at o3 is pressed with the tag where o3 is stored flat, the dashed soon look elsewhere.
+describe('P6 the Rental Build rail', () => {
+  const { railModelOf } = require('@/hooks/useReportShell') as typeof import('@/hooks/useReportShell');
+  const { RAIL_SOON_WHEN_HIDDEN, REPORT_PAGE_LAYOUT: L } = require('@/constants/reportPage') as typeof import('@/constants/reportPage');
+  const rent = (roof: string | null, lane = false): PageView => {
+    const v = pictured(fixture('page_v21'));
+    const sections = v.sections.filter((s) => !['o5', 'o6', 'o8'].includes(s.id));
+    const scenes = Object.fromEntries(sections.filter((s) => s.kind === 'option').map((s) => [s.id, { corner: false, lane, storeys: 2, roof: s.id === 'o3' ? roof : 'pitched' }]));
+    return { ...v, sections, scenes } as PageView;
+  };
+  const at = (v: PageView) => railModelOf(v, RAIL, 'o3', RAIL_SOON_WHEN_HIDDEN)?.chips.map((c) => [c.key, c.on, c.state, c.text]);
+  it('one fixture per stored form: flat (Flat roof pressed, soon), pitched A and pitched B (lane 0 and 1: soon, off), none (soon, off); 6 units soon and never on in each', () => {
+    expect(at(rent('flat_or_shallow_roof'))).toEqual([['six', false, 'soon', 'report.6_units'], ['flat', true, 'soon', 'report.flat_roof']]);
+    for (const lane of [false, true]) expect(at(rent('pitched', lane))).toEqual([['six', false, 'soon', 'report.6_units'], ['flat', false, 'soon', 'report.flat_roof']]);
+    expect(at(rent(null))).toEqual([['six', false, 'soon', 'report.6_units'], ['flat', false, 'soon', 'report.flat_roof']]);
+    expect(railModelOf(rent('pitched'), RAIL, 'o3')?.chips.map((c) => c.key)).toEqual(['flat']); // without the RR-1382 entry 6 units is not offered (RR-1356 item 1)
+  });
+  it('drawn at o3: the mock words, the Coming soon tag on both, disabled; the flat-stored Flat roof is the pressed look with the Check glyph', async () => {
+    render(host(rent('flat_or_shallow_roof')));
+    await settle();
+    press('report-cat-rent');
+    expect(shownInCard()).toBe('o3');
+    for (const [k, word] of [['six', '6 units'], ['flat', 'Flat roof']] as const) {
+      const chip = screen.getByTestId(`report-rail-${k}`);
+      expect([within(chip).getByText(word), within(chip).getByText('Coming soon'), chip.props.accessibilityState.disabled]).toEqual([expect.anything(), expect.anything(), true]);
+    }
+    expect([screen.getByTestId('report-rail-six-in').props.className, screen.getByTestId('report-rail-flat-in').props.className, screen.getByTestId('report-rail-flat').props.accessibilityState.checked]).toEqual([L.railInSoon, L.railInOn, true]);
+  });
+  it('guard (no red claimed): a press on either Rental chip does nothing', async () => {
+    render(host(rent('pitched')));
+    await settle();
+    press('report-cat-rent');
+    press('report-rail-six');
+    press('report-rail-flat');
+    expect([shownInCard(), screen.getByTestId('report-rail-six').props.accessibilityState.checked]).toEqual(['o3', false]);
+  });
+});
