@@ -5,7 +5,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-24T13:29:00Z'
+updated_date: '2026-12-24T13:37:00Z'
 due_date: '2026-11-24'
 labels:
   - 6c
@@ -20,6 +20,7 @@ labels:
   - comp:HS
   - comp:BYL
   - comp:DN
+  - McAdopt-SwitchOn
 milestone: m-8
 dependencies:
   - TASK-62

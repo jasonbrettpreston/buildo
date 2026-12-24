@@ -5,10 +5,11 @@ status: OPERATOR
 assignee:
   - '@operator'
 created_date: '2026-11-19T13:07:00Z'
-updated_date: '2026-11-19T14:14:00Z'
+updated_date: '2026-12-24T13:36:00Z'
 labels:
   - queue-row
   - open-decisions
+  - McAdopt-SwitchOn
 milestone: m-8
 dependencies: []
 references:

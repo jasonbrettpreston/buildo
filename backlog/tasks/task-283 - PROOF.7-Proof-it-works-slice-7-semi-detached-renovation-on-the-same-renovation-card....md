@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-23T02:09:00Z'
+updated_date: '2026-12-24T13:37:00Z'
 due_date: '2026-11-26'
 labels:
   - '7'
@@ -15,6 +15,7 @@ labels:
   - unverified
   - LANE-REPORT
   - McAdopt
+  - McAdopt-SwitchOn
 milestone: m-9
 dependencies:
   - DRAFT-15
