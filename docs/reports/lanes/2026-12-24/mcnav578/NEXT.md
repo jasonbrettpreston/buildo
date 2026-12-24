@@ -1,6 +1,6 @@
 # NEXT: lane mcnav578 (task-578, MF-165, ADOPT.NAV)
 
-Status line (Spec 137 rule 3): mcnav578 lane · P0 to P5 landed; P6 to P8 and the close next.
+Status line (Spec 137 rule 3): mcnav578 lane · P0 to P6 landed; P7, P8 and the close next.
 
 ## Checklist stages carried from the plan
 - A1 size: 349,750 bytes net of the Design ruling F1 moves, stop 350,000; per part P0 11,000, P1 41,500, P2 12,200, P3 32,800, P4 46,750, P5 50,500, P6 16,200, P7 46,300, P8 55,200, close 300, unallocated 37,000. If P5 passes its figure: the lastChip memory and the ad-absent test move to task-566 and task-579 through a grounder.
@@ -33,16 +33,17 @@ Status line (Spec 137 rule 3): mcnav578 lane · P0 to P5 landed; P6 to P8 and th
 - P4 a95cf1e79: the three-copy category loop (categoryLoopProps, useChipLoop, loop maths in reportSizing, SurfaceRenderer onScroll/onLayout and scrollEventThrottle, SHOW_CATEGORY_COUNTS, the SvgXml mask), railFit.ts and rail-fit.mock.json from the lane capture, report-rail.property, the guard table. 180,948 / 144,250 (P4 alone 81,571 = 180,948 less 99,377, against 46,750; railFit.ts, its fixture and the property test are 11,717 bytes; the rest of the overrun is the guard-table rewrites).
 
 - P5 49c53b61a: the New Build rail (railModelOf, useRail with lastChip, 380 ms centring, cut-chip target and 24 px fades, railProps, the lock note 2,600/260 ms, open_rail and rail_lock, railTopOf, RAIL_H, RAIL_H2, RAIL_GAP, three amber tokens, colour count 46). 225,643 cumulative, under the P5 check 256,000; P5 alone 44,695 (225,643 less 180,948), under 62,000. Phone suites 467 passed; mobile typecheck clean.
+- P6 69eb0cd47: the Rental Build rail (6 units Coming soon and never on by RAIL_SOON_WHEN_HIDDEN, RR-1382, E5; Flat roof at o3 pressed-soon on flat, soon elsewhere; the press guard). 231,039 cumulative, under the P6 check 280,000; P6 alone 5,396, under 18,000. Scanner read: the P6 host line adds one import and one argument (no operator, number or quoted oN); the oN ids in the new comment sit in reportPage.ts comments only, not quoted strings. Phone suites 470 passed.
 
 ## Deviations recorded on the card
 - options.hint removal moves from P2 to P7 with its user.
 - reportPage.behaviour T14 select half retargeted in P3 (the press changed there).
 - the o9 not_evaluated target case is left to P7.
+- P6: pitched A and pitched B are the pitched o3 lot at lane 0 and lane 1; RR-1382 is carried as RAIL_SOON_WHEN_HIDDEN (one entry, rent: six) so the rear chip keeps RR-1356 item 1.
 - P5: the rail sits in flow under the card box (marginTop RAIL_GAP), so its top equals railTopOf; the animated top move stays task-585's. The unknown stored roof form (scene roof null) draws chips whose on-state differs across the candidate states as soon and off (lane design; no rule names this case).
 - P4: the rail-fit capture is the lane's own capture/rail-fit-capture.mjs (Sonnet-RailFit-G578); railFit.ts, its fixture and the monotone property landed in P4; T-U2 retargeted to the settings sheet alone (T-U2b holds the lot-size order); motionOf gains loopMs (T-S6 re-pinned).
 
 ## Left
-- P6 Rental Build rail (6 units soon and never on; Flat roof at o3 pressed-soon or soon; fixtures flat, pitched A, pitched B, none; the press guard). Measure: P6 check 280,000 cumulative, 18,000 alone.
 - P7 one-option page (with the F1 ad-absent test, RR-1397), carrying the options.hint removal (with its re-pins) and the o9 not_evaluated target case.
 - P8 comparison, C0 to C5, station before the output review, review inputs, the one separate reviewer, GROUNDER.md, TRIAGE.md, close.
 
