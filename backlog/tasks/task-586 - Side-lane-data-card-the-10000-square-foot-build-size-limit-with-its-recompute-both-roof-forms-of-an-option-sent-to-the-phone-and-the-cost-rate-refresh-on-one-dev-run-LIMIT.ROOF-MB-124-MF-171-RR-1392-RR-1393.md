@@ -1,12 +1,13 @@
 ---
 id: TASK-586
 title: >-
-  Side-lane data card: the 10,000 square foot build size limit with its
-  recompute, both roof forms of an option sent to the phone, and the cost-rate
-  refresh, on one dev run (LIMIT.ROOF; MB-124, MF-171; RR-1392, RR-1393)
+  Side-lane server card: both roof forms of an option sent to the phone,
+  additive and server only (ROOF.FORMS; MF-171; RR-1393, RR-1350; split from the
+  limit work, RR-1394)
 status: LATER
 assignee: []
 created_date: '2026-12-24T19:16:00Z'
+updated_date: '2026-12-24T19:43:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -20,36 +21,31 @@ ordinal: 257210
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Why: the engine sizes a building to whatever the lot allows, so very large lots get buildings no one would build (a houseplex 79 m wide on a two-hectare lot; 114 houseplex, 23 suite-house and 18 detached-house lots of 1,910 are over 929 m2 of floor area in the dev recompute of 2026-12-24). The phone is sent one roof form per option although the stored rows hold both forms on most lots (o3 on 1,700 lots, o4 on 1,899, Seat-Reality-J2 on task-578), so the roof toggle the mock draws cannot go live. Cost rates are past their stale months (MB-90, task-146).
+Why: the phone is sent one roof form per option although the stored rows hold both forms on most lots (o3 on 1,700 lots, o4 on 1,899, Seat-Reality-J2 on task-578), so the roof toggle the mock draws cannot go live (RR-1350).
 
-What, in three separately committed parts on one side-lane card:
-Part A, both roof forms to the phone (server only, additive): one optional page key roof_forms by option id, for every option whose page-table section has two roof forms; per form: stored (true when that form's fitted rows are computed), the option section built for that form with its own title and size, the scene for that form, and its main picture or null; and which form is shown. Derived from the stored rows by the projection; no new SQL; no page-table, presentation, declaration or contract-whitelist change; no phone file. The current phone draws exactly what it draws today.
-Part B, the build size limit: total floor area of the building the engine sizes is limited to 10,000 square feet (929.0304 m2), one setting for house, suite house and houseplex, read through the settings store with a switchboard reading row (our assumption, not a by-law limit; confidence low). The limit binds through the footprint (footprint = the lesser of today's footprint and the limit over the storeys), the depth shrinks by the same proportion as the width, so wall width, roof span, the flat and pitched arms and the fit rows all follow; the headline row keeps exactly one headline word. A closed flag word marks a lot the limit binds. The renovation seam is not limited; garden suites inherit the limited principal. Migration 351. Then ONE recompute of the 1,921 stored lots: rehearsed on the test stack with the real hooks, then run on dev only on the operator's typed GO (job folder in the form of ~/Buildo-scratch/dbjobs/MB123-GO).
-Part C, the cost-rate refresh of task-146 (MB-90) as its own commit: migration 352, its test and the Spec 88 note, applied in the same dev GO. If the index figure is not confirmed by the operator before the rehearsal, Part C stays on task-146 and this card closes without it.
+What: one optional page key roof_forms by option id, for every option whose page-table section has two roof forms; per form: stored (true when that form's fitted rows are computed), the option section built for that form with its own title and size, the scene for that form, and its main picture or null; and which form is shown. Derived from the stored rows by the projection; no new SQL; no page-table, presentation, declaration or contract-whitelist change; no phone file; no catalogue change, so no stored-record stamp moves and no recompute is needed. The current phone draws exactly what it draws today.
 
-Ruling: RR-1392, operator, verbatim: "With a lot that large - that is way too big for even a mansion - we need a upper limit - anythign beyond 7000 sq feet - your thoughts?" and "1. We just need to include a note - this is our max build size (can potentialy build larger". RR-1393, operator, verbatim: "maybe just 10K for both and the upper limit - can we combine this will another similar task - like this - let's resolve these with one card or task for the side lane if possible" and "Let's create the task if the grounder agrees." RR-1350 (the roof chips change the picture and the page). RR-0544 (larger cards).
+Ruling: RR-1393, operator, verbatim: "maybe just 10K for both and the upper limit - can we combine this will another similar task - like this - let's resolve these with one card or task for the side lane if possible" and "Let's create the task if the grounder agrees." RR-1350 (the roof chips change the picture and the page).
 
-Not in scope: any phone file (the phone read of roof_forms and the pressable roof chip are an owed row on task-575; the limit note in the size sheet notes list is an owed row on task-579, drawn only where the flag is set, wording from RR-1392); the page table, presentation, declaration, page text and report goldens (task-578 holds them); per-form unit area and per-form by-law list (need a record-shape change; named for a later card); a sixplex type (the engine has none); concept and side pictures per form.
+Dated note 2026-12-24 (RR-1394, orchestrator decision under RR-1238 and RR-1292, reversible): SPLIT BEFORE THE PLAN. The planner measured the three-part card at about 420,000 to 460,000 bytes against the 350,000 stop and found the limit part regenerates report goldens that task-578 holds. This card keeps Part A. The build size limit, the cost-rate refresh and the recompute are task-587 (MB-124), launched after task-578 folds.
 
-Size at registration (RR-1238, Scope-Grounder-E3, estimate): Part A about 150,000 bytes, Part B about 130,000, Part C about 25,000; about 305,000 against a stop of 350,000. The lane reports size at each part; over the stop a grounder rules (Part C is the first to return to task-146).
+Not in scope: any phone file (the phone read of roof_forms and the pressable roof chip are an owed row on task-575); the page table, presentation, declaration, page text and report goldens (task-578 holds them); per-form unit area and per-form by-law list (need a record-shape change; named for a later card); concept and side pictures per form; the build size limit (task-587).
 
-Shares no file with task-578 (Scope-Grounder-E3 compared the draft list with its 64 Files entries); the plan repeats that check with plan-readers before the planner starts, generated files included.
+Size at registration (RR-1238, planner's measure): about 60,000 to 80,000 bytes; stop 120,000. The lane reports size at each commit.
 
-Operator-only: the typed GO for the one dev run (migrations 351, 352, then the recompute); the cost index figure for Part C; whether the 10,000 square feet counts above-grade floor area only (default, as built: yes, the gfa_max_m2 row; the basement row is apart); the order of pushes if the roof forms are to be on dev before the recompute (Part A alone moves no stored-record stamp).
+Shares no file with task-578 (planner and Scope-Grounder-E3; the plan repeats the check with plan-readers, generated files included).
 
-Ids: MB-124, MF-171, M-522, mig-351, mig-352, round-314 (claimed). Queues: McBylaws primary, with a McFrontend row for Part A; rows written at launch. Scope reports: ~/Buildo-scratch/mcbylaws/roof-q8/SCOPE-GROUNDER-C7.txt and SCOPE-GROUNDER-E3.txt. Files line: set by the plan.
+Operator-only: nothing; the push is his as always.
+
+Ids: MF-171 (claimed). Queue: the McFrontend queue; the row is written at launch. Scope reports: ~/Buildo-scratch/mcbylaws/roof-q8/SCOPE-GROUNDER-E3.txt; planner ~/Buildo-scratch/mcbylaws/card586/PLANNER-REPORT-1.txt. Files line: set by the plan.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Tests first, proven red then green: report-roof-forms (two forms per roof option; stored flags; a form's section carries that form's title and size; flat-stored, pitched-stored, both and none lots; an unrelated option untouched) and max-build-cap (limit off gives today's numbers; with it on, gfa_max_m2, gfa_flat_m2 and gfa_pitched_m2 are at or below 929.0304 m2 on all three building types; proportions kept; exactly one headline word on every limited row; the flag word on limited lots only; renovation seam not limited; garden suites inherit).
-- [ ] #2 Part A: the page response carries roof_forms for every option with two roof forms, validated by a closed server schema; with the key removed the response is byte-identical to today's; no file on task-578's Files line is changed, generated files included; the 40 report-page goldens and 32 surface goldens do not move.
-- [ ] #3 Part B: the limit is one setting read through the settings store, registered by migration 351, the seed, the catalogue settings list and the generated registry, with a switchboard reading row carrying confidence and evidence and a register row M-522; no literal in a catalogue expression; turning the reading off restores today's figures.
-- [ ] #4 Part B: the five wide houseplex lots (parcels 105495, 128258, 370720, 370721, 373411) come out at or below the limit with a wall width and depth in the lot's proportions, shown before and after in the rehearsal record; lots under the limit keep their figures.
-- [ ] #5 The recompute of the 1,921 stored lots is rehearsed on the test stack with the real hooks (job and data check PASS on record) before the operator is asked for the dev GO; the dev run is started only by the operator's typed GO; no lane connects to dev before it; the saved data check after the run is PASS.
-- [ ] #6 Part C: migration 352 and its test as task-146 scopes them, in its own commit, applied in the same dev GO; or, if the index figure is not confirmed before the rehearsal, a line saying Part C stays on task-146.
-- [ ] #7 Owed rows are written on existing cards in the registering or closing commit: task-575 (the phone reads roof_forms; the roof chip is pressable when that form is stored; pressing swaps section, scene and picture; a fixture with both forms stored draws it pressable) and task-579 (the limit note in the size sheet notes list, drawn only where the flag is set, count pin conditional).
-- [ ] #8 The checklist stages A to F are in the plan (RR-1242); the lane reports size at each part against the 350,000 stop.
+- [ ] #1 Tests first, proven red then green: report-roof-forms (two forms per roof option; stored flags; a form's section carries that form's title and size; flat-stored, pitched-stored, both and none lots; an unrelated option untouched; not-entitled and read-error responses carry no key).
+- [ ] #2 The page response carries roof_forms for every option with two roof forms, validated by a closed server schema; with the key removed the response is byte-identical to today's; no file on task-578's Files line is changed, generated files included; the 40 report-page goldens and 32 surface goldens do not move.
+- [ ] #3 The owed row on task-575 (the phone reads roof_forms; the roof chip is pressable when that form is stored; pressing swaps section, scene and picture) is confirmed present at close.
+- [ ] #4 The checklist stages A to F are in the plan (RR-1242); the lane reports size at each commit against the stop.
 <!-- AC:END -->
 
 ## Definition of Done
