@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcshell565'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-24T07:47:00Z'
+updated_date: '2026-12-24T09:29:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -750,4 +750,6 @@ Dated note 2026-12-23 (size overrun; RR-1369, the orchestrator decision on Size-
 2026-12-24 C10 (acceptance #27): the comparison harness pairs an app cut with the mock element its text paired with (the mock cuts its state lines by the same pixels, probe of v34 at tsz 130 to 200; cutWithMockOf); RULED_DIFF entries may name sets, and three rows are ruled per grounder ruling G-C9-NF-REMAINDER (text at the lane's grounders/): the state buttons' label at 100 (the mock draws 400 through its font:inherit trap, RR-1191 (9) precedent), their growth at 130 to 200 and the bar address growth at 130 to 200 (G-M2-SHELL-REMAINDER item 2, open question for the operator), states nf and err as measured. Undo: drop cutWithMockOf, the mockCut and cut fields, the sets filter and the three entries; revert T-H5e, T-H5f and the length re-pin.
 
 2026-12-24 size: the review diff is 500,350 after C10, over the 500,000 stop; the stop is 520,000 by orchestrator decision RR-1372 (basis RR-1238, Size-Grounder-V7's saved ruling, RR-1221; evidence not trimmed). Reason: acceptance #27 met on this card. Undo: restore 500,000 and trim red-evidence under a grounder's ruling. C11: the heart keeps the mock's margin -14 (M:1609); C9's -16 overlapped the gear by 1 px (set shell at C10). Undo: -mr-[16px].
+
+2026-12-24 acceptance #27 MET at 57bdd578f (station run 5 PASS): set lots group other 0 open at nf for every drawn option (18 ruled rows per option, each citing its rule in the tool, G-C9-NF-REMAINDER); set shell nf and err 0 open. Newly visible, outside #27: report-title cut 12 px at text 130 on nf at 390 (the address ellipsizes in the pill with the heart drawn; mock M:1936 wraps it), the checked.skip ruling's class, no tool row yet. Evidence: docs/reports/red-evidence/MF-153/m2-compare-shell.txt.
 <!-- SECTION:NOTES:END -->
