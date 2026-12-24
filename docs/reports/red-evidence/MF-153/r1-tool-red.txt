@@ -62,3 +62,20 @@ Addendum 2026-12-24 (review#11, #12 fold; RR-1373 is an orchestrator decision): 
     ❯ src/tests/surfaces/report-compare.logic.test.ts:616:175
    
    
+
+Addendum 2026-12-24 (the 58-layout shell run; grounder ruling G-R1-SHELL58 and addenda 1, 2; task-575 #27 at board 1239aea85): T-R6 (bar heart: task-578 ruled open at text 100 on a page, 360 box rows, 768 nf/err RR-1373 item 4 rows), T-R7 (text 200 at 360: the mock frame scrolls 11 px under its 512-wide cost note, lane probe), T-R8 (card and wordmark at the l height ruled open to task-575), T-R9 (the imitated text size scales a px letter-spacing), re-pins of T-R5 (4 rows) and the RULED_DIFF count (15). Red: a commit attempt with only the test staged, refused by the pre-commit related run on 992356539:
+      × task-565 the shell rows (T-H1 to T-H5) > T-R5 the text-growth rows cite RR-1373 item 4; the not-found title cut is one narrow row (lots, nf, text 130, width 390) 3ms
+      × task-565 the shell rows (T-H1 to T-H5) > T-R6 the bar heart: at text 100 on a page the options button fills the pill (ruled open to task-578); at 360 text 130 to 200 the box differs (ruled); at 768 nf and err the mock text-size mode (ruled, RR-1373 item 4) 0ms
+      × task-565 the shell rows (T-H1 to T-H5) > T-R7 at text 200 and width 360 the mock frame scrolls 11 px under its 512-wide cost note: the note, toast and settings rows there are ruled; at 390 they stay judged 0ms
+      × task-565 the shell rows (T-H1 to T-H5) > T-R8 the card and the wordmark at the l height (430 wide) are ruled open to task-575 (#27); at width 360 they stay counted 0ms
+      × task-565 the shell rows (T-H1 to T-H5) > T-R9 the imitated text size scales a letter-spacing in px with the font, as Android does (G-R1-SHELL58 addendum 1) 0ms
+      × task-565 the shell rows (T-H1 to T-H5) > T-H5b ruled differences (cost note, settings, bar heart, state screens) and other cards hit rows count apart from open; the card pairs 0ms
+   AssertionError: expected [ Array(3) ] to deeply equal [ Array(4) ]
+   AssertionError: expected [ null, null, null, null ] to deeply equal [ 'task-578', 'task-578', null, null ]
+   AssertionError: expected [ [ null, null, null ], …(1) ] to deeply equal [ [ true, true, true ], …(1) ]
+   AssertionError: expected [ null, null, null ] to deeply equal [ 'task-575', 'task-575', null ]
+   AssertionError: expected [ false, false ] to deeply equal [ true, true ]
+   AssertionError: expected [ 10, 2, [ 'report-card' ], …(1) ] to deeply equal [ 15, 2, [ 'report-card' ], …(1) ]
+    Test Files  1 failed (1)
+         Tests  6 failed | 55 passed (61)
+   Lane probe of the mock (tools/probe-b.mjs in the lane scratch, Chromium): text 200 width 360, after the cost note opens .v4-app scrollLeft 0 -> 11 (kept through settings and toast; window scrollX 0); text 160 width 360 and text 200 width 390: scrollLeft 0.

@@ -613,7 +613,33 @@ describe('task-565 the shell rows (T-H1 to T-H5)', () => {
     expect([ruledDiffOf(cut, nf('390'), 'lots')?.ruling ?? null, ruledDiffOf(cut, nf('360'), 'lots'), ruledDiffOf(cut, nf('390', '100'), 'lots'), ruledDiffOf({ ...cut, testID: 'report-miss>t1' }, nf('390'), 'lots')]).toEqual([expect.stringContaining('RR-1373 item 4'), null, null, null]);
     expect(RULED_DIFF.filter((d) => /G-C9-NF-REMAINDER item (2|3)/.test(d.ruling)).every((d) => d.ruling.includes('RR-1373 item 4'))).toBe(true);
     // task-565 review#11, #12 fold (coordinator 2026-12-24): RR-1373 is an orchestrator decision, not an operator ruling; every row citing it says so
-    expect(RULED_DIFF.filter((d) => d.ruling.includes('RR-1373')).map((d) => [d.ruling.includes('RR-1373 item 4, an orchestrator decision'), d.ruling.includes('task-575')])).toEqual([[true, true], [true, true], [true, true]]);
+    expect(RULED_DIFF.filter((d) => d.ruling.includes('RR-1373')).map((d) => [d.ruling.includes('RR-1373 item 4, an orchestrator decision'), d.ruling.includes('task-575')])).toEqual([[true, true], [true, true], [true, true], [true, true]]); // re-pin 2026-12-24 G-R1-SHELL58 addendum 2 (the nf and err heart row at 768). Prior: three rows.
+  });
+  // task-565 output review round 1, the 58-layout shell run (grounder ruling G-R1-SHELL58 and its addenda; task-575 #27 at board 1239aea85)
+  it('T-R6 the bar heart: at text 100 on a page the options button fills the pill (ruled open to task-578); at 360 text 130 to 200 the box differs (ruled); at 768 nf and err the mock text-size mode (ruled, RR-1373 item 4)', () => {
+    const heart = (app: ReturnType<typeof box>, mock = box(100, 10, 44, 44)) => ({ kind: 'pair', tier: 'shell', key: 'topbar#heart', group: 'topbar', testID: 'report-track', mock, app });
+    const shifted = heart(box(114, 8, 48, 48));
+    expect([ruledOpenOf(shifted, { ...DEFAULT_LAYOUT }, 'shell'), ruledOpenOf(shifted, { ...DEFAULT_LAYOUT, state: 'long', width: '768' }, 'shell'), ruledOpenOf(shifted, { ...DEFAULT_LAYOUT, state: 'nf', width: '768' }, 'shell'), ruledOpenOf(heart(box(114, 2, 48, 48)), { ...DEFAULT_LAYOUT }, 'shell')]).toEqual(['task-578', 'task-578', null, null]);
+    const box360 = heart(box(100, 8, 48, 48), box(108, 10, 26, 44));
+    expect([ruledDiffOf(box360, { ...DEFAULT_LAYOUT, text: '130', width: '360' }, 'shell')?.ruling ?? null, ruledDiffOf(box360, { ...DEFAULT_LAYOUT, text: '130' }, 'shell')]).toEqual([expect.stringContaining('G-R1-SHELL58'), null]);
+    const nf = heart(box(200, 8, 48, 48), box(380, 10, 26, 44));
+    expect([ruledDiffOf(nf, { ...DEFAULT_LAYOUT, text: '130', state: 'nf', width: '768' }, 'shell')?.ruling ?? null, ruledDiffOf(nf, { ...DEFAULT_LAYOUT, text: '100', state: 'nf', width: '768' }, 'shell')]).toEqual([expect.stringContaining('RR-1373 item 4, an orchestrator decision'), null]);
+  });
+  it('T-R7 at text 200 and width 360 the mock frame scrolls 11 px under its 512-wide cost note: the note, toast and settings rows there are ruled; at 390 they stay judged', () => {
+    const row = (key: string, testID: string, mock: ReturnType<typeof box>, app: ReturnType<typeof box>) => ({ kind: 'pair', tier: 'shell', key, group: key, testID, mock, app });
+    const at = (width: string) => ({ ...DEFAULT_LAYOUT, text: '200', width });
+    const rows = [row('costnote', 'report-cost-note', box(-87, 300, 512, 44), box(97, 324, 166, 28)), row('toast', 'report-toast', box(59, 70, 220, 44), box(70, 70, 220, 44)), row('settings', 'report-settings', box(-11, 443, 360, 337), box(0, 598, 360, 182))];
+    expect([rows.map((r) => ruledDiffOf(r, at('360'), 'shell')?.ruling.includes('G-R1-SHELL58') ?? null), rows.map((r) => ruledDiffOf(r, at('390'), 'shell'))]).toEqual([[true, true, true], [null, null, null]]);
+  });
+  it('T-R8 the card and the wordmark at the l height (430 wide) are ruled open to task-575 (#27); at width 360 they stay counted', () => {
+    const row = (key: string, testID: string, mock: ReturnType<typeof box>, app: ReturnType<typeof box>) => ({ kind: 'pair', tier: 'shell', key, group: key, testID, mock, app });
+    const card = row('card', 'report-card', box(16, 100, 398, 422), box(16, 100, 398, 391));
+    const wmk = row('wordmark', 'report-wordmark', box(32, 492, 52, 16), box(32, 461, 52, 16));
+    expect([ruledOpenOf(card, { ...DEFAULT_LAYOUT, height: 'l' }, 'shell'), ruledOpenOf(wmk, { ...DEFAULT_LAYOUT, height: 'l' }, 'shell'), ruledOpenOf(card, { ...DEFAULT_LAYOUT, width: '360' }, 'shell')]).toEqual(['task-575', 'task-575', null]);
+  });
+  it('T-R9 the imitated text size scales a letter-spacing in px with the font, as Android does (G-R1-SHELL58 addendum 1)', () => {
+    const src = stripComments(fs.readFileSync(path.join(ROOT, 'tests/e2e/report-compare.measure.ts'), 'utf8'));
+    expect([src.includes('parseFloat(c.letterSpacing)'), src.includes('e.style.letterSpacing')]).toEqual([true, true]);
   });
   it('T-H5c the bubble at text 130 to 200 is a ruled difference (100 is not); the unit opener is task-579s; the override line leaves the slot alone', () => {
     const at = (text: string) => ({ ...DEFAULT_LAYOUT, text });
@@ -645,7 +671,8 @@ describe('task-565 the shell rows (T-H1 to T-H5)', () => {
     // re-pin 2026-12-23 task-565 C8 (G-M2-SHELL-REMAINDER item 2): six ruled differences (prior: 5)
     // re-pin 2026-12-24 task-565 C10 (G-C9-NF-REMAINDER: three ruled differences). Prior: 6.
     // re-pin 2026-12-24 task-565 review#12 (G-R1-FOLD item 8: the not-found title cut row, RR-1373 item 4). Prior: 9.
-    expect([RULED_DIFF.length, HIT_RULED_OPEN.length, ELEMENT_MAP.card, SHELL_MOCK.card]).toEqual([10, 2, ['report-card'], { scene: 'rest', state: 'v12.card' }]);
+    // re-pin 2026-12-24 G-R1-SHELL58 (two heart rows, three text-200 rows at 360). Prior: 10.
+    expect([RULED_DIFF.length, HIT_RULED_OPEN.length, ELEMENT_MAP.card, SHELL_MOCK.card]).toEqual([15, 2, ['report-card'], { scene: 'rest', state: 'v12.card' }]);
     const src = stripComments(fs.readFileSync(path.join(ROOT, 'tests/e2e/report-compare.measure.ts'), 'utf8'));
     expect(src).toContain("hostState ? document.querySelector('.v4-app')");
   });

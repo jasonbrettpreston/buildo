@@ -160,11 +160,12 @@ const measureHits = async (page: Page, ids: string[]): Promise<unknown[]> => pag
   return out;
 }, ids);
 
-/** Imitated text size (TRIAL.md point 2): every element holding a text node has its font-size and line-height multiplied, all read first. */
+/** Imitated text size (TRIAL.md point 2): every element holding a text node has its font-size and line-height multiplied, all read first; a letter-spacing in
+ *  px too, as Android scales it with the font (task-565 grounder ruling G-R1-SHELL58 addendum 1; the mock spaces in em, M:1324). Prior: font-size and line-height only. */
 const scaleText = (s: number): number => {
   const els = [...document.querySelectorAll('body *')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && (n.nodeValue ?? '').trim() !== '')) as HTMLElement[];
-  const cs = els.map((e) => getComputedStyle(e)); const fs0 = cs.map((c) => parseFloat(c.fontSize)); const lh0 = cs.map((c) => c.lineHeight);
-  els.forEach((e, i) => { e.style.fontSize = `${(fs0[i] ?? 0) * s}px`; const lh = lh0[i]; if (lh && lh !== 'normal') e.style.lineHeight = `${parseFloat(lh) * s}px`; });
+  const cs = els.map((e) => getComputedStyle(e)); const fs0 = cs.map((c) => parseFloat(c.fontSize)); const lh0 = cs.map((c) => c.lineHeight); const ls0 = cs.map((c) => parseFloat(c.letterSpacing));
+  els.forEach((e, i) => { e.style.fontSize = `${(fs0[i] ?? 0) * s}px`; const lh = lh0[i]; if (lh && lh !== 'normal') e.style.lineHeight = `${parseFloat(lh) * s}px`; const ls = ls0[i]; if (ls !== undefined && Number.isFinite(ls) && ls !== 0) e.style.letterSpacing = `${ls * s}px`; });
   return els.length;
 };
 
