@@ -1,0 +1,19 @@
+M2 compare, sets shell and lots, at c539dfbbf (C8; station run 3 PASS there; summary lines only, run output in ~/Buildo-scratch/lanes-20261223/mcshell565/compare/)
+Tool: report-compare 2 (MF-153, the shell rows); mock report-phone-v34.html sha 156fcf35...d076; drawnSha 1fe6a22b...
+Shell: --set shell --options o1,o2,o3,o4,o7: 210 jobs passed (42.8 min), 42 layouts (text 100, 130 x 390 s, 360 s; 768 x text 100-200; states 0, part, rm, long, nf, err; scenes rest, costnote, settings, toast, units).
+Lots: --set lots (all options): 1320 jobs passed (56.8 min), 132 layouts, 13 tables, o5 o6 o8 stubs.
+Shell open by option: o1 44, o2 44, o3 84, o4 44, o7 54 (at C7: 98, 98, 126, 114, 74).
+Green: topbar, gear, toast; topbubble at text 100; card and wordmark at 390 (o1 o2 o4); hits back, track, gear, cost-info, undo, back-to-search, retry; lots: hit report-back green in every option (open at task-574's close).
+Ruled differences (tool, set shell): costnote and settings RR-1367 items 1 and 2; topbar#heart plan T-B6; gear on state screens plan C4/T-B4 (plan-level); page rows absent behind state screens plan 5.10/T-N1; topbubble at text 130-200 G-M2-SHELL-REMAINDER item 2 (open question for the operator: the OS text scaling grows the bubble, the mock's holds).
+Ruled in this record only (no tool change after station run 3; G-M2-FINAL-REMAINDER):
+- card and wordmark at 360 (text 100/130): app 295 vs mock 335; shellModelBottom.ts has no 780-high window row (picks 360x740); ruled open to task-575 #25 (the live model replaces the table); an owed row if task-575 slips.
+- card and wordmark for o3 and o7 at 390: the mock uses the shown option's category (rent 316, ren 337), the app the first option's (new 389; shownOption = first in summary order, K2, useReportShell.ts:24-36; page_renovation's first option o1 is nb); ruled open to task-578 #25 (drives shownOption).
+- wordmark at 768 text 200: 100.55 vs 98.2 wide (font metrics, same place and height); rule 2.
+- back_to_search.text and retry.text boxes: the mock pairs the 200x48 button, the app the inner label; hit rows green (48).
+- checked.skip on nf/err: the mock element is the Skip pill, the app box paired is report-title>t0 (the address); a pairing difference.
+RED, owed by task-565 to a follow-up card (no fix after station run 3):
+- state screens nf/err at 768: every row offset 24 px (the app state box capped at maxW 720, the mock spans the width).
+- state heading and note at text 130 and above: the app wraps to two lines, the mock is one nowrap ellipsis line (M:2064-2065); the renderer has no numberOfLines prop.
+Acceptance #27 "group other 0 at nf": NOT MET. Lots: 36 of 576-600 other rows at nf fail per option, all at 390 (checked.skip 12, back_to_search.text 12, miss heading 6 and note 6 at text 130); at text 100 the heading and note match.
+Lots open rows otherwise: report-page groups this card does not draw (above_side task-576; title, ad task-566; size, cost, bylaw_specs, variances, lot rows task-579; concepts task-575; bubble task-567), as at task-574's close.
+UNVERIFIED: cut at text 200 adding a line is not measured; nothing seen on a device; the bubble scaling path on a real phone.
