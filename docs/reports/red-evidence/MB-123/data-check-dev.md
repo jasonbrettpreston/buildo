@@ -75,5 +75,8 @@ The Roywood lots are as built (RR-1370 item 1). The q8 lots are the five predict
 | house_with_secondary_suite | 0 | 0 | 0 | 0 | 0 |
 q1b: no storey dropped and the peak differs from the height limit. q2: an open height limit with a storey cap. q3: the wall above the peak. q4: the peak above the height limit. q8: an open pitch with (peak - wall) / span below 0.1. All three types are 0 on q1b, q3 and q4 over every lot, the 1,368 moved houseplex lots included.
 
+## M2 drawing part (acceptance #8): not run on this card
+The compare tool of ADOPT.COMPARE (scripts/analysis/report-compare.mjs, owner card task-559) was not run in this card's range, so no ADOPT.COMPARE evidence current to the page-table sha ac6d60cf0ac2 exists for the 1,368 lots: the drawing part of acceptance #8 is open and task-559 owns it. The tool draws fixture pages, not dev rows (PLAN-571-v2 section 8). PENDING the operator (plan section 8): whether the data part above with a fixture-page run meets acceptance #8 (the default); a no means a tool card that draws dev rows, named by id as its owner.
+
 ## Other d1 lines
 q18 (cost menu scenario keys | running cost rows) 0|0; expected freshness by lot: current on all 1,921.

@@ -38,7 +38,7 @@ Total about 77 min (predicted 95 to 105).
 | census, golden 25, lot 173273, audit (asserted 0; expected 430 and 2) | PASS | equal |
 | V2: c3 q7 = MB-122 run2/q7.tsv key for key | added 0, removed 0, changed 0 | equal |
 | affected-lots after q1b..q4 0, houseplex q8 5 | 0, 5 | equal |
-| storage about 1,809 to 1,813 MiB, OVER-LINE, passes | 1,870.76 MiB (1,172.44 + 0.24 + 3.66 + 698.08), OVER-LINE, passes | category equal; the point estimate low by about 58 MiB |
+| storage about 1,809 to 1,813 MiB, OVER-LINE, passes | 1,870.76 MiB (1,172.44 + 0.24 + 698.08; the street index 3.66 printed apart, not in the sum), OVER-LINE, passes | category equal; the point estimate low by about 58 MiB |
 | timings: rehearsal 95 to 105 min, c2 70 to 75 min | about 77 min; c2 73.6 min | inside c2; total shorter |
 c3's audit also recorded warn rows (not asserted): fitted storeys above three, 26, 16, 24 and the pitched lines (job.log 2026-12-24 00:21:00).
 
