@@ -1434,7 +1434,7 @@ export function categoryLoopProps(view: PageView, pressed: string | null, order:
   const chips = LOOP_COPIES.flatMap((copy) => order.map((cat) => chip(copy, cat)));
   return node('View', { key: 'report-cats-loop' }, [
     node('ScrollView', {
-      key: 'report-cats', testID: 'report-cats', horizontal: true, showsHorizontalScrollIndicator: false, className: L.strip,
+      key: 'report-cats', testID: 'report-cats', horizontal: true, showsHorizontalScrollIndicator: false,
       accessibilityLabel: { content: 'shell.categories' }, ref: { derived: 'loop.ref' },
       onScroll: { action: 'strip_scroll', id: 'cats' }, onLayout: { action: 'strip_layout', id: 'cats', value: 'view' },
     }, [node('View', { key: 'report-cats-row', className: L.catRow, onLayout: { action: 'strip_layout', id: 'cats', value: 'row' } }, chips)]),

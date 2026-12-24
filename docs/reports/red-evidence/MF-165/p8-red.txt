@@ -23,3 +23,8 @@ Tests:       2 failed, 41 skipped, 1 passed, 44 total
     +   false,
     +   false,
 # and the compare logic T-N3 source check: the measure reads the rest scene after the hit pass (no restShell before measureHits), with no counts or scenes in the view: red by reading at f824a13b6 (single src files are refused, lane-guard B6; the station runs it).
+
+# P8 third red (2026-12-24, the rows at bdee532a3: strip 60 high from 106, chips at 114, x -2 w 394; pills 2 px wider): cd mobile && npx jest __tests__/reportNav.behaviour.test.tsx -t 'as the mock measures'
+  ● P8 the chip strip and the rail pill as the mock measures them › catRow: 56 high, 2 px above the chips, no 8 px band; the strip spans the column (no negative margin)
+  ● P8 the chip strip and the rail pill as the mock measures them › the rail pills give back their border in the padding: 1 px rings 13, the 1.5 px pressed ring 12.5
+Tests:       2 failed, 45 skipped, 47 total

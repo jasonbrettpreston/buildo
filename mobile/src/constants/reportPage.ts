@@ -354,7 +354,8 @@ export const REPORT_PAGE_LAYOUT = {
   // they do not (min-w-full in the horizontal ScrollView); the pressed chip reuses chipOn; the lock Icon sits beside the word (flex-row, gap).
   // task-578 (MF-165 P4; .v11-ccrow M:1383: gap 8, padding 0 16, as wide as its chips; .v9-chip flex:none M:1384; dated 2026-12-24, prior row centred
   // three chips with min-w-full justify-center): the category loop's row; its chips never shrink (shrink-0), so a large text makes the row longer, never two rows.
-  catRow: 'flex-row items-center gap-[8px] px-[16px] py-[8px]',
+  // task-578 P8 (the comparison): 56 high with 2 px above the chips, as the mock strip (.v4-chips M:928, .v11-chips.ctr padding 2px 0 0 M:1381)
+  catRow: 'h-[56px] flex-row items-start gap-[8px] px-[16px] pt-[2px]',
   catChip: 'min-h-[44px] shrink-0 flex-row items-center justify-center gap-[6px] rounded-full border border-report-tile-border bg-report-card px-[18px]',
   catText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
   catTextOn: 'text-[15px] leading-[20px] font-semibold text-report-card',
@@ -367,10 +368,11 @@ export const REPORT_PAGE_LAYOUT = {
   // task-578 P8 (the comparison: chip gaps 40 against 8): the shared Button's defaults cleared, as REPORT_PAGE_LAYOUT.back clears them; the mock .oc is padding
   // 0, border 0, background none, height 44 (M:1395)
   railChip: 'min-h-[44px] h-[44px] shrink-0 justify-center rounded-none bg-transparent px-0 py-0 shadow-none opacity-100',
-  railIn: 'h-[36px] flex-row items-center gap-[6px] rounded-[18px] border border-report-line bg-report-card px-[14px]',
-  railInOn: 'h-[36px] flex-row items-center gap-[6px] rounded-[18px] border-[1.5px] border-report-rail-ring bg-report-rail-on px-[14px]',
-  railInLock: 'h-[36px] flex-row items-center gap-[6px] rounded-[18px] border border-report-line bg-report-card px-[14px] opacity-40',
-  railInSoon: 'h-[36px] flex-row items-center gap-[6px] rounded-[18px] border border-dashed border-report-tile-border bg-transparent px-[14px]',
+  railIn: 'h-[36px] flex-row items-center gap-[6px] rounded-[18px] border border-report-line bg-report-card px-[13px]',
+  railInOn: 'h-[36px] flex-row items-center gap-[6px] rounded-[18px] border-[1.5px] border-report-rail-ring bg-report-rail-on px-[12.5px]',
+  railInLock: 'h-[36px] flex-row items-center gap-[6px] rounded-[18px] border border-report-line bg-report-card px-[13px] opacity-40',
+  railInSoon: 'h-[36px] flex-row items-center gap-[6px] rounded-[18px] border border-dashed border-report-tile-border bg-transparent px-[13px]',
+  // task-578 P8 (the comparison: each pill 2 px wider): the mock rings with an inset shadow (.oc-in M:1396-1398), so the padding gives back the border
   railText: 'text-[15px] leading-[20px] font-medium text-report-ink',
   railTextSoon: 'text-[15px] leading-[20px] font-medium text-report-soft',
   soonTag: 'rounded-full border border-report-line bg-report-tile px-[6px] py-[1px]',

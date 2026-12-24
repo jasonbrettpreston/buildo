@@ -603,3 +603,20 @@ describe('P8 the rail chip clears the Button defaults', () => {
     expect(['px-0', 'bg-transparent', 'shadow-none', 'opacity-100', 'h-[44px]', 'min-h-[44px]', 'rounded-none'].map((w) => words.includes(w))).toEqual([true, true, true, true, true, true, true]);
   });
 });
+
+// task-578 P8 (the comparison at o1, 390 and 360: the chip strip 60 high from y 106 with chips at 114, x -2 and 394 wide, against the mock's 56 from 108
+// with chips at 110, 0 and 390; each rail pill 2 px wider): the mock strip is 56 high with 2 px above its row (.v4-chips M:928, .v11-chips.ctr M:1381,
+// .v11-ccrow M:1383) and spans the column; the mock pill rings with an inset shadow (.oc-in M:1396-1398), so a bordered pill's padding gives back the border.
+describe('P8 the chip strip and the rail pill as the mock measures them', () => {
+  const { REPORT_PAGE_LAYOUT: L } = require('@/constants/reportPage') as typeof import('@/constants/reportPage');
+  const has = (cls: string, words: string[]): boolean[] => words.map((w) => cls.split(' ').includes(w));
+  it('catRow: 56 high, 2 px above the chips, no 8 px band; the strip spans the column (no negative margin)', async () => {
+    expect([...has(L.catRow, ['h-[56px]', 'pt-[2px]', 'items-start']), L.catRow.includes('py-[8px]')]).toEqual([true, true, true, false]);
+    render(host(pictured(fixture('page_v21'))));
+    await settle();
+    expect(String(screen.getByTestId('report-cats').props.className ?? '').includes('mx-[-2px]')).toBe(false);
+  });
+  it('the rail pills give back their border in the padding: 1 px rings 13, the 1.5 px pressed ring 12.5', () => {
+    expect([has(L.railIn, ['px-[13px]']), has(L.railInLock, ['px-[13px]']), has(L.railInSoon, ['px-[13px]']), has(L.railInOn, ['px-[12.5px]'])]).toEqual([[true], [true], [true], [true]]);
+  });
+});
