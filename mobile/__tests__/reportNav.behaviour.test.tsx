@@ -470,3 +470,95 @@ describe('P6 the Rental Build rail', () => {
   });
 });
 
+// task-578 P7 (MF-165; RR-1350, RR-1386; Design rulings E1, E14; card #20 to #24, #27): the one-option page. With shown given, the page is the cover, the
+// shown section, its ad run (ad_<id> or ad_<id>_p<K>), the lot size boxes, then the trailing sections; the summary is never drawn on the phone; the options
+// sheet, its bar button and the glance are gone; the heart line follows the shown option.
+describe('P7 the one-option page', () => {
+  const rb = require('@/components/surfaces/ReportBinding') as Record<string, unknown> & typeof import('@/components/surfaces/ReportBinding');
+  type N = { component: string; props: Record<string, unknown>; children: unknown[] };
+  const all = (n: unknown): N[] => (typeof n === 'object' && n !== null && 'component' in n ? [n as N, ...((n as N).children.flatMap(all))] : []);
+  const keysOf = (v: PageView, shown: string | null): string[] => {
+    const page = rb.reportProps(v, REPORT_UI_CLOSED, null, shown).page;
+    const col = (page.children[0] as N).children as N[];
+    return col.flatMap((n) => (n.props.key === 'cover' ? ['cover'] : [String(n.props.key)]));
+  };
+  const plantAd = (v: PageView, id: string, after: string): PageView => {
+    const ad = v.sections.find((s) => s.id === 'ad_o1')!;
+    const i = v.sections.findIndex((s) => s.id === after);
+    return { ...v, sections: [...v.sections.slice(0, i + 1), { ...ad, id }, ...v.sections.slice(i + 1)] } as PageView;
+  };
+  it('the run: ad_<id> and ad_<id>_p<K> by prefix; ad_o10 is not in the o1 run; ad_reno is in no run', () => {
+    const inAdRun = rb.inAdRun as ((a: string, o: string) => boolean) | undefined;
+    expect(typeof inAdRun).toBe('function');
+    expect([inAdRun!('ad_o1', 'o1'), inAdRun!('ad_o1_p2', 'o1'), inAdRun!('ad_o10', 'o1'), inAdRun!('ad_o1', 'o10'), inAdRun!('ad_reno', 'o7'), inAdRun!('ad_reno', 'o1')]).toEqual([true, true, false, false, false, false]);
+  });
+  it('o1 shown on the v21 page: the cover, o1, ad_o1, lot_size, then legal, lot, footer; no other option, ad or summary; a planted ad_o1_p2 draws on o1 only', () => {
+    const v = fixture('page_v21');
+    expect(keysOf(v, 'o1')).toEqual(['cover', 'o1', 'ad_o1', 'lot_size', 'legal', 'lot', 'footer']);
+    const p = plantAd(v, 'ad_o1_p2', 'o2');
+    expect(keysOf(p, 'o1')).toEqual(['cover', 'o1', 'ad_o1', 'ad_o1_p2', 'lot_size', 'legal', 'lot', 'footer']);
+    expect(keysOf(p, 'o2')).toEqual(['cover', 'o2', 'ad_o2', 'lot_size', 'legal', 'lot', 'footer']);
+  });
+  it('the lot size boxes follow the run at o1, o4 and a renovation option; o9 (not evaluated, no creative) draws no ad; ad_reno is drawn on no page and does not throw', () => {
+    const r = fixture('page_renovation');
+    expect(keysOf(r, 'o4')).toEqual(['cover', 'o4', 'ad_o4', 'lot_size', 'legal', 'lot', 'footer']);
+    expect(keysOf(r, 'o10')).toEqual(['cover', 'o10', 'ad_o10', 'lot_size', 'legal', 'lot', 'footer']);
+    expect(keysOf(r, 'o9')).toEqual(['cover', 'o9', 'lot_size', 'legal', 'lot', 'footer']);
+    for (const s of r.sections.filter((x) => x.kind === 'option')) expect([s.id, keysOf(r, s.id).includes('ad_reno')]).toEqual([s.id, false]);
+  });
+  it('a shown option with no creative draws no ad (page_no_ad); a not_evaluated option draws none (page_not_evaluated o2)', () => {
+    expect(keysOf(fixture('page_no_ad'), 'o1')).toEqual(['cover', 'o1', 'lot_size', 'legal', 'lot', 'footer']);
+    expect(keysOf(fixture('page_not_evaluated'), 'o2')).toEqual(['cover', 'o2', 'lot_size', 'legal', 'lot', 'footer']);
+  });
+  it('house_details draws only as the question page; the summary is never drawn, with or without shown', () => {
+    const h = fixture('page_house_details_open');
+    expect(keysOf(h, 'house_details')).toEqual(['cover', 'house_details', 'lot_size', 'legal', 'lot', 'footer']);
+    expect(keysOf(h, 'o1').includes('house_details')).toBe(false);
+    const free = all(rb.reportProps(fixture('page_v21')).page).map((n) => n.props.key);
+    expect([free.includes('summary'), free.includes('o2')]).toEqual([false, true]);
+  });
+  it('the heart line follows the shown option: with heart.unloaded and o4 shown it is drawn once, on o4', () => {
+    const heart = { favourite: null, busy: false, failed: null, unloaded: true };
+    const lines = all(rb.reportProps(fixture('page_v21'), REPORT_UI_CLOSED, heart, 'o4').page).filter((n) => String(n.props.testID ?? '').endsWith('-heart-unloaded'));
+    expect(lines.map((n) => n.props.testID)).toEqual(['report-o4-heart-unloaded']);
+  });
+  it('no options tree; backProps(title, track, skip, gear): skip and gear land on their own props; no options button in any bar', () => {
+    expect('options' in rb.reportProps(fixture('page_v21'))).toBe(false);
+    const ids = (t: unknown) => all(t).map((n) => n.props.testID);
+    const backProps = rb.backProps as (...a: unknown[]) => unknown;
+    expect([ids(backProps(true, null, true)).includes('report-skip'), ids(backProps(true, null, false, true)).includes('report-gear')]).toEqual([true, true]);
+    expect([true, false].flatMap((t) => ids(backProps(true, null, t, !t))).includes('report-options-open')).toBe(false);
+    expect(Object.hasOwn(CONTENT, 'options.hint')).toBe(false);
+  });
+  it('the host: no options button, no glance; the pill holds the address and the heart only; a rail press changes the page at once (o1 and o2 are separate pages)', async () => {
+    const P = 'pitched', F = 'flat_or_shallow_roof';
+    const v0 = pictured(fixture('page_v21'));
+    const v = { ...v0, scenes: Object.fromEntries(v0.sections.filter((s) => s.kind === 'option').map((s) => [s.id, { corner: false, lane: false, storeys: 2, roof: s.id === 'o2' ? F : P }])) } as PageView;
+    render(<ReportPageHost view={v} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} lotKey="PIN-A" address="12 Main St" track={{ state: { tracked: false, busy: false }, onTrack: NOOP }} />);
+    await settle();
+    expect([screen.queryByTestId('report-options-open'), screen.queryByTestId('report-summary')].map(Boolean)).toEqual([false, false]);
+    expect(within(screen.getByTestId('report-pill')).queryAllByRole('button').length).toBe(1); // the heart; the address is plain text
+    expect([screen.queryByTestId('report-o1'), screen.queryByTestId('report-o2')].map(Boolean)).toEqual([true, false]);
+    press('report-rail-flat');
+    expect([screen.queryByTestId('report-o1'), screen.queryByTestId('report-o2'), screen.queryByTestId('report-ad_o2')].map(Boolean)).toEqual([false, true, true]);
+  });
+  it('the press paths: from option 1 the rail and the category chips reach o1, o2, o3 and o4 on the v21 page (lane 0 and 1), and Renovate reaches o7 on the renovation page; o9 to o13 are task-585 #19', async () => {
+    for (const lane of [false, true]) {
+      const v0 = pictured(fixture('page_v21'));
+      const v = { ...v0, scenes: Object.fromEntries(v0.sections.filter((s) => s.kind === 'option').map((s) => [s.id, { corner: false, lane, storeys: 2, roof: s.id === 'o2' ? 'flat_or_shallow_roof' : 'pitched' }])) } as PageView;
+      const r = render(host(v));
+      await settle();
+      const seen = [shownInCard()];
+      press('report-rail-flat'); seen.push(shownInCard());
+      press('report-rail-flat'); press('report-rail-suite'); seen.push(shownInCard());
+      press('report-cat-rent'); seen.push(shownInCard());
+      expect([lane, seen]).toEqual([lane, ['o1', 'o2', 'o4', 'o3']]);
+      for (const id of seen) expect(Boolean(id)).toBe(true);
+      r.unmount();
+    }
+    render(host(pictured(fixture('page_renovation'))));
+    await settle();
+    press('report-cat-ren');
+    expect([shownInCard(), Boolean(screen.queryByTestId('report-o7')), Boolean(screen.queryByTestId('report-o1'))]).toEqual(['o7', true, false]);
+  });
+});
