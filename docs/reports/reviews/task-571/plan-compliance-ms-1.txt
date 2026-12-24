@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-24T00:08:43.051Z file_sha256=489faf76027e565e1ec220c2cad965b0f7407932e7c2fff5cfd39d63b5594fd6 prompt_sha256=904aea27d29511bf2e1b142336f2ebe6aae6a5841f14808b6e14b2ebc0e3b74e
+🔍 Lens review of docs/reports/reviews/task-571/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — acceptance #5 "the fields the signed field table hides behind its plus-N counts" — PLAN-571-v1 section 7 "The full table is unsigned (sha 997fc225...), the signed table is cf2a3c8c (keys.json table.sha256); this is UNVERIFIED equal, G3." — the H set is built from an unsigned full table with equality and the option-to-section map unverified, so it does not report the signed table's plus-N fields as the clause requires — derive H from signed table cf2a3c8c or pin a verified equality and option-section map before any run
+BUG severity=HIGH — acceptance #5 "if any bound field holds a value on 0 lots" — PLAN-571-v1 section 7 "F2 a bound (B) field not on D holding a value on 0 lots for its option's building type." — F2 adds a by-design exemption the clause applies only to the no-stored-rows test, so a by-design bound field with value on 0 lots would not fail the job — make F2 fail on any bound field with value on 0 lots and keep D only for F3
+BUG severity=HIGH — acceptance #5 "by-design list (renovation figures made at the pick, cost priced at open, Options 5 and 6 while hidden)" — PLAN-571-v1 section 7 "Proposed for the grounder's ruling before the pins (G1): user_input lot_area and entered_at" and "coa_neighbours answer and project" — the plan adds user_input and coa_neighbours to the clause's by-design list before any ruling, so F3 can pass by an exception the clause does not name — remove those fields from D unless the operator amends acceptance #5, otherwise apply F3 and report FAIL
+BUG severity=HIGH — acceptance #8 "green for the pitched peak and wall on the 1,368 lots" — PLAN-571-v1 section 8 "The tool draws fixture props pages, not dev rows (mcchips564 M2.md:14-16)" and "No green is claimed beyond the tool's own figures." — the compare evidence is not on the 1,368 dev lots, so the clause's required green on those lots is not produced — run an instrument that compares the dev-rendered report values for the 1,368 lots, or get an operator ruling that the split data-check plus fixture compare satisfies #8
+BUG severity=HIGH — RR-1367 "the run still waits for the card's own conditions (the by-law card folded, done at cbc2d4c83, and pushed; the rehearsal passed on the test stack) and acceptance #6." — PLAN-571-v1 F5 "The local remote ref is UNVERIFIED as current, since no fetch is allowed." and section 3.4 "PUSHED: git -C $WT merge-base --is-ancestor $PIN origin/wf1/mb-rulings" — c1 proves the by-law card is pushed using an unverified stale local remote ref, so the job can refuse after a valid push or fail to prove the pushed tree — verify with a read-only remote query such as git ls-remote origin wf1/mb-rulings or fetch the ref read-only before c1
+DEFER severity=MED — acceptance #14 "count of RM houseplex lots by stored height_m and by label (12.0 m on an unlabelled lot by M-201, 10.0 m or the mapped value otherwise)" — PLAN-571-v1 section 7 "label state: unlabelled when zoning_overlays height_overlay is not applied or has no height_max_m" and "the stored height_max_m; the Layer 2 height_m for class detached_houseplex" — DC9 groups by unlabelled/labelled state and stored height, not by the label's value, so the required by-label count is not explicit — add the label value as a group column with the M-201 unlabelled 12.0 rule and count by stored and label values
+MET — acceptance #4 — PLAN-571-v1 F8 and section 6 — storage is reported OVER-LINE at 1,808.84 MiB and passed under the pasted RR-1327 item 3 ruling for this job
+MET — acceptance #7 — PLAN-571-v1 Known traps and section 11 — the 15: line is present and checklist A1 to F1 carries sections and result lines
+MET — acceptance #9 — PLAN-571-v1 section 13 M3 — report-schema.mjs --check is required green and strict RS-13 is marked not applicable because accepted = []
+MET — acceptance #11 — PLAN-571-v1 section 13 M5 — lines added and removed in mobile/src, src/lib and src/components are reported as 0
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 20   Unmet: 6
+Rules met: none
+
+---
+⏱  118901ms (118.9s)
+📊 Tokens — total: 54849, input: 22379, output: 32470, reasoning: 31397

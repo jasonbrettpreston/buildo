@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-24T00:08:43.051Z file_sha256=60e02f7c6ea28372204d9497cbd86fd5d129068b99f1a6af83311ebef0167a8c prompt_sha256=08aed91192eb94acb0875d7f3dee20e930810976e474d7da5e9771233c6d4869
+🔍 Lens review of docs/reports/reviews/task-571/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Acceptance #5 "if any bound field holds a value on 0 lots" — Implementation Plan section 7 "F2 a bound (B) field not on D holding a value on 0 lots for its option's building type." — plan exempts by-design fields from the value-on-0 FAIL although the clause applies to every bound field — change F2 to any bound field holding a value on 0 lots, drop the "not on D" exception.
+BUG severity=HIGH — Acceptance #5 "any bound field not on the by-design list (renovation figures made at the pick, cost priced at open, Options 5 and 6 while hidden) has no stored rows" — Implementation Plan section 7 "user_input lot_area and entered_at, written only on a user entry (lot-size-entry-contract.json); coa_neighbours answer and project, derived at read time" — plan adds user_input and coa_neighbours to the closed by-design list, so F3 would not fail for those bound fields — remove those additions from D or obtain a pasted operator ruling before plan-lock; otherwise leave them subject to F3.
+BUG severity=HIGH — Acceptance #5 "the fields the signed field table hides behind its plus-N counts" — Implementation Plan section 7 "The full table is unsigned (sha 997fc225...), the signed table is cf2a3c8c (keys.json table.sha256); this is UNVERIFIED equal, G3." — H is derived from an unsigned field table with unverified equality to the signed table, so the signed table's hidden fields are not proven — derive H from the signed table sha cf2a3c8c or prove byte equality to it before the pins.
+DEFER severity=MED — Acceptance #6 "no station run and no seat save in that window" — Implementation Plan section 3.3 "That is how acceptance #6 "no station run" is enforced; "no seat save" is held by the orchestrator (G9)." — the plan enforces no station run with SUITE.lock but only defers no seat save to the orchestrator, with no check or gate in the job — add a c1 precondition or named orchestrator hold that refuses when a seat save is live during the GO window.
+DEFER severity=MED — Acceptance #8 "green for the pitched peak and wall on the 1,368 lots" — Implementation Plan section 8 "The tool draws fixture props pages, not dev rows (mcchips564 M2.md:14-16). M2.md says so: the 1,368 dev lots are proven by the data part, the drawing by the fixture pages task-570 regenerated (task-570 Files: src/tests/fixtures/report-page/). No green is claimed beyond the tool's own figures." — the plan substitutes affected-lots.sql data counts for ADOPT.COMPARE green on the 1,368 lots; either use the not-current fallback with a named owner or state how the compare evidence covers those lots — fix.
+MET — Acceptance #1 — Implementation Plan section 3.1 and 3.2 — job folder ~/Buildo-scratch/dbjobs/MB123-GO with pinned blocks, keys, BLOCKS.sha256 and REHEARSAL.pass satisfies the MB119-GO2 form and new pins.
+MET — Acceptance #4 — Implementation Plan section 3.2 "L2_LINE 1650. STORAGE_OVER report." — storage is measured against 1,650 MiB and OVER-LINE passes under RR-1327 item 3, the operator ruling for this job.
+MET — Acceptance #14 — Implementation Plan section 7 DC9 — read-only RM houseplex count by stored height_max_m, label state and Layer 2 height_m, with STALE ROW and LAYER 2 GAP classes.
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 20   Unmet: 5
+Rules met: none
+
+---
+⏱  62801ms (62.8s)
+📊 Tokens — total: 42863, input: 26129, output: 16734, reasoning: 15878

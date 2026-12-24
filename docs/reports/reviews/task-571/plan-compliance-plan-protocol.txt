@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-24T00:08:43.051Z file_sha256=d02077cf62352a1d0931ce0c5d3d6d064a570c477544165c6c3d05bb23fa35fd prompt_sha256=be4a08c980e292e8df3e668d7ed7e22ab483df962ff0285e0b26015923f66146
+🔍 Lens review of docs/reports/reviews/task-571/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC#5 "if any bound field not on the by-design list (renovation figures made at the pick, cost priced at open, Options 5 and 6 while hidden) has no stored rows" — PLAN-571-v1 section 7 "Proposed for the grounder's ruling before the pins (G1): user_input lot_area and entered_at, written only on a user entry ...; coa_neighbours answer and project, derived at read time" — the plan proposes extending the closed by-design list so F3 would not fail on these bound fields, which contradicts the pasted list; only an operator amendment to AC#5 can change it — keep D to the three named items and let F3 fire, or obtain an operator ruling amending AC#5 before pins.
+BUG severity=MED — AC#5 "The job FAILS if any stored row's fingerprint differs from the tree's" — PLAN-571-v1 section 7 F1 "any parcel_maxbld_scenarios row whose catalogue_sha or switchboard_sha differs from TREE_SHAS" — F1 omits building_types_sha and settings_sha that DC8 collects, so a row differing only in those stored fingerprints would not trigger the saved data check FAIL; c3's one-sha check does not make F1 complete — make F1 compare every fingerprint column DC8 selects.
+BUG severity=MED — AC#5 "and the fields the signed field table hides behind its plus-N counts" — PLAN-571-v1 section 7 "The full table is unsigned (sha 997fc225...), the signed table is cf2a3c8c (keys.json table.sha256); this is UNVERIFIED equal, G3." — the H list is built from the unsigned full table, so coverage of the signed table's hidden fields is not established until G3 is ruled — derive H from the signed table or record the G3 ruling before pins.
+BUG severity=MED — AC#8 "if ADOPT.COMPARE is not current, the card says so and names the card that owns it." — PLAN-571-v1 section 8 "If the tool cannot be made current, M2.md says so and names task-559's successor owner (G5)." — the fallback names a successor owner placeholder, not the owning card id required by AC#8 — name the owner card id in section 8 and M2.md, or rule G5 before plan lock.
+BUG severity=MED — AC#8 "the switch subset's evidence of ADOPT.COMPARE is generated ... green for the pitched peak and wall on the 1,368 lots" — PLAN-571-v1 section 8 "The tool draws fixture props pages, not dev rows ... No green is claimed beyond the tool's own figures." — the plan expressly disclaims green on the 1,368 dev lots and substitutes fixture-page green plus a data-part proof; under the literal clause the M2 evidence is unmet — state the method that makes the switch-subset evidence green for the 1,368 lots or record the operator's interpretation of AC#8.
+BUG severity=MED — AC#14 "count of RM houseplex lots by stored height_m and by label (12.0 m on an unlabelled lot by M-201, 10.0 m or the mapped value otherwise)" — PLAN-571-v1 section 7 DC9 "label state: unlabelled when zoning_overlays height_overlay is not applied or has no height_max_m ...; the stored height_max_m; the Layer 2 height_m for class detached_houseplex." — DC9 groups by a binary label state and the Layer 2 value, not by the lot label's height value, so the required by-label count is not produced — add a group by the label height value and report counts by stored height and by label.
+MET — AC#4 — PLAN-571-v1 section 3.2 and F8 — c3 measures storage, reports OVER-LINE against L2_LINE 1650, and passes only under RR-1327 item 3.
+MET — AC#1 — PLAN-571-v1 section 3 — job folder layout, new pins, and REHEARSAL.pass written last by the driver.
+MET — AC#2 — PLAN-571-v1 section 5.3 — V2 and V3 expected counts, by-law-card moves only, and restore checks.
+MET — AC#3 — PLAN-571-v1 section 3.1 c3 — runs_exactly_one 1921|46104|804899, one sha set equal TREE_SHAS, plus PUSHED and INPUTS_STILL guards.
+MET — RR-1340 — PLAN-571-v1 section 8 — q1b checks the peak equals the overall height limit less any dropped storey.
+MET — RR-1367 — PLAN-571-v1 section 6 — the dev run still waits for PUSHED, REHEARSAL.pass, and AC#6.
+MET — Plan-Grounder-H4 notes — PLAN-571-v1 section 3.1 c1 and DC8 — q2, q3, q4 read-only rerun before the dev write and parcel_report_records counted.
+MET — S1 to S6 — PLAN-571-v1 section 12 — each station learning has an owner and a result line.
+VERDICT: FAIL
+Clauses checked: 18   Unmet: 6
+Rules met: none
+
+---
+⏱  44583ms (44.6s)
+📊 Tokens — total: 36015, input: 24145, output: 11870, reasoning: 10711

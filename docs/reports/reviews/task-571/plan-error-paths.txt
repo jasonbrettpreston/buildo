@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-24T00:08:43.051Z file_sha256=dedb8ad8f1294596e22fabe9a14bb87de3c182235f092570a61fa65786e187c9 prompt_sha256=4f0adf3c36eb534d217c50f430a2ee4782a2ecb94d521e9245f9f6d62e759a49
+🔍 Lens review of docs/reports/reviews/task-571/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan §6 "A closed terminal in c2: the step continues, HUP ignored. Resume line:" — the documented resume line starts with c2.zsh while the HUP-ignored step is still running and no c2 re-entry guard is stated (locks are held by c1, not acquired by c2, so they do not refuse a second c2), so a pasted resume line or a rerun after the POLL_MAX marker "the step is not stopped" can launch a second concurrent compute_maxbld_scenarios run on the same 851,003-row table — make c2 refuse rc 2 when pipeline_runs holds an unfinished compute_maxbld_scenarios row or a session is running the step, or have it attach to and poll the live run instead of starting a new one.
+
+BUG severity=MED — plan §3.1 "c4.zsh: writes $NS/PASS.txt and C4-DONE, then releases both locks." — the job pass record is written and SUITE.lock released before d1, the block whose FAIL is defined as job FAIL in acceptance #5, so a d1 FAIL leaves PASS.txt on disk with locks free and a station run can begin inside the #6 window while d1 reads; write the pass marker after the d1 verdict, or gate PASS.txt on DATA-CHECK PASS and keep the lock until d1 exits.
+
+DEFER severity=LOW — plan §3.1 "The hooks tree ~/Buildo-wt-dbj-mb123hk is made and kept by the driver; the operator removes it in his terminal before a second rehearsal" — a forgotten removal makes the second rehearsal run the hooks from a stale tree not covered by BLOCKS.sha256 verification, potentially a false green on the real hooks; have the driver recreate or sha-check the hooks tree at start, like it does for blocks.
+
+DEFER severity=LOW — plan §10 "8. The c2 poll cap (3 h). The marker names c2 and the step is not stopped (MB119 c2.zsh:77)." — when POLL_MAX expires the operator gets a marker only after 3 h and no stated action for distinguishing a hung step from a crashed step, so a dead step is detected late; add a process-liveness check in the poll loop so a dead step STOPs within one poll interval.
+
+DEFER severity=LOW — plan §3.1 "VACUUM FULL with lock_timeout 60 s (c2.zsh:91-95)" — the path when lock_timeout fires is not stated (cannot see c2.zsh whether a failed VACUUM STOPs or is ignored); if ignored the table stays bloated and the storage figure is pre-vacuum, which still passes as OVER-LINE; state that a failed VACUUM is a STOP.
+
+REJECT — plan §2 "A rerun writes 0 (MB122-RECAP teststack/PASS.txt; run2/q7-diff.out)" — a repeated sequential run of the step looks like it would double the write and the pipeline_runs row — the step's upsert is measured idempotent on the table and the duplicate-row case is caught by c3's "runs_exactly_one, run 1 = 1921|46104|804899" check, so only the concurrent case (BUG above) is open.
+
+REJECT — plan §3.1 "pipeline_runs deletes limited to id > PR0 AND pipeline = 'compute_maxbld_scenarios'" — the restore deletes rows by id range, which reads like it could remove another job's runs — the pipeline filter (unlike MB122's unfiltered form, named in Known failure point 10) scopes the delete to this step's rows, and the restore runs only on a marker that names it.
+
+VERDICT: PASS on error-path safety with one HIGH to fix at plan-lock (concurrent second c2 launch)
+Paths walked: dev GO chain c1/c2/c3/c4/d1 retry and refused-then-repaste, closed-terminal resume, c2 poll timeout, dccmp/q7diff unparsable and failed-SELECT refusals, null/zero-lot value rule, restore and undo pipeline_runs filter, rehearsal start/second-run/HOLD paths, dev c1 PUSHED and INPUTS_STILL gates   Unguarded: 1
+
+---
+⏱  53641ms (53.6s)
+📊 Tokens — total: 54645, input: 41744, output: 12901, reasoning: 11967
