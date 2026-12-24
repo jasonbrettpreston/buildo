@@ -28,3 +28,17 @@ Status line (Spec 137 rule 3): mcshell565 lane · commit 0 landed; C1 to C7 next
 
 ## Left
 - C1 to C7, station, review inputs, the output review, GROUNDER.md, TRIAGE.md, close.
+
+## Progress 2026-12-23 evening
+- C1 landed 8ee72ee72 (sizing, FE-76 RULED row, G6). Lesson: commit messages cite no FE ids (gate arm C refuses ids not in the prereg rules).
+- RR-1367 (operator, via coordinator): the cost note text is "The cost is an estimate." (key shell.cost_estimate_from_sample kept); the settings note
+  shell.more_preferences_go_here is NOT drawn (the sheet shows title and Units only); both are ruled differences from the mock (cite RR-1367); write
+  the card note that RR-1365 items 3 and 4 are answered. Heart untrack unchanged.
+- Design notes: FE-44 flips to RULED in C4 when report-units.logic lands (register-locks-resolve rule 5); shownOption = first option in summary order;
+  Existing house drawn when the host's shown is the house_details section (task-577/578 drive it); picture lifted into report-card only when the host
+  passes shown to reportProps (default unchanged, so the goldens move only by the column class).
+- C2 to C5 landed (8f695e574, 2898dc39c, 3ca8fdc93, 3ff9c12fe); size stop after C5 ruled (RR-1369, new stop 480,000); C6 f94bbca2b (harness,
+  shell set); C7 fixes 766fbcf1c (i 48 and scaled, wordmark tail, Retry 48; rulings G-C6-ruled-open, G-C7-shell-rows, G-C7-files-error-golden,
+  G-C7-files-error-lines-golden in the lane scratch grounders/).
+- Station order (orchestrator): the station runs first, before lane mcdata571's rehearsal; the lots comparison and the evidence file follow the
+  station as records only (no code), written once, last.
