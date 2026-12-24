@@ -51,7 +51,7 @@
 // and hides Tracked after toastHoldMs (the fade over toastFadeMs; 0 under Reduce Motion); a new toast clears the pending timer first; a failure line stays
 // until the next press. The pill shows the address without the city part; the heart label and the spoken address keep the full address.
 import * as React from 'react';
-import { BackHandler, View, type LayoutChangeEvent } from 'react-native';
+import { BackHandler, Platform, View, type LayoutChangeEvent } from 'react-native';
 import BottomSheet, { BottomSheetBackdrop, BottomSheetScrollView, BottomSheetView, useBottomSheetTimingConfigs, type BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { lightImpact } from '@/lib/haptics';
 import type { Units } from '@/store/unitsStore';
@@ -271,12 +271,28 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   const detailOpen = view?.layout.details_view === 'sheet' && (Object.values(ui.panel).some((p) => p !== null) || Object.values(ui.how).some((h) => h) || Object.values(ui.blueprint ?? {}).some((b) => b));
   // task-521 (MF-126): Android Back closes the options sheet first, then the lot-size sheet, then the detail; closed, Back is not intercepted.
   // task-565 C4 (plan 5.8; M:7042): the settings sheet closes first, ahead of options, sheet and detail; an open detail sheet ignores the new step.
+  // task-565 C5 (plan 5.8): the cost note closes first, then the settings sheet; an open detail sheet ignores both. One chain head for Back and Escape
+  // (output review round 1 review#7, grounder ruling G-R1-ESC); true when it closed one.
+  const closeTop = (): boolean => {
+    if (detailOpen) return false;
+    if (costNoteOpen) { setCostNoteOpen(false); return true; }
+    if (settingsOpen) { setSettingsOpen(false); return true; }
+    return false;
+  };
   React.useEffect(() => {
     if (!costNoteOpen && !settingsOpen && !optionsOpen && !sheetOpen && !detailOpen) return undefined;
-    // task-565 C5 (plan 5.8): the cost note closes first, then the settings sheet
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (costNoteOpen && !detailOpen) setCostNoteOpen(false); else if (settingsOpen && !detailOpen) setSettingsOpen(false); else if (optionsOpen) setOptionsOpen(false); else if (sheetOpen) setSheetOpen(false); else setUi((u) => REPORT_UI.closeDetail(u)); return true; });
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (closeTop()) return true; if (optionsOpen) setOptionsOpen(false); else if (sheetOpen) setSheetOpen(false); else setUi((u) => REPORT_UI.closeDetail(u)); return true; });
     return () => sub.remove();
-  }, [costNoteOpen, settingsOpen, optionsOpen, sheetOpen, detailOpen]);
+  }, [costNoteOpen, settingsOpen, optionsOpen, sheetOpen, detailOpen]); // eslint-disable-line react-hooks/exhaustive-deps -- closeTop reads only these
+  // output review round 1 review#7 (grounder ruling G-R1-ESC; M:7042; acceptance #11, #23): where key events arrive (web), Escape runs the chain head:
+  // the cost note, else the settings sheet; an open detail sheet ignores it; the panel step is task-578's. Native has no key event and gets no listener.
+  React.useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined' || (!costNoteOpen && !settingsOpen)) return undefined;
+    const onKey = (e: { key: string }) => { if (e.key === 'Escape') closeTop(); };
+    const doc = document;
+    doc.addEventListener('keydown', onKey);
+    return () => doc.removeEventListener('keydown', onKey);
+  }, [costNoteOpen, settingsOpen, detailOpen]); // eslint-disable-line react-hooks/exhaustive-deps -- closeTop reads only these
   React.useEffect(() => { if (view === null) setOptionsOpen(false); }, [view]);
   const backdrop = React.useCallback((p: BottomSheetBackdropProps) => (
     <Backdrop {...p} appearsOnIndex={0} disappearsOnIndex={-1} pressBehavior="close" opacity={1} style={[p.style, { backgroundColor: H.scrim }]} />

@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcshell565'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-24T10:25:00Z'
+updated_date: '2026-12-24T10:27:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -764,4 +764,6 @@ Dated note 2026-12-23 (size overrun; RR-1369, the orchestrator decision on Size-
 2026-12-24 fold C carries the remove contract edit in its census source (scripts/surfaces/_schema/census/contracts.json), the emitted descriptor and the two registry reports (G-R1-FILES).
 
 2026-12-24 output review round 1 review#7 (MED): Escape built where key events arrive (web), the mock's chain M:7042 (cost note, else settings sheet; ignored with a detail sheet open; panel step is task-578's), sharing the Back chain's first two steps; grounder ruling G-R1-ESC. Tests first (T-W4c).
+
+2026-12-24 review#7 fix: ReportPageHost closeTop shared by Back and the web Escape listener; red evidence docs/reports/red-evidence/MF-153/r1-esc-red.txt; phone 91 suites 1804 tests pass.
 <!-- SECTION:NOTES:END -->
