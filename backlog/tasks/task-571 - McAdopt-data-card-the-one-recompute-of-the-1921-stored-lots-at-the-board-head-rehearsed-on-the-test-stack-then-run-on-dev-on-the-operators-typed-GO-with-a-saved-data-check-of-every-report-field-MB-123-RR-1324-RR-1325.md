@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcdata571'
 created_date: '2026-12-23T01:43:00Z'
-updated_date: '2026-12-24T05:55:00Z'
+updated_date: '2026-12-24T17:48:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -613,4 +613,6 @@ Dated note 2026-12-24 (lane mcdata571): STATION PASS on 20d80acbf (push-station/
 Dated note 2026-12-24 (lane mcdata571): output review round 1: GROUNDER.md (Output-Reviewer-K9) saved through save-report, 8 findings, 4 CONFIRMED (review#1, review#2 MEDIUM; review#3, review#4 LOW), 4 REJECTED; committed before any fix.
 
 Dated note 2026-12-24 (lane mcdata571; output review round 1 folds in the job folder, outside the repo): MB123-GO/RUN.md now gives the test-stack storage figure (about 1,871 MiB; dev's measured by c3, passes OVER-LINE), restates its status and the rehearsal section as PASS 2026-12-24 05:22Z, says r-restore has run live once only (by hand on the test stack from c1-done, PASS 00:47-00:50) and never on dev, and tells the operator to close the GO terminal after d1 (review#1, review#2, review#8 note); MB123-GO/REPORT.md restates the rehearsal as PASS (review#1). Neither file is in a pinned digest; REHEARSAL.pass stays valid (RUN.md sha256 0821844b4cc9b077, REPORT.md fd91b3349a407f3d).
+
+Dated note 2026-12-24 (lane mcdata571): dev run on the operator's typed GO, 11:26:41 to 12:37:26: c1 to c4 PASS and d1 DATA-CHECK VERDICT PASS (F1 to F5 all 0); 851,003 rows, 46,104 new, 4,116 moved on the three pitched fields, END_FP eafde500, one run of 1,921. Storage 1,810.11 MiB, OVER-LINE (above 1650), passed under STORAGE_OVER=report (RR-1327 item 3); nothing changed for it. C2 records dev-run.md and data-check-dev.md from the run's own files (no lane dev read); id lists and m2-moved-lots.tsv in the lanes folder with sha256.
 <!-- SECTION:NOTES:END -->
