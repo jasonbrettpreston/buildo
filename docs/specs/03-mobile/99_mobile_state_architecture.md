@@ -102,6 +102,8 @@ State flows top-down. A lower layer NEVER initiates a write to an upper layer ex
 
 ---
 
+> Dated note 2026-12-24 (M-246, prior text kept; MF-165 · McFrontend queue · lane mcnav578, task-578, ADOPT.NAV; RR-1349, RR-1350, RR-1352, RR-1354, RR-1382; Spec 135 FE-45, nav position): the report's shown option, the rail's last tapped toggle and the lock note are screen state in ReportPageHost and useReportShell (React useState and refs), held with the lot they were chosen on: a new lot (lotKey) starts at the first drawn option in summary order, and a re-sent page or a reload of the same lot keeps the choice. Nothing is persisted, no store or MMKV key is added, and no field ownership row changes.
+
 ## 3. Field Ownership Matrix
 
 This table is **normative**. Adding a field to the mobile app requires adding a row here. Modifying ownership requires a spec amendment.
