@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcdata571'
 created_date: '2026-12-23T01:43:00Z'
-updated_date: '2026-12-24T04:20:00Z'
+updated_date: '2026-12-24T05:26:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -601,4 +601,10 @@ Dated note 2026-12-23 (planner, PLAN-571-v2; PENDING the operator): the Roywood 
 Dated note 2026-12-24 (lane mcdata571, commit 0): pre-registration: docs/reports/red-evidence/MB-123/predictions.md (every expected count of the end state and the data check, from the read-only dev preflight of 2026-12-23 20:31 and MB-122 run 2) and data-check.sql (a byte copy of the pinned MB123-GO/datacheck/data-check.sql.txt). Written before the rehearsal and before the dev run.
 
 Dated note 2026-12-24 (lane mcdata571, commit 0b): predictions.md line 7 carries the new undo digest e374fbf7 (was 3c4c6428) after the undo.zsh suite-owner fix; nothing else in the pre-registration moves. Written before the second rehearsal.
+
+Dated note 2026-12-23 (RR-1370, operator, verbatim: "1. yes 2, keep teh default 3.decide after dev run"): the Roywood Dr reading stays as built (the GO no longer waits on it); class R is listed with counts, not failed; the five q8 houseplex lots (slope under 0.1) are decided after the dev run, and the dev data check lists each with parcel id, address, peak, wall, span and ratio. The M2 two-part reading stays pending with its default.
+
+Dated note 2026-12-24 (lane mcdata571; RR-1292 grounder rulings saved unchanged in the lane folder: GROUNDER-BUILD-1.md sha256 89d19428, GROUNDER-BUILD-2.md 7064aeb3, GROUNDER-HOLD-1.md bab4aa4e): build decisions D1 to D10 (D1 the rehearsal restores after c4 with undo.zsh, r-restore has no live drill; D3 the not-read class narrowed to resolved_at, INPUTS_FP efefdfcf; D2, D4 to D10 accepted, with dry tests d25 to d27 and notes in predictions.md); chk5-reader: the data check reads report records by their full row stamp; the first rehearsal's HOLD: the undo.zsh suite-owner fix (dry test d29), HOLD.txt kept renamed, commit 0b for the new undo digest, no driver change for an r-restore drill. Undo: each ruling's Undo line.
+
+Dated note 2026-12-24 (lane mcdata571): rehearsal PASS on the test stack (second attempt 23:05 to 00:22; REHEARSAL.pass blocks da2cc51b, hooks rc 0, datacheck PASS, restore and home PASS); c3 equal to the predictions except storage 1,870.76 MiB against about 1,809 to 1,813 (OVER-LINE, passes); docs/reports/red-evidence/MB-123/rehearsal.md. The first attempt held at the restore step (undo.zsh suite owner), fixed under GROUNDER-HOLD-1.
 <!-- SECTION:NOTES:END -->
