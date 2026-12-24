@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctrue583'
 created_date: '2026-12-24T13:40:00Z'
-updated_date: '2026-12-24T22:32:00Z'
+updated_date: '2026-12-24T22:37:00Z'
 labels:
   - McQueue
   - records
@@ -582,4 +582,6 @@ regression#11 MED folded all acceptance lines
 Dated note 2026-12-24 (RR-1383): add to the stale rows this card trues up: MB-96 and task-99 to BUILT, evidence scripts/lib/compute/maxbld/catalogue.js:269 (commit ccc6d122d) and src/tests/steps/compute_maxbld_scenarios/switch-state-closed.logic.test.ts.
 
 2026-12-24 taken on the board at lane launch (lane mctrue583, worktree /Users/brettpreston_macmini/Buildo-wt-mctrue583, branch wf2/mctrue583), RR-0240
+
+Pre-registration 2026-12-24 (lane mctrue583, commit 0, records only; heads printed at launch: board wf2/board 70018f733, lane HEAD 70018f733, origin wf1/mb-rulings 53cee2dbf; neither queue file nor Spec 137 changed since 9a0366fe1, checked by git diff --stat 9a0366fe1 HEAD; Spec 137 section 7.6 hash re-printed in TRUEUP.md). Expected card moves, all through the card tool: C1 task-517 RUNNING to DONE, task-91 LATER to DONE, task-533 RUNNING to DONE (its notes after 2026-12-09 hold no owed job step: the 2026-12-10 note is the job form for the next database job), task-278 dependency TASK-124 replaced by TASK-276 (status stays LATER; DRAFT-6 and DRAFT-15 kept, tried on a dry copy). C2 Form A to OPERATOR with a Grounded: line, a Recommendation: line and a form A note: task-99 (from LATER), task-354, 366, 376, 381, 383, 389, 396, 406, 411. C3 Form B to OPERATOR with the open part named: task-90, 368, 373, 375, 377, 378, 387, 395, 407; Form C to OPERATOR with the two lines and no second note: task-372, 374, 384. No label, title, type or assignee changes. Not touched: task-496, task-578, task-307, task-308, task-236, task-584. Queue rows: none written by the lane; QUEUE-ROWS.patch and QUEUE-ROWS-MB496.patch are written once at C4 from scratch copies at -U1 and applied by the orchestrator after the fold. Patch invariant: only Status: lines replaced, Dated note lines added and the four MB-26 Row and Status lines added; no changed or added line starts with ## or ###, a table bar, a bold marker followed by MF- or MB-, or a bullet followed by MB- or MF-; no Next free id line changes.
 <!-- SECTION:NOTES:END -->
