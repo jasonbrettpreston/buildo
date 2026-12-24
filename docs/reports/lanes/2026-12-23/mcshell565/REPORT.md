@@ -55,3 +55,30 @@ Branch wf2/mcshell565 (launch head da121ca74^). Plan PLAN-565-v3 built whole (RR
 - Nothing seen on a device. The bubble's real-phone text scaling path. A cut at text 200 adding a line is not measured.
 - A 360x780 model-bottom row if task-575 slips (now task-575 #26).
 - Plan hash re-grounding after the Files-line widenings: owed to the orchestrator via the close tool's route.
+
+## Output review round 1 (GROUNDER.md, Reviewer-M7: 21 findings, 14 MED, 6 LOW, 1 NIT): all folded on this card (RR-1373, orchestrator decisions)
+- Saved: dc71322ce GROUNDER.md (byte for byte). Folds, tests first with red shown:
+  a9184f7f3 fold A (app: the toast on miss/error, the tracked-list error read, radios; T-N2b, T-U2b, T-U1b, T-W2c, T-W1c, T-W5b, mount tests);
+  6dc6a220b fold B (tool: fails lists, failedMeasuresOf, SHELL_PRESS, 58 shell layouts); 6890786c4 Files line (G-R1-FILES);
+  15b096cf6 fold C (spec 135 row, census tracked-remove sharing, units PHONE list, evidence); f0784df14 TRIAGE.
+- Station run 6 on f0784df14: PASS.
+- review#11, #12 (RR-1373 is an orchestrator decision): 1ba3f6340 task-575 note (note lines only; merges clean with the board at 219a33bba and
+  1239aea85); 992356539 the RR-1373 tool rows name an orchestrator decision; 796321b55 the M2 record names task-575 and the tool rows.
+- review#7: 4157dfa63 T-W4c red, 0ccc6b92a Escape where key events arrive (web; G-R1-ESC): the cost note, else the settings sheet; ignored
+  with a detail sheet open; the panel step is task-578's. Non-test lines +20/-4.
+- review#15 (LOW): wontfix with its reason (no decision record; the task form is refused for a MED BUG, check-lane-close.mjs:245, :295).
+- The 58-layout shell run showed rows the narrowed entries and new layouts open; G-R1-SHELL58 and addenda: 47c4132d6 (heart ruled open to
+  task-578 #27 at text 100 on pages, the options button fills the pill; heart box rows at 360 and the 768 nf/err rows, RR-1373 item 4 addendum 3;
+  text 200 at 360, the mock frame scrolls 11 px under its 512-wide note, lane probe; card and wordmark at the l height ruled open to
+  task-575 #27; the harness scales px letter-spacing with the imitated text size, as Android). 2e1106c40 the two heart rulings bound the centre
+  shift (G-R1-HEART360: 4 px at 360, 160 px at 768); an offline recompute over the 47c4132d6 run's tables (not a re-measurement; the app and the measurements did not change): 24 + 30 rows, max 3 and 158.66 px, none over.
+- Station run 7 on a5c13fc17: PASS (superseded). Station run 8 on 2e1106c40: PASS (STATION.pass, 855a525ca).
+- Comparison open counts before / after the fold: shell (C11, 42 layouts) o1 16, o2 16, o3 56, o4 16, o7 26 -> (58 layouts) 16, 16, 80, 16, 40;
+  every open row is card or wordmark (task-575 #26 at 360; task-578 #26 for o3 and o7); nf and err 0. Lots: open -6 per option (the not-found
+  title cut ruled); acceptance #27 met (other at nf 0 open of 576-600 per option).
+- Phone tests: 91 suites, 1804 tests green after the Escape fix; phone tsc clean. Size (review diff): 556,541 before 2e1106c40; 558,464 at 855a525ca (stop 600,000, RR-1373 item 6 amended).
+- Nothing settled for less than an acceptance line. UNVERIFIED added: the wordmark letter-spacing on iOS (RN iOS does not scale it, up to
+  2.34 px at text 200); Escape on a device keyboard (web only is built and tested).
+- Totals: station runs 8 (1 FAIL, run 1; 7 PASS); review rounds 1 (single form, GROUNDER.md); FIX-CHECK.md v4 (Fix-Checker-Q4, 26 Fixed lines).
+- UNVERIFIED (whole card): nothing seen on a device; the bubble's real-phone text scaling path; a cut at text 200 adding a line is not measured;
+  the wordmark letter-spacing on iOS (RN iOS does not scale it, up to 2.34 px at text 200); Escape on a device keyboard (web only built and tested).
