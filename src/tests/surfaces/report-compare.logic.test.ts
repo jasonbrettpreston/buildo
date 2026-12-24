@@ -622,7 +622,12 @@ describe('task-565 the shell rows (T-H1 to T-H5)', () => {
     expect([ruledOpenOf(shifted, { ...DEFAULT_LAYOUT }, 'shell'), ruledOpenOf(shifted, { ...DEFAULT_LAYOUT, state: 'long', width: '768' }, 'shell'), ruledOpenOf(shifted, { ...DEFAULT_LAYOUT, state: 'nf', width: '768' }, 'shell'), ruledOpenOf(heart(box(114, 2, 48, 48)), { ...DEFAULT_LAYOUT }, 'shell')]).toEqual(['task-578', 'task-578', null, null]);
     const box360 = heart(box(100, 8, 48, 48), box(108, 10, 26, 44));
     expect([ruledDiffOf(box360, { ...DEFAULT_LAYOUT, text: '130', width: '360' }, 'shell')?.ruling ?? null, ruledDiffOf(box360, { ...DEFAULT_LAYOUT, text: '130' }, 'shell')]).toEqual([expect.stringContaining('G-R1-SHELL58'), null]);
-    const nf = heart(box(200, 8, 48, 48), box(380, 10, 26, 44));
+    // grounder ruling G-R1-HEART360 (the fix check's merit note): the 360 row holds a centre shift of at most 4 px, the 768 state row at most 160 px
+    const at360 = { ...DEFAULT_LAYOUT, text: '130', width: '360' };
+    expect([ruledDiffOf(heart(box(102, 8, 48, 48), box(108, 10, 26, 44)), at360, 'shell'), ruledDiffOf(heart(box(94, 8, 48, 48), box(108, 10, 26, 44)), at360, 'shell') !== null, ruledDiffOf(heart(box(92, 8, 48, 48), box(108, 10, 26, 44)), at360, 'shell')]).toEqual([null, true, null]);
+    expect(ruledDiffOf(heart(box(200, 8, 48, 48), box(400, 10, 26, 44)), { ...DEFAULT_LAYOUT, text: '130', state: 'nf', width: '768' }, 'shell')).toBeNull();
+    // re-pin 2026-12-24 G-R1-HEART360: the state row at 157 px, under the measured 158 (the row holds at most 160). Prior: app x 200 (169 px).
+    const nf = heart(box(212, 8, 48, 48), box(380, 10, 26, 44));
     expect([ruledDiffOf(nf, { ...DEFAULT_LAYOUT, text: '130', state: 'nf', width: '768' }, 'shell')?.ruling ?? null, ruledDiffOf(nf, { ...DEFAULT_LAYOUT, text: '100', state: 'nf', width: '768' }, 'shell')]).toEqual([expect.stringContaining('RR-1373 item 4, an orchestrator decision'), null]);
   });
   it('T-R7 at text 200 and width 360 the mock frame scrolls 11 px under its 512-wide cost note: the note, toast and settings rows there are ruled; at 390 they stay judged', () => {

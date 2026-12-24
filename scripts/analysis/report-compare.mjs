@@ -212,8 +212,8 @@ export const RULED_DIFF = Object.freeze([
   // review#12 (G-R1-FOLD item 8; RR-1373 item 4, an orchestrator decision): the bar address cut in the pill on the not-found screen at text 130 (the heart drawn there); the mock wraps it in two lines capped at x1.15 (M:1936)
   { kinds: ['cut'], testIDs: ['report-title>t0'], texts: ['130'], states: ['nf'], widths: ['390'], sets: ['lots'], fails: ['cut'], ruling: 'RR-1373 item 4, an orchestrator decision (stays as built pending the operator; task-575 takes a cap); G-R1-FOLD item 8', why: 'the app address follows the phone text size and ellipsizes in the pill beside the heart; the mock caps it at x1.15 and wraps it in two lines (M:1936)' },  // the 58-layout shell run (grounder ruling G-R1-SHELL58 addendum 2): the heart box on a page at 360, text 130 to 200 (both hearts at the pill end; 26 box,
   // margin 0 in the mock, M:1963, M:1979); the heart on the state screens at 768, text 130 to 200 (the mock text-size mode, M:1935, M:1963, M:1965, M:1979)
-  { key: 'topbar#heart', texts: ['130', '160', '200'], states: ['0', 'part', 'rm', 'long'], widths: ['360'], fails: ['left', 'right'], ruling: 'plan T-B6; G-C7-shell-rows item 3; G-R1-SHELL58 addendum 2; M:1963, M:1979', why: 'the mock heart box is 26 wide with margin 0 at a grown text size; the app keeps its 48 hit box with -14; the centre differs by about 3 px' },
-  { key: 'topbar#heart', texts: ['130', '160', '200'], states: ['nf', 'err'], widths: ['768'], fails: ['left', 'right'], ruling: 'RR-1373 item 4, an orchestrator decision (stays as built pending the operator; task-575 takes a cap); G-R1-SHELL58 addendum 2; M:1963, M:1965, M:1979', why: 'at a grown text size the mock gives the address flex 1 and the heart a 26 box at the pill end; the app keeps the address and the heart centred' },
+  { key: 'topbar#heart', texts: ['130', '160', '200'], states: ['0', 'part', 'rm', 'long'], widths: ['360'], fails: ['left', 'right'], centreMax: 4, ruling: 'plan T-B6; G-C7-shell-rows item 3; G-R1-SHELL58 addendum 2; G-R1-HEART360; M:1963, M:1979', why: 'the mock heart box is 26 wide with margin 0 at a grown text size; the app keeps its 48 hit box with -14; the centre differs by about 3 px' },
+  { key: 'topbar#heart', texts: ['130', '160', '200'], states: ['nf', 'err'], widths: ['768'], fails: ['left', 'right'], centreMax: 160, ruling: 'G-R1-HEART360; RR-1373 item 4, an orchestrator decision (stays as built pending the operator; task-575 takes a cap); G-R1-SHELL58 addendum 2; M:1963, M:1965, M:1979', why: 'at a grown text size the mock gives the address flex 1 and the heart a 26 box at the pill end; the app keeps the address and the heart centred' },
   // the 58-layout shell run (G-R1-SHELL58 B and the lane probe): at text 200 and width 360 the mock's cost note (nowrap, 512 wide, M:1471) scrolls the mock frame
   // 11 px and the frame keeps it through the settings and toast scenes
   { key: 'costnote', texts: ['200'], widths: ['360'], fails: ['left', 'top', 'right', 'bottom'], ruling: 'G-R1-SHELL58 B; RR-1367 item 1; G-C7-shell-rows item 1; M:1471', why: 'the mock note is 512 wide on a 360 frame (nowrap, centred at 50%) and scrolls the frame 11 px' },
@@ -230,7 +230,7 @@ export const failedMeasuresOf = (row, tol = TOLERANCES) => {
 const centredOf = (row, tol) => Math.abs(row.app.x + row.app.w / 2 - (row.mock.x + row.mock.w / 2)) <= tol.edgePx;
 /** task-565 output review round 1, the 58-layout shell run (grounder ruling G-R1-SHELL58 addendum 2 item 1; task-575 #27 at board 1239aea85): narrow rows of
  *  the shell groups another card closes, matched as RULED_DIFF entries are (keys, texts, states, widths, heights, every failed measure in fails); offCentre:
- *  only a row whose centre moved (a centred heart stays the ruled 48 hit box, plan T-B6). */
+ *  only a row whose centre moved (a centred heart stays the ruled 48 hit box, plan T-B6); centreMax: the most the centre may move (G-R1-HEART360). */
 export const RULED_OPEN_ROWS = Object.freeze([
   { key: 'topbar#heart', texts: ['100'], states: ['0', 'part', 'rm', 'long'], fails: ['left', 'right'], offCentre: true, card: 'task-578', why: 'the options button (flex-1, title and chevron) fills the pill, so the heart sits at its end; the mock centres address and heart (M:924, M:6492); task-578 #20 removes the options sheet from the address' },
   { keys: ['card', 'wordmark'], heights: ['l'], fails: ['top', 'bottom'], card: 'task-575', why: 'the model-bottom table captures widths 360, 390 and 768 only; the l height is 430 wide (task-575 #27)' },
@@ -241,7 +241,8 @@ const entryHolds = (d, row, layout, tol) => (d.keys ? d.keys.includes(row.key) :
   && (d.heights === undefined || d.heights.includes(layout.height))
   && (d.reason !== undefined
     ? row.reason !== undefined && String(row.reason).startsWith(d.reason)
-    : row.reason === undefined && d.fails !== undefined && failedMeasuresOf(row, tol).every((f) => d.fails.includes(f)) && (d.centred !== true || centredOf(row, tol)) && (d.offCentre !== true || !centredOf(row, tol)));
+    : row.reason === undefined && d.fails !== undefined && failedMeasuresOf(row, tol).every((f) => d.fails.includes(f)) && (d.centred !== true || centredOf(row, tol)) && (d.offCentre !== true || !centredOf(row, tol))
+    && (d.centreMax === undefined || Math.abs(row.app.x + row.app.w / 2 - (row.mock.x + row.mock.w / 2)) <= d.centreMax));
 /** The ruled difference a row matches, or null. An entry naming sets applies in those sets at any tier (task-565 C10), the others to the shell set's
  *  shell rows; keys, testIDs, kinds, texts, states and widths narrow it. A reason entry rules unpaired rows whose reason starts with it; any other entry
  *  rules a failed row only when every failed measure is in its fails and, with centred, the centre still holds (review#2). Prior: key, state, text and

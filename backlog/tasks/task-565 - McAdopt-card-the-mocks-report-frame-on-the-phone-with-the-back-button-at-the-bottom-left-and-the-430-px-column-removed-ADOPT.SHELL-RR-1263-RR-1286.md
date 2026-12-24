@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcshell565'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-24T11:21:00Z'
+updated_date: '2026-12-24T13:35:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -770,4 +770,6 @@ Dated note 2026-12-23 (size overrun; RR-1369, the orchestrator decision on Size-
 2026-12-24 review#11, #12: the RR-1373 tool rows in report-compare.mjs name it as an orchestrator decision (not an operator ruling); task-575 takes a cap if the operator says cap (note on task-575 at 1ba3f6340).
 
 2026-12-24 58-layout shell run (G-R1-SHELL58 + addenda): bar heart ruled open to task-578 (#20, options button) at text 100 on pages; heart box rows at 360 and nf/err 768 rows ruled (plan T-B6; RR-1373 item 4 orchestrator decision); text-200 rows at 360 ruled (mock frame scroll, lane probe); card and wordmark at the l height ruled open to task-575 #27; harness scales px letter-spacing with the imitated text size.
+
+2026-12-24 G-R1-HEART360: the two RULED_DIFF heart rows bound the centre shift (centreMax 4 at 360, 160 at 768 nf/err).
 <!-- SECTION:NOTES:END -->

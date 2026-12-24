@@ -79,3 +79,8 @@ Addendum 2026-12-24 (the 58-layout shell run; grounder ruling G-R1-SHELL58 and a
     Test Files  1 failed (1)
          Tests  6 failed | 55 passed (61)
    Lane probe of the mock (tools/probe-b.mjs in the lane scratch, Chromium): text 200 width 360, after the cost note opens .v4-app scrollLeft 0 -> 11 (kept through settings and toast; window scrollX 0); text 160 width 360 and text 200 width 390: scrollLeft 0.
+
+Addendum 2026-12-24 (grounder ruling G-R1-HEART360, the fix check's merit note): the 360 heart row holds a centre shift of at most 4 px (measured 3), the 768 state heart row at most 160 px (measured 158, 135, 103); T-R6 gains a 5 px and a beyond-160 case that stay open and a mirrored -3 px case; its state fixture re-pinned from 169 to 157 px. Red: a commit attempt with only the test staged, refused by the pre-commit related run on a5c13fc17:
+      × task-565 the shell rows (T-H1 to T-H5) > T-R6 the bar heart: at text 100 on a page the options button fills the pill (ruled open to task-578); at 360 text 130 to 200 the box differs (ruled); at 768 nf and err the mock text-size mode (ruled, RR-1373 item 4) 4ms
+   AssertionError: expected [ { key: 'topbar#heart', …(6) }, …(2) ] to deeply equal [ null, true, null ]
+         Tests  1 failed | 60 passed (61)
