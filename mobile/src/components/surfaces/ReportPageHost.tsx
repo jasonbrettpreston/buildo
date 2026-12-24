@@ -59,11 +59,13 @@ import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceT
 import { BuildAnimation } from '@/components/surfaces/BuildAnimation';
 import { markXmlOf, readyParts } from '@/lib/buildFrame';
 import { openMaxbldPage } from '@/lib/maxbldHelp';
-import { backProps, bubbleProps, settingsProps, categoryChipsProps, toastProps, type ToastKind, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, HOUSE_UI_EMPTY, type HouseBasementChoice, type HouseUi, storyAddressOf, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type PageSide, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
-import { shortAddressOf, useReportShell } from '@/hooks/useReportShell';
+import { backProps, bubbleProps, settingsProps, categoryChipsProps, CATEGORY_CHIP, REPORT_SLICE, toastProps, type ToastKind, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, HOUSE_UI_EMPTY, type HouseBasementChoice, type HouseUi, storyAddressOf, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type PageSide, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
+import { categoryOfShown, openTargetOf, shortAddressOf, useReportShell, type RailList } from '@/hooks/useReportShell';
 import { REPORT_DETAIL as DETAIL, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_SHEET as SHEET } from '@/constants/reportPage';
 import type { WallView } from '@/hooks/useWallState';
 
+/** task-578 (MF-165 P3): the rail list of the slice (report-page.json rail, the mock's own map as data; RS-17 checks it). */
+const RAIL = (REPORT_SLICE as unknown as { rail: RailList }).rail;
 const COMPONENTS = { View, SurfaceRenderer, BottomSheet, BottomSheetView, BottomSheetScrollView, BottomSheetBackdrop, BuildAnimation };
 import type { HouseForm, HouseOutcome } from '@/hooks/useHouseDetails';
 const NO_DATA = { contract: {}, derived: {} };
@@ -156,7 +158,7 @@ export type StoryStage = {
   skip?: () => void; skipped?: boolean; storyDone?: boolean; elapsedMs?: number;
 };
 
-export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall, screen, checked, lineElapsedMs = 0, address = null, onOpen, track = null, heart = null, story = null, house = null, motion = null, units, onUnits }: {
+export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall, screen, checked, lineElapsedMs = 0, address = null, onOpen, track = null, heart = null, story = null, house = null, motion = null, units, onUnits, lotKey = null }: {
   view: PageView | null; lifecycle: LifecycleState; content: Record<string, string>; onRetry: () => void; onBack: () => void; wall?: WallView | null;
   /** task-267: the loading screen the route picked (reportScreenState), the server's checked view (null: no lines), the line clock and the lot's address. */
   screen?: ReportScreen; checked?: CheckedView | null; lineElapsedMs?: number; address?: string | null; onOpen?: () => void;
@@ -173,7 +175,13 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   /** task-565 (MF-153 C4; plan 2 U6, 5.3): the phone's Units choice (unitsStore, read by the route) and its setter; with no onUnits the host keeps its own
    *  choice (the harness route, which may hold no hook). */
   units?: Units; onUnits?: (u: Units) => void;
+  /** task-578 (MF-165 P3; Design ruling L1): the lot this page is of (the route's parcel id); a change resets the shown option, the chip and the card. */
+  lotKey?: string | null;
 }) {
+  // task-578 P3 (Design ruling L1): the shown option the chips chose, with the lot it was chosen on; it counts only on that lot, so a new lot starts at the
+  // first drawn option and a re-sent page or a null view during the same lot's reload keeps it. Screen state, never persisted; ui gains no key.
+  const [chosen, setChosen] = React.useState<{ lot: string | null; id: string } | null>(null);
+  const chosenId = chosen !== null && chosen.lot === lotKey ? chosen.id : null;
   // task-565 C4: the settings sheet's open flag (screen state, never persisted) and the Units fallback when the route passes no setter
   const [settingsOpen, setSettingsOpen] = React.useState(false);
   const [ownUnits, setOwnUnits] = React.useState<Units>(units ?? 'imperial');
@@ -215,7 +223,14 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   // task-510: the cover's address (the page's once it is in, else the stored match address) and the host slot's measured height
   const storyAddress = React.useMemo(() => storyAddressOf(story?.page) ?? story?.address ?? '', [story?.page, story?.address]);
   const [slotH, setSlotH] = React.useState<number | null>(null);
-  const shell = useReportShell(shown, view !== null && track !== null ? track.state.tracked : null, motion, shownUnits, content['states.null_value']);
+  const shell = useReportShell(shown, view !== null && track !== null ? track.state.tracked : null, motion, shownUnits, content['states.null_value'], chosenId);
+  // task-578 P3 (Design ruling L1; choose M:6951-6972): the one press path of the chips and the rail. A target that is not drawn, or the one already shown
+  // (the re-sync, M:7031-7032), changes nothing. Marked place: task-576 (the hint and the hold) and task-585 (the panel to rest, the page cross-fade) add
+  // their effects here.
+  const chooseOption = (id: string | null): void => {
+    if (id === null || id === shell.shownOption) return;
+    setChosen({ lot: lotKey, id });
+  };
   // task-565 C5 (plan 5.6; openCostNote M:7267-7268, M:7012-7013, M:6961): the cost note's open flag (screen state): the (i) toggles it; an outside tap,
   // Back (first) and an option change close it.
   const [costNoteOpen, setCostNoteOpen] = React.useState(false);
@@ -231,7 +246,8 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
     skip: () => story?.skip?.(), // task-572 C6: Skip ends the story at once
     toggle_panel: (option, panel) => setUi((u) => REPORT_UI.togglePanel(u, option, panel)),
     toggle_how: (option) => setUi((u) => REPORT_UI.toggleHow(u, option)),
-    select_chip: (option, category) => setUi((u) => REPORT_UI.selectChip(u, option, category)),
+    // task-578 P3: the category chip press opens its category (chooseOption) and never writes ui.chip; a By-laws chip still selects its group
+    select_chip: (option, category) => (option === CATEGORY_CHIP ? chooseOption(openTargetOf(shown, RAIL, category)) : setUi((u) => REPORT_UI.selectChip(u, option, category))),
     open_sheet: () => setSheetOpen(true),
     close_sheet: () => setSheetOpen(false),
     close_detail: () => setUi((u) => REPORT_UI.closeDetail(u)),
@@ -384,7 +400,9 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   const data = { ...NO_DATA, derived: { shell: shell.data, bubble: shell.bubbleText, mark: markXmlOf(), house: shown?.house ?? null, images: withSources(shown?.images ?? {}), concepts: conceptSources(shown?.concepts), sides: withSources(Object.fromEntries(Object.entries(shown?.sides ?? {}).flatMap(([o, p]) => (p.src !== undefined && p.asset_id !== undefined ? [[o, { ...p, src: p.src, asset_id: p.asset_id, labels: labelStyles(p.labels) }]] : [])))) }, page: shown ?? undefined };
   // task-564 (MF-152 C4; PLAN-564-v2 section 2.5): the three category chips, a third Renderer between the bar and the page, drawn only here in the view
   // branch (the loading branch has returned above, so no chip tree mounts while it shows); the words are the server's counts, passed as derived data.
-  const cats = shown === null ? null : categoryChipsProps(shown, ui);
+  // task-578 P3 (syncChips M:6861): the pressed chip is the category of the shown option, handed to the binding as the chip choice (derived, never stored)
+  const shownCat = categoryOfShown(shown, RAIL, shell.shownOption);
+  const cats = shown === null ? null : categoryChipsProps(shown, shownCat === null ? ui : { ...ui, chip: { ...ui.chip, [CATEGORY_CHIP]: shownCat } });
   return (
     <Box className={L.host} style={shell.styles.host} testID="report-host" onLayout={onSlot}>
       {top}

@@ -54,7 +54,7 @@ export type PageConcept = { asset_id: string; alt: string; src: string; expires_
 // task-564 (MF-152 C4; PLAN-564-v2 section 2.4): + counts, the server's chip data (task-557: lookup-flow.ts copies it onto the page; schemas.ts reads it
 // leniently, a bad item drops the whole value). The chip row draws the word and the lock from it, never the number; task-572 C5: the loading closing
 // (BuildAnimation) draws each count's integer as its text, with no grouping or sum (FE-05: the server's figure as sent).
-export type PageView = { target: string; layout: { details: string; details_view?: string }; sections: PageSection[]; images?: Record<string, PageImage>; concepts?: Record<string, PageConcept[]>; sides?: Record<string, PageSide>; house?: PageHouse; counts?: PageCount[] };
+export type PageView = { target: string; layout: { details: string; details_view?: string }; sections: PageSection[]; images?: Record<string, PageImage>; concepts?: Record<string, PageConcept[]>; sides?: Record<string, PageSide>; house?: PageHouse; counts?: PageCount[]; scenes?: Record<string, { corner: boolean; lane: boolean; storeys: number | null; roof: string | null }> }; // task-578 P3: + scenes (schemas.ts ReportScenes)
 /** task-564 (MF-152): one category chip's data as the server sent it (schemas.ts PageCountSchema): the category id, its word, the count and the lock. */
 export type PageCount = { category: string; word: string; count: number; locked: boolean };
 /** task-556 (MF-144, PLAN-556-v5 section 3.5): the stepper as a server list (each label the server's own text), the start index, the footprint minimum (a value

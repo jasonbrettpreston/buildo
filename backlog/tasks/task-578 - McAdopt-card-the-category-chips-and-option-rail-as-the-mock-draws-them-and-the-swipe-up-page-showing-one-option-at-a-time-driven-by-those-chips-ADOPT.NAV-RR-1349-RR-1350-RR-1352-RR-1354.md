@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcnav578'
 created_date: '2026-12-23T15:43:00Z'
-updated_date: '2026-12-24T20:08:00Z'
+updated_date: '2026-12-24T20:14:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -794,4 +794,6 @@ Dated note 2026-12-24 (lane mcnav578, P1 build): the rail list in report-page.js
 Dated note 2026-12-24 (lane mcnav578, P2 tests first): the P2 words test in mobile/__tests__/reportScreens.golden.test.ts (17 keys with their mock values, and every rail content key in the slice). The options.hint removal moves with its user to P7, where the plan deletes the content key: removing it in P2 would leave the options button's spoken hint unresolved until P7 (reportPage.behaviour pins the slice to SCREEN_CONTENT_KEYS).
 
 Dated note 2026-12-24 (lane mcnav578, P2 build): 17 content keys in mobile_parcel_detail.content.json with the mock values, NAV_CONTENT_KEYS joined to SCREEN_CONTENT_KEYS in ReportBinding.tsx, the slice regenerated; reportScreens.golden and reportPage.behaviour green (184). Compare: shell.categories (M:6495) and report.rear_pitched_only (M:6761) by their quotes, report.flat_rear_not_offered with its full stop (M:3284), the rest by their LABELS line (M:3284): all equal. The descriptor needed no change (it lists no content key).
+
+Dated note 2026-12-24 (lane mcnav578, P3): the shown option is host state in ReportPageHost (chosen with its lot key; chooseOption the one press path with the marked place for task-576 and task-585), read by useReportShell (chosen counts while drawn, else shownOptionOf); openTargetOf, shownPairOf and categoryOfShown in useReportShell.ts; the page view type carries scenes; the route passes lotKey. The category chip press goes through chooseOption and never writes ui.chip; the pressed chip is the shown option's category, handed to categoryChipsProps as a derived choice until P4 replaces the row. reportPage.behaviour T14's select half is retargeted now, because the press changes in this part (prior pin kept in a dated comment); the rest of the P4 guard table stays for P4. The not_evaluated target case (o9) is left to P7, where the one-option page draws it. Tests: reportNav P3 (9, red in p3-red.txt; three named guards), mobile report suites 387 green.
 <!-- SECTION:NOTES:END -->

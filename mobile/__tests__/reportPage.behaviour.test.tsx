@@ -1552,11 +1552,17 @@ describe('task-564 the three category chips from the server counts (T3, T12-T17,
     expect(screen.getByTestId('report-cat-nb').props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
     expect(screen.getByTestId('report-cat-rent').props.accessibilityState).toEqual(expect.objectContaining({ selected: false, disabled: true }));
   });
-  it('T14 a locked chip is pressable, draws the lock and selects; an unlocked ren {5} with o7 hidden draws neither icon nor hint', () => {
+  // task-578 P3 (dated 2026-12-24; RR-1350, chipOpen M:6260): the press opens its category (chooseOption) and the pressed chip is the shown option's category;
+  // prior pin: the press selected ren (ui.chip.report). On the v21 page no renovation section and no question is drawn, so the locked press is inert; with the
+  // question drawn it shows the question with Renovate pressed.
+  it('T14 a locked chip is pressable and draws the lock; its press opens the question when drawn, else nothing; an unlocked ren {5} with o7 hidden draws neither icon nor hint', () => {
     const cs = chips(SAMPLE);
     const r = chip(cs, 'ren');
     expect([r.props.disabled, r.props.onPress]).toEqual([false, { action: 'select_chip', option: CATEGORY_CHIP, category: 'ren' }]);
-    mount(SAMPLE);
+    const m = mount(SAMPLE);
+    fireEvent.press(screen.getByTestId('report-cat-ren'));
+    expect(screen.getByTestId('report-cat-nb').props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
+    m.rerender(<ReportPageHost view={{ ...view('page_house_details_open'), counts: SAMPLE }} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
     fireEvent.press(screen.getByTestId('report-cat-ren'));
     expect(screen.getByTestId('report-cat-ren').props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
     expect(screen.getByTestId('report-cat-nb').props.accessibilityState).toEqual(expect.objectContaining({ selected: false }));

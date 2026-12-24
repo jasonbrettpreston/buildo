@@ -29,6 +29,39 @@ export function shownOptionOf(view: PageView | null): string | null {
   return order.find((o) => drawn.has(o)) ?? view.sections.find((s) => s.kind === 'option')?.id ?? null;
 }
 
+/** task-578 (MF-165 P3; RR-1350; the mock's chipOpen M:6260, railModel M:6766-6783, REN_GROUPS M:6763-6765): the slice's rail list (report-page.json rail,
+ *  checked by RS-17), typed for the reads of this module. A target names an option section, its roof form where the section has two, the option on a lane
+ *  lot (lane_option) and, for a locked chip, the content key of the sentence a tap shows (lock). */
+export type RailTarget = { option: string; roof?: string; lane_option?: string; lock?: string };
+export type RailToggleRow = { category: string; kind: 'toggle'; chips: { key: string; text: string; lane_text?: string }[]; states: { at: RailTarget; on: string[]; to: Record<string, RailTarget> }[] };
+export type RailOneRow = { category: string; kind: 'one'; groups: { text: string; chips: { option: string; text: string }[] }[] };
+export type RailList = { open: { category: string; to: RailTarget; question?: string }[]; rows: (RailToggleRow | RailOneRow)[] };
+
+/** task-578 P3 (chipOpen M:6260, as card #9 is amended): the section a category press shows: the category's press target when the page draws it, else its
+ *  question section when the page draws that (Renovate Existing before the house details are entered), else null (the press is inert). */
+export function openTargetOf(view: PageView | null, rail: RailList, category: string): string | null {
+  const o = rail.open.find((x) => x.category === category);
+  if (view === null || o === undefined) return null;
+  if (view.sections.some((s) => s.kind === 'option' && s.id === o.to.option)) return o.to.option;
+  return o.question !== undefined && view.sections.some((s) => s.id === o.question) ? o.question : null;
+}
+
+/** task-578 P3 (Design ruling L1): the shown option as the id plus the roof form the page stores for it (scenes, one form per option); null roof where none
+ *  is stored. */
+export function shownPairOf(view: PageView | null, id: string | null): { id: string; roof: string | null } | null {
+  if (view === null || id === null) return null;
+  return { id, roof: view.scenes?.[id]?.roof ?? null };
+}
+
+/** task-578 P3 (syncChips M:6861: the pressed chip is the category of the shown option, not the last tap): the shown section's category, the question's
+ *  own category (the press whose question it is) for the house details section; null with none shown. */
+export function categoryOfShown(view: PageView | null, rail: RailList, shown: string | null): string | null {
+  const s = view?.sections.find((x) => x.id === shown);
+  if (s === undefined) return null;
+  if (s.kind === 'house_details') return rail.open.find((o) => o.question === s.id)?.category ?? null;
+  return s.category ?? null;
+}
+
 /** The card height key of the shown section: its category, or the question screen (q) for the house details section. */
 export function cardCategoryOf(view: PageView | null, shown: string | null): CardCategory {
   const s = view?.sections.find((x) => x.id === shown);
@@ -84,14 +117,16 @@ export type ReportShell = {
   bubbleText: { title: string; size: string | null; cost: string | null } | null;
 };
 
-export function useReportShell(view: PageView | null, tracked: boolean | null = null, motion: { on: boolean; settled: boolean } | null = null, units: Units = 'imperial', nullMark?: string): ReportShell {
+// task-578 P3 (Design ruling L1): chosen is the host's shown option (written only by its chooseOption); it counts while the page draws that section (an
+// option or the house details question), else the start value (shownOptionOf) is shown.
+export function useReportShell(view: PageView | null, tracked: boolean | null = null, motion: { on: boolean; settled: boolean } | null = null, units: Units = 'imperial', nullMark?: string, chosen: string | null = null): ReportShell {
   const win = useWindowDimensions();
   const [slot, setSlot] = useState<Size | null>(null);
   const onLayout = useCallback((e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
     setSlot((s) => (s !== null && s.w === width && s.h === height ? s : { w: width, h: height }));
   }, []);
-  const shownOption = useMemo(() => shownOptionOf(view), [view]);
+  const shownOption = useMemo(() => (chosen !== null && view !== null && view.sections.some((s) => s.id === chosen && (s.kind === 'option' || s.kind === 'house_details')) ? chosen : shownOptionOf(view)), [view, chosen]);
   const category = cardCategoryOf(view, shownOption);
   const reduceMotion = motion !== null && motion.settled ? motion.on : null;
   const sizing = useMemo(() => reportSizing({ slot, window: { w: win.width, h: win.height }, fontScale: win.fontScale, reduceMotion }), [slot, win.width, win.height, win.fontScale, reduceMotion]);
