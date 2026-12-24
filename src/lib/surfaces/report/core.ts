@@ -431,7 +431,7 @@ export interface PageTree { page: string; sections: PageSection[] }
 // injected, never in the tree). pageViewOf sets none. task-485 (MF-130): the key is the option section id (o1 to o8); the customer lookup injects them
 // after the view (src/lib/parcels/lookup-flow.ts, readOptionPictures), each with its short-lived link, expires_at and the desktop framing.
 // task-557 (MF-145, FE-75): + counts, the chip counts the server made (validCounts), copied onto the view by lookup-flow beside house.
-export interface PageView { target: string; layout: Json; sections: PageSection[]; images?: Record<string, ViewImage>; concepts?: Record<string, ConceptView[]>; sides?: Record<string, SideView>; counts?: CountView[]; scenes?: Record<string, SceneView> }
+export interface PageView { target: string; layout: Json; sections: PageSection[]; images?: Record<string, ViewImage>; concepts?: Record<string, ConceptView[]>; sides?: Record<string, SideView>; counts?: CountView[]; scenes?: Record<string, SceneView>; roof_forms?: RoofFormsView }
 // task-525 (MF-135; RR-1011 item 2, RR-0874 "Maximum five", migration 341 blueprint position 1 to 5): one concept picture of an option's gallery as the
 // server signed it, with its blueprints in position order. pictures.ts builds them (readOptionPictureSet); the lookup sends them as the concepts key.
 // task-574 (MF-161, ADOPT.LOTSET; RR-1348 item 2): one option's scene facts as the server resolved them (pictures.ts sceneFactsOf), copied onto the view by
@@ -624,6 +624,40 @@ export const validSide = (x: unknown): x is SideView => {
   if (phone.length && (phone.length !== PHONE_KEYS.length || !PHONE_KEYS.every((k) => leaf(x[k])))) return false;
   if (x.desktop !== undefined && !validPicture(x.desktop, PICTURE_KEYS)) return false;
   return phone.length > 0 || x.desktop !== undefined;
+};
+// task-586 (MF-171, ROOF.FORMS; RR-1393, RR-1350; plan rulings A1, F1; fe.67, fe.68): both roof forms of a shown roof option as the server built them
+// (src/lib/parcels/report-page.ts roofFormsOf), copied onto the view by lookup-flow: per form stored, the option section built for that form, its scene and its
+// main picture. Checked here in the validScenes form: closed keys at every level, shown flat or pitched and stored; a form not stored carries null section,
+// scene and picture; a stored form carries its section (the option's own id). An invalid entry is DROPPED WHOLE (that option keeps today's single form);
+// none left is null. The page-view key is unrelated to the page table's section count of the same name.
+// Dated 2026-12-24 (RR-1398; shape by Pitched-B-Shape-Grounder): title (flat or pitched) names the roof word the page draws; shown none is a pitched B lot,
+// whose entry needs title pitched, the flat form stored and the pitched form not stored; otherwise shown equals title and that form is stored. Prior text:
+// shown flat or pitched and stored, no title.
+export interface RoofFormView { stored: boolean; section: PageSection | null; scene: SceneView | null; picture: ViewImage | null }
+export interface RoofFormsEntry { shown: 'flat' | 'pitched' | 'none'; title: 'flat' | 'pitched'; flat: RoofFormView; pitched: RoofFormView }
+export type RoofFormsView = Record<string, RoofFormsEntry>;
+const ROOF_FORM_KEYS = ['stored', 'section', 'scene', 'picture'];
+const ROOF_FORMS_KEYS = ['shown', 'title', 'flat', 'pitched'];
+const ROOF_FORM_NAMES = ['flat', 'pitched'];
+const SECTION_KEYS = ['kind', 'id', 'brief', 'scenario', 'category', 'ad', 'parts'];
+const validFormSection = (x: unknown, option: string): boolean => closed(x, SECTION_KEYS) && x.id === option && typeof x.kind === 'string' && Array.isArray(x.parts);
+const validFormPicture = (x: unknown): boolean => x === null || (validSide(x) && x.labels === undefined);
+const validRoofForm = (x: unknown, option: string): x is RoofFormView => {
+  if (!closed(x, ROOF_FORM_KEYS) || !ROOF_FORM_KEYS.every((k) => k in x) || typeof x.stored !== 'boolean') return false;
+  if (x.stored === false) return x.section === null && x.scene === null && x.picture === null;
+  return validFormSection(x.section, option) && (x.scene === null || validScene(x.scene)) && validFormPicture(x.picture);
+};
+const validRoofFormsEntry = (x: unknown, option: string): x is RoofFormsEntry => {
+  if (!closed(x, ROOF_FORMS_KEYS) || !ROOF_FORMS_KEYS.every((k) => k in x)) return false;
+  if (!ROOF_FORM_NAMES.includes(String(x.title)) || !(ROOF_FORM_NAMES.includes(String(x.shown)) || x.shown === 'none')) return false;
+  if (!validRoofForm(x.flat, option) || !validRoofForm(x.pitched, option)) return false;
+  if (x.shown === 'none') return x.title === 'pitched' && (x.flat as Json).stored === true && (x.pitched as Json).stored === false;
+  return x.shown === x.title && (x[String(x.shown)] as Json).stored === true;
+};
+export const validRoofForms = (o: unknown): RoofFormsView | null => {
+  if (o === null || typeof o !== 'object' || Array.isArray(o)) return null;
+  const kept = Object.entries(o as Json).filter(([id, v]) => validRoofFormsEntry(v, id));
+  return kept.length ? Object.fromEntries(kept) as RoofFormsView : null;
 };
 /** The page flag of an option's From the side picture, derived by buildPage from the validated entry (the producer sends none). */
 export const sideFlagOf = (option: string): string => `side_${option}`;

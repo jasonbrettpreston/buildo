@@ -1,0 +1,17 @@
+# task-586 C1b green evidence (RR-1398, the pitched B member; parent b3c2a0796)
+Shape per Pitched-B-Shape-Grounder: title member, shown widened by none, one member condition (fit none with title pitched and the flat form stored), the pitched form forced not stored on fit none; core validRoofForms and the strict schema share one rule.
+Self-check: PASS no new non-null assertion, no option literal, no maths in core.ts (comparisons only); PASS lookup-flow.ts unchanged; PASS formOf, formCopy, NOT_STORED, the F1 rule and the second picture call unchanged; PASS no-member cases other than pitched B unchanged (RF-5).
+## Golden checks on the C1b tree
+  # C1b golden checks at b3c2a0796 (working tree), baseline launch head 33b039f63
+  $ npx tsx scripts/surfaces/report-page-capture.ts --check
+  page goldens current (56 and the landing sample)
+  exit 0
+  $ npx tsx scripts/surfaces/report-capture.ts --check
+  report-capture checked 72 goldens; 0 stale
+  exit 0
+  $ git diff --exit-code 33b039f6353d46b92b45eabcb41c4a970b1809db -- src/tests/fixtures/report-page/ src/tests/fixtures/surfaces/report/ scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+  exit 0
+  golden files: 56 under report-page, 73 under surfaces/report
+## The related run of the pre-commit hook on this exact content (dry-run attempt refused only at commit-msg)
+   Test Files  68 passed | 5 skipped (73)
+        Tests  2431 passed | 24 skipped | 1 todo (2456)

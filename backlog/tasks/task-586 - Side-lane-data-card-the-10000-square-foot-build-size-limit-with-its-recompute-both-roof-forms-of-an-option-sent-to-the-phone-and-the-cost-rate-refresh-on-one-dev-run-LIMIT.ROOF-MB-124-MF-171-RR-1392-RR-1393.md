@@ -4,11 +4,11 @@ title: >-
   Side-lane server card: both roof forms of an option sent to the phone,
   additive and server only (ROOF.FORMS; MF-171; RR-1393, RR-1350; split from the
   limit work, RR-1394)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcroof586'
 created_date: '2026-12-24T19:16:00Z'
-updated_date: '2026-12-24T20:23:00Z'
+updated_date: '2026-12-24T21:26:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -27,6 +27,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-24/mcroof586/REPORT.md
+  - docs/reports/lanes/2026-12-24/mcroof586/GROUNDER.md
+  - docs/reports/lanes/2026-12-24/mcroof586/TRIAGE.md
 priority: high
 type: build
 ordinal: 257210
@@ -92,24 +95,24 @@ Files: src/lib/report-projection/project.ts, src/lib/report-projection/pictures.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Tests first, proven red then green. In report-roof-forms.logic.test.ts: the member rule on shown options (flat headline, pitched A, tie lots); stored flags (flat only, pitched only, both, neither, flat headline with the flat footprint refused); no member for pitched B, no word, two words, an unknown word, hidden and not-evaluated options; a form's section carries that form's title and size, and the size text equals the page's own text with the headline word flipped; the other form's section omits gallery, side picture, by-law list and values and o3 unit area; the scene and picture use that form's storeys; lot.response is unchanged; a failed second picture call leaves images, concepts and sides as today; a failed member build still serves the page; an unrelated option is untouched. In parcel-routes.security.test.ts: not-entitled, limit-reached and read-error bodies and a held lot carry no roof_forms, and the strict schema refuses a malformed entry. Evidence exception: RF-6 is a GUARD, green on today's tree, proven by the scratch mutation shown red and reverted in docs/reports/red-evidence/MF-171/c0-red.txt.
-- [ ] #2 Content and schema: The page response carries roof_forms for every shown option with two roof forms whose member rule holds. It is validated by a closed server schema, strict at every level: stored false means section, scene and picture are null; stored true means a section exists. With the key removed, the response is byte-identical to today's. No file this card changes is on task-578's Files line. The 40 report-page goldens, the 32 surface goldens and web_landing.sample.json are byte-identical to the launch head. Proof: report-page-capture.ts --check, report-capture.ts --check and git diff --exit-code on the three paths at C0b, C1 and close. After a rebase, the baseline is the new base commit.
-- [ ] #3 The owed row on task-575 is confirmed present at close: the phone reads roof_forms; the roof chip is pressable when that form is stored; pressing swaps section, scene and picture; the J1 text of the plan ruling is task-575 AC #31.
-- [ ] #4 The checklist stages A to F are in the plan (RR-1242). The lane reports measured size after C0, C0b and C1 against the 120,000 stop.
+- [x] #1 Tests first, proven red then green. In report-roof-forms.logic.test.ts: the member rule on shown options (flat headline, pitched A, tie lots); stored flags (flat only, pitched only, both, neither, flat headline with the flat footprint refused); no member for pitched B, no word, two words, an unknown word, hidden and not-evaluated options; a form's section carries that form's title and size, and the size text equals the page's own text with the headline word flipped; the other form's section omits gallery, side picture, by-law list and values and o3 unit area; the scene and picture use that form's storeys; lot.response is unchanged; a failed second picture call leaves images, concepts and sides as today; a failed member build still serves the page; an unrelated option is untouched. In parcel-routes.security.test.ts: not-entitled, limit-reached and read-error bodies and a held lot carry no roof_forms, and the strict schema refuses a malformed entry. Evidence exception: RF-6 is a GUARD, green on today's tree, proven by the scratch mutation shown red and reverted in docs/reports/red-evidence/MF-171/c0-red.txt.
+- [x] #2 Content and schema: The page response carries roof_forms for every shown option with two roof forms whose member rule holds. It is validated by a closed server schema, strict at every level: stored false means section, scene and picture are null; stored true means a section exists. With the key removed, the response is byte-identical to today's. No file this card changes is on task-578's Files line. The 40 report-page goldens, the 32 surface goldens and web_landing.sample.json are byte-identical to the launch head. Proof: report-page-capture.ts --check, report-capture.ts --check and git diff --exit-code on the three paths at C0b, C1 and close. After a rebase, the baseline is the new base commit.
+- [x] #3 The owed row on task-575 is confirmed present at close: the phone reads roof_forms; the roof chip is pressable when that form is stored; pressing swaps section, scene and picture; the J1 text of the plan ruling is task-575 AC #31.
+- [x] #4 The checklist stages A to F are in the plan (RR-1242). The lane reports measured size after C0, C0b and C1 against the 120,000 stop.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -517,4 +520,23 @@ regression#7 MED folded which states that th
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-24 taken on the board at lane launch (lane mcroof586, worktree /Users/brettpreston_macmini/Buildo-wt-mcroof586, branch wf2/mcroof586), RR-0240
+
+2026-12-24 C0 (lane mcroof586): the prereg for round 315 (rules: the two RULED register rows for a dropped-whole entry and an empty list giving no part, each read RULED at parent 33b039f63 by cite-parse isRuled), the panel record and the launch review context context-r2.md, committed alone with this card (the 37cacb439 form). CoA totals copied by script from the round 313 prereg (the newest round on this tip). Launch head 33b039f63.
+
+2026-12-24 C0b (lane mcroof586): red proven by a refused commit attempt with only the two test files and this card staged (source at the C0 tree); the RF-6 GUARD is green there and is locked by a scratch mutation (roof_forms attached to every lookup body in the envelope) shown red and reverted. Deviation from the plan's C0b contents, ruled by Commit-Form-Grounder-586 (RULING A; the pre-commit related run refuses a staged red test, standing rule 18): the landed C0b holds only docs/reports/red-evidence/MF-171/ and this card; the two test files land in C1 with the six source files.
+
+2026-12-24 C1 (lane mcroof586): the six source files and the two test files, green through the pre-commit related run; evidence docs/reports/red-evidence/MF-171/c1-green.txt (the nine-item self-check, both golden capture checks current, git diff --exit-code clean against the launch head 33b039f63). Choices within the plan, recorded: the other form recomputes every value of the section bound to its size field (this includes the Option 4 Suite Size badge, which reads the headline size row's confidence; with no confidence word it sends none); the picture read arguments come from the flow (one const for both calls), so report-page.ts imports readOptionPictureSet and sceneFactsOf from pictures.ts and logWarn from the logger (no signer or label import there); every caught failure is one warn (RF-14 asks one warn), so logError is not imported. The golden tools count 56 page goldens and 72 surface goldens today (AC #2 names 40 and 32); all are byte-identical.
+
+2026-12-24 RR-1398 (operator ruling, MORNING-DECISIONS.md RR-1398). Asked: "Do you want the flat roof figures shown on those 86 lots?" Operator, verbatim: "yes". Ruled: on a pitched B lot (title pitched, fit none; o3 84 lots, o4 2 lots) the roof_forms member is sent with the flat form's own section, scene and picture; the pitched form's detailed figures stay Not yet available (RR-0741 stands). This reverses Design rulings A1 and A2 of the plan ruling for pitched B only; no word, two words, an unknown word, no pairing key, the headline row not computed, or neither form stored still give no member.
+2026-12-24 Shape of RR-1398, ruled by a separate grounder (Pitched-B-Shape-Grounder, read-only, sonnet; lane record GROUNDER-RR1398.md): the entry gains one closed member title (flat or pitched, the roof word the page draws, the pressed chip) and shown widens to flat, pitched or none (none = pitched B). Member rule: in the shown set, and either fit flat or pitched with that form stored (title equals shown), or fit none with title pitched and the flat form stored; on fit none the pitched form is forced not stored, so it is the all-null stored false entry (F1 unchanged: stored false means section, scene and picture null). The validator and the strict schema share one rule: shown none needs title pitched, flat stored and pitched not stored; else shown equals title and that form is stored. The flat section on pitched B carries gfa_flat_m2 (smaller than the headline), Most space false and the B1 omissions unchanged. Plan lines replaced (prior text kept above): Design ruling A1 "pitched B (title pitched, fit none) gives no member" and A2 "shown is closed to flat or pitched; no title member". AC #1's no-member list no longer names pitched B (dated here; the AC text is the card's, left as written, read with this note). RF-3b holds for flat and pitched A only; pitched B gets its own size case. The phone side is task-575 #32 (owed, not this card's to edit).
+
+2026-12-24 C1b (lane mcroof586): RR-1398 built in project.ts, report-page.ts, core.ts, types.ts and pictures.ts (comment), with the test cases red in b3c2a0796; evidence docs/reports/red-evidence/MF-171/c1b-green.txt (goldens byte-identical to the launch head). One addition the grounder named beyond the minimum: the strict schema now checks the shown-stored rule (superRefine), so it agrees with the closed validator.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+BUILT (lane mcroof586, 2026-12-24). Commits: C0 1dcba0a10 (prereg round 315, panel, review context); C0b 3e1aab628 (red evidence: the refused attempt, the RF-6 guard green and its scratch mutation red then reverted; ruling A of Commit-Form-Grounder-586); C1 3525b51d5 (six source files and the two test files; hook tail 68 files, 2,428 tests); RR-1398 red b3c2a0796 and C1b fa43d1912 (the pitched B member: title member, shown none, one condition; hook tail 68 files, 2,431 tests); review inputs 1d4f4c535; grounder file 5e70eabd2. Measured review-diff size: 7,318 after C0, 13,092 after C0b, 88,846 after C1, 101,005 after C1b (stop 120,000). Station PASS 3525b51d5 and PASS fa43d1912. Goldens: both capture checks current (56 page goldens and the landing sample; 72 surface goldens, 0 stale) and git diff --exit-code against the launch head exit 0 at C0b, C1, C1b and close (goldens-close.txt); AC #2's counts 40 and 32 are older counts. AC #1 is read with RR-1398: pitched B now gets a member (flat form only); every other no-member case stands. AC #3: task-575 AC #31 is present on this tree; the RR-1398 phone line (task-575 #32) is on the board, newer than this lane's tree, and still names shown where the pressed chip is now title (Pitched-B-Shape-Grounder; the orchestrator's card). Output review, single form, Output-Reviewer-586-R1: 3 LOW confirmed (review#1 pile, review#2 and review#3 wontfix), 2 dropped; --outcomes checked 3 ids. Nothing seen on a device (server only); no database run on this card. Principles served: data-driven and fail closed (the member rule reads stored rows and the shown set, never an id), no-value-sends-no-part (fe.68), closed schemas (fe.67).
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 2 wontfix, 1 pile; grounder docs/reports/lanes/2026-12-24/mcroof586/GROUNDER.md; triage docs/reports/lanes/2026-12-24/mcroof586/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->

@@ -1,0 +1,49 @@
+# task-586 C0b red evidence (parent 1dcba0a10, the C0 tree; ruling A of Commit-Form-Grounder-586: red = a refused commit attempt, standing rule 18)
+## 1. The red attempt: src/tests/report-roof-forms.logic.test.ts + src/tests/parcel-routes.security.test.ts + the card staged, no source file. Refused by the pre-commit typecheck: the forms facts, roofFormsOf, validRoofForms and RoofFormsView do not exist (RF-1 to RF-5, RF-7 to RF-14 red).
+  src/tests/report-roof-forms.logic.test.ts(43,98): error TS2305: Module '"@/lib/report-projection/project"' has no exported member 'FormFacts'.
+  src/tests/report-roof-forms.logic.test.ts(43,114): error TS2305: Module '"@/lib/report-projection/project"' has no exported member 'RoofFormsFacts'.
+  src/tests/report-roof-forms.logic.test.ts(45,26): error TS2305: Module '"@/lib/parcels/report-page"' has no exported member 'roofFormsOf'.
+  src/tests/report-roof-forms.logic.test.ts(45,44): error TS2305: Module '"@/lib/parcels/report-page"' has no exported member 'RoofPictureArgs'.
+  src/tests/report-roof-forms.logic.test.ts(46,10): error TS2305: Module '"@/lib/surfaces/report/core"' has no exported member 'validRoofForms'.
+  src/tests/report-roof-forms.logic.test.ts(46,44): error TS2305: Module '"@/lib/surfaces/report/core"' has no exported member 'RoofFormsView'.
+  src/tests/report-roof-forms.logic.test.ts(172,125): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
+  src/tests/report-roof-forms.logic.test.ts(175,25): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
+  src/tests/report-roof-forms.logic.test.ts(175,57): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
+  src/tests/report-roof-forms.logic.test.ts(188,24): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
+  src/tests/report-roof-forms.logic.test.ts(220,24): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
+  src/tests/report-roof-forms.logic.test.ts(226,62): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
+  src/tests/report-roof-forms.logic.test.ts(227,36): error TS7006: Parameter 'k' implicitly has an 'any' type.
+  src/tests/report-roof-forms.logic.test.ts(235,27): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
+  src/tests/report-roof-forms.logic.test.ts(259,26): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
+  src/tests/report-roof-forms.logic.test.ts(265,24): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
+  src/tests/report-roof-forms.logic.test.ts(271,50): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
+  src/tests/report-roof-forms.logic.test.ts(305,36): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
+  src/tests/report-roof-forms.logic.test.ts(348,15): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
+  src/tests/report-roof-forms.logic.test.ts(348,38): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
+  src/tests/report-roof-forms.logic.test.ts(348,58): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
+  src/tests/report-roof-forms.logic.test.ts(348,84): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
+  src/tests/report-roof-forms.logic.test.ts(366,24): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
+  (commit refused; rc=1; HEAD stayed 1dcba0a10)
+## 2. RF-6 is a GUARD: green on the parent (security test + card staged; the logic test held out of the tree for this run; refused only at commit-msg by a dry-run subject)
+   ✓ src/tests/parcel-routes.security.test.ts (48 tests) 40ms
+   Test Files  1 passed (1)
+        Tests  48 passed (48)
+## 3. RF-6 locked: scratch mutation in src/lib/api/with-api-envelope.ts (roof_forms: {} attached to every lookup body), the same staged run, red:
+     × task-586 RF-6 (GUARD): no refusal body and no held lot carries roof_forms; the strict schema refuses a malformed entry > the not-entitled 403 (before the flow) carries no roof_forms 2ms
+     × task-586 RF-6 (GUARD): no refusal body and no held lot carries roof_forms; the strict schema refuses a malformed entry > the limit-reached 403 (after the flow built a page) carries no roof_forms 27ms
+     × task-586 RF-6 (GUARD): no refusal body and no held lot carries roof_forms; the strict schema refuses a malformed entry > the read-error 500 carries no roof_forms 0ms
+     × task-586 RF-6 (GUARD): no refusal body and no held lot carries roof_forms; the strict schema refuses a malformed entry > a held lot (page null) carries no roof_forms 0ms
+   Test Files  1 failed (1)
+        Tests  4 failed | 44 passed (48)
+  reverted with git show HEAD:src/lib/api/with-api-envelope.ts; git diff --exit-code on that file: exit 0
+## 4. Golden checks on the C0 tree
+  # C0b golden checks at 1dcba0a10 (working tree), baseline launch head 33b039f63
+  $ npx tsx scripts/surfaces/report-page-capture.ts --check
+  page goldens current (56 and the landing sample)
+  exit 0
+  $ npx tsx scripts/surfaces/report-capture.ts --check
+  report-capture checked 72 goldens; 0 stale
+  exit 0
+  $ git diff --exit-code 33b039f6353d46b92b45eabcb41c4a970b1809db -- src/tests/fixtures/report-page/ src/tests/fixtures/surfaces/report/ scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+  exit 0
+  golden files: 56 under report-page, 73 under surfaces/report

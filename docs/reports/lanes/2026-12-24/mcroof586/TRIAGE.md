@@ -1,0 +1,3 @@
+review#1 pile:"LOW, style only: a second import line from report-page.ts in lookup-flow.ts, kept so the pinned import lines stay unchanged; merge at a later touch of the file"
+review#2 wontfix:"the prereg is registered at commit 0 before any result and is not amended after; RR-1398 is recorded verbatim with its question as a dated card note, in the dated code notes and in the Operator-Ruling trailers of b3c2a0796 and fa43d1912"
+review#3 wontfix:"the counts in the prereg copy the acceptance text as grounded; the measured counts (56 page goldens and the landing sample, 72 surface goldens, 0 stale, git diff exit 0) are in the evidence files and the card note"
