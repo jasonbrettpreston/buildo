@@ -80,6 +80,24 @@ index 0000000000000000000000000000000000000000..d3096a6f528e33a7dbe8a818b5423c78
 +    + Received  + 5
 +Tests:       6 failed, 2 passed, 8 total
 +# c1 green: the same run on the real reportSizing.ts: Tests: 8 passed, 8 total
+diff --git a/docs/reports/red-evidence/MF-153/c10-red.txt b/docs/reports/red-evidence/MF-153/c10-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..0b0bddd2abd167b08d5f0d57576f5f66ba21c561
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-153/c10-red.txt
+@@ -0,0 +1,4 @@
++MF-153 C10 red evidence (task-565; acceptance #27; grounder ruling G-C9-NF-REMAINDER), 2026-12-24
++Tool on the C9 code (tests T-H5e, T-H5f written first): C9 tool: cutWithMockOf undefined | ruledDiffOf back_to_search lots null | RULED_DIFF 6 | judge cut 11 ["cut"]
++Set shell at C9 (768, nf and err): open rows back_to_search.text / retry.text at 100 to 200, checked.skip at 130 to 200, and cut rows report-miss>t1 (11, 75 px) and report-error>t0 (52, 142 px) at 130 and 160.
++Mock probe (v34, stt nf/err, tsz 100 to 200, widths 390 and 768): p cuts 0/11/75/176, err h2 cuts 0/52/142/258: the app's cuts equal the mock's to the pixel.
+diff --git a/docs/reports/red-evidence/MF-153/c11-red.txt b/docs/reports/red-evidence/MF-153/c11-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..0bc6f6cb697cac7998c3ef6a2abcbd4c052656ca
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-153/c11-red.txt
+@@ -0,0 +1,2 @@
++MF-153 C11 red evidence (task-565), 2026-12-24: set shell at C10 read nf/err open 0 but 34 new rows per option: report-track overlap report-gear 1 px and hit reach 47 (the C9 heart margin -16).
++Golden test on C10 code: Tests: 1 failed, 55 skipped, 56 total. After (the mock's -14, M:1609): phone 91 suites, 1791 tests.
 diff --git a/docs/reports/red-evidence/MF-153/c2-red.txt b/docs/reports/red-evidence/MF-153/c2-red.txt
 new file mode 100644
 index 0000000000000000000000000000000000000000..68800ef37a7ac57bb1b574a626ec691a6264b9da
@@ -266,29 +284,37 @@ index 0000000000000000000000000000000000000000..703c5eed5010fca780d496810358d23e
 +T-H5c checks on the C7 tool: HEAD tool: topbubble@130 null | unit-open null | RULED_DIFF 5 (expected: the ruling, task-579, 6); the route's override Text had no absolute style (0 matches).
 +Cause found for card and wordmark (item 1): the harness override line sat in flow and took 34 px of the 717 slot (host 683, card 355; without it 717 and 389).
 +After: T-N1 and the golden tests 111/111; the phone suite as committed.
+diff --git a/docs/reports/red-evidence/MF-153/c9-red.txt b/docs/reports/red-evidence/MF-153/c9-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..e0eb0a4cc7e739aa6c7943ec3ae345d9a8f8d511
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-153/c9-red.txt
+@@ -0,0 +1,7 @@
++MF-153 C9 red evidence (task-565; acceptance #27, grounder ruling G-C9-HEART, the v34 probes), 2026-12-24
++Phone tests on the C8 code (tests added first): Tests: 3 failed, 54 skipped, 1 passed, 58 total
++  failed: the centred column (the heading and note had no numberOfLines), T-N2 miss and T-N2 error (no report-track in the bar); the loading guard passed.
++Tool on the C8 code: C8 tool hostContainerOf: undefined; the measure had neither the column container nor the control-label rule (0 matches).
++Probe (390x844 and 768x1024, stt=nf): mock and app note and button boxes identical; the mock app frame at 768 is x 24 w 720 (the app's host x 0 w 768);
++  the mock bar keeps #trk on the state screens; the pill title 13 px (390) / 37 px (768) off before, 1 px after the heart and the mock pill padding (M:1692).
++After: phone 91 suites, 1791 tests.
 diff --git a/docs/reports/red-evidence/MF-153/m2-compare-shell.txt b/docs/reports/red-evidence/MF-153/m2-compare-shell.txt
 new file mode 100644
-index 0000000000000000000000000000000000000000..ee17d50622afeefc86fc8e53d616d9553eb5eae3
+index 0000000000000000000000000000000000000000..017a8350ace05f38321ea853851468276345fd90
 --- /dev/null
 +++ b/docs/reports/red-evidence/MF-153/m2-compare-shell.txt
-@@ -0,0 +1,19 @@
-+M2 compare, sets shell and lots, at c539dfbbf (C8; station run 3 PASS there; summary lines only, run output in ~/Buildo-scratch/lanes-20261223/mcshell565/compare/)
-+Tool: report-compare 2 (MF-153, the shell rows); mock report-phone-v34.html sha 156fcf35...d076; drawnSha 1fe6a22b...
-+Shell: --set shell --options o1,o2,o3,o4,o7: 210 jobs passed (42.8 min), 42 layouts (text 100, 130 x 390 s, 360 s; 768 x text 100-200; states 0, part, rm, long, nf, err; scenes rest, costnote, settings, toast, units).
-+Lots: --set lots (all options): 1320 jobs passed (56.8 min), 132 layouts, 13 tables, o5 o6 o8 stubs.
-+Shell open by option: o1 44, o2 44, o3 84, o4 44, o7 54 (at C7: 98, 98, 126, 114, 74).
-+Green: topbar, gear, toast; topbubble at text 100; card and wordmark at 390 (o1 o2 o4); hits back, track, gear, cost-info, undo, back-to-search, retry; lots: hit report-back green in every option (open at task-574's close).
-+Ruled differences (tool, set shell): costnote and settings RR-1367 items 1 and 2; topbar#heart plan T-B6; gear on state screens plan C4/T-B4 (plan-level); page rows absent behind state screens plan 5.10/T-N1; topbubble at text 130-200 G-M2-SHELL-REMAINDER item 2 (open question for the operator: the OS text scaling grows the bubble, the mock's holds).
-+Ruled in this record only (no tool change after station run 3; G-M2-FINAL-REMAINDER):
-+- card and wordmark at 360 (text 100/130): app 295 vs mock 335; shellModelBottom.ts has no 780-high window row (picks 360x740); ruled open to task-575 #25 (the live model replaces the table); an owed row if task-575 slips.
-+- card and wordmark for o3 and o7 at 390: the mock uses the shown option's category (rent 316, ren 337), the app the first option's (new 389; shownOption = first in summary order, K2, useReportShell.ts:24-36; page_renovation's first option o1 is nb); ruled open to task-578 #25 (drives shownOption).
-+- wordmark at 768 text 200: 100.55 vs 98.2 wide (font metrics, same place and height); rule 2.
-+- back_to_search.text and retry.text boxes: the mock pairs the 200x48 button, the app the inner label; hit rows green (48).
-+- checked.skip on nf/err: the mock element is the Skip pill, the app box paired is report-title>t0 (the address); a pairing difference.
-+RED, owed by task-565 to a follow-up card (no fix after station run 3):
-+- state screens nf/err at 768: every row offset 24 px (the app state box capped at maxW 720, the mock spans the width).
-+- state heading and note at text 130 and above: the app wraps to two lines, the mock is one nowrap ellipsis line (M:2064-2065); the renderer has no numberOfLines prop.
-+Acceptance #27 "group other 0 at nf": NOT MET. Lots: 36 of 576-600 other rows at nf fail per option, all at 390 (checked.skip 12, back_to_search.text 12, miss heading 6 and note 6 at text 130); at text 100 the heading and note match.
+@@ -0,0 +1,14 @@
++M2 compare, sets shell and lots, at 57bdd578f (C11; station run 5 PASS there; summary lines only, run output in ~/Buildo-scratch/lanes-20261223/mcshell565/compare/)
++Tool: report-compare 2 (MF-153, the shell rows); mock report-phone-v34.html sha 156fcf35...d076.
++Shell: --set shell --options o1,o2,o3,o4,o7: 210 jobs passed (43.9 min), 42 layouts (text 100, 130 x 390 s, 360 s; 768 x text 100-200; states 0, part, rm, long, nf, err; scenes rest, costnote, settings, toast, units).
++Lots: --set lots (all options): 1320 jobs passed (55.6 min), 132 layouts, 13 tables, o5 o6 o8 stubs.
++Shell open by option: o1 16, o2 16, o3 56, o4 16, o7 26 (at C8: 44, 44, 84, 44, 54; at C7: 98, 98, 126, 114, 74); nf and err: 0 open at every option.
++Shell open rows left: card and wordmark only: at 360 (ruled open to task-575 #26) and o3/o7 at 390 (ruled open to task-578 #26), as at C8.
++Acceptance #27 "group other 0 at nf": MET. Lots: other at nf 0 open of 576-600 per option (o1-o4, o7, o9-o13); 18 rows per option are ruled differences, each citing its rule in the tool (RULED_DIFF, sets lots and shell; grounder ruling G-C9-NF-REMAINDER):
++- back_to_search.text and retry.text at text 100: the mock draws the label at 400 through its own .v4-app button{font:inherit} trap (M:915 over M:2066), the trap RR-1191 (9) fixed for .v4-adddet (M:1903-1905); the app keeps the declared 700 (6 per option).
++- the same labels at text 130 to 200 and the bar address (checked.skip, the mock's own label on it) at 130 to 200: OS text growth against the mock's held or capped size, G-M2-SHELL-REMAINDER item 2, open question for the operator (12 per option at 390; at 768 in set shell).
++Fixed in the app (C9, C11): the miss and error screens keep the lot heart (G-C9-HEART); the pill pads as the mock (14 left, 6 right) and the heart keeps the mock's -14; the state heading and note keep one ellipsized line as the mock.
++Fixed in the harness (C9, C10): a host state pairs against the column (the mock's app frame, 720 centred at 768); a mock button's label is measured by its text; an app cut carries the paired mock element's cut (the mock cuts the state lines by the same pixels at text 130 to 200).
++Lots, other groups against C8: unchanged except cut +6 per option: report-title>t0 cut 12 px at text 130 on nf at 390 (the bar address ellipsizes in the pill now that the heart draws there; the mock wraps it in two lines capped at x1.15, M:1936); group null, outside #27; the same class as the checked.skip ruling, not yet a tool row.
 +Lots open rows otherwise: report-page groups this card does not draw (above_side task-576; title, ad task-566; size, cost, bylaw_specs, variances, lot rows task-579; concepts task-575; bubble task-567), as at task-574's close.
 +UNVERIFIED: cut at text 200 adding a line is not measured; nothing seen on a device; the bubble scaling path on a real phone.
 diff --git a/docs/specs/00-architecture/00_system_map.md b/docs/specs/00-architecture/00_system_map.md
@@ -631,7 +657,7 @@ index 59404f003b358967c597c4d3691203ec68b27717..2373d3c79f3baee5c76de3f894afc854
      fast = () => Promise.resolve(STORED);
      report = () => Promise.reject(new ApiError(500, 'boom'));
 diff --git a/mobile/__tests__/reportPage.behaviour.test.tsx b/mobile/__tests__/reportPage.behaviour.test.tsx
-index eb05a09ca2f640fccb0034b5837884d8aca15376..750c18fb1c56e230045f916a3063ccc1028c1438 100644
+index eb05a09ca2f640fccb0034b5837884d8aca15376..1771c5c37333529f25e0aa3bb04853f6c9b96b68 100644
 --- a/mobile/__tests__/reportPage.behaviour.test.tsx
 +++ b/mobile/__tests__/reportPage.behaviour.test.tsx
 @@ -47,6 +47,8 @@ const CONTENT: Record<string, string> = {
@@ -643,7 +669,7 @@ index eb05a09ca2f640fccb0034b5837884d8aca15376..750c18fb1c56e230045f916a3063ccc1
  };
  const NOOP = (): void => undefined;
  // 2026-11-11 MF-62 follow-up: the legal line is the operator-ruled short disclaimer (open-questions.md; pre-approved decision D-45), read from the
-@@ -295,29 +297,33 @@ describe('task-452 the wall prop', () => {
+@@ -295,29 +297,34 @@ describe('task-452 the wall prop', () => {
    });
  });
  
@@ -658,7 +684,8 @@ index eb05a09ca2f640fccb0034b5837884d8aca15376..750c18fb1c56e230045f916a3063ccc1
 +  type T = { state: { tracked: boolean | null; busy: boolean }; onTrack: () => void; onUntrack?: () => void; toast?: { kind: 'tracked' | 'track_failed' | 'untrack_failed'; key: string } | null };
 +  const host = (track: T | null, withView = true) =>
 +    render(<ReportPageHost view={withView ? view('page_v21') : null} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} track={track} address="26 Hurlingham Cres, Toronto" />);
-+  it('on a drawn page the pill carries the heart, and a press calls onTrack once; with no page there is no heart', () => {
++  // re-title 2026-12-23 task-565 C9 (G-C9-HEART): the case is the loading screen (the miss and error screens keep the heart, T-N2). Prior: '...; with no page there is no heart'.
++  it('on a drawn page the pill carries the heart, and a press calls onTrack once; on the loading screen there is no heart', () => {
      const onTrack = jest.fn();
 -    host({ state: 'track', onTrack });
 +    host({ state: { tracked: false, busy: false }, onTrack });
@@ -690,7 +717,7 @@ index eb05a09ca2f640fccb0034b5837884d8aca15376..750c18fb1c56e230045f916a3063ccc1
      expect(screen.getByText("We couldn't track this lot. Try again.")).toBeTruthy();
    });
    it('useTrackedLotWrites.track posts { parcel_id } once and a 200 refreshes [\'parcel-tracked\']; a failure throws and refreshes nothing', async () => {
-@@ -911,6 +917,9 @@ describe('task-485 the main pictures on the phone (MF-130)', () => {
+@@ -911,6 +918,9 @@ describe('task-485 the main pictures on the phone (MF-130)', () => {
      expect([img.props.accessibilityLabel, img.props.contentFit]).toEqual([IMG.alt, 'contain']);
      expect(within(screen.getByTestId('report-o1-picture')).getByText(IMG.caption)).toBeTruthy();
      expect([screen.queryByTestId('report-o2-image'), screen.queryByTestId('report-o2-caption')]).toEqual([null, null]);
@@ -700,7 +727,7 @@ index eb05a09ca2f640fccb0034b5837884d8aca15376..750c18fb1c56e230045f916a3063ccc1
    });
    it('a failed load removes the Image, its caption chip and its glance tile picture; the others stay', () => {
      render(<ReportPageHost view={{ ...withImg(), images: { o1: IMG, o2: { ...IMG, asset_id: '00000000-0000-4000-8000-000000000002', alt: 'Option 2' } } }} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
-@@ -918,6 +927,9 @@ describe('task-485 the main pictures on the phone (MF-130)', () => {
+@@ -918,6 +928,9 @@ describe('task-485 the main pictures on the phone (MF-130)', () => {
      expect([screen.queryByTestId('report-o1-image'), screen.queryByTestId('report-o1-caption'), screen.queryByTestId('report-summary-o1-thumb-image')]).toEqual([null, null, null]);
      expect(screen.getByTestId('report-o2-image')).toBeTruthy();
      expect(screen.getByTestId('report-summary-o1-thumb')).toBeTruthy(); // the empty tile stays
@@ -710,7 +737,7 @@ index eb05a09ca2f640fccb0034b5837884d8aca15376..750c18fb1c56e230045f916a3063ccc1
    });
    it('every glance item has a 56 px tile (the loading cover class) and every options sheet row a 72 x 52 tile; only a pictured option holds an Image', () => {
      const t = reportProps(withImg());
-@@ -959,6 +971,7 @@ describe('task-485 the main pictures on the phone (MF-130)', () => {
+@@ -959,6 +972,7 @@ describe('task-485 the main pictures on the phone (MF-130)', () => {
    it('P10 the same page re-rendered with its pictures shows them and keeps the shown section', () => {
      const page = (v: PageView) => <ReportPageHost view={v} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />;
      const r = render(page(view('page_v21')));
@@ -718,7 +745,7 @@ index eb05a09ca2f640fccb0034b5837884d8aca15376..750c18fb1c56e230045f916a3063ccc1
      fireEvent.press(screen.getByTestId('report-o1-size-open'));
      expect(screen.getByTestId('report-o1-size-panel')).toBeTruthy();
      expect(screen.queryByTestId('report-o1-image')).toBeNull();
-@@ -967,6 +980,10 @@ describe('task-485 the main pictures on the phone (MF-130)', () => {
+@@ -967,6 +981,10 @@ describe('task-485 the main pictures on the phone (MF-130)', () => {
      expect(within(screen.getByTestId('report-o1-picture')).getByText(IMG.caption)).toBeTruthy();
      expect(screen.getByTestId('report-o1-size-panel')).toBeTruthy();
      expect(screen.queryByTestId('build-animation')).toBeNull();
@@ -729,7 +756,7 @@ index eb05a09ca2f640fccb0034b5837884d8aca15376..750c18fb1c56e230045f916a3063ccc1
    });
  });
  
-@@ -1107,6 +1124,8 @@ describe('task-525 the concept gallery on the phone (MF-135)', () => {
+@@ -1107,6 +1125,8 @@ describe('task-525 the concept gallery on the phone (MF-135)', () => {
      act(() => { fireEvent(screen.getByTestId('report-o1-gal-image'), 'error', { nativeEvent: { error: 'load failed' } }); });
      expect(count()).toBe('1 / 4'); // the slide is gone; the kept id is stale, so slide 1 shows
      expect(screen.getByTestId('report-o1-image')).toBeTruthy(); // the main picture stays
@@ -753,7 +780,7 @@ index 69c2fc2e5cd97784f28db5631d89d9bb5718104f..fc1844955860775220eec75dc26195f6
  
  // eslint-disable-next-line @typescript-eslint/no-require-imports
 diff --git a/mobile/__tests__/reportScreen.mount.behaviour.test.tsx b/mobile/__tests__/reportScreen.mount.behaviour.test.tsx
-index f7f59c0cb016cce174ceb5f314a4ac563880dfa8..7fed92ddbefe4a7d4d43194180f51bfd32d85c3c 100644
+index f7f59c0cb016cce174ceb5f314a4ac563880dfa8..7614c79371f316124feadae96bd24650e3729d13 100644
 --- a/mobile/__tests__/reportScreen.mount.behaviour.test.tsx
 +++ b/mobile/__tests__/reportScreen.mount.behaviour.test.tsx
 @@ -37,12 +37,14 @@ let mockHook: Hook = { data: undefined, isError: false, retry: jest.fn() };
@@ -782,7 +809,7 @@ index f7f59c0cb016cce174ceb5f314a4ac563880dfa8..7fed92ddbefe4a7d4d43194180f51bfd
    mockAnswers = {};
  });
  // task-132 (MF-119 C3, dated 2026-12-19; RR-1001 item 6 "6. footer is a must", RR-1016, RR-1018): the footer now draws the ruled Sources line, which names the
-@@ -307,17 +309,23 @@ describe('task-267 the loading screen on the real route', () => {
+@@ -307,17 +309,25 @@ describe('task-267 the loading screen on the real route', () => {
    });
  });
  
@@ -794,7 +821,9 @@ index f7f59c0cb016cce174ceb5f314a4ac563880dfa8..7fed92ddbefe4a7d4d43194180f51bfd
    const page = () => { mockHook = { data: hit(VIEW), isError: false, retry: jest.fn() }; };
 -  it('the button is on a drawn page only, never on the loading, error or miss screens', () => {
 +  const sel = (): unknown => screen.getByTestId('report-track').props.accessibilityState?.selected;
-+  it('the heart is on a drawn page only, never on the loading, error or miss screens', () => {
++  // re-title 2026-12-23 task-565 C9 (G-C9-HEART): the miss and error screens keep the lot heart, as the mock (T-N2); the assertion is the loading screen's.
++  // Prior title: 'the heart is on a drawn page only, never on the loading, error or miss screens'.
++  it('the heart is on a drawn page, never on the loading screen', () => {
 +    mockTrackedLots = { lots: [] };
      render(<Screen />);
      expect(screen.queryByTestId('report-track')).toBeNull();
@@ -810,7 +839,7 @@ index f7f59c0cb016cce174ceb5f314a4ac563880dfa8..7fed92ddbefe4a7d4d43194180f51bfd
      let done: () => void = () => undefined;
      mockTrack.mockImplementation(() => new Promise<void>((res) => { done = res; }));
      render(<Screen />);
-@@ -325,25 +333,27 @@ describe('T8 Track this lot (task-269, PLAN-269-v6 M6; RR-0535 Q2 A, RR-0536)',
+@@ -325,25 +335,27 @@ describe('T8 Track this lot (task-269, PLAN-269-v6 M6; RR-0535 Q2 A, RR-0536)',
      fireEvent.press(screen.getByTestId('report-track'));
      await act(async () => { done(); });
      expect(mockTrack.mock.calls).toEqual([['PIN-777']]);
@@ -848,7 +877,7 @@ index f7f59c0cb016cce174ceb5f314a4ac563880dfa8..7fed92ddbefe4a7d4d43194180f51bfd
  });
  
 diff --git a/mobile/__tests__/reportScreens.golden.test.ts b/mobile/__tests__/reportScreens.golden.test.ts
-index 06e128c78b88dde4d72f29ba5d660d42e863730f..cef6b987ba966ecd74627ec27f4fe636fc82f3ae 100644
+index 06e128c78b88dde4d72f29ba5d660d42e863730f..d6aba6a027892611b6b57e596223006b178ce505 100644
 --- a/mobile/__tests__/reportScreens.golden.test.ts
 +++ b/mobile/__tests__/reportScreens.golden.test.ts
 @@ -106,7 +106,8 @@ export function reportLayoutProblems(t: PropsNode, archetype = 'REPORT'): string
@@ -933,7 +962,7 @@ index 06e128c78b88dde4d72f29ba5d660d42e863730f..cef6b987ba966ecd74627ec27f4fe636
    });
    it('cover: the white card first in the column holding the wordmark, the title row (mark then title with the nested TM), the address and the glance', () => {
      expect([cover.props.testID, cls(cover)]).toEqual(['report-cover', expect.arrayContaining(['rounded-[24px]', 'bg-report-card', 'px-[14px]', 'pt-[24px]', 'pb-[16px]', 'gap-[8px]'])]);
-@@ -637,14 +649,24 @@ describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
+@@ -637,14 +649,27 @@ describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
        expect(cls(it)).not.toContain('w-[31.5%]');
      }
    });
@@ -957,8 +986,11 @@ index 06e128c78b88dde4d72f29ba5d660d42e863730f..cef6b987ba966ecd74627ec27f4fe636
 +    expect(cls(round)).toEqual(expect.arrayContaining(['h-[44px]', 'w-[44px]', 'rounded-full', 'border', 'bg-report-card']));
 +    expect(kidNodes(round).map((n) => [n.component, n.props.icon, n.props.size])).toEqual([['Icon', 'ChevronLeft', 20]]);
 +    const pill = byKey(top, 'pill')!;
-+    expect(cls(pill)).toEqual(expect.arrayContaining(['h-[48px]', 'rounded-full', 'px-[18px]', 'flex-1']));
++    // re-pin 2026-12-24 task-565 C9 (mock .v15-app .v4-addr padding 0 6 0 14, M:1692). Prior: 'px-[18px]'.
++    expect(cls(pill)).toEqual(expect.arrayContaining(['h-[48px]', 'rounded-full', 'pl-[14px]', 'pr-[6px]', 'flex-1']));
 +    expect(kidNodes(pill).map((n) => n.props.key)).toEqual(['title', 'track']);
++    // task-565 C11 (mock .v15-trk margin-right -14, M:1609; set shell at C10: -16 overlapped the gear by 1 px and cut the heart's reach to 47)
++    expect(cls(byKey(top, 'track'))).toEqual(expect.arrayContaining(['-mr-[14px]']));
 +    expect(cls(byKey(top, 'title'))).toEqual(expect.arrayContaining(['text-[16px]', 'leading-[20px]', 'font-extrabold']));
 +    expect([byKey(top, 'title')!.props.numberOfLines, byKey(top, 'title')!.children]).toEqual([1, [{ derived: 'address_short' }]]);
    });
@@ -966,10 +998,10 @@ index 06e128c78b88dde4d72f29ba5d660d42e863730f..cef6b987ba966ecd74627ec27f4fe636
      const heart: HeartState = { favourite: null, busy: false, failed: null, unloaded: false };
 diff --git a/mobile/__tests__/reportShell.behaviour.test.tsx b/mobile/__tests__/reportShell.behaviour.test.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..1a0fd123c5d5839828999b64987b6c0420584818
+index 0000000000000000000000000000000000000000..640727fada0628e378159b3a9f6718498e92bf15
 --- /dev/null
 +++ b/mobile/__tests__/reportShell.behaviour.test.tsx
-@@ -0,0 +1,720 @@
+@@ -0,0 +1,734 @@
 +// SPEC LINK: docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-76 (the shell sizing: one pure function, every size from the mock), FE-05 (no maths
 +//            in the host and the bindings: the sizes arrive as data.derived.shell), FE-45 (device state is host state);
 +//            docs/specs/02-web-admin/126_maxbld_surface_standard.md (Cross-Spec Dependencies: the phone report frame); docs/specs/02-web-admin/mcadopt-standard.md;
@@ -1167,6 +1199,20 @@ index 0000000000000000000000000000000000000000..1a0fd123c5d5839828999b64987b6c04
 +    for (const k of ['missBack', 'retry']) expect([k, /\bmin-w-\[200px\]/.test(L[k]!), /\bw-full\b/.test(L[k]!), /\bmt-\[8px\]/.test(L[k]!)]).toEqual([k, true, false, true]);
 +    expect([/\bjustify-center\b/.test(L.missScreen!), /\bflex-1\b/.test(L.missCentre!), /\bmax-w-\[340px\]/.test(L.missCentre!)]).toEqual([true, false, true]);
 +    expect(lifecycleProps('loading').props).toEqual(expect.objectContaining({ className: L.lifecycle }));
++    // task-565 C9 (acceptance #27; mock .v23-state h2 and p M:2064-2065, nowrap with an ellipsis): the heading and the note keep one line
++    const lines = (n: N): unknown => (n.props as Record<string, unknown>).numberOfLines;
++    expect([lines(miss.children![0]!.children![1]!), lines(miss.children![0]!.children![2]!), lines(error.children![0]!.children![1]!)]).toEqual([1, 1, 1]);
++  });
++  // T-N2 task-565 C9 (grounder ruling G-C9-HEART; the mock keeps its bar on the state screens: #trk visible, only #chips and #gear hidden, M:2067)
++  it.each(['miss', 'error'] as const)('T-N2 %s: the bar keeps the lot heart, as the mock', async (lc) => {
++    render(<ReportPageHost view={null} lifecycle={lc} content={CONTENT} onRetry={NOOP} onBack={NOOP} address="306 Cranbrooke Ave" track={{ state: { tracked: false, busy: false }, onTrack: NOOP }} />);
++    await settle();
++    expect(within(screen.getByTestId('report-bar')).getByTestId('report-track')).toBeTruthy();
++  });
++  it('T-N2 guard: the loading screen draws no lot heart (unchanged)', async () => {
++    render(<ReportPageHost view={null} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} address="306 Cranbrooke Ave" track={{ state: { tracked: false, busy: false }, onTrack: NOOP }} />);
++    await settle();
++    expect(screen.queryByTestId('report-track')).toBeNull();
 +  });
 +  it('guard: the loading state and a drawn page have no state box', async () => {
 +    render(host(null, 'loading'));
@@ -2133,7 +2179,7 @@ index cb158c656c18a003b74a63e3d3fe1b31100d4b26..99129b29d8af708d17a1d3827aaa9cc0
    }
    return <Redirect href="/(auth)/sign-in" />;
 diff --git a/mobile/src/components/surfaces/ReportBinding.tsx b/mobile/src/components/surfaces/ReportBinding.tsx
-index 54f216fa5a631cec89697a3ca1404612eb758295..11894a5272c68e3b69a3fe72ce1e993be5f7fc19 100644
+index 54f216fa5a631cec89697a3ca1404612eb758295..bfb26b153b440711eed12d7a2d277c1401854c56 100644
 --- a/mobile/src/components/surfaces/ReportBinding.tsx
 +++ b/mobile/src/components/surfaces/ReportBinding.tsx
 @@ -29,10 +29,10 @@
@@ -2355,7 +2401,7 @@ index 54f216fa5a631cec89697a3ca1404612eb758295..11894a5272c68e3b69a3fe72ce1e993b
    ]);
  }
  
-@@ -1019,17 +1098,33 @@ export function lifecycleProps(state: LifecycleState): PropsNode {
+@@ -1019,17 +1098,34 @@ export function lifecycleProps(state: LifecycleState): PropsNode {
  const missProps = (): PropsNode => node('View', { key: 'report-lifecycle', testID: 'report-miss', className: L.missScreen }, [
    node('View', { key: 'miss-centre', className: L.missCentre }, [
      node('View', { key: 'miss-tile', className: L.missTile }, [
@@ -2369,8 +2415,11 @@ index 54f216fa5a631cec89697a3ca1404612eb758295..11894a5272c68e3b69a3fe72ce1e993b
 +        node('SvgLine', { key: 'miss-line-b', x1: '9.5', y1: '16.5', x2: '12.5', y2: '16.5', stroke: H.field, strokeWidth: '1.2' }),
        ]),
      ]),
-     node('Text', { key: 'message', className: L.missTitle, accessibilityRole: 'text', role: 'heading' }, [{ content: 'states.lifecycle.miss' }]),
-     node('Text', { key: 'miss-note', className: L.missNote, accessibilityRole: 'text' }, [{ content: 'miss.note' }]),
+-    node('Text', { key: 'message', className: L.missTitle, accessibilityRole: 'text', role: 'heading' }, [{ content: 'states.lifecycle.miss' }]),
+-    node('Text', { key: 'miss-note', className: L.missNote, accessibilityRole: 'text' }, [{ content: 'miss.note' }]),
++    // task-565 C9 (mock .v23-state h2 and p M:2064-2065: one line, cut with an ellipsis): the heading and the note keep one line (the bar title's numberOfLines path)
++    node('Text', { key: 'message', className: L.missTitle, accessibilityRole: 'text', role: 'heading', numberOfLines: 1 }, [{ content: 'states.lifecycle.miss' }]),
++    node('Text', { key: 'miss-note', className: L.missNote, accessibilityRole: 'text', numberOfLines: 1 }, [{ content: 'miss.note' }]),
 +    node('Button', { key: 'back-to-search', testID: 'report-back-to-search', className: L.missBack, accessibilityRole: 'button', onPress: { action: 'back' } }, [
 +      node('Text', { key: 'back-to-search-label', className: L.missBackText }, [{ content: 'back_to_search.text' }]),
 +    ]),
@@ -2390,12 +2439,12 @@ index 54f216fa5a631cec89697a3ca1404612eb758295..11894a5272c68e3b69a3fe72ce1e993b
 +        node('SvgLine', { key: 'error-dot', x1: '12', y1: '16.3', x2: '12', y2: '17.2', stroke: H.field, strokeWidth: '2' }),
 +      ]),
 +    ]),
-+    node('Text', { key: 'message', className: L.missTitle, accessibilityRole: 'text', role: 'heading' }, [{ content: 'states.lifecycle.error' }]),
++    node('Text', { key: 'message', className: L.missTitle, accessibilityRole: 'text', role: 'heading', numberOfLines: 1 }, [{ content: 'states.lifecycle.error' }]),
 +    retryButton(),
    ]),
  ]);
  
-@@ -1132,47 +1227,113 @@ export function checkedProps(checked: CheckedView, lineElapsedMs: number, screen
+@@ -1132,47 +1228,113 @@ export function checkedProps(checked: CheckedView, lineElapsedMs: number, screen
  
  /** MF-48 Stage B (nav-by-route audit #3, review F-11): the screen's one Back control, above the page and every lifecycle state, inside the top safe
   * area. The screen decides where it goes (router.back() with history, else the Lookup route: the MF-53 rule). */
@@ -2535,7 +2584,7 @@ index 54f216fa5a631cec89697a3ca1404612eb758295..11894a5272c68e3b69a3fe72ce1e993b
  /** task-499 W (MF-114; PLAN-499-v4 sections 4 W and 5): the story's words, all content of this screen (mobile_parcel_detail.content.json): the eight
   *  option labels and names (the report's own, RR-0772; pinned by BC5), the cover and alert words, the screen-reader label, and the fixed list's words
   *  (RR-0770). Key lists only: the stage fills its own templates (buildFrame.listAt). */
-@@ -1241,13 +1402,21 @@ export function storyWordsOf(content: Readonly<Record<string, string>>): StoryWo
+@@ -1241,13 +1403,21 @@ export function storyWordsOf(content: Readonly<Record<string, string>>): StoryWo
   *  so no other option's row takes its place; the page's options with no loader model (o9 to o13) have no slot. Each row: the value part's text (null when it is
   *  pending), the unit part's text and the pending mark. No page or no summary: null (the cover reads Loading…). Prior text kept: "the page's per-option rows in
   *  the summary's order". */
@@ -2558,7 +2607,7 @@ index 54f216fa5a631cec89697a3ca1404612eb758295..11894a5272c68e3b69a3fe72ce1e993b
      return { value: pending ? null : v.text, unit: u === undefined || isPending(u) ? null : u.text, pending };
    });
  }
-@@ -1269,7 +1438,8 @@ export const LIFECYCLE_CONTENT_KEYS = ['states.lifecycle.loading', 'states.lifec
+@@ -1269,7 +1439,8 @@ export const LIFECYCLE_CONTENT_KEYS = ['states.lifecycle.loading', 'states.lifec
   *  visible label Checks for this lot (RR-0493). task-269 (PLAN-269-v6 M6): + Track this lot, Tracked and the failed-save sentence (RR-0535, RR-0536). */
  /** task-532 (MF-131): the footer links' words and the See details bar's spoken Back (B5 :1599, :1811; the account surface's three link words). */
  // task-572 (MF-159; scope ruling Q4): + the Skip pill's spoken label (shell.skip_loading_animation, the mock's key).
@@ -2569,7 +2618,7 @@ index 54f216fa5a631cec89697a3ca1404612eb758295..11894a5272c68e3b69a3fe72ce1e993b
  
  /** task-564 (MF-152 C4; PLAN-564-v2 section 2.4; FE-45 device state): the select_chip option key of the category chip row (not an option id). */
 diff --git a/mobile/src/components/surfaces/ReportPageHost.tsx b/mobile/src/components/surfaces/ReportPageHost.tsx
-index 6ce6abcf9d6a6f45a042fe650bb6882995982adb..dec3a1692d39c145ee705e63ee352a441600d65c 100644
+index 6ce6abcf9d6a6f45a042fe650bb6882995982adb..511bb00824618695d77eebe602f71ee430397b72 100644
 --- a/mobile/src/components/surfaces/ReportPageHost.tsx
 +++ b/mobile/src/components/surfaces/ReportPageHost.tsx
 @@ -38,14 +38,29 @@
@@ -2674,7 +2723,7 @@ index 6ce6abcf9d6a6f45a042fe650bb6882995982adb..dec3a1692d39c145ee705e63ee352a44
      heart: (option) => heart?.onHeart(option), // MF-106: the favourite heart
      open_page: (page) => { void openMaxbldPage(page); }, // task-532: the footer links (the Account screen's form, account.tsx)
      picture_failed: (option, slide, blueprint) => {
-@@ -232,23 +270,63 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+@@ -232,23 +270,67 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
    };
    const detailOpen = view?.layout.details_view === 'sheet' && (Object.values(ui.panel).some((p) => p !== null) || Object.values(ui.how).some((h) => h) || Object.values(ui.blueprint ?? {}).some((b) => b));
    // task-521 (MF-126): Android Back closes the options sheet first, then the lot-size sheet, then the detail; closed, Back is not intercepted.
@@ -2702,9 +2751,13 @@ index 6ce6abcf9d6a6f45a042fe650bb6882995982adb..dec3a1692d39c145ee705e63ee352a44
    // task-572 C6 (D8): the pill shows from after_ms while the story plays with motion; it leaves at once on Skip and at the closing mark (storyDone)
    const showSkip = staged && story !== null && !story.reduceMotion && story.storyDone !== true && (story.elapsedMs ?? 0) >= (checked?.skip.after_ms ?? 0);
 -  const top = <Renderer tree={backProps(Boolean(address), view !== null && track !== null ? track.state : null, Boolean(trees?.options), showSkip) as SurfaceTree} content={content} data={screenData} actions={actions} />;
++  // task-565 C2 (plan 5.10, T-N1): the miss and error trees only (the lifecycle ending, not the server lines of a checked screen) sit in the state box.
++  // task-565 C9 (grounder ruling G-C9-HEART; the mock keeps its bar on the state screens, #trk visible, M:2067): the lot heart draws on a drawn page and on
++  // the miss and error screens; loading and the checked screens draw none. Prior: a drawn page only (view !== null).
++  const ending = view === null && (failed || (!(checked && screen && screen !== 'view') && lifecycle !== 'loading'));
 +  const top = (
 +    <Box style={shell.styles.column}>
-+      <Renderer tree={backProps(Boolean(address), view !== null && track !== null ? track.state : null, Boolean(trees?.options), showSkip, !showSkip) as SurfaceTree} content={content} data={screenData} actions={actions} />
++      <Renderer tree={backProps(Boolean(address), (view !== null || ending) && track !== null ? track.state : null, Boolean(trees?.options), showSkip, !showSkip) as SurfaceTree} content={content} data={screenData} actions={actions} />
 +    </Box>
 +  );
 +  // task-565 C4 (plan 5.3; the mock's settings sheet M:6503-6506, 1046-1057): mounted only while open (the options-sheet pattern), on every state screen
@@ -2744,19 +2797,16 @@ index 6ce6abcf9d6a6f45a042fe650bb6882995982adb..dec3a1692d39c145ee705e63ee352a44
    if (view === null || trees === null) {
      const loading = failed ? lifecycleProps('error') : checked && screen && screen !== 'view' ? checkedProps(checked, lineElapsedMs, screen, staged) : lifecycleProps(lifecycle);
      const closingShown = staged && story !== null && !story.reduceMotion && screen === 'ready';
-@@ -256,8 +334,10 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
-       ready: closingShown, summary: checked.summary, open: checked.open.text, dates: checked.dates?.text ?? null, counts: story?.page?.counts ?? null,
+@@ -257,7 +339,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
        kind: 'locked' as const, lockReason: content['house.form_h'] ?? '', onOpen,
      } : null;
-+    // task-565 C2 (plan 5.10, T-N1): the miss and error trees only (the lifecycle ending, not the server lines of a checked screen) sit in the state box.
-+    const ending = failed || (!(checked && screen && screen !== 'view') && lifecycle !== 'loading');
      return (
 -      <Box className={L.host} testID="report-host" onLayout={onSlot}>
 +      <Box className={L.host} style={shell.styles.host} testID="report-host" onLayout={onSlot}>
          {top}
          {staged && story ? (
            <Stage
-@@ -268,22 +348,41 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+@@ -268,22 +350,41 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
          ) : null}
          {wall ? (
            <Renderer tree={wall.tree} content={wall.content} data={wall.data} actions={wall.actions} />
@@ -2802,7 +2852,7 @@ index 6ce6abcf9d6a6f45a042fe650bb6882995982adb..dec3a1692d39c145ee705e63ee352a44
        {trees.detail ? (
          <Sheet
            index={0}
-@@ -335,6 +434,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+@@ -335,6 +436,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
            </Box>
          </Sheet>
        ) : null}
@@ -2868,7 +2918,7 @@ index d5d4f0d5f6c27e48a4bb819723015e936a61e32f..4bbd1ad2028dc31a94136cc720ed06b6
        return () => act.heart?.(String(a.option));
      case 'skip':
 diff --git a/mobile/src/constants/reportPage.ts b/mobile/src/constants/reportPage.ts
-index 4b8de729eb5c5db8a01ce49d6c4b95d67b85805b..810663cd955a7e9e7f060b00edee4868c897ee89 100644
+index 4b8de729eb5c5db8a01ce49d6c4b95d67b85805b..c50ae748015637cc0380fdcec16b9f27e23df8ca 100644
 --- a/mobile/src/constants/reportPage.ts
 +++ b/mobile/src/constants/reportPage.ts
 @@ -45,6 +45,13 @@ export const REPORT_BAR_CHEVRON = { size: 16, color: REPORT_HEX.soft } as const;
@@ -2885,7 +2935,7 @@ index 4b8de729eb5c5db8a01ce49d6c4b95d67b85805b..810663cd955a7e9e7f060b00edee4868
  
  /** task-532 (MF-131; B5 :380 two lines over a reserved 32 px): the glance title's lines on the page (a prop, not a class). */
  export const REPORT_GLANCE = { titleLines: 2 } as const;
-@@ -63,36 +70,102 @@ export const REPORT_SHEET = {
+@@ -63,36 +70,104 @@ export const REPORT_SHEET = {
  export const REPORT_PAGE_LAYOUT = {
    host: 'flex-1 bg-report-page',
    scroll: 'flex-1 bg-report-page',
@@ -2930,7 +2980,9 @@ index 4b8de729eb5c5db8a01ce49d6c4b95d67b85805b..810663cd955a7e9e7f060b00edee4868
 +  barTitle: 'shrink text-[16px] leading-[20px] font-extrabold tracking-[-0.16px] text-report-ink',
 +  barHit: 'min-h-[48px] h-[48px] w-[48px] items-center justify-center rounded-full bg-transparent px-0 shadow-none opacity-100 -m-[2px]',
 +  barRound: 'h-[44px] w-[44px] items-center justify-center rounded-full border border-report-line bg-report-card shadow-report-small',
-+  barPill: 'h-[48px] min-w-0 flex-1 flex-row items-center justify-center gap-[4px] rounded-full border border-report-line bg-report-card px-[18px] shadow-report-small',
++  // task-565 C9 (acceptance #27; mock .v15-app .v4-addr padding 0 6 0 14, M:1692; the heart margin-right -14 on its 44 box, M:1609): the pill pads 14 left and
++  // 6 right; the heart keeps the mock's -14 (M:1609; C11: -16 overlapped the gear by 1 px). Prior: px-[18px].
++  barPill: 'h-[48px] min-w-0 flex-1 flex-row items-center justify-center gap-[4px] rounded-full border border-report-line bg-report-card pl-[14px] pr-[6px] shadow-report-small',
 +  barSpace: 'flex-1',
 +  lotHeart: 'min-h-[48px] h-[48px] w-[48px] -mr-[14px] items-center justify-center bg-transparent px-0 shadow-none opacity-100',
 +  // task-565 (MF-153 C3; the mock's .v12-save and .v12-undo M:1469-1478, showSave M:7263): the Tracked toast, 44 high in the ink with Undo in the light amber,
@@ -2998,7 +3050,7 @@ index 4b8de729eb5c5db8a01ce49d6c4b95d67b85805b..810663cd955a7e9e7f060b00edee4868
    trackFailed: 'px-[8px] pb-[8px] text-[14px] leading-[20px] font-normal text-report-no',
    // task-480 commit 7 (dated 2026-12-01; item 13; the walk PHONE-WALK-FINDINGS-20261126.md:4 (c), (d), (e); the accepted mock screen 3 .pinned/.dates, RR-0517
    // MORNING-DECISIONS.md:2681; RR-0576): the label and lines scroll (checkScroll, check the body inside it); the end area is a block pinned after the scroll,
-@@ -120,13 +193,16 @@ export const REPORT_PAGE_LAYOUT = {
+@@ -120,13 +195,16 @@ export const REPORT_PAGE_LAYOUT = {
    // task-480 commit 7 (dated 2026-12-01; item 12; RR-0516 item 2; the accepted mock screen 4 .centre/.ic/.btn.ghost): the no-report screen, miss-only keys (the
    // lifecycle, lifecycleText, retry and retryText keys of loading and error are unchanged): the message centred, Back to search at the bottom, 16 above the
    // shelf; the 56 px round white tile with the document glyph (Svg kinds, string props as the tick); the heading 700 20/26; the note 14/20, at most 260 wide.
@@ -3765,7 +3817,7 @@ index 0000000000000000000000000000000000000000..1793f5c2e3dde4145acc1e274001608d
 + }
 +}
 diff --git a/scripts/analysis/report-compare.mjs b/scripts/analysis/report-compare.mjs
-index c9072ba5c0eb48f6121aa815874ad16d2254cd1b..fe90441ed74c946dc4744f9b1c7144da361af749 100644
+index c9072ba5c0eb48f6121aa815874ad16d2254cd1b..8485691fb6c44c7cef5a22c1be73af5d1202ca7e 100644
 --- a/scripts/analysis/report-compare.mjs
 +++ b/scripts/analysis/report-compare.mjs
 @@ -8,7 +8,13 @@
@@ -3837,7 +3889,7 @@ index c9072ba5c0eb48f6121aa815874ad16d2254cd1b..fe90441ed74c946dc4744f9b1c7144da
    bylaw_specs: ['report-{o}-size-tile', 'report-{o}-cost-tile'],
    size: ['report-{o}-size-tile'],
    cost: ['report-{o}-cost-tile'],
-@@ -91,7 +101,107 @@ export const ELEMENT_MAP = Object.freeze({
+@@ -91,7 +101,114 @@ export const ELEMENT_MAP = Object.freeze({
    ad: ['report-ad_{o}'],
    lot_size: ['report-lot_size'],
    lot_details: ['report-lot'],
@@ -3926,6 +3978,9 @@ index c9072ba5c0eb48f6121aa815874ad16d2254cd1b..fe90441ed74c946dc4744f9b1c7144da
 +/** task-565 C7 (grounder ruling G-C7-shell-rows items 1, 2, 3, 7): the ruled differences of the shell rows from the mock, each with its ruling. A failed or
 + *  unpaired shell row an entry matches (its key, its states, the start of its unpaired reason, when given) keeps its row with ruledDiff and counts in
 + *  header.ruledDiff, not in open. Set shell only. */
++/** task-565 C9 (acceptance #27): the box a host state (the miss and error screens) pairs against: the column, as the mock's app frame (.v4-app, 720 wide
++ *  and centred at 768): the bar's x and width (the bar spans the column cap) with the host's y and height; with no bar, the host. Prior: the host (768 wide). */
++export const hostContainerOf = (host, bar) => (host === null || host === undefined ? null : bar ? { x: bar.x, y: host.y, w: bar.w, h: host.h } : host);
 +export const RULED_DIFF = Object.freeze([
 +  { key: 'costnote', ruling: 'RR-1367 item 1; G-C7-shell-rows item 1', why: 'the note reads "The cost is an estimate." (shorter than the mock text); the mock draws it 44 px lower than its code intends (bubble bottom + 6 set in viewport px inside the frame that starts at 44, M:7267), the app 6 under the bubble (plan T-W4)' },
 +  { key: 'settings', ruling: 'RR-1367 item 2; G-C7-shell-rows item 2', why: 'title and Units only (no more-preferences line); the header holds the close X in a 48 hit box; the grab bar is the sheet handle outside the box; both bottoms meet' },
@@ -3933,10 +3988,14 @@ index c9072ba5c0eb48f6121aa815874ad16d2254cd1b..fe90441ed74c946dc4744f9b1c7144da
 +  { key: 'gear', states: ['nf', 'err', 'off'], reason: 'mock element not drawn', ruling: 'plan C4 and T-B4; G-C7-shell-rows item 7b (a plan-level deviation)', why: 'the app draws the gear on every state; the mock hides it on its state screens (M:2067)' },
 +  { states: ['nf', 'err', 'off'], reason: 'app testID absent', ruling: 'plan 5.10 and T-N1; G-C7-shell-rows item 7a', why: 'the state screen replaces the page; the mock keeps the page rects behind its state screen' },
 +  { keys: ['topbubble', 'topbubble@units'], texts: ['130', '160', '200'], ruling: 'G-M2-SHELL-REMAINDER item 2 (open question for the operator)', why: 'OS text scaling at k=1 grows the bubble; the mock tsz holds it' },
++  // task-565 C10 (acceptance #27; grounder ruling G-C9-NF-REMAINDER): the state screens' rows where the mock and the rulings differ; sets: lots and shell
++  { keys: ['back_to_search.text', 'retry.text'], texts: ['100'], states: ['nf', 'err'], sets: ['lots', 'shell'], ruling: 'RR-1191 (9) precedent (M:1903, M:1905); G-M2-SHELL-REMAINDER item 3; G-C9-NF-REMAINDER item 1', why: 'the mock button draws 400: .v4-app button{font:inherit} (M:915) beats .v23-sb font:700 16px/20px (M:2066), the trap RR-1191 (9) fixed for .v4-adddet; the app draws the declared 700' },
++  { keys: ['back_to_search.text', 'retry.text'], texts: ['130', '160', '200'], states: ['nf', 'err'], sets: ['lots', 'shell'], ruling: 'G-M2-SHELL-REMAINDER item 2 (open question for the operator); G-C9-NF-REMAINDER item 2', why: 'OS text scaling grows the button label; the mock .v23-sb has no text-size rule and holds it' },
++  { keys: ['checked.skip'], texts: ['130', '160', '200'], states: ['nf', 'err'], sets: ['lots', 'shell'], ruling: 'G-M2-SHELL-REMAINDER item 2 (open question for the operator); G-C9-NF-REMAINDER item 3', why: 'the mock labels its bar address with this key and caps it at x1.15 as a wrapping block, heart 26 wide (M:1936, M:1979); the app follows OS scaling and ellipsizes in the pill' },
 +]);
 +export const ruledDiffOf = (row, layout, set = 'shell') => {
-+  if (set !== 'shell' || row.tier !== 'shell') return null;
-+  return RULED_DIFF.find((d) => (d.keys ? d.keys.includes(row.key) : d.key === undefined || d.key === row.key) && (d.texts === undefined || d.texts.includes(layout.text)) && (d.states === undefined || d.states.includes(layout.state)) && (d.reason === undefined || String(row.reason ?? '').startsWith(d.reason))) ?? null;
++  // task-565 C10: an entry naming sets applies in those sets at any tier; the others stay the shell set's shell rows
++  return RULED_DIFF.find((d) => (d.sets ? d.sets.includes(set) : set === 'shell' && row.tier === 'shell') && (d.keys ? d.keys.includes(row.key) : d.key === undefined || d.key === row.key) && (d.texts === undefined || d.texts.includes(layout.text)) && (d.states === undefined || d.states.includes(layout.state)) && (d.reason === undefined || String(row.reason ?? '').startsWith(d.reason))) ?? null;
 +};
 +
 +/** mcadopt-standard rule 2 (RR-1263 item 2, RR-1198; grounder ruling G-C6-ruled-open item 6): at text 200 cut text is accepted; such a cut row counts in
@@ -3945,7 +4004,7 @@ index c9072ba5c0eb48f6121aa815874ad16d2254cd1b..fe90441ed74c946dc4744f9b1c7144da
  /** Mock data-el groups with no element-map entry that a --ruled entry may still name (they pair by text inside the option; MF-148 C8, task-560
   *  output review round 1 review#1): bubble, the option name bubble. */
  export const UNMAPPED_GROUPS = Object.freeze(['bubble']);
-@@ -105,10 +215,14 @@ export const PAGE_LEVEL_GROUPS = Object.freeze(['lot_size', 'lot_details']);
+@@ -105,10 +222,14 @@ export const PAGE_LEVEL_GROUPS = Object.freeze(['lot_size', 'lot_details']);
  /** Proposed tolerances (plan 3d); a change is a dated header line. @type {Readonly<Tolerances>} */
  export const TOLERANCES = Object.freeze({ edgePx: 2, textWidthShare: 0.04, cutPx: 1.5, hitMinPx: 48 });
  
@@ -3962,7 +4021,7 @@ index c9072ba5c0eb48f6121aa815874ad16d2254cd1b..fe90441ed74c946dc4744f9b1c7144da
    if (m.startsWith('option-r')) q.push('hd=1');
    // task-574 (MF-161, plan A15): the loader state (slow) omits st, so the mock loader runs at Storeys 2 as the app's does (RR-1344, RR-1346 answer 5)
    for (const [name, key] of Object.entries(QUERY_KEY)) if (layout[name] !== DEFAULT_LAYOUT[name] && !(name === 'storeys' && layout.state === 'slow')) q.push(`${key}=${layout[name]}`);
-@@ -157,6 +271,14 @@ export const triplesSet = () => {
+@@ -157,6 +278,14 @@ export const triplesSet = () => {
    return out;
  };
  
@@ -3977,7 +4036,35 @@ index c9072ba5c0eb48f6121aa815874ad16d2254cd1b..fe90441ed74c946dc4744f9b1c7144da
  /** The per-card subset (plan 3b): text 100 and 130; 390 and 360 at height s, plus 390 at height m; storeys 2, interior, no lane; normal plus the states. */
  export const subset = (states = []) => {
    const st = ['0', ...states.filter((s) => s !== '0')];
-@@ -302,6 +424,8 @@ export const NO_OVERRIDE_LINE = 'measured, no override applied (page carries non
+@@ -256,7 +385,7 @@ export const pair = (mock, app, option, elementMap = ELEMENT_MAP) => {
+     if (cands.length === 0) { unpaired.push({ tier: 'text', key, group: e.el, reason: 'no app text inside the paired container' }); continue; }
+     if (cands.length > 1) { unpaired.push({ tier: 'text', key, group: e.el, reason: 'ambiguous: the text twice on the app side' }); continue; }
+     const a = cands[0];
+-    pairs.push({ kind: 'pair', tier: 'text', key, group: e.el, testID: a.testID, mock: rel(e.box, scopeM), app: rel(a.box, scopeA), mockTextWidth: e.textWidth ?? e.box.w, appTextWidth: a.textWidth ?? a.box.w });
++    pairs.push({ kind: 'pair', tier: 'text', key, group: e.el, testID: a.testID, mockCut: e.cut ?? 0, mock: rel(e.box, scopeM), app: rel(a.box, scopeA), mockTextWidth: e.textWidth ?? e.box.w, appTextWidth: a.textWidth ?? a.box.w });
+   }
+   const counts = { byMap: pairs.filter((p) => p.tier === 'map').length, byText: pairs.filter((p) => p.tier === 'text').length, unpaired: unpaired.length };
+   return { pairs, unpaired, counts };
+@@ -271,7 +400,7 @@ export const judge = (row, tol = TOLERANCES) => {
+     if (Math.max(...Object.values(d)) > tol.edgePx) fails.push('edge');
+     if (row.mockTextWidth > 0 && row.appTextWidth !== undefined && Math.abs(row.appTextWidth - row.mockTextWidth) / row.mockTextWidth > tol.textWidthShare) fails.push('text width');
+   } else if (row.kind === 'cut') {
+-    if (row.px > tol.cutPx) fails.push('cut');
++    if (row.px - (row.mockPx ?? 0) > tol.cutPx) fails.push('cut');
+   } else if (row.kind === 'overlap') {
+     if (row.px > 0) fails.push('overlap');
+   } else if (row.kind === 'hit') {
+@@ -281,6 +410,9 @@ export const judge = (row, tol = TOLERANCES) => {
+ };
+ 
+ /** The four edge differences of a pair, in px. */
++/** task-565 C10 (acceptance #27): an app cut carries the cut of the mock element its text paired with (the mock cuts its state lines too, M:2064-2065);
++ *  judge counts only the part beyond it. Prior: every app cut counted in full. */
++export const cutWithMockOf = (cut, pairs) => { const p = pairs.find((x) => x.kind === 'pair' && x.testID === cut.testID && x.mockCut !== undefined); return p ? { ...cut, mockPx: p.mockCut } : cut; };
+ export const edgeDeltas = (p) => ({
+   left: Math.abs(p.app.x - p.mock.x), top: Math.abs(p.app.y - p.mock.y),
+   right: Math.abs(p.app.x + p.app.w - (p.mock.x + p.mock.w)), bottom: Math.abs(p.app.y + p.app.h - (p.mock.y + p.mock.h)),
+@@ -302,6 +434,8 @@ export const NO_OVERRIDE_LINE = 'measured, no override applied (page carries non
  export const tableFor = (option, set, results, header, tol = TOLERANCES, ruledEntries) => {
    const rows = []; const notPaired = [];
    const counts = { byMap: 0, byText: 0, unpaired: 0, failed: 0, unpairedReasons: {} };
@@ -3986,7 +4073,7 @@ index c9072ba5c0eb48f6121aa815874ad16d2254cd1b..fe90441ed74c946dc4744f9b1c7144da
    const failedBy = { group: {}, tier: {}, measure: {} };
    const textMeasured = new Set(); const textImitated = new Set();
    const bump = (o, k) => { o[k] = (o[k] ?? 0) + 1; };
-@@ -310,7 +434,7 @@ export const tableFor = (option, set, results, header, tol = TOLERANCES, ruledEn
+@@ -310,11 +444,11 @@ export const tableFor = (option, set, results, header, tol = TOLERANCES, ruledEn
      if (r.notPaired) { notPaired.push(`${lay}: ${r.notPaired}`); continue; }
      textMeasured.add(r.layout.text);
      if (r.layout.text !== '100') textImitated.add(r.layout.text);
@@ -3995,7 +4082,12 @@ index c9072ba5c0eb48f6121aa815874ad16d2254cd1b..fe90441ed74c946dc4744f9b1c7144da
      counts.byText += r.pairs.filter((p) => p.tier === 'text').length;
      counts.unpaired += r.unpaired.length;
      for (const u of r.unpaired) bump(counts.unpairedReasons, u.reason.replace(/ \(.*$/, ''));
-@@ -324,12 +448,24 @@ export const tableFor = (option, set, results, header, tol = TOLERANCES, ruledEn
+-    const all = [...r.pairs, ...(r.cut ?? []), ...(r.overlap ?? []), ...(r.hit ?? [])];
++    const all = [...r.pairs, ...(r.cut ?? []).map((c) => cutWithMockOf(c, r.pairs)), ...(r.overlap ?? []), ...(r.hit ?? [])];
+     for (const row of all) {
+       const fails = judge(row, tol);
+       const out = { layout: lay, kind: row.kind, tier: row.tier ?? null, key: row.key ?? null, group: row.group ?? null, testID: row.testID ?? null };
+@@ -324,12 +458,24 @@ export const tableFor = (option, set, results, header, tol = TOLERANCES, ruledEn
        if (row.kind === 'hit') out.reach = [r2(row.w), r2(row.h)];
        out.failed = fails;
        if (r.noOverride) out.override = NO_OVERRIDE_LINE;
@@ -4023,7 +4115,7 @@ index c9072ba5c0eb48f6121aa815874ad16d2254cd1b..fe90441ed74c946dc4744f9b1c7144da
    const ruled = applied === null ? header.ruled ?? [] : applied.ruled;
    const open = applied === null ? counts.failed - ruled.length : applied.open;
    const mockCounts = results.find((r) => r.mockCounts)?.mockCounts ?? null;
-@@ -340,7 +476,10 @@ export const tableFor = (option, set, results, header, tol = TOLERANCES, ruledEn
+@@ -340,7 +486,10 @@ export const tableFor = (option, set, results, header, tol = TOLERANCES, ruledEn
        startedAt: header.startedAt, tolerances: tol, elementMap: ELEMENT_MAP_VERSION, layouts: results.length,
        counts, failedBy, mockCounts, ruled, open, textMeasured: [...textMeasured].sort(), textImitated: [...textImitated].sort(), notPaired,
        caveats: ['interior means the mock default lot, not a captured lot', 'page_all_null is the nearest page to empty, not an equal one', 'cut, overlap and hit are measured on the app side'],
@@ -4035,7 +4127,7 @@ index c9072ba5c0eb48f6121aa815874ad16d2254cd1b..fe90441ed74c946dc4744f9b1c7144da
        verdict: open === 0 ? 'green: open 0' : `open ${open}`,
      },
      rows,
-@@ -424,7 +563,7 @@ export const writeRun = (dir, tables) => {
+@@ -424,7 +573,7 @@ export const writeRun = (dir, tables) => {
    return bodies.map((b) => b.p);
  };
  
@@ -4044,7 +4136,7 @@ index c9072ba5c0eb48f6121aa815874ad16d2254cd1b..fe90441ed74c946dc4744f9b1c7144da
  const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
  export const TEST_PAGE_DIR = 'src/tests/fixtures/report-page/props';
  export const PAGE_TABLE = 'scripts/surfaces/_schema/report-page.json';
-@@ -433,7 +572,7 @@ const STATE_VALUES = SWITCH.state.values;
+@@ -433,7 +582,7 @@ const STATE_VALUES = SWITCH.state.values;
  /** Parse and check the run arguments; { args } or { refusal } (plan 7a: refused before anything is launched). */
  export const parseArgs = (argv) => {
    const [cmd, ...rest] = argv;
@@ -4053,7 +4145,7 @@ index c9072ba5c0eb48f6121aa815874ad16d2254cd1b..fe90441ed74c946dc4744f9b1c7144da
    const a = {};
    for (let i = 0; i < rest.length; i += 2) {
      const k = rest[i]; const v = rest[i + 1];
-@@ -459,7 +598,7 @@ export const parseArgs = (argv) => {
+@@ -459,7 +608,7 @@ export const parseArgs = (argv) => {
  };
  
  /** The layouts of a set. */
@@ -4062,7 +4154,7 @@ index c9072ba5c0eb48f6121aa815874ad16d2254cd1b..fe90441ed74c946dc4744f9b1c7144da
  
  /** A path as written into a table: under the home folder it is written from ~, so no machine user name enters the repo. */
  export const homeRel = (p, home = os.homedir()) => (p === home || p.startsWith(`${home}${path.sep}`) ? `~${p.slice(home.length)}` : p);
-@@ -505,7 +644,7 @@ export const run = (argv, deps = {}) => {
+@@ -505,7 +654,7 @@ export const run = (argv, deps = {}) => {
    const startedAt = now();
    const layouts = layoutsOf(a.set, a.states);
    const jobs = [];
@@ -4265,7 +4357,7 @@ index 6343a10c03997ac511f5a51a82279216dcda19cf..8993a27da71bc1f3c420e7adbaa552c8
        const a = SWITCHES[i]; const b = SWITCHES[j];
        if (i === j || a === undefined || b === undefined) return;
 diff --git a/src/tests/surfaces/report-compare.logic.test.ts b/src/tests/surfaces/report-compare.logic.test.ts
-index 916e991e74d235a928f68e78406511f5a326237c..056d9d59dd49dc9dc59d033f3bf61171d2eb1290 100644
+index 916e991e74d235a928f68e78406511f5a326237c..c996b0a5666c6f4a83cd45c2029e436030a96fa8 100644
 --- a/src/tests/surfaces/report-compare.logic.test.ts
 +++ b/src/tests/surfaces/report-compare.logic.test.ts
 @@ -14,6 +14,9 @@
@@ -4282,7 +4374,7 @@ index 916e991e74d235a928f68e78406511f5a326237c..056d9d59dd49dc9dc59d033f3bf61171
  import {
    DEFAULT_LAYOUT, OPTION_IDS, appPageOf, homeRel, lotsSet, STOREYS_MAP, testPagesOf, triplesSet, TOLERANCES, drawnSha, fullSet, judge, layoutProblems, mockQuery, notPairedReason, pair, ruledProblems, run, sha256, shaRefusal, subset,
    STATE_PAGE, tableFor, tableName, viewportOf, writeRun,
-+  CAMERA_LINE, ELEMENT_MAP, HIT_RULED_OPEN, LOADER_LT, RULED_DIFF, RULED_OPEN, ruledDiffOf, ruledOpenOf, SHELL_GROUPS, SHELL_MOCK, layoutsOf, parseArgs, shellPairs, shellSet,
++  CAMERA_LINE, ELEMENT_MAP, HIT_RULED_OPEN, hostContainerOf, cutWithMockOf, LOADER_LT, RULED_DIFF, RULED_OPEN, ruledDiffOf, ruledOpenOf, SHELL_GROUPS, SHELL_MOCK, layoutsOf, parseArgs, shellPairs, shellSet,
  } from '../../../scripts/analysis/report-compare.mjs';
  
  const ROOT = process.cwd();
@@ -4339,7 +4431,7 @@ index 916e991e74d235a928f68e78406511f5a326237c..056d9d59dd49dc9dc59d033f3bf61171
      expect(dev).toBeGreaterThan(-1);
      expect(take).toBeGreaterThan(dev);
      expect(spread).toBeGreaterThan(take);
-@@ -462,3 +480,102 @@ describe('task-574 the lot sets and the harness override', () => {
+@@ -462,3 +480,126 @@ describe('task-574 the lot sets and the harness override', () => {
      expect(t.rows.map((r) => r.override ?? null)).toEqual(['measured, no override applied (page carries none)', null]);
    });
  });
@@ -4412,6 +4504,29 @@ index 916e991e74d235a928f68e78406511f5a326237c..056d9d59dd49dc9dc59d033f3bf61171
 +    expect([sub.header.open, sub.header.ruledOpen, sub.header.lines]).toEqual([1, undefined, undefined]);
 +  });
 +  // task-565 C7 (grounder ruling G-C7-shell-rows): the ruled differences of the shell rows, the hit rows of other cards' controls, the card pair; set shell only.
++  it('T-H5d a host state pairs against the column (the mock app frame): x and width of the bar, y and height of the host; a control label is its text', () => {
++    expect(hostContainerOf({ x: 0, y: 44, w: 768, h: 897 }, { x: 24, y: 44, w: 720, h: 64 })).toEqual({ x: 24, y: 44, w: 720, h: 897 });
++    expect(hostContainerOf({ x: 0, y: 44, w: 390, h: 717 }, null)).toEqual({ x: 0, y: 44, w: 390, h: 717 });
++    expect(hostContainerOf(null, { x: 24, y: 44, w: 720, h: 64 })).toBeNull();
++    const src = stripComments(fs.readFileSync(path.join(ROOT, 'tests/e2e/report-compare.measure.ts'), 'utf8'));
++    expect(src).toContain('tool.hostContainerOf(app.container');
++    expect(src).toContain("e.matches('button, [role=");
++  });
++  it('T-H5e the state screens: the button label (the mock draws 400 through its font:inherit trap), its growth and the bar address growth are ruled, in set lots too', () => {
++    const at = (text: string, state: string) => ({ ...DEFAULT_LAYOUT, text, state });
++    const r = (key: string, l: Record<string, string>, set: string) => ruledDiffOf({ tier: 'text', key }, l, set)?.ruling ?? null;
++    expect(r('back_to_search.text', at('100', 'nf'), 'lots')).toContain('RR-1191 (9)');
++    expect(r('retry.text', at('200', 'err'), 'shell')).toContain('G-M2-SHELL-REMAINDER item 2');
++    expect(r('checked.skip', at('130', 'nf'), 'lots')).toContain('G-C9-NF-REMAINDER item 3');
++    expect([r('checked.skip', at('100', 'nf'), 'lots'), r('back_to_search.text', at('100', '0'), 'lots'), r('miss.note', at('130', 'nf'), 'lots'), r('costnote', at('100', '0'), 'lots')]).toEqual([null, null, null, null]);
++  });
++  it('T-H5f a cut row counts only where the app cuts more than the paired mock element (the mock cuts its state lines too, M:2064-2065)', () => {
++    const pairs = [{ kind: 'pair', tier: 'text', testID: 'report-miss>t1', mockCut: 11 }];
++    const c = cutWithMockOf({ kind: 'cut', testID: 'report-miss>t1', group: null, px: 11 }, pairs);
++    expect([judge(c), judge(cutWithMockOf({ kind: 'cut', testID: 'report-miss>t1', group: null, px: 20 }, pairs)), judge(cutWithMockOf({ kind: 'cut', testID: 'x', group: null, px: 11 }, pairs))]).toEqual([[], ['cut'], ['cut']]);
++    const src = stripComments(fs.readFileSync(path.join(ROOT, 'tests/e2e/report-compare.measure.ts'), 'utf8'));
++    expect(src).toContain('cut: Math.max(0, e.scrollWidth - e.clientWidth)');
++  });
 +  it('T-H5c the bubble at text 130 to 200 is a ruled difference (100 is not); the unit opener is task-579s; the override line leaves the slot alone', () => {
 +    const at = (text: string) => ({ ...DEFAULT_LAYOUT, text });
 +    expect(['100', '130', '160', '200'].map((x) => ruledDiffOf({ tier: 'shell', key: 'topbubble' }, at(x), 'shell')?.ruling ?? null)).toEqual([null, ...Array(3).fill('G-M2-SHELL-REMAINDER item 2 (open question for the operator)')]);
@@ -4437,7 +4552,8 @@ index 916e991e74d235a928f68e78406511f5a326237c..056d9d59dd49dc9dc59d033f3bf61171
 +    expect(ruledDiffOf({ tier: 'shell', key: 'costnote' }, { ...DEFAULT_LAYOUT }, 'lots')).toBeNull();
 +    expect(ruledOpenOf({ kind: 'hit', testID: 'report-o1-cost-open', group: null }, { ...DEFAULT_LAYOUT }, 'lots')).toBeNull();
 +    // re-pin 2026-12-23 task-565 C8 (G-M2-SHELL-REMAINDER item 2): six ruled differences (prior: 5)
-+    expect([RULED_DIFF.length, HIT_RULED_OPEN.length, ELEMENT_MAP.card, SHELL_MOCK.card]).toEqual([6, 2, ['report-card'], { scene: 'rest', state: 'v12.card' }]);
++    // re-pin 2026-12-24 task-565 C10 (G-C9-NF-REMAINDER: three ruled differences). Prior: 6.
++    expect([RULED_DIFF.length, HIT_RULED_OPEN.length, ELEMENT_MAP.card, SHELL_MOCK.card]).toEqual([9, 2, ['report-card'], { scene: 'rest', state: 'v12.card' }]);
 +    const src = stripComments(fs.readFileSync(path.join(ROOT, 'tests/e2e/report-compare.measure.ts'), 'utf8'));
 +    expect(src).toContain("hostState ? document.querySelector('.v4-app')");
 +  });
@@ -4573,7 +4689,7 @@ index 0000000000000000000000000000000000000000..30ede8ebd3f004650444ebb61e51b59c
 +  });
 +});
 diff --git a/tests/e2e/report-compare.measure.ts b/tests/e2e/report-compare.measure.ts
-index 9232126ea40f0e4e68960efd4640404f75c1b723..c5f010cc7fc09cb2bb15272d2079d16e43635a10 100644
+index 9232126ea40f0e4e68960efd4640404f75c1b723..fa55e62e679936be59147aafea9d5fb57d94a717 100644
 --- a/tests/e2e/report-compare.measure.ts
 +++ b/tests/e2e/report-compare.measure.ts
 @@ -6,6 +6,12 @@
@@ -4652,13 +4768,17 @@ index 9232126ea40f0e4e68960efd4640404f75c1b723..c5f010cc7fc09cb2bb15272d2079d16e
    const w = window as unknown as { __v31k?: { apply: () => number } };
    if (w.__v31k) w.__v31k.apply();
    const bx = (r: DOMRect): Box => ({ x: r.left, y: r.top, w: r.width, h: r.height });
-@@ -51,14 +86,14 @@ const collectMock = (mockId: string): { container: Box | null; els: unknown[]; c
+@@ -51,14 +86,17 @@ const collectMock = (mockId: string): { container: Box | null; els: unknown[]; c
    const els = [...document.body.querySelectorAll('[data-el]')].filter((e) => !e.closest('script, style, .fld') && own(e).length > 0).filter((e) => { const o = e.getAttribute('data-opt'); return !o || o === mockId || o === 'lot'; });
    const drawn = (e: Element): boolean => { const r = e.getBoundingClientRect(); return e.getClientRects().length > 0 && r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
    const anchor = els.find((e) => drawn(e) && ['title', 'bylaw_specs', 'concepts'].includes(e.getAttribute('data-el') ?? ''));
 -  const art = (anchor ? anchor.closest('article.opt') : null) ?? [...document.querySelectorAll('article.opt')].find((a) => drawn(a)) ?? null;
+-  const out = els.map((e) => ({ key: e.getAttribute('data-key'), el: e.getAttribute('data-el'), text: own(e).map((n) => n.nodeValue).join(' '), box: bx(e.getBoundingClientRect()), drawn: drawn(e), textWidth: textWidth(e) }));
 +  const art = hostState ? document.querySelector('.v4-app') : (anchor ? anchor.closest('article.opt') : null) ?? [...document.querySelectorAll('article.opt')].find((a) => drawn(a)) ?? null;
-   const out = els.map((e) => ({ key: e.getAttribute('data-key'), el: e.getAttribute('data-el'), text: own(e).map((n) => n.nodeValue).join(' '), box: bx(e.getBoundingClientRect()), drawn: drawn(e), textWidth: textWidth(e) }));
++  // task-565 C9 (acceptance #27): a control's own label (the state screens' buttons, .v23-sb) is measured by its text, as the app measures its label Text,
++  // not by the control's box. Prior: the element box always (a 200x48 button against the app's label).
++  const textBox = (e: Element): Box => { const r = document.createRange(); let u: Box | null = null; for (const n of own(e)) { r.selectNodeContents(n); const q = r.getBoundingClientRect(); if (q.width > 0) u = u === null ? bx(q) : { x: Math.min(u.x, q.left), y: Math.min(u.y, q.top), w: Math.max(u.x + u.w, q.right) - Math.min(u.x, q.left), h: Math.max(u.y + u.h, q.bottom) - Math.min(u.y, q.top) }; } return u ?? bx(e.getBoundingClientRect()); };
++  const out = els.map((e) => ({ key: e.getAttribute('data-key'), el: e.getAttribute('data-el'), text: own(e).map((n) => n.nodeValue).join(' '), box: e.matches('button, [role="button"]') ? textBox(e) : bx(e.getBoundingClientRect()), drawn: drawn(e), textWidth: textWidth(e), cut: Math.max(0, e.scrollWidth - e.clientWidth) }));
    return { container: art ? bx(art.getBoundingClientRect()) : null, els: out, counts: { withText: out.length, keyed: out.filter((e) => e.key).length, bypass: out.filter((e) => !e.key).length, drawn: out.filter((e) => e.drawn).length, groups: new Set(out.map((e) => e.el)).size } };
  };
  
@@ -4669,7 +4789,7 @@ index 9232126ea40f0e4e68960efd4640404f75c1b723..c5f010cc7fc09cb2bb15272d2079d16e
    const bx = (r: DOMRect) => ({ x: r.left, y: r.top, w: r.width, h: r.height });
    const root = document.querySelector(`[data-testid="${cid}"]`);
    const own = (e: Element): Text[] => [...e.childNodes].filter((n): n is Text => n.nodeType === 3 && (n.nodeValue ?? '').trim() !== '');
-@@ -90,7 +125,9 @@ const collectApp = async (page: Page, containerId: string): Promise<{ container:
+@@ -90,7 +128,9 @@ const collectApp = async (page: Page, containerId: string): Promise<{ container:
      if (px > 0.5) cut.push({ kind: 'cut', testID: keyOf.get(e), group: null, px });
    }
    const sel = '[role="button"], button, a[href], [role="link"], [role="switch"], [role="checkbox"], [role="tab"], [tabindex="0"]';
@@ -4680,7 +4800,7 @@ index 9232126ea40f0e4e68960efd4640404f75c1b723..c5f010cc7fc09cb2bb15272d2079d16e
    const ids = new Map<Element, string>(); const cc = new Map<string, number>();
    for (const e of controls) { const t = e.getAttribute('data-testid') ?? tidOf(e); const i = cc.get(t) ?? 0; cc.set(t, i + 1); ids.set(e, i === 0 ? t : `${t}>c${i}`); }
    const overlap: unknown[] = [];
-@@ -103,7 +140,7 @@ const collectApp = async (page: Page, containerId: string): Promise<{ container:
+@@ -103,7 +143,7 @@ const collectApp = async (page: Page, containerId: string): Promise<{ container:
    }
    (window as unknown as { __rcControls: Element[] }).__rcControls = controls;
    return { container: root ? bx(root.getBoundingClientRect()) : null, els, cut, overlap, controls: controls.map((e) => ids.get(e) ?? '') };
@@ -4689,7 +4809,7 @@ index 9232126ea40f0e4e68960efd4640404f75c1b723..c5f010cc7fc09cb2bb15272d2079d16e
  
  /** HIT (plan 3e): four-way tap reach from each control's centre with elementFromPoint, each control scrolled to the middle of the viewport first. */
  const measureHits = async (page: Page, ids: string[]): Promise<unknown[]> => page.evaluate((names) => {
-@@ -144,14 +181,32 @@ for (const job of plan.jobs) {
+@@ -144,14 +184,32 @@ for (const job of plan.jobs) {
      const mp = await mockCtx.newPage();
      await mp.goto(`file://${plan.mock}${job.mockQuery}`, { waitUntil: 'load' });
      await mp.waitForTimeout(1500);
@@ -4724,12 +4844,14 @@ index 9232126ea40f0e4e68960efd4640404f75c1b723..c5f010cc7fc09cb2bb15272d2079d16e
      if (job.layout.state === 'slow') await ap.clock.install();
      await ap.goto('/report-compare', { waitUntil: 'load' });
      await ap.waitForSelector('[data-testid="report-host"]', { timeout: 120_000 });
-@@ -169,11 +224,38 @@ for (const job of plan.jobs) {
+@@ -169,11 +227,40 @@ for (const job of plan.jobs) {
      if (drawnIds.length === 0 || hasContainer === 0 || errors.length > 0) {
        line = { option: job.option, layout: job.layout, notPaired: 'not paired: harness drew nothing' };
      } else {
 -      const app = await collectApp(ap, containerId);
 +      const app = await collectApp(ap, containerId, job.shell ? ['report-bar', 'report-bubble'] : []);
++      // task-565 C9 (acceptance #27): a host state pairs against the column, as the mock's app frame
++      if (!isPage) { const bar = await ap.evaluate(() => { const e = document.querySelector('[data-testid="report-bar"]'); if (!e) return null; const q = e.getBoundingClientRect(); return { x: q.left, y: q.top, w: q.width, h: q.height }; }); app.container = tool.hostContainerOf(app.container, bar); }
        const hit = await measureHits(ap, app.controls);
 -      const { pair } = await loadTool();
 -      const r = pair(mock as never, app as never, job.option);
