@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcdata571'
 created_date: '2026-12-23T01:43:00Z'
-updated_date: '2026-12-24T05:40:00Z'
+updated_date: '2026-12-24T05:54:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -609,4 +609,6 @@ Dated note 2026-12-24 (lane mcdata571; RR-1292 grounder rulings saved unchanged 
 Dated note 2026-12-24 (lane mcdata571): rehearsal PASS on the test stack (second attempt 23:05 to 00:22; REHEARSAL.pass blocks da2cc51b, hooks rc 0, datacheck PASS, restore and home PASS); c3 equal to the predictions except storage 1,870.76 MiB against about 1,809 to 1,813 (OVER-LINE, passes); docs/reports/red-evidence/MB-123/rehearsal.md. The first attempt held at the restore step (undo.zsh suite owner), fixed under GROUNDER-HOLD-1.
 
 Dated note 2026-12-24 (lane mcdata571): STATION PASS on 20d80acbf (push-station/pass/20d80acbf40b.pass, 2026-12-24T05:40Z); the output review round 1 inputs are committed: in-out-single.txt (check-lane-close.mjs --review-diff task-571, 44,533 bytes) and the TASK file, docs/reports/lanes/2026-12-24/mcdata571/.
+
+Dated note 2026-12-24 (lane mcdata571): output review round 1: GROUNDER.md (Output-Reviewer-K9) saved through save-report, 8 findings, 4 CONFIRMED (review#1, review#2 MEDIUM; review#3, review#4 LOW), 4 REJECTED; committed before any fix.
 <!-- SECTION:NOTES:END -->
