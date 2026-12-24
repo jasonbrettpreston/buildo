@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcshell565'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-24T02:21:00Z'
+updated_date: '2026-12-24T03:34:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -738,4 +738,6 @@ Dated note 2026-12-23 (size overrun; RR-1369, the orchestrator decision on Size-
 2026-12-23 station run 1 FAIL (04f62da0d; S6 grounder ruling G-STATION-1, text unchanged at the lane's grounders/G-STATION-1.md): correction to the READER CHECK lines for src/tests/surfaces/report-failure.logic.test.ts and src/tests/surfaces/report-favourite.logic.test.ts ('not changed'): both are re-pinned. Causes: C5 made the binding's buildFrame import a value import, which the web test's alias mocks did not cover (three mocks added from the real files); C2 added reportProps' 4th parameter shown and C3 made the heart call useHeart(parcelId, trackedList, tracked === true) (tracked is boolean or null until the list loads), which report-favourite pinned as text (two dated re-pins). The S2 plan check missed two readers that read phone source as text or by import. Files line widened by the two test paths (RR-0570). Test-only fix; the plan text is left as signed (an edit would change the plan hash). Undo: revert the three mocks, the two regexes, the Files line edit and this note.
 
 2026-12-23 station run 1 fix committed (test-only, G-STATION-1): the three alias mocks in report-failure and the two dated re-pins in report-favourite; station run 2 follows.
+
+2026-12-23 C8 (grounder ruling G-M2-SHELL-REMAINDER, text at the lane's grounders/G-M2-SHELL-REMAINDER.md), from the set shell run (210 jobs, mock v34): (1) card and wordmark 34 px short at 390 and 360 were the harness's override line sitting in flow (the slot 683, not 717); the line now sits out of flow; no ruling row. (2) The bubble at text 130 to 200 is 14 px taller than the mock's (the OS text scaling at k=1; the mock's text-size switch holds it): a ruled difference in the tool, OPEN QUESTION FOR THE OPERATOR: should the bubble text stop growing past the mock's size at large text sizes (a cap on the bubble's text scaling, about 15 lines and a test, on a later card), or keep growing with the phone's text size as now? (3) The miss and error screens follow the approved mock v34 (.v23-state M:2061-2066, RR-1193): one centred column with the 48 glyph, the heading 18/24, the note and the button (at least 200 wide) under them; this supersedes RR-0517's Back to search at the bottom for this screen and plan 5.10's 'lifecycleProps is unchanged'; the four lifecycle goldens and the task-480 item 12 pin move (dated re-pin). (4) The o4 unit opener's hit row joins task-579's option openers. Undo: per item in the ruling text.
 <!-- SECTION:NOTES:END -->

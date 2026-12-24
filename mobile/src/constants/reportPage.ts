@@ -88,8 +88,10 @@ export const REPORT_PAGE_LAYOUT = {
   lifecycleText: 'text-center text-[16px] leading-[24px] font-normal text-report-muted',
   // MF-48 Stage B (B-4 b; nav audit #3 / review F-11): the error state's Retry and the screen's Back, in the existing hide / cancel button styles
   // task-565 C7 (grounder ruling G-C7-shell-rows item 8): the Retry hit box is 48 (the mock's .v23-sb min-height 48, M:2066). Prior: min-h-[44px].
-  retry: 'min-h-[48px] rounded-[12px] border border-report-line bg-transparent px-[18px] h-auto shadow-none opacity-100 active:bg-report-line',
-  retryText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
+  // task-565 C8 (grounder ruling G-M2-SHELL-REMAINDER item 3): Retry is the mock's state-screen button (.v23-sb M:2066: margin-top 8, 48 high, at least 200
+  // wide, padding 0 20, radius 14, white, a 1.5 ink edge, 700 16/20), as Back to search. Prior: rounded-[12px] border border-report-line bg-transparent px-[18px], 600 15/20.
+  retry: 'mt-[8px] min-h-[48px] min-w-[200px] items-center justify-center rounded-[14px] border-[1.5px] border-report-ink bg-report-card px-[20px] h-auto shadow-none opacity-100 active:bg-report-line',
+  retryText: 'text-[16px] leading-[20px] font-bold text-report-ink',
   top: 'bg-report-page',
   back: 'min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-transparent px-0 h-auto shadow-none opacity-100 active:bg-report-line',
   // task-267 LOAD.2 + task-317 LOAD.4 (PLAN-267-v2 step 8; approved mock MOCK-LOADING-ENDINGS-v3, RR-0491): the bar with the lot's address, and the loading
@@ -191,13 +193,16 @@ export const REPORT_PAGE_LAYOUT = {
   // task-480 commit 7 (dated 2026-12-01; item 12; RR-0516 item 2; the accepted mock screen 4 .centre/.ic/.btn.ghost): the no-report screen, miss-only keys (the
   // lifecycle, lifecycleText, retry and retryText keys of loading and error are unchanged): the message centred, Back to search at the bottom, 16 above the
   // shelf; the 56 px round white tile with the document glyph (Svg kinds, string props as the tick); the heading 700 20/26; the note 14/20, at most 260 wide.
-  missScreen: 'flex-1 bg-report-page px-[20px] pb-[16px]',
-  missCentre: 'flex-1 items-center justify-center gap-[10px] px-[8px]',
-  missTile: 'h-[56px] w-[56px] items-center justify-center rounded-full bg-report-card',
-  missTitle: 'mt-[6px] text-center text-[20px] leading-[26px] font-bold tracking-[-0.01em] text-report-ink',
-  missNote: 'max-w-[260px] text-center text-[14px] leading-[20px] font-normal text-report-soft',
-  missBack: 'min-h-[48px] w-full items-center justify-center rounded-[14px] border border-report-field bg-transparent h-auto shadow-none opacity-100 active:bg-report-line',
-  missBackText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
+  // task-565 C8 (grounder ruling G-M2-SHELL-REMAINDER item 3; the approved mock v34 .v23-state M:2061-2066, RR-1193, replaces RR-0517's button at the bottom):
+  // the miss and error screens are one centred column (gap 10, at most 340 wide, padding 0 24): the 48 glyph, the heading 700 18/24 (4 above), the note 14/20,
+  // the button under them. Prior: the 56 tile, the heading 700 20/26, the note at most 260 wide, Back to search full width at the bottom.
+  missScreen: 'flex-1 items-center justify-center bg-report-page px-[24px]',
+  missCentre: 'w-full max-w-[340px] items-center gap-[10px]',
+  missTile: 'h-[48px] w-[48px] items-center justify-center',
+  missTitle: 'mt-[4px] text-center text-[18px] leading-[24px] font-bold text-report-ink',
+  missNote: 'text-center text-[14px] leading-[20px] font-normal text-report-soft',
+  missBack: 'mt-[8px] min-h-[48px] min-w-[200px] items-center justify-center rounded-[14px] border-[1.5px] border-report-ink bg-report-card px-[20px] h-auto shadow-none opacity-100 active:bg-report-line',
+  missBackText: 'text-[16px] leading-[20px] font-bold text-report-ink',
   // page top
   title: 'flex-1 text-[28px] leading-[34px] font-bold tracking-tight text-report-ink',
   address: 'text-[17px] leading-[24px] font-medium text-report-muted',

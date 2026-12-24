@@ -66,7 +66,9 @@ export default function ReportCompare(): React.ReactElement {
         onBack={NOOP}
         onOpen={NOOP}
       />
-      {shown !== null ? <Text testID="report-compare-override">{shown}</Text> : null}
+      {/* task-565 C8 (grounder ruling G-M2-SHELL-REMAINDER item 1): the override line sits out of flow in the tab strip, so the host slot stays the
+          mock's 717 (in flow it took 34 px and the card measured 355 against 389). */}
+      {shown !== null ? <Text testID="report-compare-override" style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>{shown}</Text> : null}
       </View>
     );
   }

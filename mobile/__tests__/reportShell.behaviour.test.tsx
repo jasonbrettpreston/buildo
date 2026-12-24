@@ -15,7 +15,8 @@ import { AccessibilityInfo, BackHandler, LayoutAnimation, StyleSheet } from 'rea
 import BottomSheet from '@gorhom/bottom-sheet';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { ReportPageHost } from '@/components/surfaces/ReportPageHost';
-import { LIFECYCLE_CONTENT_KEYS, bubbleProps, storyRowsOf, type HeartState, type PageView } from '@/components/surfaces/ReportBinding';
+import { LIFECYCLE_CONTENT_KEYS, bubbleProps, lifecycleProps, storyRowsOf, type HeartState, type PageView } from '@/components/surfaces/ReportBinding';
+import { REPORT_PAGE_LAYOUT } from '@/constants/reportPage';
 import { SurfaceRenderer, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
 import { areaSplitOf } from '@/lib/buildFrame';
 import { bubbleOf, bubbleTitleOf } from '@/hooks/useReportShell';
@@ -181,6 +182,19 @@ describe('T-N1 the miss and error screens fill from under the bar to the tabs, a
     await settle();
     expect(styleOf('report-host').minHeight).toBe(540);
     expect(styleOf('report-state').minHeight).toBe(476);
+  });
+  // task-565 C8 (grounder ruling G-M2-SHELL-REMAINDER item 3; mock .v23-state M:2061-2066, screen() M:9568-9570): one centred column, the button in it.
+  it('the miss and error screens are one centred column: the 48 glyph, the heading, (the note,) the button under them, at least 200 wide', () => {
+    type N = { props: { key?: string; className?: string }; children?: N[] };
+    const keys = (n: N): Array<string | undefined> => (n.children ?? []).map((c) => c.props.key);
+    const miss = lifecycleProps('miss') as unknown as N;
+    const error = lifecycleProps('error') as unknown as N;
+    expect([keys(miss), keys(miss.children![0]!)]).toEqual([['miss-centre'], ['miss-tile', 'message', 'miss-note', 'back-to-search']]);
+    expect([keys(error), keys(error.children![0]!)]).toEqual([['error-centre'], ['error-tile', 'message', 'retry']]);
+    const L = REPORT_PAGE_LAYOUT as Record<string, string>;
+    for (const k of ['missBack', 'retry']) expect([k, /\bmin-w-\[200px\]/.test(L[k]!), /\bw-full\b/.test(L[k]!), /\bmt-\[8px\]/.test(L[k]!)]).toEqual([k, true, false, true]);
+    expect([/\bjustify-center\b/.test(L.missScreen!), /\bflex-1\b/.test(L.missCentre!), /\bmax-w-\[340px\]/.test(L.missCentre!)]).toEqual([true, false, true]);
+    expect(lifecycleProps('loading').props).toEqual(expect.objectContaining({ className: L.lifecycle }));
   });
   it('guard: the loading state and a drawn page have no state box', async () => {
     render(host(null, 'loading'));

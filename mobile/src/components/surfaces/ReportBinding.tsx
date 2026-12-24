@@ -1081,10 +1081,10 @@ export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, hea
  * text, so no accessibilityLabel of its own). */
 export function lifecycleProps(state: LifecycleState): PropsNode {
   if (state === 'miss') return missProps();
+  if (state === 'error') return errorProps();
   return node('View', { key: 'report-lifecycle', testID: `report-${state}`, className: L.lifecycle }, [
     ...(state === 'loading' ? [node('ActivityIndicator', { key: 'spinner', testID: 'report-spinner', size: 'small', color: H.amber })] : []),
     node('Text', { key: 'message', className: L.lifecycleText, accessibilityRole: 'text' }, [{ content: `states.lifecycle.${state}` }]),
-    ...(state === 'error' ? [retryButton()] : []),
   ]);
 }
 
@@ -1098,17 +1098,33 @@ export function lifecycleProps(state: LifecycleState): PropsNode {
 const missProps = (): PropsNode => node('View', { key: 'report-lifecycle', testID: 'report-miss', className: L.missScreen }, [
   node('View', { key: 'miss-centre', className: L.missCentre }, [
     node('View', { key: 'miss-tile', className: L.missTile }, [
-      node('Svg', { key: 'miss-glyph', viewBox: '0 0 24 24', width: '26', height: '26' }, [
-        node('SvgPolygon', { key: 'miss-page', points: '7,3.5 14,3.5 18,7.5 18,20.5 7,20.5', fill: 'none', stroke: H.field, strokeWidth: '1.8' }),
-        node('SvgLine', { key: 'miss-line-a', x1: '9.5', y1: '13', x2: '14.5', y2: '13', stroke: H.field, strokeWidth: '1.8' }),
-        node('SvgLine', { key: 'miss-line-b', x1: '9.5', y1: '16.5', x2: '12.5', y2: '16.5', stroke: H.field, strokeWidth: '1.8' }),
+      node('Svg', { key: 'miss-glyph', viewBox: '0 0 24 24', width: '48', height: '48' }, [
+        node('SvgPolygon', { key: 'miss-page', points: '7,3.5 14,3.5 18,7.5 18,20.5 7,20.5', fill: 'none', stroke: H.field, strokeWidth: '1.2' }),
+        node('SvgLine', { key: 'miss-line-a', x1: '9.5', y1: '13', x2: '14.5', y2: '13', stroke: H.field, strokeWidth: '1.2' }),
+        node('SvgLine', { key: 'miss-line-b', x1: '9.5', y1: '16.5', x2: '12.5', y2: '16.5', stroke: H.field, strokeWidth: '1.2' }),
       ]),
     ]),
     node('Text', { key: 'message', className: L.missTitle, accessibilityRole: 'text', role: 'heading' }, [{ content: 'states.lifecycle.miss' }]),
     node('Text', { key: 'miss-note', className: L.missNote, accessibilityRole: 'text' }, [{ content: 'miss.note' }]),
+    node('Button', { key: 'back-to-search', testID: 'report-back-to-search', className: L.missBack, accessibilityRole: 'button', onPress: { action: 'back' } }, [
+      node('Text', { key: 'back-to-search-label', className: L.missBackText }, [{ content: 'back_to_search.text' }]),
+    ]),
   ]),
-  node('Button', { key: 'back-to-search', testID: 'report-back-to-search', className: L.missBack, accessibilityRole: 'button', onPress: { action: 'back' } }, [
-    node('Text', { key: 'back-to-search-label', className: L.missBackText }, [{ content: 'back_to_search.text' }]),
+]);
+
+/** task-565 C8 (grounder ruling G-M2-SHELL-REMAINDER item 3; mock screen('err') M:9568-9570): the error screen is the miss screen's column: the 48 alert glyph
+ *  (a ring with a mark), the heading, Try again under it. Prior: the lifecycle View with the message 16/24 and Retry, no glyph. */
+const errorProps = (): PropsNode => node('View', { key: 'report-lifecycle', testID: 'report-error', className: L.missScreen }, [
+  node('View', { key: 'error-centre', className: L.missCentre }, [
+    node('View', { key: 'error-tile', className: L.missTile }, [
+      node('Svg', { key: 'error-glyph', viewBox: '0 0 24 24', width: '48', height: '48' }, [
+        node('SvgPolygon', { key: 'error-ring', points: '12,2.5 18.7,5.3 21.5,12 18.7,18.7 12,21.5 5.3,18.7 2.5,12 5.3,5.3', fill: 'none', stroke: H.field, strokeWidth: '1.2' }),
+        node('SvgLine', { key: 'error-mark', x1: '12', y1: '7', x2: '12', y2: '13.5', stroke: H.field, strokeWidth: '1.5' }),
+        node('SvgLine', { key: 'error-dot', x1: '12', y1: '16.3', x2: '12', y2: '17.2', stroke: H.field, strokeWidth: '2' }),
+      ]),
+    ]),
+    node('Text', { key: 'message', className: L.missTitle, accessibilityRole: 'text', role: 'heading' }, [{ content: 'states.lifecycle.error' }]),
+    retryButton(),
   ]),
 ]);
 

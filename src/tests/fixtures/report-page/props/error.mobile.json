@@ -10,43 +10,110 @@
     "props": {
       "key": "report-lifecycle",
       "testID": "report-error",
-      "className": "flex-1 items-center justify-center gap-[12px] bg-report-page px-[16px] py-[56px]"
+      "className": "flex-1 items-center justify-center bg-report-page px-[24px]"
     },
     "children": [
       {
-        "component": "Text",
+        "component": "View",
         "props": {
-          "key": "message",
-          "className": "text-center text-[16px] leading-[24px] font-normal text-report-muted",
-          "accessibilityRole": "text"
+          "key": "error-centre",
+          "className": "w-full max-w-[340px] items-center gap-[10px]"
         },
         "children": [
           {
-            "content": "states.lifecycle.error"
-          }
-        ]
-      },
-      {
-        "component": "Button",
-        "props": {
-          "key": "retry",
-          "testID": "report-retry",
-          "className": "min-h-[48px] rounded-[12px] border border-report-line bg-transparent px-[18px] h-auto shadow-none opacity-100 active:bg-report-line",
-          "accessibilityRole": "button",
-          "onPress": {
-            "action": "retry"
-          }
-        },
-        "children": [
-          {
-            "component": "Text",
+            "component": "View",
             "props": {
-              "key": "retry-label",
-              "className": "text-[15px] leading-[20px] font-semibold text-report-ink"
+              "key": "error-tile",
+              "className": "h-[48px] w-[48px] items-center justify-center"
             },
             "children": [
               {
-                "content": "retry.text"
+                "component": "Svg",
+                "props": {
+                  "key": "error-glyph",
+                  "viewBox": "0 0 24 24",
+                  "width": "48",
+                  "height": "48"
+                },
+                "children": [
+                  {
+                    "component": "SvgPolygon",
+                    "props": {
+                      "key": "error-ring",
+                      "points": "12,2.5 18.7,5.3 21.5,12 18.7,18.7 12,21.5 5.3,18.7 2.5,12 5.3,5.3",
+                      "fill": "none",
+                      "stroke": "#8a8172",
+                      "strokeWidth": "1.2"
+                    },
+                    "children": []
+                  },
+                  {
+                    "component": "SvgLine",
+                    "props": {
+                      "key": "error-mark",
+                      "x1": "12",
+                      "y1": "7",
+                      "x2": "12",
+                      "y2": "13.5",
+                      "stroke": "#8a8172",
+                      "strokeWidth": "1.5"
+                    },
+                    "children": []
+                  },
+                  {
+                    "component": "SvgLine",
+                    "props": {
+                      "key": "error-dot",
+                      "x1": "12",
+                      "y1": "16.3",
+                      "x2": "12",
+                      "y2": "17.2",
+                      "stroke": "#8a8172",
+                      "strokeWidth": "2"
+                    },
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Text",
+            "props": {
+              "key": "message",
+              "className": "mt-[4px] text-center text-[18px] leading-[24px] font-bold text-report-ink",
+              "accessibilityRole": "text",
+              "role": "heading"
+            },
+            "children": [
+              {
+                "content": "states.lifecycle.error"
+              }
+            ]
+          },
+          {
+            "component": "Button",
+            "props": {
+              "key": "retry",
+              "testID": "report-retry",
+              "className": "mt-[8px] min-h-[48px] min-w-[200px] items-center justify-center rounded-[14px] border-[1.5px] border-report-ink bg-report-card px-[20px] h-auto shadow-none opacity-100 active:bg-report-line",
+              "accessibilityRole": "button",
+              "onPress": {
+                "action": "retry"
+              }
+            },
+            "children": [
+              {
+                "component": "Text",
+                "props": {
+                  "key": "retry-label",
+                  "className": "text-[16px] leading-[20px] font-bold text-report-ink"
+                },
+                "children": [
+                  {
+                    "content": "retry.text"
+                  }
+                ]
               }
             ]
           }

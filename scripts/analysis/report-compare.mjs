@@ -169,7 +169,7 @@ export const RULED_OPEN = Object.freeze({
 });
 /** task-565 C7 (grounder ruling G-C7-shell-rows item 8): the hit rows of controls other cards draw (group null), by app testID: the option's size, cost and how
  *  openers (task-579, as MF-161 recorded) and the options opener (task-566, the nearest owner; weaker, for the orchestrator to confirm). */
-export const HIT_RULED_OPEN = Object.freeze([[/^report-o\d+-(size-open|cost-open|how)(>|$)/, 'task-579'], [/^report-options-open(>|$)/, 'task-566']]);
+export const HIT_RULED_OPEN = Object.freeze([[/^report-o\d+-(size-open|cost-open|unit-open|how)(>|$)/, 'task-579'], [/^report-options-open(>|$)/, 'task-566']]);
 export const LOADER_PAIRED = Object.freeze(['topbar', 'gear']);
 export const LOADER_CARD = 'task-576';
 export const CAMERA_LINE = 'the opening camera (mock M:7836-7856) is not measured: ruled open, closes with task-576';
@@ -192,10 +192,11 @@ export const RULED_DIFF = Object.freeze([
   { key: 'topbar#heart', ruling: 'plan T-B6; G-C7-shell-rows item 3', why: 'the bar heart is a 48 hit box (each hit box 48) around the same centre as the mock 44 box' },
   { key: 'gear', states: ['nf', 'err', 'off'], reason: 'mock element not drawn', ruling: 'plan C4 and T-B4; G-C7-shell-rows item 7b (a plan-level deviation)', why: 'the app draws the gear on every state; the mock hides it on its state screens (M:2067)' },
   { states: ['nf', 'err', 'off'], reason: 'app testID absent', ruling: 'plan 5.10 and T-N1; G-C7-shell-rows item 7a', why: 'the state screen replaces the page; the mock keeps the page rects behind its state screen' },
+  { keys: ['topbubble', 'topbubble@units'], texts: ['130', '160', '200'], ruling: 'G-M2-SHELL-REMAINDER item 2 (open question for the operator)', why: 'OS text scaling at k=1 grows the bubble; the mock tsz holds it' },
 ]);
 export const ruledDiffOf = (row, layout, set = 'shell') => {
   if (set !== 'shell' || row.tier !== 'shell') return null;
-  return RULED_DIFF.find((d) => (d.key === undefined || d.key === row.key) && (d.states === undefined || d.states.includes(layout.state)) && (d.reason === undefined || String(row.reason ?? '').startsWith(d.reason))) ?? null;
+  return RULED_DIFF.find((d) => (d.keys ? d.keys.includes(row.key) : d.key === undefined || d.key === row.key) && (d.texts === undefined || d.texts.includes(layout.text)) && (d.states === undefined || d.states.includes(layout.state)) && (d.reason === undefined || String(row.reason ?? '').startsWith(d.reason))) ?? null;
 };
 
 /** mcadopt-standard rule 2 (RR-1263 item 2, RR-1198; grounder ruling G-C6-ruled-open item 6): at text 200 cut text is accepted; such a cut row counts in

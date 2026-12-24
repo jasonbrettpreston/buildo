@@ -549,6 +549,15 @@ describe('task-565 the shell rows (T-H1 to T-H5)', () => {
     expect([sub.header.open, sub.header.ruledOpen, sub.header.lines]).toEqual([1, undefined, undefined]);
   });
   // task-565 C7 (grounder ruling G-C7-shell-rows): the ruled differences of the shell rows, the hit rows of other cards' controls, the card pair; set shell only.
+  it('T-H5c the bubble at text 130 to 200 is a ruled difference (100 is not); the unit opener is task-579s; the override line leaves the slot alone', () => {
+    const at = (text: string) => ({ ...DEFAULT_LAYOUT, text });
+    expect(['100', '130', '160', '200'].map((x) => ruledDiffOf({ tier: 'shell', key: 'topbubble' }, at(x), 'shell')?.ruling ?? null)).toEqual([null, ...Array(3).fill('G-M2-SHELL-REMAINDER item 2 (open question for the operator)')]);
+    expect(ruledDiffOf({ tier: 'shell', key: 'topbubble@units' }, at('130'), 'shell')).not.toBeNull();
+    expect(ruledDiffOf({ tier: 'shell', key: 'wordmark' }, at('130'), 'shell')).toBeNull();
+    expect(ruledOpenOf({ kind: 'hit', testID: 'report-o4-unit-open', group: null }, { ...DEFAULT_LAYOUT }, 'shell')).toBe('task-579');
+    const route = fs.readFileSync(path.join(ROOT, 'mobile/app/(auth)/report-compare.tsx'), 'utf8');
+    expect(route).toContain(`testID="report-compare-override" style={{ position: 'absolute'`);
+  });
   it('T-H5b ruled differences (cost note, settings, bar heart, state screens) and other cards hit rows count apart from open; the card pairs', () => {
     const t = tableFor('o1', 'shell', [
       { layout: { ...DEFAULT_LAYOUT }, pairs: [{ ...failed('costnote', 'costnote'), tier: 'shell' }, { ...failed('topbar', 'topbar#heart'), tier: 'shell' }, { ...failed('wordmark', 'wordmark'), tier: 'shell' }], unpaired: [], cut: [], overlap: [],
@@ -564,7 +573,8 @@ describe('task-565 the shell rows (T-H1 to T-H5)', () => {
     expect(ruledDiffOf({ tier: 'shell', key: 'wordmark', reason: 'app testID absent (x)' }, { ...DEFAULT_LAYOUT }, 'shell')).toBeNull();
     expect(ruledDiffOf({ tier: 'shell', key: 'costnote' }, { ...DEFAULT_LAYOUT }, 'lots')).toBeNull();
     expect(ruledOpenOf({ kind: 'hit', testID: 'report-o1-cost-open', group: null }, { ...DEFAULT_LAYOUT }, 'lots')).toBeNull();
-    expect([RULED_DIFF.length, HIT_RULED_OPEN.length, ELEMENT_MAP.card, SHELL_MOCK.card]).toEqual([5, 2, ['report-card'], { scene: 'rest', state: 'v12.card' }]);
+    // re-pin 2026-12-23 task-565 C8 (G-M2-SHELL-REMAINDER item 2): six ruled differences (prior: 5)
+    expect([RULED_DIFF.length, HIT_RULED_OPEN.length, ELEMENT_MAP.card, SHELL_MOCK.card]).toEqual([6, 2, ['report-card'], { scene: 'rest', state: 'v12.card' }]);
     const src = stripComments(fs.readFileSync(path.join(ROOT, 'tests/e2e/report-compare.measure.ts'), 'utf8'));
     expect(src).toContain("hostState ? document.querySelector('.v4-app')");
   });

@@ -191,17 +191,20 @@ describe('MF-48 mobile REPORT props goldens', () => {
     const err = kids('error_lines')[1]!;
     expect(refs(err, 'content')).toEqual(['states.lifecycle.error', 'retry.text']);
   });
-  it('task-480 item 12: the miss is the centred screen: the tile with the document glyph, the heading, the note, Back to search last at 48 px; loading and error untouched', () => {
+  // re-pin 2026-12-23 task-565 C8 (grounder ruling G-M2-SHELL-REMAINDER item 3; mock v34 .v23-state M:2061-2066, RR-1193 after RR-0517): Back to search is the
+  // last child of the centred column, at least 200 wide; the 48 glyph with no tile ground; the heading 700 18/24; the note with no 260 cap; error has its own
+  // column (T-N1). Prior: ['miss-centre', 'back-to-search'], the heading 20/26, the note max-w-[260px], the button border-report-field bg-transparent; error untouched.
+  it('task-480 item 12: the miss is the centred screen: the glyph, the heading, the note, Back to search last at 48 px; loading untouched', () => {
     const m = lifecycleProps('miss');
-    expect(m.children.map((c) => (c as PropsNode).props.key)).toEqual(['miss-centre', 'back-to-search']);
+    expect(m.children.map((c) => (c as PropsNode).props.key)).toEqual(['miss-centre']);
     const centre = m.children[0] as PropsNode;
-    expect(centre.children.map((c) => (c as PropsNode).props.key)).toEqual(['miss-tile', 'message', 'miss-note']);
+    expect(centre.children.map((c) => (c as PropsNode).props.key)).toEqual(['miss-tile', 'message', 'miss-note', 'back-to-search']);
     expect(nodes(centre.children[0] as PropsNode).map((x) => x.component)).toEqual(['View', 'Svg', 'SvgPolygon', 'SvgLine', 'SvgLine']);
-    expect(String((centre.children[1] as PropsNode).props.className).split(' ')).toEqual(expect.arrayContaining(['text-[20px]', 'leading-[26px]', 'font-bold']));
-    expect(String((centre.children[2] as PropsNode).props.className).split(' ')).toEqual(expect.arrayContaining(['max-w-[260px]', 'text-[14px]', 'leading-[20px]']));
-    const back = m.children[1] as PropsNode;
+    expect(String((centre.children[1] as PropsNode).props.className).split(' ')).toEqual(expect.arrayContaining(['text-[18px]', 'leading-[24px]', 'font-bold']));
+    expect(String((centre.children[2] as PropsNode).props.className).split(' ')).toEqual(expect.arrayContaining(['text-[14px]', 'leading-[20px]']));
+    const back = centre.children[3] as PropsNode;
     expect([back.props.testID, back.props.onPress]).toEqual(['report-back-to-search', { action: 'back' }]);
-    expect(String(back.props.className).split(' ')).toEqual(expect.arrayContaining(['min-h-[48px]', 'rounded-[14px]', 'border-report-field', 'bg-transparent']));
+    expect(String(back.props.className).split(' ')).toEqual(expect.arrayContaining(['min-h-[48px]', 'min-w-[200px]', 'rounded-[14px]', 'border-report-ink']));
     expect(checkedProps(goldens.miss_lines!.checked as CheckedView, 2500, 'miss')).toStrictEqual(m);
     for (const n of ['loading', 'error'] as const) expect(lifecycleProps(n)).toStrictEqual(goldens[n]!.props);
   });
