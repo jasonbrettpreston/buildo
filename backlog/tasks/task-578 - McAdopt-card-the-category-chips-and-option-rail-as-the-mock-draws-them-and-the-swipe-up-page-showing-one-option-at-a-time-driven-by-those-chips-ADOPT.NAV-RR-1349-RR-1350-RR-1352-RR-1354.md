@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcnav578'
 created_date: '2026-12-23T15:43:00Z'
-updated_date: '2026-12-24T21:14:00Z'
+updated_date: '2026-12-24T21:21:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -814,4 +814,6 @@ Dated note 2026-12-24 (lane mcnav578, Size-Grounder-V4 under RR-1238, RR-1311 an
 2026-12-24 P6 built (Rental Build rail). Dated note: RR-1382 (operator) supersedes card #12's Rental targets as drawn today and #17's o8 mention: 6 units is drawn Coming soon and never on at o3 while o8 is not ready (Design ruling E5; RAIL_SOON_WHEN_HIDDEN in reportPage.ts, undo: drop the entry); Flat roof at o3 is pressed with the Coming soon tag where o3 is stored flat, the dashed soon look where pitched or unknown; neither is pressable. The rail list keeps the o3/3F and o8/8P targets for the cards that make them live. Red: docs/reports/red-evidence/MF-165/p6-red.txt (the press test is a guard, no red claimed). Phone suites 470 passed.
 
 2026-12-24 size after P6 (69eb0cd47): 231,039 cumulative (check 280,000); P6 alone 5,396 (check 18,000). No stop.
+
+2026-12-24 handover at P7: P5 (49c53b61a) and P6 (69eb0cd47) landed with records; P7 build half saved, not committed, as a patch in the lane scratch dir (named in NEXT.md), with the failure map of the 46 phone tests it moves. Resume: P7 tests first, then the guard table, the goldens, measure.
 <!-- SECTION:NOTES:END -->
