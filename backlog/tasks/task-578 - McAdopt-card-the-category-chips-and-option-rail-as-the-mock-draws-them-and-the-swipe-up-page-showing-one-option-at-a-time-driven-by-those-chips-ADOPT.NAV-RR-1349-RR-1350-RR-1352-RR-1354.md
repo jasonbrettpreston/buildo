@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-23T15:43:00Z'
-updated_date: '2026-12-24T18:18:00Z'
+updated_date: '2026-12-24T18:48:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -53,7 +53,7 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 
 Known failure points: the plan goes stale after the previous fold, so every cite is re-read on the folded tree (trap 4). A removed pin is re-pinned with its prior value kept in a dated comment. The first step runs node scripts/analysis/report-schema.mjs --check green. Shared failure points: readers in the plan-readers form, one path per line with a reason of 30 or more characters (scripts/analysis/plan-readers.mjs:286-295); triage quotes hold no asterisk, backtick or double quote; posting the plan review moves the plan hash, so the grounder re-issues after the post; a path under src/tests/surfaces needs a prereg file, a panel record and the McFrontend-Task trailer; the output review is one separate reviewer.
 
-Files: mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/components/surfaces/SurfaceRenderer.tsx, mobile/src/hooks/useReportShell.ts, mobile/src/lib/reportSizing.ts, mobile/src/constants/reportPage.ts, mobile/src/constants/railFit.ts, mobile/app/(auth)/report-compare.tsx, mobile/tailwind.config.js, src/app/globals.css, scripts/surfaces/_schema/report-page.json, scripts/analysis/report-schema.mjs, docs/reference/maxbld-report-v2-schema.md, scripts/surfaces/emit-mobile-surfaces.mjs, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, scripts/analysis/report-compare.mjs, tests/e2e/report-compare.measure.ts, mobile/__tests__/reportNav.behaviour.test.tsx, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/reportShell.behaviour.test.tsx, mobile/__tests__/reportScreen.mount.behaviour.test.tsx, mobile/__tests__/reportChecked.behaviour.test.tsx, mobile/__tests__/reportSizing.logic.test.ts, mobile/__tests__/fixtures/report-sizing.mock.json, mobile/__tests__/buildAnimation.behaviour.test.tsx, mobile/__tests__/surfaceRenderer.smoke.test.tsx, src/tests/surfaces/report-compare.logic.test.ts, src/tests/property/report-compare.property.test.ts, src/tests/surfaces/report-units.logic.test.ts, src/tests/surfaces/report-colours.logic.test.ts, src/tests/surfaces/build-animation-content.logic.test.ts, src/tests/surfaces/report-failure.logic.test.ts, src/tests/surfaces/report-favourite.logic.test.ts, src/tests/report-schema.logic.test.ts, src/tests/report-categories.logic.test.ts, src/tests/fixtures/report-page/entered_used.admin.json, src/tests/fixtures/report-page/entered_used.mobile.json, src/tests/fixtures/report-page/entered_used.pdf.json, src/tests/fixtures/report-page/entered_used.web.json, src/tests/fixtures/report-page/entered.admin.json, src/tests/fixtures/report-page/entered.mobile.json, src/tests/fixtures/report-page/entered.pdf.json, src/tests/fixtures/report-page/entered.web.json, src/tests/fixtures/report-page/entry_off.admin.json, src/tests/fixtures/report-page/entry_off.mobile.json, src/tests/fixtures/report-page/entry_off.pdf.json, src/tests/fixtures/report-page/entry_off.web.json, src/tests/fixtures/report-page/gallery.admin.json, src/tests/fixtures/report-page/gallery.mobile.json, src/tests/fixtures/report-page/gallery.pdf.json, src/tests/fixtures/report-page/gallery.web.json, src/tests/fixtures/report-page/lot_view_drawn.admin.json, src/tests/fixtures/report-page/lot_view_drawn.mobile.json, src/tests/fixtures/report-page/lot_view_drawn.pdf.json, src/tests/fixtures/report-page/lot_view_drawn.web.json, src/tests/fixtures/report-page/lot_view_edges.admin.json, src/tests/fixtures/report-page/lot_view_edges.mobile.json, src/tests/fixtures/report-page/lot_view_edges.pdf.json, src/tests/fixtures/report-page/lot_view_edges.web.json, src/tests/fixtures/report-page/lot_view_shape.admin.json, src/tests/fixtures/report-page/lot_view_shape.mobile.json, src/tests/fixtures/report-page/lot_view_shape.pdf.json, src/tests/fixtures/report-page/lot_view_shape.web.json, src/tests/fixtures/report-page/lot_view_unevaluated.admin.json, src/tests/fixtures/report-page/lot_view_unevaluated.mobile.json, src/tests/fixtures/report-page/lot_view_unevaluated.pdf.json, src/tests/fixtures/report-page/lot_view_unevaluated.web.json, src/tests/fixtures/report-page/renovation.admin.json, src/tests/fixtures/report-page/renovation.mobile.json, src/tests/fixtures/report-page/renovation.pdf.json, src/tests/fixtures/report-page/renovation.web.json, src/tests/fixtures/report-page/v21.admin.json, src/tests/fixtures/report-page/v21.mobile.json, src/tests/fixtures/report-page/v21.pdf.json, src/tests/fixtures/report-page/v21.web.json, src/tests/fixtures/report-page/props/page_all_null.mobile.json, src/tests/fixtures/report-page/props/page_gallery.mobile.json, src/tests/fixtures/report-page/props/page_house_details_open.mobile.json, src/tests/fixtures/report-page/props/page_no_ad.mobile.json, src/tests/fixtures/report-page/props/page_not_evaluated.mobile.json, src/tests/fixtures/report-page/props/page_option_hidden.mobile.json, src/tests/fixtures/report-page/props/page_renovation.mobile.json, src/tests/fixtures/report-page/props/page_v21.mobile.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, docs/specs/00-architecture/00_system_map.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/03-mobile/90_mobile_engineering_protocol.md, docs/specs/03-mobile/98_mobile_testing_protocol.md, docs/specs/03-mobile/99_mobile_state_architecture.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-165-1.json, docs/reports/panels/MF-165.json, docs/reports/red-evidence/MF-165/p1-red.txt, docs/reports/red-evidence/MF-165/p1-generators.txt, docs/reports/red-evidence/MF-165/p4-red.txt, docs/reports/red-evidence/MF-165/p5-red.txt, docs/reports/red-evidence/MF-165/p7-red.txt, docs/reports/red-evidence/MF-165/m2-compare.txt, docs/reports/red-evidence/MF-165/schema-strict.txt, docs/reports/lanes/2026-12-24/mcnav578/TASK, docs/reports/lanes/2026-12-24/mcnav578/NEXT.md, docs/reports/lanes/2026-12-24/mcnav578/REPORT.md, docs/reports/lanes/2026-12-24/mcnav578/TRIAGE.md
+Files: mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/components/surfaces/SurfaceRenderer.tsx, mobile/src/hooks/useReportShell.ts, mobile/src/lib/reportSizing.ts, mobile/src/constants/reportPage.ts, mobile/src/constants/railFit.ts, mobile/app/(auth)/report-compare.tsx, mobile/tailwind.config.js, src/app/globals.css, src/lib/surfaces/web/theme.generated.json, scripts/surfaces/_schema/report-page.json, scripts/analysis/report-schema.mjs, docs/reference/maxbld-report-v2-schema.md, scripts/surfaces/emit-mobile-surfaces.mjs, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, scripts/analysis/report-compare.mjs, tests/e2e/report-compare.measure.ts, mobile/__tests__/reportNav.behaviour.test.tsx, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/reportShell.behaviour.test.tsx, mobile/__tests__/reportScreen.mount.behaviour.test.tsx, mobile/__tests__/reportChecked.behaviour.test.tsx, mobile/__tests__/reportSizing.logic.test.ts, mobile/__tests__/fixtures/report-sizing.mock.json, mobile/__tests__/buildAnimation.behaviour.test.tsx, mobile/__tests__/surfaceRenderer.smoke.test.tsx, src/tests/surfaces/report-compare.logic.test.ts, src/tests/property/report-compare.property.test.ts, src/tests/surfaces/report-units.logic.test.ts, src/tests/surfaces/report-colours.logic.test.ts, src/tests/surfaces/build-animation-content.logic.test.ts, src/tests/surfaces/report-failure.logic.test.ts, src/tests/surfaces/report-favourite.logic.test.ts, src/tests/report-schema.logic.test.ts, src/tests/report-categories.logic.test.ts, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, docs/specs/00-architecture/00_system_map.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/specs/03-mobile/90_mobile_engineering_protocol.md, docs/specs/03-mobile/98_mobile_testing_protocol.md, docs/specs/03-mobile/99_mobile_state_architecture.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-165-1.json, docs/reports/panels/MF-165.json, docs/reports/red-evidence/MF-165/p1-red.txt, docs/reports/red-evidence/MF-165/p1-generators.txt, docs/reports/red-evidence/MF-165/p4-red.txt, docs/reports/red-evidence/MF-165/p5-red.txt, docs/reports/red-evidence/MF-165/p7-red.txt, docs/reports/red-evidence/MF-165/m2-compare.txt, docs/reports/red-evidence/MF-165/schema-strict.txt, docs/reports/lanes/2026-12-24/mcnav578/TASK, docs/reports/lanes/2026-12-24/mcnav578/NEXT.md, docs/reports/lanes/2026-12-24/mcnav578/REPORT.md, docs/reports/lanes/2026-12-24/mcnav578/TRIAGE.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -104,7 +104,7 @@ Files: mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/s
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-Planned at board head 1c5644b91. Mock sha256 156fcf3517666d6508df220551318c90dbbc7712daa0a19fbe8effa6f875d076.
+Planned at board head 1c5644b91; readers re-checked with the tool at that head. Mock sha256 156fcf3517666d6508df220551318c90dbbc7712daa0a19fbe8effa6f875d076.
 
 Known traps: Spec 137 §7.6 sha256:a3e9643dc17f
 
@@ -252,7 +252,7 @@ Open choices E1 to E16 as ruled (each with its undo)
 - E12: the twins 3/3F, 4/4F and 8/8P only retitle. Option 1 and option 2 are separate pages (#18 corrected, RR-1381). Undo: cross-fade the twins too.
 - E13: the options sheet and the summary glance are deleted. Undo: revert the P7 commit.
 - E14: the heart is centred in the top bar (#27). Undo: restore the RULED_OPEN_ROW.
-- E15: a dated note on FE-45, appended at the end of the last cell. The leading word OWED is kept. Test names are written in plain text with no backticks, so cite-parse locksOf and the 136 handbook do not move (RR-1385 item 2). Undo: a new row FE-77.
+- E15: a dated note on FE-45, appended at the end of the last cell. The leading word OWED is kept. Test names are written in plain text with no backticks, so cite-parse locksOf does not move; the 136 handbook moves only in the fe.45 status line (its dated-note count) and is on the Files line (RR-1385 item 2). Undo: a new row FE-77.
 - E16: the rail is hidden at ren-0 and while loaders run. Undo: none, this is the mock's behaviour.
 
 M1 to M8 (McAdopt standard)
@@ -393,7 +393,7 @@ P8, comparison (about 50,000 bytes)
 
 Close
 - C0: re-read the cites at head.
-- C1: spec notes in 126, 90, 98 and 99, and the dated FE-45 note in 135. Run generate-surface-handbook --check (136 and the rule map must stay unchanged), the registry generator --check and system-map --check.
+- C1: spec notes in 126, 90, 98 and 99, and the dated FE-45 note in 135. Run generate-surface-handbook --write, then --check (the FE-45 dated note moves the fe.45 status line of 136; the rule map must stay unchanged), the registry generator --check and system-map --check.
 - C2: run report-capture --check (src/tests/fixtures/surfaces/report/ must stay unchanged; its fingerprint list is scripts/surfaces/report-checks.mjs:22-28). Then run the whole property folder, every reader, mobile jest and the src tests, all before the station.
 - C3: the lane self-checks below.
 - C4: review seats, then one fold of all findings, then the fix check. Check commit messages for the trap 3 tokens.
@@ -452,27 +452,139 @@ Not built (each owed row names its existing card, RR-1018)
 - Nothing else is cut (RR-1221).
 
 Readers not on the Files line, not changed
-- mobile/app/(app)/parcel-tool/[parcelId].tsx: not changed, it mounts the report host, whose props do not change in this card.
-- mobile/app/(app)/parcel-tool/account.tsx, delete-account.tsx, disambiguate.tsx, index.tsx, semi-question.tsx, tracked.tsx: not changed, they use the renderer only for their own screens and no removed action.
-- mobile/src/components/parcel/MaxbldAppGate.tsx and mobile/src/hooks/useWallState.ts: not changed, they use the renderer for gate screens and touch no report action.
-- mobile/src/components/surfaces/BuildAnimation.tsx and SearchBinding.tsx: not changed, they read reportPage constants this card leaves as they are; the build.bar.options text is a different key.
-- mobile/src/hooks/useTrackedLots.ts and scripts/surfaces/house-details-golden-capture.ts: not changed, they import binding exports this card leaves as they are.
-- src/lib/parcels/lot-view-rule.ts, src/lib/report-projection/pictures.ts, project.ts and src/lib/surfaces/report/data.ts: not changed, they read page-table keys other than the new rail list.
-- src/lib/surfaces/report/core.ts and src/app/api/parcels/lookup/types.ts: not changed, ads are matched by id naming on the phone and the server sends no new key.
-- scripts/surfaces/_schema/report-page.schema.json: not changed, it describes the built page tree, and the rail list is not put into that tree.
-- docs/specs/02-web-admin/136_mcfrontend_handbook.md and scripts/surfaces/_schema/surface-rule-map.json: not changed, the FE-45 note adds no register row, so the handbook generator writes the same output.
-- scripts/analysis/gates/rule-map.mjs: not changed, it reads surface-rule-map.json, which stays as it is.
-- scripts/surfaces/_schema/bindings.json: not changed, the new nodes carry only booleans and action objects; it joins the Files line only if a numeric prop proves needed.
-- src/tests/surfaces/report-no-maths.logic.test.ts: not changed, all new numbers and maths sit outside the four scanned binding modules.
-- src/tests/surfaces/option-literal-scan.logic.test.ts: not changed, no new option literal is written under the scanned trees and the baseline holds.
-- src/tests/surfaces/report-mobile.logic.test.ts: not changed, its props rule passes because the new nodes carry no numeric or string prop.
-- These tests are unaffected, because each reads members whose values this card leaves as they are, and C2 runs every one:
-  - mobile tests: lotMapPage, lotMapScreens.golden, semiQuestionPage, trackedLotRowLegacyHide, trackedScreens.golden, schemas.test;
-  - src/tests/backlog/*;
-  - src/tests root: admin-report-preview-live, customer-report-read, fix-tune, media-contract, non-null-assertion-comment, parcel-cost-scenario, parcel-lot-view, parcel-tool-meter, parcels-tracked.infra, report-fields.infra, report-lotset-mirror, report-mock-manifest, report-roof-pair, semi-question-design, increment5-fitted-family;
-  - src/tests/property: report-counts.property;
-  - src/tests/surfaces: contract-binding, handbook-rule-map, nav-by-route, render-smoke, report-footer-date, report-honest-k2, report-honest-k2b, report-neighbourhood-source, report-page.ui, surface-conformance, surface-validate (logic and infra), user-input-provenance, web-landing.
-- src/tests/fixtures/surfaces/report/: not changed, its capture fingerprint list (scripts/surfaces/report-checks.mjs:22-28) holds no page-table file, and C2 confirms it with report-capture --check.
+- .husky/pre-commit-checks.sh: not changed, it runs report-schema.mjs --check as a command, and gate RS-17 keeps that command and its exit codes as they are
+- mobile/app/(app)/parcel-tool/[parcelId].tsx: not changed, it mounts ReportPageHost and passes reportProps output through; the host's props and the binding exports it names keep their names
+- mobile/app/(app)/parcel-tool/account.tsx: not changed, it renders the account tree through SurfaceRenderer and uses none of the removed actions or the new scroll props
+- mobile/app/(app)/parcel-tool/delete-account.tsx: not changed, it renders the deletion tree through SurfaceRenderer and uses none of the removed actions or the new scroll props
+- mobile/app/(app)/parcel-tool/disambiguate.tsx: not changed, it renders the address list through SurfaceRenderer and uses none of the removed actions or the new scroll props
+- mobile/app/(app)/parcel-tool/index.tsx: not changed, it renders the search page through SurfaceRenderer and uses none of the removed actions or the new scroll props
+- mobile/app/(app)/parcel-tool/semi-question.tsx: not changed, it renders the semi question through SurfaceRenderer and uses none of the removed actions or the new scroll props
+- mobile/app/(app)/parcel-tool/tracked.tsx: not changed, it renders Tracked Lots through SurfaceRenderer and uses none of the removed actions or the new scroll props
+- mobile/scripts/check-spec99-matrix.mjs: not changed, it compares the Spec 99 section 3.1 field table with the profile schema; the Spec 99 note adds no field row
+- mobile/src/components/parcel/MaxbldAppGate.tsx: not changed, it renders the gate screens through SurfaceRenderer and touches no report action or scroll prop
+- mobile/src/components/surfaces/BuildAnimation.tsx: not changed, it reads the loader and bar members of reportPage.ts, and this card adds rail and soon classes beside them without renaming any
+- mobile/src/components/surfaces/SearchBinding.tsx: not changed, it reads the shared layout members of reportPage.ts, which this card leaves with their names and values
+- mobile/src/hooks/useTrackedLots.ts: not changed, it imports binding types and helpers from ReportBinding.tsx that this card neither renames nor removes
+- mobile/src/hooks/useWallState.ts: not changed, it renders the wall through SurfaceRenderer and uses none of the removed actions or the new scroll props
+- scripts/analysis/gates/mobile-never-do.mjs: not changed, it cites Spec 90 lines 55 to 60, and the Spec 90 note is appended after line 60 so no cited line moves
+- scripts/analysis/gates/rule-map.mjs: not changed, it is the shared handbook CLI shell; the regenerated Spec 136 line for fe.45 needs no change to it
+- scripts/analysis/mcbylaws/mcbylaws-queue-check.mjs: not changed, it reads the FE rows owned and their ids from Spec 135; the FE-45 note adds no row and no id
+- scripts/surfaces/emit-mobile-theme.mjs: not changed, it hashes only the role source colours of tailwind.config.js, and the three new report-rail keys are not role sources
+- scripts/surfaces/emit-web-theme.mjs: not changed, the generator is run with --write to refresh theme.generated.json for the three new colour vars; its code is unchanged
+- scripts/surfaces/generate-surface-handbook.mjs: not changed, the generator is run with --write for the FE-45 dated-note count; its code is unchanged
+- scripts/surfaces/house-details-golden-capture.ts: not changed, it calls houseSectionProps and reads the view member of the house details props golden, neither of which this card changes
+- scripts/surfaces/report-page-capture.ts: not changed, the writer is run with --write after the rail key lands; its code and its fingerprint list are unchanged
+- scripts/violations/generate-surface-registry.mjs: not changed, the registry generator is run to refresh the registry and the queue; its code is unchanged
+- src/app/admin/report-preview/goldens.ts: not changed, it imports the v21 and report goldens whole; their content changes only in the page-table fingerprint line
+- src/app/layout.tsx: not changed, it imports globals.css as a stylesheet, and three added colour variables need no change to the layout
+- src/components/surfaces/web/AdminMantineProvider.tsx: not changed, it merges theme.generated.json, whose colour keys stay the same; only its input sha comment moves
+- src/lib/parcels/lot-view-rule.ts: not changed, it reads the lot view rows of the page table, and the new rail list leaves those rows as they are
+- src/lib/placements/preview.ts: not changed, it imports two report goldens that report-capture leaves unchanged, since its fingerprint has no page-table file
+- src/lib/report-projection/pictures.ts: not changed, it reads scene_facts and option sections of the page table, which the rail list leaves as they are
+- src/lib/report-projection/project.ts: not changed, it reads ready, accepted and the sections of the page table; the rail list is not projected to the server view
+- src/lib/surfaces/maxbld-landing.ts: not changed, it imports the landing sample, which changes only in its page-table fingerprint lines
+- src/lib/surfaces/report/data.ts: not changed, it builds the page from sections and the other table keys it already reads; the rail list is emitted to the phone slice only
+- mobile/__tests__/daylightApp.test.ts: not changed, it maps the 18 theme roles to existing report keys of tailwind.config.js, and the new rail keys are not roles
+- mobile/__tests__/lotMapPage.behaviour.test.tsx: not changed, it renders the lot map through SurfaceRenderer, which keeps every component, icon and action it uses
+- mobile/__tests__/lotMapScreens.golden.test.ts: not changed, it reads only the route of the detail descriptor, and this card edits no route in that descriptor
+- mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx: not changed, it reads the view and checked members of two props goldens, and the props write leaves those members as they are
+- mobile/__tests__/schemas.test.ts: not changed, it parses the view member of the page_v21 props golden and runs reportProps on it; the view does not change and reportProps still returns
+- mobile/__tests__/semiQuestionPage.behaviour.test.tsx: not changed, it imports ReportPageHost only for the semi question route, which draws no chip, rail or options sheet
+- mobile/__tests__/spec99.mandates.lint.test.ts: not changed, it reads the Spec 99 sections 7 and 8 mandate headings, and the Spec 99 note adds no mandate heading
+- mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx: not changed, it renders the tracked rows through SurfaceRenderer, which keeps every part those rows use
+- mobile/__tests__/trackedScreens.golden.test.ts: not changed, it renders the tracked goldens through SurfaceRenderer, which keeps every part and action they use
+- mobile/__tests__/useParcelLookup.test.ts: not changed, it serves the view member of the page_v21 props golden, which the props write does not touch
+- mobile/__tests__/fixtures/surfaces/: not changed, these are emitted copies of other surfaces goldens; the detail surface has no golden copy, so the emit run rewrites none of them
+- mobile/__tests__/fixtures/account.situations.json: not changed, the account situations are a fixture of the account screen, which this card does not draw
+- mobile/__tests__/fixtures/lotMap.situations.json: not changed, the lot map situations are a fixture of the lot map screen, which this card does not draw
+- mobile/__tests__/fixtures/parcelSearch.situations.json: not changed, the search situations are a fixture of the search screen, which this card does not draw
+- mobile/__tests__/fixtures/tracked.situations.json: not changed, the tracked situations are a fixture of Tracked Lots, which this card does not draw
+- mobile/__tests__/fixtures/wall.situations.json: not changed, the wall situations are a fixture of the wall screen, which this card does not draw
+- src/tests/backlog/: not changed, the backlog tool tests name these card paths as strings in replay, light-path and readers cases; the card renames and deletes no named path
+- src/tests/fixtures/surfaces/: not changed, these goldens are fingerprinted on their own descriptor, content and contract files, none edited here; report-capture --check confirms the report folder
+- src/tests/fixtures/layer3/golden-25/: not changed, the golden-25 lot fixtures are engine inputs and expectations, read beside the page table but holding none of its keys
+- src/tests/fixtures/cost/: not changed, the cost scenario fixtures hold engine areas and cost keys, which the rail list in the page table does not touch
+- src/tests/fixtures/mcbylaws-gate/: not changed, the gate driver fixture reads Spec 135 FE row ids, and the FE-45 note adds no row and no id
+- src/tests/fixtures/report-lots/: not changed, the six-lot comparison fixture holds lot inputs that the new ELEMENT_MAP rows read without needing a change
+- src/tests/admin-report-preview-live.logic.test.ts: not changed, it reads the option sections of the page table for the admin preview; the rail list adds no section
+- src/tests/customer-report-read.logic.test.ts: not changed, it reads the sections and flags of the page table, which the rail list leaves as they are
+- src/tests/deepseek-exec-policy-parity.infra.test.ts: not changed, it names the system map path as a string, and the map stays at that path
+- src/tests/fix-tune.logic.test.ts: not changed, it reads PAGE_SETTINGS and the whitelist in the emitter, and the rail emit changes neither
+- src/tests/gate-spec-diff.infra.test.ts: not changed, it names the system map path as a string, and the map stays at that path
+- src/tests/hooks-composition.infra.test.ts: not changed, it pins the hook commands and pin routes, and the card adds no hook command; the Spec 98 note sits outside section 5
+- src/tests/mcbylaws-frontend.logic.test.ts: not changed, it reads FE row ids and owners from Spec 135, and the FE-45 note adds no row
+- src/tests/mcbylaws-gate.logic.test.ts: not changed, it reads FE row ids from Spec 135, and the FE-45 note adds no row
+- src/tests/mctest/sweep.logic.test.ts: not changed, it serves the view member of the page_v21 props golden, which the props write does not touch
+- src/tests/media-contract.logic.test.ts: not changed, it reads the picture parts of the page table, which the rail list leaves as they are
+- src/tests/non-null-assertion-comment.logic.test.ts: not changed, every new non-null assertion in ReportBinding.tsx carries its reason comment, so the pinned count rule holds
+- src/tests/parcel-cost-scenario.logic.test.ts: not changed, it reads the cost parts of the page table, which the rail list leaves as they are
+- src/tests/parcel-lot-view.logic.test.ts: not changed, it reads the lot view rows of the page table, which the rail list leaves as they are
+- src/tests/parcel-tool-meter.logic.test.ts: not changed, it reads the meter config of the detail descriptor, and this card edits no config member
+- src/tests/parcels-lookup-page.logic.test.ts: not changed, it reads the view and response fixture members of goldens that change only in the fingerprint line
+- src/tests/parcels-tracked.infra.test.ts: not changed, it reads the ready list and option sections of the page table, which the rail list leaves as they are
+- src/tests/placements-preview.logic.test.ts: not changed, it reads two report goldens that report-capture leaves unchanged
+- src/tests/proof-slice.logic.test.ts: not changed, it names the report-failure test as a string, and that test stays at its path
+- src/tests/property/report-counts.property.test.ts: not changed, it reads the categories and option sections of the page table, which the rail list leaves as they are
+- src/tests/report-fields.infra.test.ts: not changed, it reads the field whitelist of the detail descriptor, and this card edits no whitelist entry
+- src/tests/report-lotset-mirror.logic.test.ts: not changed, it reads the lot set rows of the page table, which the rail list leaves as they are
+- src/tests/report-mock-manifest.logic.test.ts: not changed, it reads the standard element bindings of the page table, which the rail list leaves as they are
+- src/tests/report-page-expiry-floor.logic.test.ts: not changed, it is the pin test for report-page goldens and is run in C2; the regenerated goldens keep their expiry stamps
+- src/tests/report-roof-pair.logic.test.ts: not changed, it reads roof_forms and the roof arms of o3, o4 and o8, which the rail list reads without changing
+- src/tests/semi-question-design.logic.test.ts: not changed, it checks that SurfaceRenderer grows only by addition and keeps its icon names; the new props are additions
+- src/tests/spec-notes-1b.logic.test.ts: not changed, it finds one 2026-11-20 note in Spec 126 and Spec 135 by its marker; the new notes use other markers
+- src/tests/spec134-resolve-bylaws.logic.test.ts: not changed, it names the system map path as a string, and the map stays at that path
+- src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts: not changed, it reads option section ids of the page table, which the rail list leaves as they are
+- src/tests/surface-registry.infra.test.ts: not changed, it checks the registry and queue equal their generator output, and both are regenerated in P1
+- src/tests/surfaces/contract-binding.logic.test.ts: not changed, it reads FE rows of Spec 135 and the report-schema exports, and neither the rows nor those exports are renamed
+- src/tests/surfaces/handbook-rule-map.logic.test.ts: not changed, it checks Spec 136 and the rule map equal the generator output, and Spec 136 is regenerated in C1
+- src/tests/surfaces/mcfront-proof.infra.test.ts: not changed, it copies the listed paths into a scratch tree; the paths still exist and railFit.ts is not read by any copied gate
+- src/tests/surfaces/mcfrontend-status.infra.test.ts: not changed, it reads the Spec 126 status block and the 11b.3 heading, and the Spec 126 note is appended outside both
+- src/tests/surfaces/nav-by-route.logic.test.ts: not changed, the rail and chip presses are disclosure actions, not NAV actions, and select_slide stays in ReportBinding.tsx
+- src/tests/surfaces/register-locks-resolve.infra.test.ts: not changed, it resolves backticked test paths in Spec 135 lock cells, and the FE-45 note names tests in plain text only
+- src/tests/surfaces/render-smoke.logic.test.ts: not changed, it reads FE rows of Spec 135 by id, and the FE-45 note adds no row
+- src/tests/surfaces/report-binding.logic.test.ts: not changed, it lists report-schema.mjs among the binding inputs by path, and the file stays at that path
+- src/tests/surfaces/report-bylaw-results-source.logic.test.ts: not changed, it imports loadInputs from report-schema.mjs, which keeps its signature
+- src/tests/surfaces/report-checked.logic.test.ts: not changed, it reads the checked-screen block of globals.css, and the three new colour vars sit outside that block
+- src/tests/surfaces/report-footer-date.logic.test.ts: not changed, it reads the footer rows of the page table and report-schema exports, which keep their shape and names
+- src/tests/surfaces/report-generator-fields.logic.test.ts: not changed, it runs report-schema.mjs --check and needs it green, which P1 keeps with the md row regenerated
+- src/tests/surfaces/report-honest-k2.logic.test.ts: not changed, it reads option section parts of the page table, which the rail list leaves as they are
+- src/tests/surfaces/report-honest-k2b.logic.test.ts: not changed, it reads option section parts of the page table, which the rail list leaves as they are
+- src/tests/surfaces/report-image-select.logic.test.ts: not changed, it imports loadInputs from report-schema.mjs, which keeps its signature
+- src/tests/surfaces/report-mobile.logic.test.ts: not changed, its props rule passes because the new nodes carry only booleans and action objects and every content ref exists
+- src/tests/surfaces/report-neighbourhood-source.logic.test.ts: not changed, it reads the neighbourhood parts of the page table and a v21 web golden whose content does not change
+- src/tests/surfaces/report-neighbours-source.logic.test.ts: not changed, it imports report-schema.mjs helpers that keep their names and signatures
+- src/tests/surfaces/report-page.logic.test.ts: not changed, it names reportScreens.golden.test.ts as the mobile golden test of F02, which stays at that path
+- src/tests/surfaces/report-page.ui.test.tsx: not changed, it reads web colour vars by name and the heart words of the content file, which this card keeps
+- src/tests/surfaces/report-projects-part.logic.test.ts: not changed, it reads a v21 web golden whose content changes only in the fingerprint line
+- src/tests/surfaces/report-sheet-a11y.ui.test.tsx: not changed, it reads existing web colour vars by name, and this card changes no existing value
+- src/tests/surfaces/report-shell-fields.logic.test.ts: not changed, it reads a v21 web golden whose content changes only in the fingerprint line
+- src/tests/surfaces/rules-acc-notes.logic.test.ts: not changed, it reads anchored dated notes in Spec 126 and Spec 135; the new notes go after the anchors it reads
+- src/tests/surfaces/screen-fixture.ts: not changed, it is a helper that names Spec 126 as an identity string, which stays at that path
+- src/tests/surfaces/search-follow-ups.logic.test.ts: not changed, it reads the tagline text of surfaceRenderer.smoke, which this card leaves as it is
+- src/tests/surfaces/spec-paths.infra.test.ts: not changed, it checks that the spec paths cited in Spec 135 exist, and the FE-45 note cites only existing paths
+- src/tests/surfaces/surface-conformance.logic.test.ts: not changed, the host keeps its 6 parts, the renderer adds props and no component, and both theme checks pass after the P5 rerun
+- src/tests/surfaces/surface-goldens.ts: not changed, it maps F02 to reportScreens.golden.test.ts, which stays at that path
+- src/tests/surfaces/surface-validate.infra.test.ts: not changed, it runs the generators by path, and report-schema.mjs and emit-mobile-surfaces.mjs keep their CLIs
+- src/tests/surfaces/surface-validate.logic.test.ts: not changed, it lists the generators by path for the S-gen step, and those paths and CLIs stay the same
+- src/tests/surfaces/user-input-provenance.logic.test.ts: not changed, it reads the user_input parts of the page table, which the rail list leaves as they are
+- src/tests/surfaces/web-daylight.logic.test.ts: not changed, it checks that each report class resolves to a globals.css key, and the new keys resolve
+- src/tests/surfaces/web-landing.logic.test.ts: not changed, it reads the landing sample and web colour vars, which change only in the fingerprint line and by three additions
+- src/tests/surfaces/web-landing.ui.test.tsx: not changed, it reads existing landing colour vars of globals.css by name, and none of them changes
+- src/tests/system-map.infra.test.ts: not changed, it checks the system map equals its generator output, and the map is regenerated in P1
+- src/tests/web-library-css.logic.test.ts: not changed, it checks the layer order of globals.css and that no library sheet is imported; adding colour vars changes neither
+
+Additions from the readers revision (planner, same head)
+- P5: run emit-web-theme --write after the globals.css edit.
+- Close and notes: every spec note is appended after the lines other files cite.
+  - Spec 90: after line 60, which mobile-never-do.mjs cites at lines 55 to 60.
+  - Spec 98: outside section 5, where hooks-composition counts one note.
+  - Spec 99: adds no section 7 or 8 mandate heading and no section 3.1 field row (spec99.mandates.lint, check-spec99-matrix).
+  - Spec 126: outside its status block and the 11b.3 heading.
+  - FE-45: the note names tests in plain text, with no backticks (register-locks-resolve).
+- C1: generate-surface-handbook --write, then --check.
+- Trap 2 (generators on the Files line) gains theme.generated.json with emit-web-theme, and 136 with the handbook generator.
+- Files line form: the report-page goldens and the report golden folder are folder entries, as on task-564 and task-574, because the readers tool accepts no other form for a generated folder; report-capture --check in C2 must show src/tests/fixtures/surfaces/report/ unchanged.
+- Size: the lane reports size at each part as the close measures it (review diff on covered paths); expected about 342,000 against the 350,000 stop.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
