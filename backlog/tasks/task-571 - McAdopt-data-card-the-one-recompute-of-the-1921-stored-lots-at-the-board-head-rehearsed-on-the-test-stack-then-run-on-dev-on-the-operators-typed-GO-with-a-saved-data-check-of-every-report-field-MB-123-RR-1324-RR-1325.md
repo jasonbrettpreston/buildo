@@ -4,11 +4,11 @@ title: >-
   McAdopt data card: the one recompute of the 1,921 stored lots at the board
   head, rehearsed on the test stack then run on dev on the operator's typed GO,
   with a saved data check of every report field (MB-123; RR-1324, RR-1325)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcdata571'
 created_date: '2026-12-23T01:43:00Z'
-updated_date: '2026-12-24T00:48:00Z'
+updated_date: '2026-12-24T18:15:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -27,6 +27,14 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-24/mcdata571/REPORT.md
+  - docs/reports/lanes/2026-12-24/mcdata571/GROUNDER.md
+  - docs/reports/lanes/2026-12-24/mcdata571/GROUNDER-2.md
+  - docs/reports/lanes/2026-12-24/mcdata571/TRIAGE.md
+  - docs/reports/lanes/2026-12-24/mcdata571/FIX-CHECK.md
+  - docs/reports/red-evidence/MB-123/dev-run.md
+  - docs/reports/red-evidence/MB-123/data-check-dev.md
+  - docs/reports/lanes/2026-12-24/mcdata571/STATION.pass
 type: build
 ordinal: 242210
 ---
@@ -57,34 +65,34 @@ Files: docs/reports/red-evidence/MB-123/predictions.md, docs/reports/red-evidenc
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The job folder is built in the form of MB119-GO2, hash-pinned, with new pins and a rehearsal pass record.
-- [ ] #2 The rehearsal on the test stack passes with the real hooks; no stored value moves except the moves the by-law card names.
-- [ ] #3 On dev, the checks show one run of 1,921 lots, one catalogue fingerprint and one switchboard fingerprint equal to the tree's, and the by-law card's lots changed as predicted.
-- [ ] #4 Storage is reported against the 1,650 MiB line and passes only under the operator's ruling for this job.
-- [ ] #5 A saved data check (in the job folder, with its query text) is run read-only on dev after the checks: for every field the report page binds, per option and building type, the count of lots carrying a value out of the lots in scope; the stored catalogue and switchboard fingerprints against the tree's; and the fields the signed field table hides behind its plus-N counts. The job FAILS if any stored row's fingerprint differs from the tree's, if any bound field holds a value on 0 lots, or if any bound field not on the by-design list (renovation figures made at the pick, cost priced at open, Options 5 and 6 while hidden) has no stored rows; a field whose share of filled lots falls more than 5 points below the previous pass is listed and ruled.
-- [ ] #6 The GO is typed by the operator while present; no station run and no seat save in that window.
-- [ ] #7 M1: this card's plan carries a 15: line in its Known traps block and every checklist item A1 to F1 with the section that meets it and its result line.
-- [ ] #8 M2: met, carried from task-570 (MB-122): the drawn change lands here. After the dev recompute, the switch subset's evidence of ADOPT.COMPARE is generated, current to the page-table sha and green for the pitched peak and wall on the 1,368 lots (peak is the by-law overall height limit less any dropped storey; wall is the built storeys stacked); each failed pair is fixed or ruled; if ADOPT.COMPARE is not current, the card says so and names the card that owns it.
-- [ ] #9 M3: report-schema.mjs --check stays green; strict (RS-13) not applicable, the card accepts no option.
-- [ ] #10 M4: not applicable, no report binding is added or changed by this card.
-- [ ] #11 M5: the card reports lines added and removed in mobile/src, src/lib and src/components (none expected).
-- [ ] #12 M6: the integration seat and the reality-check seat answers for this card are on record as finding lines, each ruled by the grounder.
-- [ ] #13 M7: no mock page file, mock-only text or trial data is in the diff.
-- [ ] #14 The saved data check also reports, read-only, the count of RM houseplex lots by stored height_m and by label (12.0 m on an unlabelled lot by M-201, 10.0 m or the mapped value otherwise), so a lot that still stores 10 m is shown as a stale row or a Layer 2 gap.
+- [x] #1 The job folder is built in the form of MB119-GO2, hash-pinned, with new pins and a rehearsal pass record.
+- [x] #2 The rehearsal on the test stack passes with the real hooks; no stored value moves except the moves the by-law card names.
+- [x] #3 On dev, the checks show one run of 1,921 lots, one catalogue fingerprint and one switchboard fingerprint equal to the tree's, and the by-law card's lots changed as predicted.
+- [x] #4 Storage is reported against the 1,650 MiB line and passes only under the operator's ruling for this job.
+- [x] #5 A saved data check (in the job folder, with its query text) is run read-only on dev after the checks: for every field the report page binds, per option and building type, the count of lots carrying a value out of the lots in scope; the stored catalogue and switchboard fingerprints against the tree's; and the fields the signed field table hides behind its plus-N counts. The job FAILS if any stored row's fingerprint differs from the tree's, if any bound field holds a value on 0 lots, or if any bound field not on the by-design list (renovation figures made at the pick, cost priced at open, Options 5 and 6 while hidden) has no stored rows; a field whose share of filled lots falls more than 5 points below the previous pass is listed and ruled.
+- [x] #6 The GO is typed by the operator while present; no station run and no seat save in that window.
+- [x] #7 M1: this card's plan carries a 15: line in its Known traps block and every checklist item A1 to F1 with the section that meets it and its result line.
+- [x] #8 M2: met, carried from task-570 (MB-122): the drawn change lands here. After the dev recompute, the switch subset's evidence of ADOPT.COMPARE is generated, current to the page-table sha and green for the pitched peak and wall on the 1,368 lots (peak is the by-law overall height limit less any dropped storey; wall is the built storeys stacked); each failed pair is fixed or ruled; if ADOPT.COMPARE is not current, the card says so and names the card that owns it.
+- [x] #9 M3: report-schema.mjs --check stays green; strict (RS-13) not applicable, the card accepts no option.
+- [x] #10 M4: not applicable, no report binding is added or changed by this card.
+- [x] #11 M5: the card reports lines added and removed in mobile/src, src/lib and src/components (none expected).
+- [x] #12 M6: the integration seat and the reality-check seat answers for this card are on record as finding lines, each ruled by the grounder.
+- [x] #13 M7: no mock page file, mock-only text or trial data is in the diff.
+- [x] #14 The saved data check also reports, read-only, the count of RM houseplex lots by stored height_m and by label (12.0 m on an unlabelled lot by M-201, 10.0 m or the mapped value otherwise), so a lot that still stores 10 m is shown as a stale row or a Layer 2 gap.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -597,4 +605,51 @@ Dated note 2026-12-23 (planner, PLAN-571-v2; PENDING the operator): M2 for accep
 Dated note 2026-12-23 (planner, PLAN-571-v2; PENDING the operator): the Roywood Dr reading (G7) stays at the built default for the rehearsal; the GO waits for his answer; a no means a board change card, then re-pin and re-rehearse.
 
 2026-12-24 taken on the board at lane launch (lane mcdata571, worktree /Users/brettpreston_macmini/Buildo-wt-mcdata571, branch wf2/mcdata571), RR-0240
+
+Dated note 2026-12-24 (lane mcdata571, commit 0): pre-registration: docs/reports/red-evidence/MB-123/predictions.md (every expected count of the end state and the data check, from the read-only dev preflight of 2026-12-23 20:31 and MB-122 run 2) and data-check.sql (a byte copy of the pinned MB123-GO/datacheck/data-check.sql.txt). Written before the rehearsal and before the dev run.
+
+Dated note 2026-12-24 (lane mcdata571, commit 0b): predictions.md line 7 carries the new undo digest e374fbf7 (was 3c4c6428) after the undo.zsh suite-owner fix; nothing else in the pre-registration moves. Written before the second rehearsal.
+
+Dated note 2026-12-23 (RR-1370, operator, verbatim: "1. yes 2, keep teh default 3.decide after dev run"): the Roywood Dr reading stays as built (the GO no longer waits on it); class R is listed with counts, not failed; the five q8 houseplex lots (slope under 0.1) are decided after the dev run, and the dev data check lists each with parcel id, address, peak, wall, span and ratio. The M2 two-part reading stays pending with its default.
+
+Dated note 2026-12-24 (lane mcdata571; RR-1292 grounder rulings saved unchanged in the lane folder: GROUNDER-BUILD-1.md sha256 89d19428, GROUNDER-BUILD-2.md 7064aeb3, GROUNDER-HOLD-1.md bab4aa4e): build decisions D1 to D10 (D1 the rehearsal restores after c4 with undo.zsh, r-restore has no live drill; D3 the not-read class narrowed to resolved_at, INPUTS_FP efefdfcf; D2, D4 to D10 accepted, with dry tests d25 to d27 and notes in predictions.md); chk5-reader: the data check reads report records by their full row stamp; the first rehearsal's HOLD: the undo.zsh suite-owner fix (dry test d29), HOLD.txt kept renamed, commit 0b for the new undo digest, no driver change for an r-restore drill. Undo: each ruling's Undo line.
+
+Dated note 2026-12-24 (lane mcdata571): rehearsal PASS on the test stack (second attempt 23:05 to 00:22; REHEARSAL.pass blocks da2cc51b, hooks rc 0, datacheck PASS, restore and home PASS); c3 equal to the predictions except storage 1,870.76 MiB against about 1,809 to 1,813 (OVER-LINE, passes); docs/reports/red-evidence/MB-123/rehearsal.md. The first attempt held at the restore step (undo.zsh suite owner), fixed under GROUNDER-HOLD-1.
+
+Dated note 2026-12-24 (lane mcdata571): STATION PASS on 20d80acbf (push-station/pass/20d80acbf40b.pass, 2026-12-24T05:40Z); the output review round 1 inputs are committed: in-out-single.txt (check-lane-close.mjs --review-diff task-571, 44,533 bytes) and the TASK file, docs/reports/lanes/2026-12-24/mcdata571/.
+
+Dated note 2026-12-24 (lane mcdata571): output review round 1: GROUNDER.md (Output-Reviewer-K9) saved through save-report, 8 findings, 4 CONFIRMED (review#1, review#2 MEDIUM; review#3, review#4 LOW), 4 REJECTED; committed before any fix.
+
+Dated note 2026-12-24 (lane mcdata571; output review round 1 folds in the job folder, outside the repo): MB123-GO/RUN.md now gives the test-stack storage figure (about 1,871 MiB; dev's measured by c3, passes OVER-LINE), restates its status and the rehearsal section as PASS 2026-12-24 05:22Z, says r-restore has run live once only (by hand on the test stack from c1-done, PASS 00:47-00:50) and never on dev, and tells the operator to close the GO terminal after d1 (review#1, review#2, review#8 note); MB123-GO/REPORT.md restates the rehearsal as PASS (review#1). Neither file is in a pinned digest; REHEARSAL.pass stays valid (RUN.md sha256 0821844b4cc9b077, REPORT.md fd91b3349a407f3d).
+
+Dated note 2026-12-24 (lane mcdata571): dev run on the operator's typed GO, 11:26:41 to 12:37:26: c1 to c4 PASS and d1 DATA-CHECK VERDICT PASS (F1 to F5 all 0); 851,003 rows, 46,104 new, 4,116 moved on the three pitched fields, END_FP eafde500, one run of 1,921. Storage 1,810.11 MiB, OVER-LINE (above 1650), passed under STORAGE_OVER=report (RR-1327 item 3); nothing changed for it. C2 records dev-run.md and data-check-dev.md from the run's own files (no lane dev read); id lists and m2-moved-lots.tsv in the lanes folder with sha256.
+
+Dated note 2026-12-24 (lane mcdata571): output review round 2 (Output-Reviewer-R2, GROUNDER-2.md, 10 findings) folded once in 42a531e22 (review#9 MEDIUM, review#10 LOW), FIX-CHECK.md signed by the reviewer; outcomes checked; card finished before the station; the close follows the station.
+
+Dated note 2026-12-24 (lane mcdata571): the orchestrator named board commit ac9cc36b1, merged in 7d9f5b80b (no conflict; no covered path); STATION PASS 7d9f5b80b (2026-12-24T18:13:50Z); outcomes checked (6 ids); closing BUILT.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Built (lane mcdata571, MB-123): the one recompute of parcel_maxbld_scenarios on the 1,921 stored lots at the board head be99f371b, rehearsed on the test stack (REHEARSAL.pass blocks da2cc51b, hooks rc 0, data check PASS, the r-restore drill PASS) and run on dev on the operator's typed GO (RR-1367), 2026-12-24 11:26:41 to 12:37:26: c1 to c4 PASS, d1 DATA-CHECK VERDICT PASS (F1 to F5 0).
+
+Work commits: C0 6417f7687, C0b 935904146, C1 20d80acbf, C2 d417c4fb1 (dev-run.md, data-check-dev.md); review records 6ce063939, 4c80c268c, 77f2fd75a, 44d36da27, e9266acfc; folds f3b14431a, ece886a5f (round 1), 42a531e22 (round 2).
+Dev (#3): 851,003 rows, 443 a lot, 46,104 new, 4,116 moved on the three pitched fields only, computed values moved 0; one run of 1,921 (run 4460); one sha set 8a27a113 / 01ddcbb8 / b11a9d1a on all rows; END_FP eafde500; 1,368 houseplex lots plus 2 detached house and 2 suite house moved not_evaluated to computed as predicted (m2-moved-lots.tsv).
+Storage (#4): sum 1810.11 MiB (scenarios, population and Layer 2; the street index 3.49 apart), OVER-LINE (above 1650), STORAGE_OVER=report: reported and passed under RR-1327 item 3; nothing changed for it.
+Data check (#5, #14): F1 to F5 0; the 6 predicted moves only; 23 H pairs on 0 lots each with its owner; class R listed; #14 table 1,361 + 4 + 7 RM lots all OK, stale row 0, Layer 2 gap 0; DC10 listed; q18 0|0 (data-check-dev.md).
+M2 (#8): data part met (q1b, q3, q4 = 0 on every lot, m2-counts.out); drawing part NOT run on this card: no ADOPT.COMPARE evidence current to the page-table sha, owner task-559, PENDING the operator per plan section 8 (default: data part plus a fixture-page run; a no means a tool card drawing dev rows).
+M3 (#9): report-schema.mjs --check current; RS-13 WARN (12), strict not applicable. M4 (#10): n/a. M5 (#11): mobile/src +0 -0, src/lib +0 -0, src/components +0 -0. M6 (#12): the integration and reality-check seat answers in docs/reports/reviews/task-571, ruled in GROUNDER-PLAN.md. M7 (#13): no mock page file, mock-only text or trial data in the diff.
+GO window (#6): the operator typed the GO line himself; the job held SUITE.lock from c1 to the end of d1.
+Red then green (DoD #2): not applicable, records only (no test or code changed); the job's dry tests d00 to d29 63/63 in the job folder.
+Plan review round line: plan round 1 (GROUNDER-PLAN.md, TRIAGE-PLAN.md); output review round 1 (Output-Reviewer-K9, GROUNDER.md, 8 findings: 2 MEDIUM and 2 LOW fixed, 4 rejected) and round 2 (Output-Reviewer-R2 on in-out-single-2.txt, GROUNDER-2.md, 10 findings: review#9 MEDIUM and review#10 LOW fixed in 42a531e22, confirmed by FIX-CHECK.md; 1 dropped).
+Size: 62,939 bytes (check-lane-close --review-diff at the close), above the expected 45,000 to 50,000, under the 70,000 high and the 80,000 stop.
+Pending for the orchestrator: the q8 lots decision (RR-1370 item 3); the M2 drawing part reading; RUN.md line 3 stale (outside the repo). r-restore never ran on dev and r-release never ran live.
+
+Station: PASS 20d80acbf; refused at b8c4ac28a (origin tip ac9cc36b1 not in HEAD, nothing ran); the orchestrator named board commit ac9cc36b1, merged in 7d9f5b80b (Spec 137 section 7.4, no covered path); PASS 7d9f5b80b (STATION.pass in the lane folder).
+
+Review round 2: 6 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-24/mcdata571/GROUNDER.md; triage docs/reports/lanes/2026-12-24/mcdata571/TRIAGE.md
+review#1 MED fixed ece886a
+review#2 MED fixed f3b1443
+review#9 MED fixed 42a531e
+<!-- SECTION:FINAL_SUMMARY:END -->
