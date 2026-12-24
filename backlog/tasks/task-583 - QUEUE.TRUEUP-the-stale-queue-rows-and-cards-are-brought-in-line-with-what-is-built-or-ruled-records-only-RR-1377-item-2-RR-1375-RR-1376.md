@@ -3,11 +3,11 @@ id: TASK-583
 title: >-
   QUEUE.TRUEUP: the stale queue rows and cards are brought in line with what is
   built or ruled (records only; RR-1377 item 2, RR-1375, RR-1376)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mctrue583'
 created_date: '2026-12-24T13:40:00Z'
-updated_date: '2026-12-24T22:37:00Z'
+updated_date: '2026-12-24T23:12:00Z'
 labels:
   - McQueue
   - records
@@ -25,6 +25,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-24/mctrue583/REPORT.md
+  - docs/reports/lanes/2026-12-24/mctrue583/GROUNDER.md
+  - docs/reports/lanes/2026-12-24/mctrue583/TRIAGE.md
 priority: medium
 type: build
 ordinal: 254210
@@ -82,25 +85,25 @@ Files: backlog/tasks/task-91 - 6c.1-Rule-Gemini-tie-break-McProof-three-way-spli
 <!-- AC:BEGIN -->
 - [ ] #1 Every McFrontend row on the sweep list reads its true word at the apply: BUILT with an owed: step and expires when task-N is DONE; DONE only for MF-92, and MF-49 only on evidence; the rows held for the operator (MF-49, 52, 86, 101, 105) carry the step in next. The row text is the lane's reviewed QUEUE-ROWS.patch, applied by the orchestrator after the fold (AC 8). If the patch is not applied, this line is not met and the card stays BUILT.
 - [ ] #2 McBylaws rows: INC-6 and its four sub-rows read DONE; INC-6c reads WAITS with the open m-8 cards named; INC-7 and INC-8 read WAITS with the operator's words '3 after' quoted (RR-1377); INC8-RECAP stays WAITS with the MB119-GO2 note; MB-27 and MB-42 read WAITS; MB-114, MB-117 and MB-118 read BUILT; MB-120 and MB-121 are corrected by note. A dated note under the Increments table subsection names the active increment. The exception is MB-113, MB-115, MB-116 and MB-119: they are in the held patch, applied once lane mcdb496 is folded or retired. Same patch route as AC 1.
-- [ ] #3 task-496 is not touched; its close is listed for the orchestrator. The 22 cards that read RUNNING or LATER with finished or part-finished work read OPERATOR with a note giving the refusal reason traced for each card, and are listed once in operator point 1. task-517 and task-91 read DONE, and task-533 reads DONE if its notes allow. Exceptions: task-307 and task-308 (unreadable), task-236 (dead, untouched), and task-372, 374 and 384 (no second note). This asks for less than the card's original approved scope, and operator point 2 says so.
+- [x] #3 task-496 is not touched; its close is listed for the orchestrator. The 22 cards that read RUNNING or LATER with finished or part-finished work read OPERATOR with a note giving the refusal reason traced for each card, and are listed once in operator point 1. task-517 and task-91 read DONE, and task-533 reads DONE if its notes allow. Exceptions: task-307 and task-308 (unreadable), task-236 (dead, untouched), and task-372, 374 and 384 (no second note). This asks for less than the card's original approved scope, and operator point 2 says so.
 - [ ] #4 MB-26b to MB-26d read DROPPED with the operator's words; MB-26a reads LATER (unverified); AV3-RUNNER-T4 stays FROZEN with the saved copy named; MB-88 reads LATER with an event expiry; MB-90 reads WAITS until task-146 is BUILT; MB-95 reads LATER with the Q-H2 a note; MB-96 reads BUILT with the commit id; increments 7 and 8 come after the adoption cards. Rows resting on orchestrator decisions are marked as such and keep their word.
 - [ ] #5 Rows and cards already ended by a ruling are closed with the ruling quoted: task-91 reads DONE (Spec 08 note 2026-11-13, operator Q4 b), and task-278's dependency is replaced. MB-86 is held (FROZEN, RR-0943 in full, scope named). MF-73 gets a dated note quoting RR-1019 (b) and keeps its status. AV3-F-SPEC08-28 reads DONE only if the lane's reading confirms it. This asks less than the original wording for MF-73, MB-86 and AV3, and operator point 2 says so.
-- [ ] #6 Every open row past its expiry that this card cannot prove is listed once. The 21 named rows (MF-65, 66, 69, 70, 50, 75, 77, 59, MB-109, MB-100, MB-101, MB-74, INC5-A0553, INC5-ADDON-LABELS, MB-104, MB-80, ST-7, the increment 9 walk, MF-08, MF-22, the permits state audit, the task-574 frame-rate walk and MB-112) go in the final summary with what each waits on, grouped by the McAdoption sort. The other expired rows (MF-85, 47, 12, 19, 36, 60 to 64, 67, 68, 71, 79, 80, 82, 84, 88 to 90) go in a TRUEUP.md table made by reading both queue files, and the summary gives their count and ids. No status is invented.
+- [x] #6 Every open row past its expiry that this card cannot prove is listed once. The 21 named rows (MF-65, 66, 69, 70, 50, 75, 77, 59, MB-109, MB-100, MB-101, MB-74, INC5-A0553, INC5-ADDON-LABELS, MB-104, MB-80, ST-7, the increment 9 walk, MF-08, MF-22, the permits state audit, the task-574 frame-rate walk and MB-112) go in the final summary with what each waits on, grouped by the McAdoption sort. The other expired rows (MF-85, 47, 12, 19, 36, 60 to 64, 67, 68, 71, 79, 80, 82, 84, 88 to 90) go in a TRUEUP.md table made by reading both queue files, and the summary gives their count and ids. No status is invented.
 - [ ] #7 No queue row or card changes its status word without a commit id or the operator's quoted words beside it. The listed exception: rows resting on orchestrator decisions change only their expiry, next field and note. The queue's own checks are green on both patched files in a scratch index: all arm Q functions (Q1 to Q6 for MF) and the promises check, with results in TRUEUP.md. The card checks are green. After the apply, the orchestrator runs the eight queue-reading tests and the promises check and records them. The checklist stages A to F are in the plan (RR-1242).
 - [ ] #8 The orchestrator's queue commit applies the highest-numbered QUEUE-ROWS patch to the board head named in TRUEUP.md. After the apply, the blob id of each queue file equals the recorded expected id, or, when the board has moved, the diff of the apply equals the reviewed patch ignoring the @@ lines. The result is recorded in the final summary; rows not applied are listed by id, and the card stays BUILT.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
 - [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
@@ -585,3 +588,21 @@ Dated note 2026-12-24 (RR-1383): add to the stale rows this card trues up: MB-96
 
 Pre-registration 2026-12-24 (lane mctrue583, commit 0, records only; heads printed at launch: board wf2/board 70018f733, lane HEAD 70018f733, origin wf1/mb-rulings 53cee2dbf; neither queue file nor Spec 137 changed since 9a0366fe1, checked by git diff --stat 9a0366fe1 HEAD; Spec 137 section 7.6 hash re-printed in TRUEUP.md). Expected card moves, all through the card tool: C1 task-517 RUNNING to DONE, task-91 LATER to DONE, task-533 RUNNING to DONE (its notes after 2026-12-09 hold no owed job step: the 2026-12-10 note is the job form for the next database job), task-278 dependency TASK-124 replaced by TASK-276 (status stays LATER; DRAFT-6 and DRAFT-15 kept, tried on a dry copy). C2 Form A to OPERATOR with a Grounded: line, a Recommendation: line and a form A note: task-99 (from LATER), task-354, 366, 376, 381, 383, 389, 396, 406, 411. C3 Form B to OPERATOR with the open part named: task-90, 368, 373, 375, 377, 378, 387, 395, 407; Form C to OPERATOR with the two lines and no second note: task-372, 374, 384. No label, title, type or assignee changes. Not touched: task-496, task-578, task-307, task-308, task-236, task-584. Queue rows: none written by the lane; QUEUE-ROWS.patch and QUEUE-ROWS-MB496.patch are written once at C4 from scratch copies at -U1 and applied by the orchestrator after the fold. Patch invariant: only Status: lines replaced, Dated note lines added and the four MB-26 Row and Status lines added; no changed or added line starts with ## or ###, a table bar, a bold marker followed by MF- or MB-, or a bullet followed by MB- or MF-; no Next free id line changes.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+BUILT by lane mctrue583 on 2026-12-24 (records only). Commits: C0 a22a76a97 (context, pre-registration), C1 0a0aecb96 (task-517, 533, 91 DONE; task-278 dependency TASK-124 to TASK-276), C2 4f3b5225b (Form A: task-99, 354, 366, 376, 381, 383, 389, 396, 406, 411 to OPERATOR), C3 d2c729f1c (Form B: task-90, 368, 373, 375, 377, 378, 387, 395, 407; Form C, no note: task-372, 374, 384 to OPERATOR), C4 fc12b4e51 (QUEUE-ROWS.patch, QUEUE-ROWS-MB496.patch, TRUEUP.md, size ruling), 99a514d1c (review input), 0470e911a (GROUNDER.md, TRIAGE.md). Station PASS on fc12b4e51 (2026-12-24T23:06:40Z).
+QUEUE-ROWS.patch is owed after the fold: the orchestrator applies docs/reports/reviews/task-583/QUEUE-ROWS.patch to wf2/board 70018f733 (MF blob cb63fcd65 to 2ed64580a; MB blob 44d697ece to b4fd83646) and records the blob ids or the @@-free diff (AC 8); AC 1, 2, 4, 5 (MB-86, MF-73 rows), 7 (post-apply tests) and 8 stay open until then, and the card stays BUILT. Held patch QUEUE-ROWS-MB496.patch (MB-113, 115, 116, 119; base b4fd83646, expected d30f2593e) is applied when lane mcdb496 is folded or retired. Apply checklist from the review (both piled): MF-92's heading flip carries MF-92@fdb6cd266 on the heading line (Q3); the MB-96 expiry may be set to when task-99 is DONE.
+Checks in a scratch index: arm Q 0 errors (MB and MF) at base and both patched revs; promises check output identical at base and both revs (base not green: 1052 red); grep invariant clean; git apply --check both pass.
+Size: part 1 118,228 (over J1's 110,000 stop); patches 110,746 + 8,663; a separate grounder raised the stops under J1 and RR-1238 to part 1 125,000, part 2 215,000, total 345,000, two parts (SIZE-RULING-2.md).
+Operator point 1 (default: leave at OPERATOR): the 22 OPERATOR cards with work on origin the close check refuses — leg 1 task-99; leg 3 task-354, 90, 368, 373, 377, 372, 374; leg 4 untraced task-366, 376, 381, 383, 389, 396, 406, 411, 375, 378, 387, 395, 407, 384. task-377 carries an operator approval (MORNING-DECISIONS.md:1610) to record task-371 and 377 as closed superseded. Only 6 of 22 lane folders hold GROUNDER.md (plan said 9 lack it; 15 do).
+Operator point 2 (default: accept): this card asks less than the original scope: task-307, 308 unread, task-236 untouched, MF-73 note only, MB-86 FROZEN on RR-0943 scope, AV3-F-SPEC08-28 unchanged (no target text; UNVERIFIED).
+Operator point 3 (default: rows stay BUILT): operator steps owed on MF-49 (store-console check), MF-52 (owner y, portal update, walk), MF-86 (admin amounts, walk).
+Operator point 4 (default: none): MB-117 stored rows on dev UNVERIFIED (no database read).
+Orchestrator: close task-496 through lane mcdb496, naming task-571 BUILT; task-496 untouched here.
+
+Expired rows (AC 6). The 21 named rows, by the McAdoption sort (RR-1377). Wait on McAdopt / McAdopt-SwitchOn cards: MF-50, MF-59, MF-70, MF-75, MF-77 (wait on MF-49 shipping, now BUILT, operator store check owed); the task-574 frame-rate walk (McAdopt card task-574); MF-65, MF-66 (MF-52 and MF-47 push); MF-69 (operator read-only check after MF-47). Wait on an operator ruling or walk: MF-08 (report performance numbers), INC5-A0553 (pitch cap), INC5-ADDON-LABELS (label home), the increment 9 walk (INC-9 decision list), the permits state audit (AV3-PERMITS2, FROZEN), MB-74 (build or hold). After the adoption cards (increments 7 and 8, '3 after'): MB-109 (M14 dev run), MB-80 (item audit), MB-100, MB-104 (Hold), MB-101 (first POST capture), MF-22 (test-stack golden pass). No row in either queue: ST-7 (a McStorage rule applied at the INC6 night), MB-112 (sweep id with no row; listed only). The other expired rows, 20, are in the TRUEUP.md table: MF-85, 47, 12, 19, 36, 60, 61, 62, 63, 64, 67, 68, 71, 79, 80, 82, 84, 88, 89, 90 (MF-62 reads DONE without a flipped heading). No status invented.
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 2 pile; grounder docs/reports/lanes/2026-12-24/mctrue583/GROUNDER.md; triage docs/reports/lanes/2026-12-24/mctrue583/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
