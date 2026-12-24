@@ -227,7 +227,8 @@ describe('MF-48 mobile REPORT props goldens', () => {
       const one = (id: string, panel: 'size' | 'cost' | null, how: boolean): ReportUi => ({ panel: { [id]: panel }, how: { [id]: how } });
       const uis = [REPORT_UI_CLOSED, uiAll(v, 'size', true), uiAll(v, 'cost', false), ...optionIds(v).flatMap((id) => [one(id, 'size', false), one(id, 'cost', false), one(id, null, true)]), ...slides];
       const shown = new Set(uis.flatMap((ui) => both(reportProps(v, ui)).flatMap((t) => refs(t, 'part'))));
-      for (const s of v.sections) s.parts.forEach((p, i) => {
+      // task-578 P7 (MF-165, dated 2026-12-24; prior: every section): the summary is never drawn on the phone (its data feeds storyRowsOf and shownOptionOf).
+      for (const s of v.sections.filter((x) => x.kind !== 'summary')) s.parts.forEach((p, i) => {
         const r = `${s.id}.${i}.${p.role}`;
         const unshown = (UNSHOWN[s.kind] ?? []).some((u) => u.role === p.role && (!u.whenPending || p.kind === 'pending'));
         expect([n, r, shown.has(r) || unshown]).toEqual([n, r, true]);
@@ -313,16 +314,16 @@ describe('MF-48 mobile REPORT props goldens', () => {
     // task-565 (MF-153 C3, dated 2026-12-23): the lot heart in its states (off, on, neutral, busy); prior states 'track', 'tracked', 'failed'.
     const heartStates = [{ tracked: false, busy: false }, { tracked: true, busy: false }, { tracked: null, busy: false }, { tracked: false, busy: true }];
     for (const t of heartStates) expect([t, reportLayoutProblems(backProps(true, t)), textProblems(backProps(true, t), 'back')]).toEqual([t, [], []]);
-    // task-521 (MF-126): the address button (44 px, a hint ref, no literal text) and its chevron Icon node (RR-0922 item 2; the heart's form, ReportBinding.tsx).
-    expect(['back+options', reportLayoutProblems(backProps(true, null, true)), textProblems(backProps(true, null, true), 'back')]).toEqual(['back+options', [], []]);
-    expect(nodes(backProps(true, null, false)).some((n) => n.props.testID === 'report-options-open')).toBe(false);
+    // task-578 P7 (MF-165, dated 2026-12-24; prior: the back+options form, the address button with its chevron): no options button in any form.
+    expect(nodes(backProps(true, { tracked: false, busy: false })).some((n) => n.props.testID === 'report-options-open')).toBe(false);
     // task-572 C6 (T30; PLAN-572-v2 2.4): the Skip pill is off by default (byte-identical trees); on, one Button with the server's skip text, the page's
     // spoken label and the closed skip action, within the REPORT layout rules
-    const calls: [boolean, Parameters<typeof backProps>[1], boolean][] = [[false, null, false], [true, null, false], [true, { tracked: false, busy: false }, true], [true, null, true]]; // task-565 C3: the heart state object (prior 'track')
-    for (const [t, k, o] of calls) expect(backProps(t, k, o)).toStrictEqual(backProps(t, k, o, false));
+    // task-578 P7 (dated 2026-12-24): backProps(title, track, skip, gear), the options parameter gone (prior calls carried a third options flag)
+    const calls: [boolean, Parameters<typeof backProps>[1]][] = [[false, null], [true, null], [true, { tracked: false, busy: false }]]; // task-565 C3: the heart state object (prior 'track')
+    for (const [t, k] of calls) expect(backProps(t, k)).toStrictEqual(backProps(t, k, false));
     expect(nodes(backProps(true)).some((n) => n.props.testID === 'report-skip')).toBe(false);
-    expect(['back+skip', reportLayoutProblems(backProps(true, null, false, true)), textProblems(backProps(true, null, false, true), 'back')]).toEqual(['back+skip', [], []]);
-    const pill = nodes(backProps(true, null, false, true)).filter((n) => n.props.testID === 'report-skip');
+    expect(['back+skip', reportLayoutProblems(backProps(true, null, true)), textProblems(backProps(true, null, true), 'back')]).toEqual(['back+skip', [], []]);
+    const pill = nodes(backProps(true, null, true)).filter((n) => n.props.testID === 'report-skip');
     expect(pill).toHaveLength(1);
     expect(pill[0]!.props.accessibilityLabel).toEqual({ content: 'shell.skip_loading_animation' });
     expect(pill[0]!.props.onPress).toEqual({ action: 'skip' });
@@ -543,18 +544,12 @@ describe('T8 task-519 the neighbours project strip', () => {
   });
 });
 
-// task-521 (MF-126): the This lot box parts are wide web only, so the phone lists them as not drawn; list.heading and close are placed by the options sheet.
-describe('task-521 the summary box parts on the phone', () => {
-  it('UNSHOWN.summary lists lot.heading, lot.label, lot.value and lot.all, never when pending only', () => {
-    expect(UNSHOWN.summary).toEqual([{ role: 'lot.heading', whenPending: false }, { role: 'lot.label', whenPending: false }, { role: 'lot.value', whenPending: false }, { role: 'lot.all', whenPending: false }]);
-  });
-  it('every page state builds an options tree whose refs resolve, and the page tree places no box part', () => {
-    for (const n of PAGE_STATES) {
-      const r = reportProps(viewOf(n));
-      expect([n, r.options === null]).toEqual([n, false]);
-      for (const ref of refs(r.options as PropsNode, 'part')) expect(typeof resolveValue({ part: ref }, ctxOf(viewOf(n)))).toBe('string');
-      expect(refs(r.page, 'part').filter((x) => /^summary\.\d+\.(lot\.|list\.heading|close)/.test(x))).toEqual([]);
-    }
+// task-578 P7 (MF-165, dated 2026-12-24; prior: task-521 UNSHOWN.summary and the options tree): the summary is never drawn on the phone (skipped at the
+// section loop), so it has no UNSHOWN row and no options tree; the page tree places no summary part (the kept half of the prior test).
+describe('task-578 the summary is not drawn on the phone', () => {
+  it('UNSHOWN has no summary row, and no page state places a summary part', () => {
+    expect(UNSHOWN.summary).toBeUndefined();
+    for (const n of PAGE_STATES) expect([n, refs(reportProps(viewOf(n)).page, 'part').filter((x) => x.startsWith('summary.'))]).toEqual([n, []]);
   });
 });
 
@@ -602,10 +597,11 @@ describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
     expect(col.props.style).toBeUndefined();
     expect(kidNodes(reportProps(v, undefined, null, 'o1').page)[0]!.props.style).toEqual({ derived: 'shell.column' });
   });
-  it('cover: the white card first in the column holding the wordmark, the title row (mark then title with the nested TM), the address and the glance', () => {
+  // task-578 P7 (MF-165, dated 2026-12-24; prior: '... the address and the glance', glance the fourth child): the glance is gone with the one-option page.
+  it('cover: the white card first in the column holding the wordmark, the title row (mark then title with the nested TM) and the address', () => {
     expect([cover.props.testID, cls(cover)]).toEqual(['report-cover', expect.arrayContaining(['rounded-[24px]', 'bg-report-card', 'px-[14px]', 'pt-[24px]', 'pb-[16px]', 'gap-[8px]'])]);
     expect(kidNodes(col).slice(1).map((n) => String(n.props.key)).filter((k) => ['title', 'address', 'summary'].includes(k))).toEqual([]);
-    const [wm, row, addr, glance] = kidNodes(cover);
+    const [wm, row, addr, gone] = kidNodes(cover);
     expect([wm?.component, wm?.children, wm?.props.accentTail]).toEqual(['Text', [{ content: 'build.wordmark' }], 'text-report-wordmark']);
     expect(cls(wm)).toEqual(expect.arrayContaining(['text-[24px]', 'leading-[28px]', 'font-bold']));
     expect([row?.props.key, cls(row)]).toEqual(['title', expect.arrayContaining(['flex-row', 'items-start', 'gap-[10px]'])]);
@@ -620,36 +616,9 @@ describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
     const addrText = kidNodes(addr)[0];
     expect(cls(addrText)).toEqual(expect.arrayContaining(['text-[17px]', 'leading-[24px]', 'font-medium', 'text-report-muted']));
     expect(cls(addrText)).not.toContain('-mt-[16px]');
-    expect(glance?.props.key).toBe('summary');
+    expect(gone).toBeUndefined();
   });
-  it('glance: three across on the page (31.5 %), no box; label, title on two lines over 32, max, then value and unit in one bold block; the options sheet keeps its rows', () => {
-    const glance = kidNodes(cover)[3]!;
-    const [heading, list] = kidNodes(glance);
-    expect(partRoles(v, heading)).toEqual(['heading']);
-    expect(cls(list)).toEqual(expect.arrayContaining(['flex-row', 'flex-wrap', 'justify-between', 'gap-y-[12px]']));
-    const items = kidNodes(list);
-    // task-138 (MF-141 C1, dated 2026-12-20; RR-1228): the six renovation options are hidden on the v21 lot (no stored renovation row), so seven items; prior pin 8.
-    expect(items.length).toBe(7);
-    for (const it of items) {
-      expect([it.props.key, cls(it)]).toEqual([it.props.key, expect.arrayContaining(['w-[31.5%]'])]);
-      expect(cls(it).some((c) => c === 'border' || c.startsWith('bg-'))).toBe(false);
-      // task-485 (MF-130, dated 2026-12-10; RR-1004, RR-1018; B5 :375): the 56 px tile (BUILD_STAGE_LAYOUT.cellThumb) leads each item; prior: label first.
-      const [tile, label, title, max, block] = kidNodes(it);
-      expect([it.props.key, cls(tile)]).toEqual([it.props.key, ['h-[56px]', 'w-full', 'overflow-hidden', 'rounded-[10px]', 'bg-report-sky']]);
-      expect([partRoles(v, label), cls(label)]).toEqual([['item.label'], expect.arrayContaining(['text-[13px]', 'leading-[16px]', 'font-semibold', 'text-report-amber-ink'])]);
-      expect([partRoles(v, title), title?.props.numberOfLines, cls(title)]).toEqual([['item.title'], 2, expect.arrayContaining(['min-h-[32px]', 'text-[12px]', 'leading-[16px]', 'font-semibold'])]);
-      expect([partRoles(v, max), cls(max)]).toEqual([['item.max'], expect.arrayContaining(['text-[13px]', 'leading-[17px]', 'text-report-soft'])]);
-      const blockRoles = kidNodes(block).map((n) => partRoles(v, n)[0]);
-      expect([it.props.key, blockRoles[0], blockRoles.every((x) => x === 'item.value' || x === 'item.unit')]).toEqual([it.props.key, 'item.value', true]); // Options 5 to 8 carry no unit part
-      for (const n of kidNodes(block)) expect(cls(n)).toEqual(expect.arrayContaining(['text-[14px]', 'leading-[18px]', 'font-bold', 'text-report-ink']));
-    }
-    const sheetItems = kidNodes(byKey(r.options!, 'options-list'));
-    expect(sheetItems.length).toBe(7); // task-138 (MF-141 C1, dated 2026-12-20): seven drawn options on the v21 lot; prior pin 8
-    for (const it of sheetItems) {
-      expect(cls(it)).toEqual(expect.arrayContaining(['border', 'rounded-[12px]', 'bg-report-card']));
-      expect(cls(it)).not.toContain('w-[31.5%]');
-    }
-  });
+  // task-578 P7 (MF-165, dated 2026-12-24): the glance test (three across, the 56 px tile, the options sheet rows) is deleted with the glance and the sheet.
   // task-565 (MF-153 C3, dated 2026-12-23; the mock's .v4-top, .v4-rb, .v4-addr M:919-925): re-pinned. Prior: 'bar: 56 high with the hairline and the small
   // shadow; Back is a 44 px round button ...' with min-h-[56px], border-b, shadow-report-small, pl-[4px], pr-[16px]; Back min-h-[44px] holding the icon; the
   // title 16/24 semibold.
@@ -872,16 +841,8 @@ describe('task-138 (MF-141) the six renovation options on the phone', () => {
     }
     expect([reportLayoutProblems(reportProps(v()).page), shellProblems(reportProps(v()).page, v())]).toEqual([[], []]);
   });
-  it('the glance and the options sheet list thirteen items; the six items carry no label', () => {
-    const r = reportProps(v());
-    const items = kidNodes(kidNodes(kidNodes(kidNodes(kidNodes(r.page)[0])[0])[3])[1]); // the column, the cover, the glance, its list (the task-532 glance test form)
-    expect(items.map((n) => n.props.testID)).toEqual(optionIds(v()).map((id) => `report-summary-${id}`));
-    for (const it of items) {
-      const id = String(it.props.testID).slice('report-summary-'.length);
-      expect([id, nodes(it).some((n) => partRoles(v(), n).includes('item.label'))]).toEqual([id, !SIX.includes(id)]);
-    }
-    expect(kidNodes(byKey(r.options!, 'options-list')).length).toBe(13);
-  });
+  // task-578 P7 (dated 2026-12-24): the glance and options sheet count of the thirteen (and no label on the six items) is deleted with both.
+
 });
 
 // TA8 (task-554, MF-142 C1; PLAN-554-v4 sections 3.1 to 3.4 and AC12; RR-1224, RR-1225): the faces of the six renovation options on the phone, from the same

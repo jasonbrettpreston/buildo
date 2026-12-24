@@ -96,8 +96,6 @@ export type ReportActions = {
   /** MF-83 (FE-43): the See details sheet's close (swipe, backdrop, Android Back): every panel and How? closes. */
   close_detail: () => void;
   /** task-521 (MF-126): the phone options sheet, opened by the bar's address and closed by Close, a swipe down, the backdrop or Android Back. */
-  open_options: () => void;
-  close_options: () => void;
   /** MF-48 Stage B: the error state's Retry (refetch) and the screen's Back (the same action names and cases as SEARCH and LIST). */
   retry: () => void;
   back: () => void;
@@ -246,10 +244,6 @@ const action = (a: Json, ctx: Ctx): ((arg?: unknown) => void) => {
       return () => act.close_sheet();
     case 'close_detail':
       return () => act.close_detail();
-    case 'open_options':
-      return () => act.open_options();
-    case 'close_options':
-      return () => act.close_options();
     case 'picture_failed':
       return () => act.picture_failed(String(a.option), a.slide === undefined ? undefined : String(a.slide), a.blueprint === undefined ? undefined : String(a.blueprint));
     case 'select_slide':

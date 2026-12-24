@@ -48,6 +48,25 @@ Status line (Spec 137 rule 3): mcnav578 lane · P0 to P6 landed; P7 build starte
 - P7 one-option page (with the F1 ad-absent test, RR-1397), carrying the options.hint removal (with its re-pins) and the o9 not_evaluated target case.
 - P8 comparison, C0 to C5, station before the output review, review inputs, the one separate reviewer, GROUNDER.md, TRIAGE.md, close.
 
+## P7 guard table: the 46 mapped failures and where each went (no assertion dropped unless its subject is deleted by P7, named below)
+- reportScreens.golden (3): T1 props equality: goldens regenerated (REPORT_PROPS_WRITE=1, reportScreens.golden only); row-by-row check: every one of the 16 goldens equals its HEAD form less the summary node and the options member, every other member unchanged (page goldens 5,599 to 12,544 lines, the 8 non-page goldens byte-equal in content). T1 totality: summary skipped (never drawn on the phone). task-521 options tree test: replaced by 'task-578 the summary is not drawn on the phone' (UNSHOWN.summary undefined; no page state places a summary part, the kept half). Also re-pinned there: the bar test (options form gone, backProps(title, track, skip, gear)), the cover (no glance child), the glance test and the thirteen-in-the-sheet test deleted with their subjects.
+- reportScreen.mount T-B1 (1): o1, then o2 by the rail's Flat roof and back; o3 read on the binding page with o3 shown (the golden view carries no counts, so the route draws no category chip; categoryLoopProps returns null without counts, P4 behaviour).
+- reportShell T-F2 (1): o2 shown by the rail's Flat roof before its size panel.
+- reportPage.behaviour (41):
+  - render smoke page_v21 and variants (2): o1, o3, o2 each shown by its press path (showAt); not_evaluated and no_ad read on o2's page.
+  - action table (1): open_options and close_options buttons removed; a new assertion that open_options throws unknown action.
+  - T9 hearts (2): each option's heart read on its own page (hostAt per option, o1 to o8 by press paths); the failed line read on o3's page; o1 selected read on o1's page.
+  - task-518 360 and 375 (2): o2 shown by its press path before its sheet.
+  - task-522 tiles and o2 notes (2): each option on its own page.
+  - task-521 options sheet (7): deleted with the sheet, except: Android Back retargeted to the lot-size sheet (detail half unchanged); the plain address on a drawn page, on loading and with no address; the page tree placing no summary part.
+  - task-532 scrim and radius (2): the options sheet dropped from the sheet list (detail and lot-size kept). Cover (1): no glance in the cover.
+  - task-485 failed load (1): glance tile parts dropped (subject deleted); o2's picture read on o2's page. Glance and sheet tile test (1): deleted with its subject; replaced by the gallery dock image keeping thumbImage. Badge (1): o2's label read on o2's page.
+  - task-525 gallery slide (1), side picture (2), side labels (2): o2 read on o2's page (goTo).
+  - task-138 (4) and TA8 (2): o7 shown at the host by the Renovate press; o9 to o13 (and o8's badge, o11's cost panel) read on the binding's one-option page (reportProps with shown), texts resolved from the view's parts: no press path on this card, task-585 #19 owes the walk (dated comments in the file). The thirteen-in-the-options-sheet half deleted with the sheet.
+  - TC5 house details (9): the question page shown by the Renovate press in the mount helper; every assertion unchanged.
+- Test helpers (reportPage.behaviour): pathTo walks the category chips and live rail chips breadth first (the host's own models); sceneFor plants scenes (lane 0/1, first/last roof form, the target's roof) and counts (the goldens carry none) so the path exists.
+- Observation for the reviewer: with no counts in the view the category chips are not drawn at all (categoryLoopProps returns null, from P4 and earlier); real pages carry counts.
+
 ## Grounder rulings (Rail-Rulings-Grounder, sonnet, read-only, 2026-12-24)
 - Point 1 (P5 unknown stored roof): CHANGED in part. Soon and off for chips whose on differs stands (card.txt:393 "never a false on or off"; A1 GROUNDER-PLAN.md:155; RR-1382; RR-1388 item 3; M:934-935). Changes made: a chip is also unsure when the candidate states disagree on its target (o4 Secondary suite: o1 or o2), so it is soon and keeps its on; an unsure chip sends accessibilityState {disabled: true} with no checked (RailChip.unsure). Test re-pinned (o4 none: suite soon). Red: appended to docs/reports/red-evidence/MF-165/p5-red.txt.
 - Point 2 (P6 pitched A and B): CHANGED. Pitched A and B are the headline roof with and without pitched figures (seat-reality-check-1.md:47-48), not lane; the phone gets one roof word (schemas.ts:458). Fixtures are flat, pitched, none; the lane loop is kept as a lane-independence check; test title re-worded. RR-1398 noted: this card still draws Flat roof Coming soon and not pressable.

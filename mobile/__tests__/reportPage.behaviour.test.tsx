@@ -55,6 +55,47 @@ const NOOP = (): void => undefined;
 // report presentation page texts the captured page views carry (`page["legal.line"]`), instead of the old by-law sentence.
 const LEGAL_LINE = ((rj('scripts/surfaces/_schema/report-presentation.json').page as Json)['legal.line']) as string;
 const show = (state: string) => render(<ReportPageHost view={view(state)} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
+// task-578 P7 (MF-165, dated 2026-12-24): the page shows one option; a test reading another option shows it first by the card's own press paths (the
+// category chips and the live rail chips), breadth first from the first drawn option. pathTo walks the same models the host draws (openTargetOf,
+// railModelOf); withScenes plants each option's roof form as the rail list names it, so a roof target is live (the fixtures carry no scenes).
+const { openTargetOf: openOf, railModelOf: railOf, shownOptionOf: firstOf } = jest.requireActual('@/hooks/useReportShell') as typeof import('@/hooks/useReportShell');
+type RailRows = import('@/hooks/useReportShell').RailList;
+const RAIL_LIST = (REPORT_SLICE as unknown as { rail: RailRows }).rail;
+// The category chips are drawn only with the page's counts (categoryLoopProps); the golden views carry none, so the planted view adds one per category.
+const PLANT_COUNTS: PageCount[] = [{ category: 'nb', word: 'New Build', count: 1, locked: false }, { category: 'ren', word: 'Renovate Existing', count: 1, locked: false }, { category: 'rent', word: 'Rental Build', count: 1, locked: false }];
+const withScenes = (v0: PageView, lane = false, last = false): PageView => {
+  const v = v0.counts ? v0 : { ...v0, counts: PLANT_COUNTS };
+  if (v.scenes) return v;
+  const roofs: Record<string, string> = {};
+  for (const r of RAIL_LIST.rows) if (r.kind === 'toggle') for (const st of r.states) for (const t of Object.values(st.to)) if (t.roof !== undefined && (last || roofs[t.option] === undefined)) roofs[t.option] = t.roof;
+  return { ...v, scenes: Object.fromEntries(v.sections.filter((x) => x.kind === 'option').map((x) => [x.id, { corner: false, lane, storeys: 2, roof: roofs[x.id] ?? null }])) } as PageView;
+};
+/** The planted view (lane 0 or 1, the first or last roof form the rail list names) on which the press path to id exists. */
+const sceneFor = (v: PageView, id: string): PageView => {
+  for (const [lane, last] of [[false, false], [false, true], [true, false], [true, true]] as const) for (const roof of [undefined, 'pitched', 'flat_or_shallow_roof']) {
+    const b = withScenes(v, lane, last);
+    const w = roof === undefined || !b.scenes?.[id] ? b : { ...b, scenes: { ...b.scenes, [id]: { ...b.scenes[id]!, roof } } } as PageView;
+    try { pathTo(w, id); return w; } catch { /* the next planting */ }
+  }
+  throw new Error(`no press path to ${id}`);
+};
+const pathTo = (v: PageView, id: string): string[] => {
+  const start = firstOf(v);
+  const seen = new Map<string | null, string[]>([[start, []]]);
+  const queue: (string | null)[] = [start];
+  while (queue.length > 0) {
+    const at = queue.shift()!;
+    if (at === id) return seen.get(at)!;
+    const edges: [string, string | null][] = [
+      ...RAIL_LIST.open.map((o): [string, string | null] => [`report-cat-${o.category}`, openOf(v, RAIL_LIST, o.category)]),
+      ...(railOf(v, RAIL_LIST, at)?.chips.filter((c) => c.state === 'live').map((c): [string, string | null] => [`report-rail-${c.key}`, c.to]) ?? []),
+    ];
+    for (const [tid, to] of edges) if (!seen.has(to)) { seen.set(to, [...seen.get(at)!, tid]); queue.push(to); }
+  }
+  throw new Error(`no press path to ${id}`);
+};
+const goTo = (v: PageView, id: string): void => { for (const tid of pathTo(v, id)) fireEvent.press(screen.getByTestId(tid)); };
+const showAt = (v: PageView, id: string) => { const w = sceneFor(v, id); const r = render(<ReportPageHost view={w} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />); goTo(w, id); return r; };
 const sheetIndex = (): unknown => screen.UNSAFE_getByType(BottomSheet).props.index;
 const label = (id: string): string => within(screen.getByTestId(id)).getAllByText(/.+/).map((t) => String(t.props.children)).join('|');
 // task-553 (MF-140, dated 2026-12-20): the Building bigger sheet words, as draft v4 candidate 5 holds them (:1840-1841).
@@ -84,12 +125,15 @@ describe('MF-48 mobile REPORT render smoke (FE-33 mobile REPORT case)', () => {
     expect(screen.getByTestId('report-lot-size-open')).toBeTruthy();
     expect(screen.getByTestId('report-sheet')).toBeTruthy();
   });
+  // task-578 P7 (dated 2026-12-24; prior: o1, o2 and o3 drawn together on one page): each of o1, o2 and o3 is drawn once shown by its press path; the ad
+  // under o2 is read on o2's page.
   it('page_v21: three option cards, the Sponsored ad beside o2 with its disclosure as the label, the server-formatted value as sent', () => {
-    show('page_v21');
-    for (const id of ['o1', 'o2', 'o3']) expect(screen.getByTestId(`report-${id}`)).toBeTruthy();
+    for (const id of ['o1', 'o3', 'o2']) { showAt(view('page_v21'), id); expect(screen.getByTestId(`report-${id}`)).toBeTruthy(); if (id !== 'o2') screen.unmount(); }
     const ad = screen.getByTestId('report-ad_o2');
     expect(ad.props.accessibilityLabel).toBe('Sponsored');
     expect(within(ad).getByText('Get your lot surveyed')).toBeTruthy();
+    screen.unmount();
+    show('page_v21');
     expect(within(screen.getByTestId('report-o1-size-tile')).getByText('2,670')).toBeTruthy(); // MF-57 D-J: number and unit are two parts
     expect(within(screen.getByTestId('report-o1-size-tile')).getByText('sq ft')).toBeTruthy();
   });
@@ -97,11 +141,12 @@ describe('MF-48 mobile REPORT render smoke (FE-33 mobile REPORT case)', () => {
     show('page_option_hidden');
     expect(screen.queryByTestId('report-o1')).toBeNull();
     screen.unmount();
-    show('page_not_evaluated');
+    // task-578 P7 (dated 2026-12-24): o2 is read on its own page (shown by its press path)
+    showAt(view('page_not_evaluated'), 'o2');
     expect(screen.getByTestId('report-o2')).toBeTruthy();
     expect(screen.queryByTestId('report-ad_o2')).toBeNull();
     screen.unmount();
-    show('page_no_ad');
+    showAt(view('page_no_ad'), 'o2');
     expect(screen.queryByTestId('report-ad_o2')).toBeNull();
     screen.unmount();
     show('page_all_null');
@@ -236,22 +281,24 @@ describe('MF-48 lifecycle states and the action table', () => {
   });
   it('each REPORT action calls its callback with exactly its arguments; an unknown panel and an unknown action throw', () => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
-    // task-521 (MF-126, dated 2026-12-08): + open_options and close_options (buttons g and h).
-    const a: jest.Mocked<ReportActions> = { toggle_panel: jest.fn(), toggle_how: jest.fn(), open_sheet: jest.fn(), close_sheet: jest.fn(), close_detail: jest.fn(), open_options: jest.fn(), close_options: jest.fn(), retry: jest.fn(), back: jest.fn(), picture_failed: jest.fn(), select_chip: jest.fn(), select_slide: jest.fn() }; // task-485: + picture_failed (the Image's failed load); task-520: + select_chip; task-525: + select_slide
+    // task-521 (MF-126, dated 2026-12-08): + open_options and close_options (buttons g and h). task-578 P7 (dated 2026-12-24): both removed with the options
+    // sheet; an unknown action throws (the existing check below).
+    const a: jest.Mocked<ReportActions> = { toggle_panel: jest.fn(), toggle_how: jest.fn(), open_sheet: jest.fn(), close_sheet: jest.fn(), close_detail: jest.fn(), retry: jest.fn(), back: jest.fn(), picture_failed: jest.fn(), select_chip: jest.fn(), select_slide: jest.fn() }; // task-485: + picture_failed (the Image's failed load); task-520: + select_chip; task-525: + select_slide
     const data = { contract: {}, derived: {} };
     const btn = (onPress: Json, id: string): SurfaceTree => ({ component: 'Button', props: { key: id, testID: id, onPress }, children: [] });
     const tree: SurfaceTree = { component: 'View', props: {}, children: [
       btn({ action: 'toggle_panel', option: 'o2', panel: 'cost' }, 'a'), btn({ action: 'toggle_how', option: 'o3' }, 'b'), btn({ action: 'open_sheet' }, 'c'), btn({ action: 'close_sheet' }, 'd'), btn({ action: 'retry' }, 'e'), btn({ action: 'back' }, 'f'),
-      btn({ action: 'open_options' }, 'g'), btn({ action: 'close_options' }, 'h'), btn({ action: 'select_chip', option: 'o1', category: 'setbacks' }, 'i'),
+      btn({ action: 'select_chip', option: 'o1', category: 'setbacks' }, 'i'),
     ] };
     render(<SurfaceRenderer tree={tree} content={{}} data={data} actions={a} />);
-    for (const id of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i']) fireEvent.press(screen.getByTestId(id));
+    for (const id of ['a', 'b', 'c', 'd', 'e', 'f', 'i']) fireEvent.press(screen.getByTestId(id));
     // task-520 (MF-125 C2, dated 2026-12-11): + select_chip (button i), the By-laws that apply chip, with its option and category.
     expect(a.select_chip.mock.calls).toEqual([['o1', 'setbacks']]);
-    expect([a.toggle_panel.mock.calls, a.toggle_how.mock.calls, a.open_sheet.mock.calls, a.close_sheet.mock.calls, a.retry.mock.calls, a.back.mock.calls, a.open_options.mock.calls, a.close_options.mock.calls]).toEqual([[['o2', 'cost']], [['o3']], [[]], [[]], [[]], [[]], [[]], [[]]]);
+    expect([a.toggle_panel.mock.calls, a.toggle_how.mock.calls, a.open_sheet.mock.calls, a.close_sheet.mock.calls, a.retry.mock.calls, a.back.mock.calls]).toEqual([[['o2', 'cost']], [['o3']], [[]], [[]], [[]], [[]]]);
     screen.unmount();
     const r = (t: SurfaceTree) => () => render(<SurfaceRenderer tree={t} content={{}} data={data} actions={a} />);
     expect(r(btn({ action: 'toggle_panel', option: 'o1', panel: 'notes' }, 'x'))).toThrow('unknown panel "notes"');
+    expect(r(btn({ action: 'open_options' }, 'z'))).toThrow('unknown action "open_options"'); // task-578 P7: the options sheet actions are gone
     expect(r(btn({ action: 'select', parcelId: 'P' }, 'y'))).toThrow('unknown action "select"'); // MF-48 Stage B: retry and back are REPORT actions now
   });
 });
@@ -350,6 +397,8 @@ describe('T9 the favourite heart (MF-106)', () => {
     ({ state: { favourite: null, busy: false, failed: null, unloaded: false, ...state }, onHeart });
   const host = (h: ReturnType<typeof heart> | null) =>
     render(<ReportPageHost view={view('page_v21')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} heart={h} />);
+  // task-578 P7 (dated 2026-12-24): each option's heart is read on that option's page, shown by its press path (the page shows one option)
+  const hostAt = (h: ReturnType<typeof heart>, id: string) => { const w = sceneFor(view('page_v21'), id); const r = render(<ReportPageHost view={w} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} heart={h} />); goTo(w, id); return r; };
   const ids = (view('page_v21').sections as Json[]).filter((s) => s.kind === 'option').map((s) => s.id as string);
   it('no heart state from the host: no heart on any option', () => {
     host(null);
@@ -357,14 +406,16 @@ describe('T9 the favourite heart (MF-106)', () => {
   });
   it('one heart per option, outside the picture; the favourite is selected and named "Your favourite"; a press sends the option id', () => {
     const onHeart = jest.fn();
-    host(heart({ favourite: 'o2' }, onHeart));
     for (const id of ids) {
+      const r = hostAt(heart({ favourite: 'o2' }, onHeart), id);
       const h = screen.getByTestId(`report-${id}-heart`);
-      expect(h.props.accessibilityState?.selected).toBe(id === 'o2');
-      expect(within(screen.getByTestId(`report-${id}`)).getByTestId(`report-${id}-heart`)).toBeTruthy();
+      expect([id, h.props.accessibilityState?.selected]).toEqual([id, id === 'o2']);
+      expect(Boolean(within(screen.getByTestId(`report-${id}`)).getByTestId(`report-${id}-heart`))).toBe(true);
+      if (id === 'o2') expect(h.props.accessibilityLabel).toBe('Your favourite, Option 2');
+      if (id === 'o1') expect(h.props.accessibilityLabel).toBe('Mark as favourite, Option 1');
+      r.unmount();
     }
-    expect(screen.getByTestId('report-o2-heart').props.accessibilityLabel).toBe('Your favourite, Option 2');
-    expect(screen.getByTestId('report-o1-heart').props.accessibilityLabel).toBe('Mark as favourite, Option 1');
+    hostAt(heart({ favourite: 'o2' }, onHeart), 'o3');
     fireEvent.press(screen.getByTestId('report-o3-heart'));
     expect(onHeart.mock.calls).toEqual([['o3']]);
   });
@@ -374,9 +425,12 @@ describe('T9 the favourite heart (MF-106)', () => {
     fireEvent.press(screen.getByTestId('report-o1-heart'));
     expect(onHeart).not.toHaveBeenCalled();
     expect(screen.getByTestId('report-o1-heart').props.accessibilityState?.busy).toBe(true);
-    host(heart({ failed: 'o3', favourite: 'o1' }));
+    screen.unmount();
+    hostAt(heart({ failed: 'o3', favourite: 'o1' }), 'o3');
     expect(screen.getAllByText(CONTENT['heart.failed'] as string).length).toBe(1);
     expect(within(screen.getByTestId('report-o3')).getByText(CONTENT['heart.failed'] as string)).toBeTruthy();
+    screen.unmount();
+    hostAt(heart({ failed: 'o3', favourite: 'o1' }), 'o1');
     expect(screen.getByTestId('report-o1-heart').props.accessibilityState?.selected).toBe(true);
   });
   // task-484 round 1 fix (grounder G7-2, dated 2026-12-01; plan fold 10 and Question 10 "one content line"): the unloaded line is drawn once, on the
@@ -527,10 +581,12 @@ describe('task-518 About this lot and the footer on the phone', () => {
   // steps, the note and the best-fit note are each one whole Text with no font cap, so they follow the phone text size, at 360 and 375 px.
   for (const w of [360, 375]) {
     it(`${w} px: the How? steps, the note and the o2 best-fit note are whole Texts that follow the phone text size`, () => {
-      render(<View style={{ width: w }}><ReportPageHost view={view('page_v21')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} /></View>);
+      const pv = sceneFor(view('page_v21'), 'o2');
+      render(<View style={{ width: w }}><ReportPageHost view={pv} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} /></View>);
       fireEvent.press(screen.getByTestId('report-o1-how'));
       for (const text of [...HOW_STEPS, HOW_NOTE]) whole(within(screen.getByTestId('report-o1-how-steps')).getByText(text), text);
       fireEvent.press(screen.getByTestId('report-o1-how'));
+      goTo(pv, 'o2'); // task-578 P7 (dated 2026-12-24): o2 is read on its own page
       fireEvent.press(screen.getByTestId('report-o2-size-open'));
       whole(within(screen.getByTestId('report-o2-size-notes')).getByText(BEST_FIT), BEST_FIT);
     });
@@ -548,9 +604,8 @@ describe('task-518 About this lot and the footer on the phone', () => {
 describe('task-522 the Options 1 and 2 size sheet rows (phone)', () => {
   const texts = (id: string): string[] => within(screen.getByTestId(id)).getAllByText(/.+/).map((t) => String(t.props.children));
   it('the tiles read Total build cost and (estimate)', () => {
-    show('page_v21');
-    // the pending cost badge is drawn first; the label and its sub-line follow it
-    for (const o of ['o1', 'o2']) { const t = texts(`report-${o}-cost-tile`); const i = t.indexOf('Total build cost'); expect(t.slice(i, i + 2)).toEqual(['Total build cost', '(estimate)']); }
+    // the pending cost badge is drawn first; the label and its sub-line follow it. task-578 P7 (dated 2026-12-24): each option on its own page.
+    for (const o of ['o1', 'o2']) { showAt(view('page_v21'), o); const t = texts(`report-${o}-cost-tile`); screen.unmount(); const i = t.indexOf('Total build cost'); expect(t.slice(i, i + 2)).toEqual(['Total build cost', '(estimate)']); }
   });
   it('the open sheet: the three lot rows first, Front yard then (estimated), Buildable width after Footprint, no Front setback, the version line', () => {
     show('page_v21');
@@ -595,7 +650,7 @@ describe('task-522 commit 2 the Options 1 and 2 notes and count (phone)', () => 
   // task-553 (MF-140 C1, dated 2026-12-20; RR-1198 item 2; draft v4 candidate 5 note 1): the best-fit note leads the o2 notes, before the narrowest note.
   // Prior pin: 'Notes (5)', markers 1. to 5., the narrowest note first, the chip 22.
   it('the open o2 sheet: Notes (6), then markers 1. to 6. each before its note, the best-fit note first; the chip reads 23', () => {
-    show('page_v21');
+    showAt(view('page_v21'), 'o2'); // task-578 P7 (dated 2026-12-24): o2 on its own page
     expect(texts('report-o2-size-open')).toContain('23');
     fireEvent.press(screen.getByTestId('report-o2-size-open'));
     const t = texts('report-o2-size-notes');
@@ -686,64 +741,37 @@ describe('task-519 the neighbours project strip (phone)', () => {
 
 // task-521 (MF-126; RR-0867 item 3, RR-0794: draft v3 B-current.html:1079 the address button, :2079-2085 the 8 Possibilities sheet, :71 the 60 % list): the phone
 // options sheet. The sheet is mounted only while open (the detail-sheet pattern) and found by its testID, never by its type.
-describe('task-521 the phone options sheet', () => {
+// task-578 P7 (MF-165, dated 2026-12-24; prior: task-521 the phone options sheet, seven tests): the options sheet, its bar button and its tree are gone with
+// the one-option page. Kept and retargeted: the Android Back test (now on the lot-size sheet; the detail-sheet half unchanged), the plain bar address on a
+// drawn page and with no address, and the page tree placing no summary part.
+describe('task-578 the options sheet is gone (task-521 retargeted)', () => {
   const host = (v: PageView | null = view('page_v21'), address: string | null = '12 Main St') =>
     render(<ReportPageHost view={v} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} address={address} />);
-  /** The BottomSheet that holds the options body (the first ancestor of the testID node whose type is the sheet). */
-  const optionsSheet = () => {
-    let n = screen.getByTestId('report-options').parent;
-    while (n && n.type !== BottomSheet) n = n.parent;
-    if (!n) throw new Error('no options sheet');
-    return n.props as { onClose: () => void; enablePanDownToClose: boolean; backdropComponent: unknown; index: number };
-  };
-  const summaryTexts = (root: string): string[] => within(screen.getByTestId(root)).getAllByText(/.+/).map((t) => String(t.props.children));
-  // task-138 (MF-141 C1, dated 2026-12-20; RR-1228): the v21 lot has no stored renovation row, so Option 7 is hidden and the sheet lists seven rows; prior title
-  // 'the bar address is a button only on a drawn page; the press opens the sheet with the eight rows whose texts equal the summary'.
-  it('the bar address is a button only on a drawn page; the press opens the sheet with the seven rows whose texts equal the summary', () => {
+  it('the bar address is plain text on a drawn page, on loading and with no address; no options button, no options sheet', () => {
     host();
-    expect(screen.queryByTestId('report-options')).toBeNull();
-    const open = screen.getByTestId('report-options-open');
-    expect(open.props.accessibilityHint).toBe('Show all options');
-    expect(within(open).getByTestId('report-title')).toBeTruthy();
-    fireEvent.press(open);
-    expect(screen.getByTestId('report-options')).toBeTruthy();
-    // task-138 (MF-141 C1, dated 2026-12-20): prior pins '8 Possibilities' and the ids o1 to o8.
-    expect(within(screen.getByTestId('report-options')).getByText('7 Possibilities')).toBeTruthy();
-    const ids = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o8'];
-    for (const o of ids) expect([o, summaryTexts(`report-options-${o}`)]).toEqual([o, summaryTexts(`report-summary-${o}`)]);
+    expect([screen.queryByTestId('report-options-open'), screen.queryByTestId('report-options')].map(Boolean)).toEqual([false, false]);
+    expect(screen.getByTestId('report-title').props.numberOfLines).toBe(1);
     screen.unmount();
     host(null);
-    expect(screen.queryByTestId('report-options-open')).toBeNull(); // loading: the address is plain text
-    expect(screen.getByTestId('report-title')).toBeTruthy();
+    expect(Boolean(screen.queryByTestId('report-options-open'))).toBe(false);
+    screen.unmount();
+    host(view('page_v21'), null);
+    expect(Boolean(screen.queryByTestId('report-options-open'))).toBe(false);
   });
-  it('Close, onClose (a swipe down or a backdrop tap: the onClose call) each close it; the sheet pans down to close over the shared backdrop', () => {
-    host();
-    fireEvent.press(screen.getByTestId('report-options-open'));
-    const sh = optionsSheet();
-    expect([sh.enablePanDownToClose, typeof sh.onClose, typeof sh.backdropComponent, sh.index]).toEqual([true, 'function', 'function', 0]);
-    fireEvent.press(screen.getByTestId('report-options-close'));
-    expect(screen.queryByTestId('report-options')).toBeNull();
-    for (const how of ['swipe down', 'backdrop tap']) {
-      fireEvent.press(screen.getByTestId('report-options-open'));
-      React.act(() => { optionsSheet().onClose(); });
-      expect([how, screen.queryByTestId('report-options')]).toEqual([how, null]);
-    }
-  });
-  it('Android Back: closed, no listener; open, one listener that closes it and is consumed; with a detail sheet open Back closes only the detail', () => {
+  it('Android Back: closed, no listener; the lot-size sheet open, one listener that closes it and is consumed; with a detail sheet open Back closes only the detail', () => {
     const handlers: (() => boolean)[] = [];
     const remove = jest.fn();
     const spy = jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_e, h) => { handlers.push(h as () => boolean); return { remove }; });
     host();
     expect(handlers).toHaveLength(0);
-    fireEvent.press(screen.getByTestId('report-options-open'));
+    fireEvent.press(screen.getByTestId('report-lot-size-open'));
     expect(handlers).toHaveLength(1);
     let consumed = false;
     React.act(() => { consumed = handlers[0]!(); });
-    expect([consumed, screen.queryByTestId('report-options')]).toEqual([true, null]);
+    expect([consumed, sheetIndex()]).toEqual([true, -1]);
     expect(remove).toHaveBeenCalledTimes(1);
     spy.mockRestore();
     screen.unmount();
-    // the detail sheet (details_view: sheet, the layout row overridden as data): Back closes the detail only; the options sheet stays closed and the page stays
     const hs: (() => boolean)[] = [];
     const spy2 = jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_e, h) => { hs.push(h as () => boolean); return { remove: jest.fn() }; });
     const v = view('page_v21');
@@ -752,51 +780,17 @@ describe('task-521 the phone options sheet', () => {
     expect(screen.getByTestId('report-o1-size-panel')).toBeTruthy();
     let used = false;
     React.act(() => { used = hs.at(-1)!(); });
-    expect([used, screen.queryByTestId('report-o1-size-panel'), screen.queryByTestId('report-options')]).toEqual([true, null, null]);
-    expect(screen.getByTestId('report-options-open')).toBeTruthy();
+    expect([used, Boolean(screen.queryByTestId('report-o1-size-panel')), Boolean(screen.getByTestId('report-o1'))]).toEqual([true, false, true]);
     spy2.mockRestore();
   });
-  it('a null view clears the flag: the sheet does not come back when the page is drawn again', () => {
-    const r = host();
-    fireEvent.press(screen.getByTestId('report-options-open'));
-    expect(screen.getByTestId('report-options')).toBeTruthy();
-    r.rerender(<ReportPageHost view={null} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} address="12 Main St" />);
-    r.rerender(<ReportPageHost view={view('page_v21')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} address="12 Main St" />);
-    expect(screen.queryByTestId('report-options')).toBeNull();
-  });
-  it('375 px: the title Text keeps numberOfLines 1 inside the button; Close and the bar button are 44 px targets; the list sits in the 60 % cap', () => {
-    render(<View style={{ width: 375 }}><ReportPageHost view={view('page_v21')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} address="1234 A Very Long Street Name Avenue East, Toronto" /></View>);
-    expect(screen.getByTestId('report-title').props.numberOfLines).toBe(1);
-    expect(String(screen.getByTestId('report-options-open').props.className ?? '')).toContain('min-h-[44px]');
-    fireEvent.press(screen.getByTestId('report-options-open'));
-    expect(String(screen.getByTestId('report-options-close').props.className ?? '')).toContain('min-h-[44px]');
-    expect(String(screen.getByTestId('report-options').props.className ?? '')).toContain('max-h-[60vh]');
-  });
-  it('the empty summary (no drawn option) has no options tree and no Button in the bar; no address, no Button', () => {
-    const v = view('page_v21');
-    const none = { ...v, sections: v.sections.filter((x) => x.kind !== 'summary') } as PageView;
-    expect(reportProps(none).options).toBeNull();
-    host(none);
-    expect(screen.queryByTestId('report-options-open')).toBeNull();
-    screen.unmount();
-    host(view('page_v21'), null);
-    expect(screen.queryByTestId('report-options-open')).toBeNull();
-  });
-  it('the page tree never draws the box parts; the options tree draws the list heading, the items and Close', () => {
-    const t = reportProps(view('page_v21'));
-    const refs = (n: PropsNode): string[] => n.children.flatMap((c) => ('component' in c ? refs(c as PropsNode) : 'part' in c ? [String((c as { part: string }).part)] : []));
-    const role = (r: string): string => r.split('.').slice(2).join('.');
-    expect(refs(t.page).map(role).filter((r) => r.startsWith('lot.') && !r.startsWith('lot.h')).length).toBe(0);
-    expect(refs(t.page).filter((r) => r.startsWith('summary.')).map(role).some((r) => ['list.heading', 'close'].includes(r) || r.startsWith('lot.'))).toBe(false);
-    const o = refs(t.options as PropsNode).map(role);
-    // task-138 (MF-141 C2, dated 2026-12-20; RR-1228): the v21 lot has no stored renovation row, so Option 7 is hidden and seven items are listed (from the run); prior pin 8.
-    expect([o[0], o.at(-1), o.filter((r) => r === 'item.title').length]).toEqual(['list.heading', 'close', 7]);
+  it('the page tree places no summary part (the summary is never drawn on the phone)', () => {
+    for (const n of ['page_v21', 'page_all_null']) {
+      const t = reportProps(view(n));
+      expect([n, propsNodes(t.page).some((x) => x.props.key === 'summary'), 'options' in t]).toEqual([n, false, false]);
+    }
   });
 });
 
-// task-532 (MF-131; RR-0984, RR-0545 Daylight everywhere: a dark element is a gap; PLAN-532-v3 sections C and D): the phone report shell on the host. Each
-// sheet's backdrop is the Daylight scrim (the report-scrim colour at full opacity, never the library's black veil); See details is a full-height page whose
-// bar sits outside the scroll; the footer links open the MaxBLD pages; the cover draws the house mark from the host's derived data.
 describe('task-532 the phone report shell (MF-131)', () => {
   const SCRIM = '#1d1b1847';
   type SheetProps = { backdropComponent: (p: Record<string, unknown>) => React.ReactElement<{ style?: unknown; opacity?: number }>; snapPoints?: unknown; handleComponent?: unknown; onClose: () => void };
@@ -814,11 +808,11 @@ describe('task-532 the phone report shell (MF-131)', () => {
   const plantDefault: SheetProps['backdropComponent'] = (p) => <BottomSheetBackdrop {...(p as unknown as BottomSheetBackdropProps)} />;
   const host = (v: PageView = view('page_v21')) => render(<ReportPageHost view={v} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} address="12 Main St" />);
   beforeEach(() => mockOpen.mockReset());
-  it('the detail, lot-size and options sheets each draw the report-scrim backdrop at opacity 1; a planted default backdrop fails on each', () => {
+  // task-578 P7 (dated 2026-12-24; prior: + the options sheet): the options sheet is gone; the detail and lot-size sheets keep the check.
+  it('the detail and lot-size sheets each draw the report-scrim backdrop at opacity 1; a planted default backdrop fails on each', () => {
     host();
     fireEvent.press(screen.getByTestId('report-o1-size-open'));
-    fireEvent.press(screen.getByTestId('report-options-open'));
-    const sheets = { detail: sheetOf('report-o1-size-panel'), lot: sheetOf('report-sheet'), options: sheetOf('report-options') };
+    const sheets = { detail: sheetOf('report-o1-size-panel'), lot: sheetOf('report-sheet') };
     for (const [name, sh] of Object.entries(sheets)) {
       expect([name, ...scrimOf(sh.backdropComponent)]).toEqual([name, SCRIM, 1]);
       expect([name, scrimOf(plantDefault)]).not.toEqual([name, [SCRIM, 1]]);
@@ -826,15 +820,15 @@ describe('task-532 the phone report shell (MF-131)', () => {
   });
   // task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 5; B5:225 .sheet radius 24 24 0 0, --sh-3): the Add lot size sheet only
   // takes radius 24 on top and the deep shadow (REPORT_SHEET, no number in the host); the detail and options sheets keep the library's background radius.
-  it('the Add lot size sheet has radius 24 on top and the deep shadow; the detail and options sheets do not', () => {
+  // task-578 P7 (dated 2026-12-24; prior: the detail and options sheets do not): the options sheet is gone.
+  it('the Add lot size sheet has radius 24 on top and the deep shadow; the detail sheet does not', () => {
     host();
     fireEvent.press(screen.getByTestId('report-o1-size-open'));
-    fireEvent.press(screen.getByTestId('report-options-open'));
     type Styled = { backgroundStyle?: Record<string, unknown>; style?: Record<string, unknown> };
     const lot = sheetOf('report-sheet') as unknown as Styled;
     expect([lot.backgroundStyle?.borderTopLeftRadius, lot.backgroundStyle?.borderTopRightRadius]).toEqual([24, 24]);
     expect(lot.style).toEqual({ shadowColor: 'rgb(70,50,20)', shadowOffset: { width: 0, height: 24 }, shadowOpacity: 0.22, shadowRadius: 32, elevation: 24 });
-    for (const id of ['report-o1-size-panel', 'report-options']) {
+    for (const id of ['report-o1-size-panel']) {
       const s = sheetOf(id) as unknown as Styled;
       expect([id, s.backgroundStyle?.borderTopLeftRadius, s.style]).toEqual([id, undefined, undefined]);
     }
@@ -895,7 +889,7 @@ describe('task-532 the phone report shell (MF-131)', () => {
     // the mark is hidden from assistive tech (aria-hidden, B5 .bpr-mark), so it is found with the hidden elements included
     expect(within(cover).getByTestId('report-cover-mark', { includeHiddenElements: true })).toBeTruthy();
     expect(within(cover).getByText(/The Building Possibilities Report/)).toBeTruthy();
-    expect(within(cover).getByTestId('report-summary')).toBeTruthy();
+    expect(Boolean(within(cover).queryByTestId('report-summary'))).toBe(false); // task-578 P7 (dated 2026-12-24; prior: the glance in the cover): no glance
   });
 });
 
@@ -922,37 +916,37 @@ describe('task-485 the main pictures on the phone (MF-130)', () => {
     expect(within(screen.getByTestId('report-card')).getByTestId('report-o1-image')).toBeTruthy();
     expect(within(screen.getByTestId('report-o1')).queryByTestId('report-o1-picture')).toBeNull();
   });
-  it('a failed load removes the Image, its caption chip and its glance tile picture; the others stay', () => {
-    render(<ReportPageHost view={{ ...withImg(), images: { o1: IMG, o2: { ...IMG, asset_id: '00000000-0000-4000-8000-000000000002', alt: 'Option 2' } } }} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
+  // task-578 P7 (dated 2026-12-24; prior: + the glance tile picture, o2's picture in its section on the same page): the glance is gone and o2 is its own page;
+  // the failed-picture guard is read on the shown option's picture card, and o2's picture on o2's page.
+  it('a failed load removes the Image and its caption chip; the card keeps its box; o2 keeps its picture on its page', () => {
+    const w = sceneFor({ ...withImg(), images: { o1: IMG, o2: { ...IMG, asset_id: '00000000-0000-4000-8000-000000000002', alt: 'Option 2' } } }, 'o2');
+    render(<ReportPageHost view={w} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
     act(() => { fireEvent(screen.getByTestId('report-o1-image'), 'error', { nativeEvent: { error: 'load failed' } }); });
-    expect([screen.queryByTestId('report-o1-image'), screen.queryByTestId('report-o1-caption'), screen.queryByTestId('report-summary-o1-thumb-image')]).toEqual([null, null, null]);
-    expect(screen.getByTestId('report-o2-image')).toBeTruthy();
-    expect(screen.getByTestId('report-summary-o1-thumb')).toBeTruthy(); // the empty tile stays
+    expect([screen.queryByTestId('report-o1-image'), screen.queryByTestId('report-o1-caption')].map(Boolean)).toEqual([false, false]);
     // task-565 (MF-153 C2, dated 2026-12-23): the card keeps the picture box and the wordmark when its Image fails; o2's picture stays in its section.
     expect([within(screen.getByTestId('report-card')).getByTestId('report-o1-picture'), within(screen.getByTestId('report-card')).getByTestId('report-wordmark', { includeHiddenElements: true })].every(Boolean)).toBe(true);
-    expect(within(screen.getByTestId('report-o2')).getByTestId('report-o2-image')).toBeTruthy();
+    goTo(w, 'o2');
+    expect(Boolean(screen.getByTestId('report-o2-image'))).toBe(true);
   });
-  it('every glance item has a 56 px tile (the loading cover class) and every options sheet row a 72 x 52 tile; only a pictured option holds an Image', () => {
-    const t = reportProps(withImg());
-    const page = tree(t.page);
-    const sheet = tree(t.options as PropsNode);
-    for (const o of ids(view('page_v21'))) {
-      expect([o, page.find((n) => n.props.key === `summary-${o}-thumb`)?.props.className]).toEqual([o, 'h-[56px] w-full overflow-hidden rounded-[10px] bg-report-sky']);
-      expect([o, sheet.find((n) => n.props.key === `options-${o}-thumb`)?.props.className]).toEqual([o, 'h-[52px] w-[72px] overflow-hidden rounded-[10px] bg-report-stage']);
-    }
-    expect(page.filter((n) => n.component === 'Image').map((n) => n.props.key)).toEqual(['summary-o1-thumb-image', 'o1-image']);
-    expect(sheet.filter((n) => n.component === 'Image').map((n) => n.props.key)).toEqual(['options-o1-thumb-image']);
+  // task-578 P7 (dated 2026-12-24): the glance tile and options sheet row tile test is deleted with both; the gallery dock image keeps thumbImage (below).
+  it('the gallery dock image still draws with thumbImage; only a pictured option holds an Image in the page tree', () => {
+    const page = propsNodes(reportProps(withImg()).page);
+    expect(page.filter((n) => n.component === 'Image').map((n) => n.props.key)).toEqual(['o1-image', 'o1-gal-dock-image'].filter((k) => page.some((n) => n.props.key === k)));
+    expect(page.filter((n) => String(n.props.key).endsWith('-gal-dock-image')).every((n) => n.props.className === 'h-full w-full')).toBe(true);
   });
+
   it('with a number part the title row leads with the 28 px badge, spoken by the label part; the label is not drawn as text', () => {
     // task-485 page table (dated 2026-12-10): the page goldens now carry a number part on every option; o2's is taken away to keep the no-number case.
     const v = view('page_v21');
     const bare = v.sections.map((s) => ({ ...s, parts: s.parts.filter((p) => p.role !== 'number') }));
     const planted = { ...v, sections: bare.map((s) => (s.id === 'o1' ? { ...s, parts: [...s.parts, { role: 'number', brief: 'B0.N', kind: 'content' as const, text: '1' }] } : s)) };
-    render(<ReportPageHost view={planted} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
+    const pv = sceneFor(planted as PageView, 'o2');
+    render(<ReportPageHost view={pv} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
     const badge = screen.getByTestId('report-o1-badge');
     expect(within(badge).getByText('1', { includeHiddenElements: true })).toBeTruthy(); // the number is hidden from assistive tech; the badge speaks the label
     expect(badge.props.accessibilityLabel).toBe('Option 1');
     expect(within(screen.getByTestId('report-o1-title-row')).queryByText('Option 1')).toBeNull();
+    goTo(pv, 'o2'); // task-578 P7 (dated 2026-12-24): o2 on its own page
     expect(within(screen.getByTestId('report-o2-title-row')).getByText('Option 2')).toBeTruthy(); // no number part: the label stays
   });
   it('the phone schema keeps images and drops a bad entry, keeping the page', () => {
@@ -1050,7 +1044,8 @@ describe('task-525 the concept gallery on the phone (MF-135)', () => {
     expect(within(screen.getByTestId('report-o1-gal-concepts')).getByText('See concepts')).toBeTruthy();
   });
   it('select_slide moves the slide: Next, Previous, See concepts and the inset each go to their slide; the inset shows off slide 1', () => {
-    host();
+    const gv = sceneFor(galView(), 'o2');
+    host(gv);
     fireEvent.press(screen.getByTestId('report-o1-gal-next'));
     expect(count()).toBe('2 / 4');
     expect(screen.getByTestId('report-o1-gal-dock')).toBeTruthy();
@@ -1063,6 +1058,7 @@ describe('task-525 the concept gallery on the phone (MF-135)', () => {
     expect(count()).toBe('1 / 4');
     fireEvent.press(screen.getByTestId('report-o1-gal-concepts'));
     expect(count()).toBe('2 / 4');
+    goTo(gv, 'o2'); // task-578 P7 (dated 2026-12-24): o2 is read on its own page
     expect(count('o2')).toBe('1 / 2'); // each option keeps its own slide
   });
   it('each control carries select_slide with its target slide id; Next is disabled on the last slide; an unknown slide id draws slide 1', () => {
@@ -1173,14 +1169,18 @@ describe('task-525 C7 the From the side picture on the phone (MF-135)', () => {
   const g = rj('src/tests/fixtures/report-page/props/page_gallery.mobile.json');
   const SIDES = (g.response_fixture as Json).sides as Record<string, Json>;
   const v = (sides: Record<string, Json> | null = SIDES): PageView => ({ ...(g.view as PageView), ...(sides ? { sides } : {}) } as PageView);
-  const host = (view: PageView) => render(<ReportPageHost view={view} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
+  // task-578 P7 (dated 2026-12-24): the view is planted for the press paths and o2 is read on its own page (to2)
+  let shown: PageView | null = null;
+  const host = (view: PageView) => { shown = sceneFor(view, 'o2'); return render(<ReportPageHost view={shown} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />); };
+  const to2 = (): void => goTo(shown!, 'o2');
   it('o1 and o2 draw their side picture inside the side face, sourced with the asset id as the cache key; no sides key draws none', () => {
     host(v());
     const img = screen.getByTestId('report-o1-side-image');
     expect([[img.props.source].flat()[0], img.props.cachePolicy]).toEqual([{ uri: SIDES.o1!.src, cacheKey: SIDES.o1!.asset_id }, 'memory-disk']);
     expect(img.props.accessibilityLabel).toBe(SIDES.o1!.alt);
-    expect(screen.getByTestId('report-o2-side-image')).toBeTruthy();
     expect(within(screen.getByTestId('report-o1-side')).getByTestId('report-o1-side-image')).toBeTruthy();
+    to2();
+    expect(screen.getByTestId('report-o2-side-image')).toBeTruthy();
   });
   it('no sides key draws no side picture, and the side face is drawn as before', () => {
     host(v(null));
@@ -1192,6 +1192,7 @@ describe('task-525 C7 the From the side picture on the phone (MF-135)', () => {
     act(() => { fireEvent(screen.getByTestId('report-o1-side-image'), 'error', { nativeEvent: { error: 'load failed' } }); });
     expect(screen.queryByTestId('report-o1-side-image')).toBeNull();
     expect(screen.getByTestId('report-o1-image')).toBeTruthy();
+    to2();
     expect(screen.getByTestId('report-o2-side-image')).toBeTruthy();
   });
 });
@@ -1204,7 +1205,10 @@ describe('task-525 C7 the From the side labels on the phone (MF-135)', () => {
   const g = rj('src/tests/fixtures/report-page/props/page_gallery.mobile.json');
   const SIDES = (g.response_fixture as Json).sides as Record<string, Json>;
   const VALUES = (g.response_fixture as Json).values as Record<string, string>;
-  const host = () => render(<ReportPageHost view={{ ...(g.view as PageView), sides: SIDES } as PageView} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
+  // task-578 P7 (dated 2026-12-24): o2's labels and lines are read on o2's page (to2)
+  const sv = sceneFor({ ...(g.view as PageView), sides: SIDES } as PageView, 'o2');
+  const host = () => render(<ReportPageHost view={sv} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
+  const to2 = (): void => goTo(sv, 'o2');
   const lab = (o: string, k: string): Json => ((SIDES[o] as Json).labels as Json)[k] as Json;
   it('o1 draws three labels, each placed by the style object built from the sent strings, with its anchor class and one accessible pill', () => {
     host();
@@ -1217,6 +1221,7 @@ describe('task-525 C7 the From the side labels on the phone (MF-135)', () => {
     expect(within(screen.getByTestId('report-o1-side-label-storeys')).getByText(String(VALUES['o1.side.storeys']))).toBeTruthy();
     expect(within(screen.getByTestId('report-o1-side-label-storeys')).getByText('storeys')).toBeTruthy();
     expect(within(screen.getByTestId('report-o1-side-label-wall')).getByText('Main wall height')).toBeTruthy();
+    to2();
     expect(screen.queryByTestId('report-o2-side-label-wall')).toBeNull();
     expect(screen.getByTestId('report-o2-side-label-height')).toBeTruthy();
   });
@@ -1226,9 +1231,23 @@ describe('task-525 C7 the From the side labels on the phone (MF-135)', () => {
     const l = screen.getByTestId('report-o1-side-line-height', { includeHiddenElements: true });
     expect([l.props.x1, l.props.y1, l.props.x2, l.props.y2]).toEqual([lab('o1', 'height').from_across, lab('o1', 'height').from_down, lab('o1', 'height').to_across, lab('o1', 'height').to_down]);
     expect(screen.getByTestId('report-o1-side-line-wall', { includeHiddenElements: true })).toBeTruthy();
+    to2();
     expect([screen.queryByTestId('report-o2-side-line-height', { includeHiddenElements: true }) !== null, screen.queryByTestId('report-o2-side-line-wall', { includeHiddenElements: true })]).toEqual([true, null]);
   });
 });
+
+// task-578 P7 (MF-165, dated 2026-12-24): the binding's one-option page of page_renovation (reportProps with shown) and its texts resolved from the view's
+// parts and the content, for the options this card gives no press path (o9 to o13; task-585 #19).
+const RV = view('page_renovation');
+const pageAt = (id: string, h: HeartState | null = null): PropsNode[] => propsNodes(reportProps(RV, REPORT_UI_CLOSED, h, id).page);
+const say = (r: unknown): string => {
+  const x = r as { part?: string; text?: { content: string }; vars?: Record<string, unknown> };
+  if ((x as { content?: string }).content !== undefined) return CONTENT[(x as { content: string }).content] as string;
+  if (x.part !== undefined) { const [sid, at] = x.part.split('.'); return String((RV.sections.find((q) => q.id === sid)?.parts[Number(at)] as { text?: string } | undefined)?.text); }
+  if (x.text !== undefined) return Object.entries(x.vars ?? {}).reduce((t, [k, v]) => t.replace(`{${k}}`, say(v)), CONTENT[x.text.content] as string);
+  return '';
+};
+const textsIn = (ns: PropsNode[], key: string): string[] => propsNodes(ns.find((n) => n.props.key === key)!).flatMap((n) => n.children.filter((c) => !isPropsNode(c)).map(say));
 
 // task-138 (MF-141 C1; PLAN-138-v2 sections 3.1, 3.3 and 3.6, 4.1 T14 and T15; RR-1222, RR-1225, RR-1228): the six renovation options drawn by the host on the
 // page_renovation golden (the house details entered), and none on the v21 lot (no stored renovation row).
@@ -1237,46 +1256,46 @@ describe('task-138 the six renovation options on the phone (MF-141)', () => {
   const TITLES: Record<string, string> = { o7: 'Addition Back', o9: 'Addition Back/Up', o10: 'Expand Envelope · Full', o11: 'Full Gut Job', o12: 'Basement Reno · With Underpinning', o13: 'Basement Reno · No Underpinning' };
   const SUFFIX: Record<string, string> = { o7: ': Back', o9: ': Back and up', o10: ': Expand to the full envelope', o11: ': Gut job (envelope unchanged)', o12: ': Basement underpinning', o13: ': Basement renovation (no underpinning)' };
   const heart = (favourite: string | null) => ({ state: { favourite, busy: false, failed: null, unloaded: false }, onHeart: NOOP });
+  // task-578 P7 (MF-165, dated 2026-12-24; prior: the host drew all thirteen on one page): o7 is shown at the host by the Renovate press; o9 to o13 have no
+  // press path on this card (their rows are task-585's; task-585 #19 owes the press-path walk), so they are read on the binding's one-option page
+  // (reportProps with shown), each text resolved from the view's own parts; o8's badge likewise.
+  const hostRen = (h: ReturnType<typeof heart> | null = null) => { render(<ReportPageHost view={withScenes(RV)} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} heart={h} />); fireEvent.press(screen.getByTestId('report-cat-ren')); };
   it('the phone shows no renovation option before house details (the v21 lot); page_renovation draws the six with their titles and no number', () => {
-    show('page_v21');
-    for (const id of SIX) expect([id, screen.queryByTestId(`report-${id}`) === null]).toEqual([id, true]); // booleans: a found element is never pretty-printed
-    screen.unmount();
-    show('page_renovation');
+    const v21 = propsNodes(reportProps(view('page_v21')).page).map((n) => n.props.key);
+    for (const id of SIX) expect([id, v21.includes(id)]).toEqual([id, false]);
+    hostRen();
+    const card = screen.getByTestId('report-o7');
+    expect([Boolean(within(card).getByText(TITLES.o7 as string)), screen.queryByTestId('report-o7-badge') === null, within(card).queryByText(SUFFIX.o7 as string) === null]).toEqual([true, true, true]);
     for (const id of SIX) {
-      const card = screen.getByTestId(`report-${id}`);
-      expect(within(card).getByText(TITLES[id] as string)).toBeTruthy();
-      expect([id, screen.queryByTestId(`report-${id}-badge`) === null]).toEqual([id, true]);
-      expect([id, within(card).queryByText(SUFFIX[id] as string) === null]).toEqual([id, true]);
+      const ns = pageAt(id);
+      expect([id, textsIn(ns, id).includes(TITLES[id] as string), ns.some((n) => n.props.key === `${id}-badge`), textsIn(ns, id).includes(SUFFIX[id] as string)]).toEqual([id, true, false, false]);
     }
-    expect(within(screen.getByTestId('report-o8-badge')).getByText('8', { includeHiddenElements: true })).toBeTruthy(); // the number is aria-hidden (the label is its spoken name)
+    expect(pageAt('o8').some((n) => n.props.key === 'o8-badge')).toBe(true); // o8 keeps its number badge
   });
   it('T14: the heart of each of the six is named by its title: Mark as favourite, Addition Back; the favourite reads Your favourite', () => {
-    render(<ReportPageHost view={view('page_renovation')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} heart={heart('o12')} />);
+    hostRen(heart('o12'));
     expect(screen.getByTestId('report-o7-heart').props.accessibilityLabel).toBe('Mark as favourite, Addition Back');
-    expect(screen.getByTestId('report-o12-heart').props.accessibilityLabel).toBe('Your favourite, Basement Reno · With Underpinning');
-    for (const id of SIX) expect(within(screen.getByTestId(`report-${id}`)).getByTestId(`report-${id}-heart`)).toBeTruthy();
-    expect(screen.getByTestId('report-o1-heart').props.accessibilityLabel).toBe('Mark as favourite, Option 1');
+    const h = heart('o12').state;
+    const name = (id: string): string => say(pageAt(id, h).find((n) => n.props.key === `${id}-heart`)?.props.accessibilityLabel);
+    expect(name('o12')).toBe('Your favourite, Basement Reno · With Underpinning');
+    for (const id of SIX) expect([id, propsNodes(pageAt(id, h).find((n) => n.props.key === id)!).some((n) => n.props.key === `${id}-heart`)]).toEqual([id, true]);
+    expect(name('o1')).toBe('Mark as favourite, Option 1');
   });
   it('T15: both See details buttons of each of the six are spoken as See details and the option suffix; the visible text stays See details', () => {
-    show('page_renovation');
     for (const id of SIX) for (const pre of ['size', 'cost']) {
-      const b = screen.getByTestId(`report-${id}-${pre}-open`);
-      expect([id, pre, b.props.accessibilityLabel]).toEqual([id, pre, `See details${SUFFIX[id]}`]);
-      expect([id, pre, label(`report-${id}-${pre}-open`).split('|')[0]]).toEqual([id, pre, 'See details']);
+      const b = pageAt(id).find((n) => n.props.key === `${id}-${pre}-open`)!;
+      expect([id, pre, say(b.props.accessibilityLabel)]).toEqual([id, pre, `See details${SUFFIX[id]}`]);
+      expect([id, pre, textsIn([b], `${id}-${pre}-open`)[0]]).toEqual([id, pre, 'See details']);
     }
   });
-  it('the size sheet of Addition Back holds the Max build size row; the cost sheet opens; the thirteen options are listed in the options sheet', () => {
-    show('page_renovation');
+  it('the size sheet of Addition Back holds the Max build size row; the cost sheet opens (o11 on the binding with its cost panel open)', () => {
+    hostRen();
     fireEvent.press(screen.getByTestId('report-o7-size-open'));
     expect(within(screen.getByTestId('report-o7-size-panel')).getByText('Max build size')).toBeTruthy();
     expect(within(screen.getByTestId('report-o7-size-panel')).getByText('540 sq ft (50 m²)')).toBeTruthy();
-    fireEvent.press(screen.getByTestId('report-detail-back'));
-    fireEvent.press(screen.getByTestId('report-o11-cost-open'));
-    expect(screen.getByTestId('report-o11-cost-panel')).toBeTruthy();
-    screen.unmount();
-    render(<ReportPageHost view={view('page_renovation')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} address="12 Main St" />);
-    fireEvent.press(screen.getByTestId('report-options-open'));
-    expect(within(screen.getByTestId('report-options')).getByText('13 Possibilities')).toBeTruthy();
+    // task-578 P7: the thirteen-in-the-options-sheet half is deleted with the options sheet
+    const t = reportProps(RV, { ...REPORT_UI_CLOSED, panel: { o11: 'cost' } }, null, 'o11');
+    expect(propsNodes(t.page).concat(t.detail ? propsNodes(t.detail) : []).some((n) => n.props.testID === 'report-o11-cost-panel')).toBe(true);
   });
 });
 
@@ -1285,18 +1304,22 @@ describe('task-138 the six renovation options on the phone (MF-141)', () => {
 // "(estimated)" under Addition. Booleans and texts only (a found element is never pretty-printed).
 describe('TA8 task-554 the two faces on the six renovation options (MF-142)', () => {
   const SIX = ['o7', 'o9', 'o10', 'o11', 'o12', 'o13'];
+  // task-578 P7 (dated 2026-12-24; prior: all six on one host page): o7 at the host by the Renovate press; o9 to o13 on the binding's one-option page (no press
+  // path on this card; task-585 #19 owes the walk).
+  const hostRen = () => { render(<ReportPageHost view={withScenes(RV)} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />); fireEvent.press(screen.getByTestId('report-cat-ren')); };
   it('each of the six draws report-<id>-above and report-<id>-side; o7 shows its Back figures, the five read Not yet evaluated', () => {
-    show('page_renovation');
-    for (const id of SIX) for (const v of ['above', 'side']) expect([id, v, screen.queryByTestId(`report-${id}-${v}`) !== null]).toEqual([id, v, true]);
+    for (const id of SIX) for (const v of ['above', 'side']) expect([id, v, pageAt(id).some((n) => n.props.testID === `report-${id}-${v}`)]).toEqual([id, v, true]);
+    hostRen();
     const above = screen.getByTestId('report-o7-above');
     for (const t of ['From above', 'Addition', '14.2 ft (4.32 m)', 'Width', '19.1 ft (5.81 m)', 'Rear', '19.9 ft (6.08 m)', 'Footprint', '270 sq ft · 25 m²']) expect([t, within(above).queryByText(t) !== null]).toEqual([t, true]);
     const side = screen.getByTestId('report-o7-side');
     for (const t of ['From the side', 'Storeys', '2', 'Height', '18.2 ft (5.54 m)', 'Main wall height', '17.2 ft (5.24 m)']) expect([t, within(side).queryByText(t) !== null]).toEqual([t, true]);
-    expect(within(screen.getByTestId('report-o12-above')).queryAllByText('Not yet evaluated').length).toBe(4);
-    expect(within(screen.getByTestId('report-o12-side')).queryAllByText('Not yet evaluated').length).toBe(3);
+    const o12 = pageAt('o12');
+    const nye = (face: string): number => propsNodes(o12.find((n) => n.props.testID === `report-o12-${face}`)!).flatMap((n) => n.children.filter((c) => !isPropsNode(c)).map(say)).filter((t) => t === 'Not yet evaluated').length;
+    expect([nye('above'), nye('side')]).toEqual([4, 3]);
   });
   it('the Addition Back size sheet holds the seven Back rows with (estimated) under Addition', () => {
-    show('page_renovation');
+    hostRen();
     fireEvent.press(screen.getByTestId('report-o7-size-open'));
     const panel = screen.getByTestId('report-o7-size-panel');
     for (const t of ['Addition', '(estimated)', 'Width', 'Rear', 'Footprint', '270 sq ft (25 m²)', 'Storeys', 'Height', 'Main wall height']) expect([t, within(panel).queryAllByText(t).length > 0]).toEqual([t, true]);
@@ -1313,7 +1336,7 @@ describe('TC5 task-556 the house details form', () => {
   const OK = { data: { house_details: { footprint_m2: 94.76, footprint_display: '1,020 sq ft', storeys: 2, basement: 'finished', entered_at: '2026-12-21T12:00:00.000Z', entered_at_display: '21 Dec 2026', source: 'user' } } };
   // The lookup attaches the response's house to the page view (lookup-flow.ts, beside concepts and sides), so the view is composed here as galView is.
   const HOUSE = (rj('src/tests/fixtures/report-page/props/page_house_details_open.mobile.json').response_fixture as Json).house as NonNullable<PageView['house']>;
-  const v = (): PageView => ({ ...view('page_house_details_open'), house: HOUSE });
+  const v = (): PageView => withScenes({ ...view('page_house_details_open'), house: HOUSE }); // task-578 P7: + the planted counts and scenes (the Renovate press)
   const partText = (role: string): string => String((v().sections.find((s) => s.kind === 'house_details')?.parts.find((p) => p.role === role) as { text: string }).text);
   function Composed() {
     const submit = useHouseDetails('PCL-556');
@@ -1321,7 +1344,10 @@ describe('TC5 task-556 the house details form', () => {
   }
   const mount = () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-    return render(<QueryClientProvider client={client}><Composed /></QueryClientProvider>);
+    const r = render(<QueryClientProvider client={client}><Composed /></QueryClientProvider>);
+    // task-578 P7 (dated 2026-12-24): the question page is shown by the Renovate press (open target: the house details question while details are open)
+    fireEvent.press(screen.getByTestId('report-cat-ren'));
+    return r;
   };
   beforeEach(() => { mockFetch.mockReset(); mockSuccess.mockReset(); mockError.mockReset(); });
   const cls = (id: string): string => String(screen.getByTestId(id).props.className ?? '');

@@ -38,10 +38,7 @@ export const REPORT_CARD = { descLines: 3 } as const;
 /** MF-106 (task-484 commit 5): the heart icon's size (a prop, not a class) and its two colours, twins of report-amber-ink and report-muted. */
 export const REPORT_HEART = { size: 22, on: REPORT_HEX.amberInk, off: REPORT_HEX.muted, none: 'transparent' } as const;
 
-/** task-521 (MF-126; Question 1 PENDING, the recommended default built meanwhile; v3 B-current.html:1079 the chevron beside the address): the bar's down
- *  chevron (a prop, not a class), in the muted colour; a no to Question 1 removes it. */
-// task-532 (MF-131; B5 :1080 .abar-c 16 px in the soft colour; prior value size 18 in the muted colour).
-export const REPORT_BAR_CHEVRON = { size: 16, color: REPORT_HEX.soft } as const;
+// task-578 P7 (MF-165, dated 2026-12-24): REPORT_BAR_CHEVRON (the options button's chevron, 16 in the soft colour) is deleted with the options button.
 
 /** task-532 (MF-131; B5 :57, :1080 the 22 px back chevron): the bar's and the See details bar's Back icon (a prop, not a class). */
 export const REPORT_BACK = { size: 22, color: REPORT_HEX.ink } as const;
@@ -55,8 +52,7 @@ export const REPORT_BUBBLE = { heart: 20, info: 13, infoColor: REPORT_HEX.muted 
  *  roof word where a roof chip shows the roof: the closed pair of roof words, anchored at the end after the separator. Data, not a rule in the binding. */
 export const REPORT_TITLE_DROP = { sep: ' · ', words: ['Pitched Roof', 'Flat Roof'] } as const;
 
-/** task-532 (MF-131; B5 :380 two lines over a reserved 32 px): the glance title's lines on the page (a prop, not a class). */
-export const REPORT_GLANCE = { titleLines: 2 } as const;
+// task-578 P7 (MF-165, dated 2026-12-24): REPORT_GLANCE (the glance title's two lines) is deleted with the glance.
 
 /** task-532 (MF-131; B5 :1810-1835 See details as a full-height page): the detail sheet's one snap point (a prop, not a class). */
 export const REPORT_DETAIL = { snap: ['100%'] } as const;
@@ -156,10 +152,7 @@ export const REPORT_PAGE_LAYOUT = {
   costNote: 'rounded-[10px] bg-report-ink px-[12px] py-[6px] shadow-report-small',
   costNoteText: 'text-[12.5px] leading-[16px] font-medium text-report-card',
   toastAlert: 'rounded-[12px] bg-report-card px-[16px] py-[10px] shadow-report-small',
-  // task-521 (MF-126; v3 B-current.html:1079, :71, :2079-2085): on a drawn page the address is a 44-point button that opens the options sheet (the Text
-  // inside it unchanged); the sheet's list scrolls inside 60 % of the screen height.
-  barOptions: 'min-h-[44px] flex-1 flex-row items-center gap-[4px] rounded-[12px] bg-transparent px-0 h-auto shadow-none opacity-100 active:bg-report-line',
-  optionsCap: 'max-h-[60vh]',
+  // task-578 P7 (MF-165, dated 2026-12-24): barOptions and optionsCap (the options button and its sheet's 60 % cap) are deleted with the options sheet.
   // task-269 McApp card 3 (PLAN-269-v6 M6; RR-0535 Q2 A, MORNING-DECISIONS.md:2760; RR-0536 :2766): Track this lot at the right of the bar (the report's
   // outline button style, as Retry), Tracked once saved (disabled, muted), and the failed-save sentence under the bar in the refused red.
   // task-572 C6 (PLAN-572-v2 2.11; mock v34 skip pill): the loading story's Skip pill at the bar's end, a 44 px target, the Track button's border and fill
@@ -221,24 +214,9 @@ export const REPORT_PAGE_LAYOUT = {
   titleTm: 'text-[28px] leading-[34px] font-bold text-report-ink',
   // task-132 (MF-119 C3; RR-1018): the amber "Report" nested in the title, the size and leading of title and titleTm.
   titleAccent: 'text-[28px] leading-[34px] font-bold text-report-amber-ink',
-  // options at a glance (MF-83, FE-41): existing report-* colour names only
-  summary: 'gap-[8px]',
-  summaryHeading: 'text-[17px] leading-[24px] font-semibold text-report-ink',
-  summaryItem: 'gap-[2px] rounded-[12px] border border-report-line bg-report-card px-[16px] py-[12px]',
-  summaryLabel: 'text-[12px] leading-[16px] font-bold uppercase tracking-widest text-report-option-label',
-  summaryTitle: 'text-[16px] leading-[22px] font-semibold text-report-ink',
-  summarySize: 'flex-row items-baseline gap-[4px]',
-  summaryMax: 'text-[14px] leading-[20px] font-normal text-report-muted',
-  summaryValue: 'text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums',
-  // task-532 (MF-131; B5 :371-383): the glance's page form, three across (the BUILD_STAGE_LAYOUT.cells flex-wrap pattern), no box; the summary* keys above
-  // stay the options sheet's row form.
-  glanceList: 'flex-row flex-wrap justify-between gap-y-[12px]',
-  glanceItem: 'w-[31.5%] gap-[2px]',
-  glanceLabel: 'text-[13px] leading-[16px] font-semibold text-report-amber-ink',
-  glanceTitle: 'min-h-[32px] text-[12px] leading-[16px] font-semibold text-report-ink',
-  glanceMax: 'text-[13px] leading-[17px] font-normal text-report-soft',
-  glanceValueRow: 'flex-row flex-wrap items-baseline gap-x-[4px]',
-  glanceValue: 'text-[14px] leading-[18px] font-bold text-report-ink tabular-nums',
+  // task-578 P7 (MF-165, dated 2026-12-24): the summary row and glance classes (summary, summaryHeading, summaryItem, summaryLabel, summaryTitle,
+  // summarySize, summaryMax, summaryValue, glanceList, glanceItem, glanceLabel, glanceTitle, glanceMax, glanceValueRow, glanceValue) are deleted with the
+  // glance and the options sheet.
   // lot view (MF-83 group 2, FE-42)
   lotView: 'mx-[2px] gap-[8px] rounded-[14px] border border-report-tile-border bg-report-tile p-[12px]',
   lotViewLabel: 'text-[13px] leading-[18px] font-semibold text-report-muted',
@@ -306,12 +284,8 @@ export const REPORT_PAGE_LAYOUT = {
   blueprintImage: 'h-[240px] w-full',
   blueprintAlt: 'text-[13px] leading-[18px] font-normal text-report-muted',
   badgeNumber: 'text-[14px] leading-[18px] font-bold text-report-amber-ink',
-  // the glance tile's picture fills the tile (BUILD_STAGE_LAYOUT.cellThumb, by reference in the binding); the options sheet row's 72 x 52 tile at its left
-  // (B5 :294-295), the row's texts beside it.
+  // a picture fills its box (the gallery dock image). task-578 P7 (dated 2026-12-24): sheetRow, sheetThumb and sheetText (the options sheet row) deleted.
   thumbImage: 'h-full w-full',
-  sheetRow: 'flex-row items-center gap-[12px] rounded-[12px] border border-report-line bg-report-card px-[12px] py-[10px]',
-  sheetThumb: 'h-[52px] w-[72px] overflow-hidden rounded-[10px] bg-report-stage',
-  sheetText: 'flex-1 gap-[2px]',
   optionLabel: 'text-[14px] leading-[18px] font-bold uppercase tracking-widest text-report-option-label',
   optionTitle: 'text-[22px] leading-[28px] font-bold tracking-tight text-report-ink',
   tag: 'absolute bottom-[12px] left-[16px] overflow-hidden rounded-full bg-report-sky px-[8px] py-[2px] text-[12px] leading-[18px] font-semibold text-report-ink border border-report-line',

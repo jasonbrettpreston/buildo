@@ -106,6 +106,7 @@ describe('T-F2 a window change re-derives the frame with no remount (red)', () =
   it('the card follows the new window and the open panel stays open', async () => {
     const r = render(host(view('page_v21')));
     await settle();
+    fireEvent.press(screen.getByTestId('report-rail-flat')); // task-578 P7 (dated 2026-12-24): o2 is shown first (its own page)
     fireEvent.press(screen.getByTestId('report-o2-size-open'));
     expect(screen.getByTestId('report-o2-size-panel')).toBeTruthy();
     win(768, 1024);

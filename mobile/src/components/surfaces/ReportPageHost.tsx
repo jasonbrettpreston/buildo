@@ -193,8 +193,6 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   const [ui, setUi] = React.useState<ReportUi>(REPORT_UI_CLOSED);
   const leaving = React.useRef(false);
   const [sheetOpen, setSheetOpen] = React.useState(false);
-  // task-521 (MF-126): the options sheet's open flag: screen state, set by the bar's address, cleared by any close and whenever the view is null; never persisted.
-  const [optionsOpen, setOptionsOpen] = React.useState(false);
   // task-485 (MF-130; fe.54, plan section 3 "onError removes the Image and its caption chip"): the options whose picture failed to load on this screen
   // (screen state, never persisted). The host hands the binding and the renderer the view without them, so the Image, its caption and its tiles go.
   const [broken, setBroken] = React.useState<ReadonlySet<string>>(() => new Set());
@@ -274,8 +272,6 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
     open_sheet: () => setSheetOpen(true),
     close_sheet: () => setSheetOpen(false),
     close_detail: () => setUi((u) => REPORT_UI.closeDetail(u)),
-    open_options: () => setOptionsOpen(true),
-    close_options: () => setOptionsOpen(false),
     retry: onRetry,
     back: () => { if (leaving.current) return; leaving.current = true; onBack(); },
     submit: () => onOpen?.(), // task-267: View report
@@ -319,10 +315,10 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
     return false;
   };
   React.useEffect(() => {
-    if (!costNoteOpen && !settingsOpen && !optionsOpen && !sheetOpen && !detailOpen) return undefined;
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (closeTop()) return true; if (optionsOpen) setOptionsOpen(false); else if (sheetOpen) setSheetOpen(false); else setUi((u) => REPORT_UI.closeDetail(u)); return true; });
+    if (!costNoteOpen && !settingsOpen && !sheetOpen && !detailOpen) return undefined;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (closeTop()) return true; if (sheetOpen) setSheetOpen(false); else setUi((u) => REPORT_UI.closeDetail(u)); return true; });
     return () => sub.remove();
-  }, [costNoteOpen, settingsOpen, optionsOpen, sheetOpen, detailOpen]); // eslint-disable-line react-hooks/exhaustive-deps -- closeTop reads only these
+  }, [costNoteOpen, settingsOpen, sheetOpen, detailOpen]); // eslint-disable-line react-hooks/exhaustive-deps -- closeTop reads only these
   // output review round 1 review#7 (grounder ruling G-R1-ESC; M:7042; acceptance #11, #23): where key events arrive (web), Escape runs the chain head:
   // the cost note, else the settings sheet; an open detail sheet ignores it; the panel step is task-578's. Native has no key event and gets no listener.
   React.useEffect(() => {
@@ -332,7 +328,6 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
     doc.addEventListener('keydown', onKey);
     return () => doc.removeEventListener('keydown', onKey);
   }, [costNoteOpen, settingsOpen, detailOpen]); // eslint-disable-line react-hooks/exhaustive-deps -- closeTop reads only these
-  React.useEffect(() => { if (view === null) setOptionsOpen(false); }, [view]);
   const backdrop = React.useCallback((p: BottomSheetBackdropProps) => (
     <Backdrop {...p} appearsOnIndex={0} disappearsOnIndex={-1} pressBehavior="close" opacity={1} style={[p.style, { backgroundColor: H.scrim }]} />
   ), [Backdrop]);
@@ -349,7 +344,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   const ending = view === null && (failed || (!(checked && screen && screen !== 'view') && lifecycle !== 'loading'));
   const top = (
     <Box style={shell.styles.column}>
-      <Renderer tree={backProps(Boolean(address), (view !== null || ending) && track !== null ? track.state : null, Boolean(trees?.options), showSkip, !showSkip) as SurfaceTree} content={content} data={screenData} actions={actions} />
+      <Renderer tree={backProps(Boolean(address), (view !== null || ending) && track !== null ? track.state : null, showSkip, !showSkip) as SurfaceTree} content={content} data={screenData} actions={actions} />
     </Box>
   );
   // task-565 C4 (plan 5.3; the mock's settings sheet M:6503-6506, 1046-1057): mounted only while open (the options-sheet pattern), on every state screen
@@ -484,23 +479,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
           </SheetBody>
         </Sheet>
       ) : null}
-      {/* task-521 (MF-126): the options sheet, mounted only while open (the detail-sheet pattern); its list scrolls inside 60 % of the screen height. */}
-      {optionsOpen && trees.options ? (
-        <Sheet
-          index={0}
-          enablePanDownToClose
-          onClose={actions.close_options}
-          backdropComponent={backdrop}
-          backgroundStyle={{ backgroundColor: H.inner }}
-          handleIndicatorStyle={{ backgroundColor: H.buttonBorder }}
-        >
-          <Box testID="report-options" className={L.optionsCap}>
-            <SheetScroll>
-              <Renderer tree={trees.options as SurfaceTree} content={content} data={data} actions={actions} />
-            </SheetScroll>
-          </Box>
-        </Sheet>
-      ) : null}
+      {/* task-578 P7 (MF-165, dated 2026-12-24): the options sheet is gone; the rail and the category chips choose the one option page. */}
       {settings}
     </Box>
   );
