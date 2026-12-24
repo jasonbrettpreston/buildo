@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcroof586'
 created_date: '2026-12-24T19:16:00Z'
-updated_date: '2026-12-24T20:23:00Z'
+updated_date: '2026-12-24T20:29:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -517,4 +517,6 @@ regression#7 MED folded which states that th
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-24 taken on the board at lane launch (lane mcroof586, worktree /Users/brettpreston_macmini/Buildo-wt-mcroof586, branch wf2/mcroof586), RR-0240
+
+2026-12-24 C0 (lane mcroof586): the prereg for round 315 (rules: the two RULED register rows for a dropped-whole entry and an empty list giving no part, each read RULED at parent 33b039f63 by cite-parse isRuled), the panel record and the launch review context context-r2.md, committed alone with this card (the 37cacb439 form). CoA totals copied by script from the round 313 prereg (the newest round on this tip). Launch head 33b039f63.
 <!-- SECTION:NOTES:END -->
