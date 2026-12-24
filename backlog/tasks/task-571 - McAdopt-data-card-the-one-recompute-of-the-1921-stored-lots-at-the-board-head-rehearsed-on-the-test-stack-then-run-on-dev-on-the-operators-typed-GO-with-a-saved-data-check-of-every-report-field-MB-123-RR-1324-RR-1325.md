@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcdata571'
 created_date: '2026-12-23T01:43:00Z'
-updated_date: '2026-12-24T01:56:00Z'
+updated_date: '2026-12-24T04:20:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -599,4 +599,6 @@ Dated note 2026-12-23 (planner, PLAN-571-v2; PENDING the operator): the Roywood 
 2026-12-24 taken on the board at lane launch (lane mcdata571, worktree /Users/brettpreston_macmini/Buildo-wt-mcdata571, branch wf2/mcdata571), RR-0240
 
 Dated note 2026-12-24 (lane mcdata571, commit 0): pre-registration: docs/reports/red-evidence/MB-123/predictions.md (every expected count of the end state and the data check, from the read-only dev preflight of 2026-12-23 20:31 and MB-122 run 2) and data-check.sql (a byte copy of the pinned MB123-GO/datacheck/data-check.sql.txt). Written before the rehearsal and before the dev run.
+
+Dated note 2026-12-24 (lane mcdata571, commit 0b): predictions.md line 7 carries the new undo digest e374fbf7 (was 3c4c6428) after the undo.zsh suite-owner fix; nothing else in the pre-registration moves. Written before the second rehearsal.
 <!-- SECTION:NOTES:END -->
