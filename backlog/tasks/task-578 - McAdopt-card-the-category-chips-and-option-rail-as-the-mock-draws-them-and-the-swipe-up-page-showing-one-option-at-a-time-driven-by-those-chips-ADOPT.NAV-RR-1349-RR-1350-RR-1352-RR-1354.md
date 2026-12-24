@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcnav578'
 created_date: '2026-12-23T15:43:00Z'
-updated_date: '2026-12-24T20:15:00Z'
+updated_date: '2026-12-24T20:19:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -798,4 +798,6 @@ Dated note 2026-12-24 (lane mcnav578, P2 build): 17 content keys in mobile_parce
 Dated note 2026-12-24 (lane mcnav578, P3): the shown option is host state in ReportPageHost (chosen with its lot key; chooseOption the one press path with the marked place for task-576 and task-585), read by useReportShell (chosen counts while drawn, else shownOptionOf); openTargetOf, shownPairOf and categoryOfShown in useReportShell.ts; the page view type carries scenes; the route passes lotKey. The category chip press goes through chooseOption and never writes ui.chip; the pressed chip is the shown option's category, handed to categoryChipsProps as a derived choice until P4 replaces the row. reportPage.behaviour T14's select half is retargeted now, because the press changes in this part (prior pin kept in a dated comment); the rest of the P4 guard table stays for P4. The not_evaluated target case (o9) is left to P7, where the one-option page draws it. Tests: reportNav P3 (9, red in p3-red.txt; three named guards), mobile report suites 387 green.
 
 Dated note 2026-12-24 (lane mcnav578, hand-over at a part boundary): P0 to P3 landed (606eaf776, 3d5bbbfd4, 45622a4d1, 6ff6983ec, 5073e8afb); measured review-diff 99,377 bytes against the cumulative budget 97,500 for P0 to P3 (unallocated 37,000 covers it). NEXT.md in docs/reports/lanes/2026-12-24/mcnav578/ holds the state, the deviations and what is left (P4 to P8, close).
+
+2026-12-24 lane mcnav578 (resume at P4), grounder Sonnet-Gate-Panel-G578: (1) panel record docs/reports/panels/MF-165.json kept as committed at P0 and finalised once at C5; trap 11 is read as the final content and verdict written once at C5 (panel.mjs:12-14 needs the record in the commit's own tree; plan P0 line; precedent da121ca74). (2) gate ref move: the gate runs with --allow-ref-move for the lane's own commits and the board move dba49d228 to 0bf4da1ea, reason: that is the orchestrator's records work; no file on task-578's Files line and no task-578 card text was touched by it.
 <!-- SECTION:NOTES:END -->

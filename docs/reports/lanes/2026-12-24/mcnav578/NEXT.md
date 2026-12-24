@@ -1,6 +1,6 @@
 # NEXT: lane mcnav578 (task-578, MF-165, ADOPT.NAV)
 
-Status line (Spec 137 rule 3): mcnav578 lane · P0 to P3 landed; P4 to P8 and the close next.
+Status line (Spec 137 rule 3): mcnav578 lane · P0 to P3 landed; P4 in progress; P5 to P8 and the close next.
 
 ## Checklist stages carried from the plan
 - A1 size: 349,750 bytes net of the Design ruling F1 moves, stop 350,000; per part P0 11,000, P1 41,500, P2 12,200, P3 32,800, P4 46,750, P5 50,500, P6 16,200, P7 46,300, P8 55,200, close 300, unallocated 37,000. If P5 passes its figure: the lastChip memory and the ad-absent test move to task-566 and task-579 through a grounder.
@@ -28,5 +28,11 @@ Status line (Spec 137 rule 3): mcnav578 lane · P0 to P3 landed; P4 to P8 and th
 - the o9 not_evaluated target case is left to P7.
 
 ## Left
-- P4 the loop (three copies, 420 ms shorter way, 140 ms settle by onScroll, Reduce Motion, mask, zero rule B1, SHOW_CATEGORY_COUNTS, SurfaceRenderer onScroll/onLayout and scrollEventThrottle, report-rail.property, 375 test, guard table: delete chipSelected, CATEGORY_CHIP, ui.chip.report, T17; T13, T15 and T14 hint kept).
-- P5 New Build rail, P6 Rental Build rail, P7 one-option page, P8 comparison, C0 to C5, station, review inputs, the output review, GROUNDER.md, TRIAGE.md, close.
+- P4 the loop (three copies, 420 ms shorter way, 140 ms settle by onScroll, Reduce Motion, mask, zero rule B1, SHOW_CATEGORY_COUNTS, SurfaceRenderer onScroll/onLayout and scrollEventThrottle, report-rail.property, 375 test) and the rest of the guard table (delete chipSelected, CATEGORY_CHIP, ui.chip.report, T17; keep T13, T15 and the T14 hint, retargeted).
+- P5 New Build rail (size check against 350,000 at P5; over it, the Design ruling F1 grounder ruling before building further), P6 Rental Build rail.
+- P7 one-option page, carrying the options.hint removal (with its re-pins) and the o9 not_evaluated target case.
+- P8 comparison, C0 to C5, station before the output review, review inputs, the one separate reviewer, GROUNDER.md, TRIAGE.md, close.
+
+## Grounder rulings this sitting (Grounder: Sonnet-Gate-Panel-G578, 2026-12-24)
+- Panel record: keep docs/reports/panels/MF-165.json as committed at P0 and finalise it once, at C5; trap 11 reads as the final content and verdict written once, at C5 (panel.mjs:12-14 needs the record in the commit's own tree from the first surface commit; plan P0 line; precedent da121ca74).
+- Gate ref move: the gate may be run with --allow-ref-move for the lane's own commits (dba49d228 to the lane head) and the board move dba49d228 to 0bf4da1ea; reason: "that is the orchestrator's records work; no file on task-578's Files line and no task-578 card text was touched by it." Standing rules 2-3 (BRIEF.md:131-132) are not breached by own-branch commits or another writer's board commits; any other ref move still fails the gate.
