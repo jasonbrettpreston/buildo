@@ -612,6 +612,8 @@ describe('task-565 the shell rows (T-H1 to T-H5)', () => {
     const nf = (width: string, text = '130') => ({ ...DEFAULT_LAYOUT, state: 'nf', text, width });
     expect([ruledDiffOf(cut, nf('390'), 'lots')?.ruling ?? null, ruledDiffOf(cut, nf('360'), 'lots'), ruledDiffOf(cut, nf('390', '100'), 'lots'), ruledDiffOf({ ...cut, testID: 'report-miss>t1' }, nf('390'), 'lots')]).toEqual([expect.stringContaining('RR-1373 item 4'), null, null, null]);
     expect(RULED_DIFF.filter((d) => /G-C9-NF-REMAINDER item (2|3)/.test(d.ruling)).every((d) => d.ruling.includes('RR-1373 item 4'))).toBe(true);
+    // task-565 review#11, #12 fold (coordinator 2026-12-24): RR-1373 is an orchestrator decision, not an operator ruling; every row citing it says so
+    expect(RULED_DIFF.filter((d) => d.ruling.includes('RR-1373')).map((d) => [d.ruling.includes('RR-1373 item 4, an orchestrator decision'), d.ruling.includes('task-575')])).toEqual([[true, true], [true, true], [true, true]]);
   });
   it('T-H5c the bubble at text 130 to 200 is a ruled difference (100 is not); the unit opener is task-579s; the override line leaves the slot alone', () => {
     const at = (text: string) => ({ ...DEFAULT_LAYOUT, text });

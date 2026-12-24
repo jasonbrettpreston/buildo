@@ -1,4 +1,4 @@
-MF-153 output review round 1 fold B, red evidence for the comparison tool tests (task-565; GROUNDER.md review#1, #2, #5, #6, #11, #12, #16; G-R1-FOLD items 1-4, 7, 8; RR-1373 item 4), 2026-12-24
+MF-153 output review round 1 fold B, red evidence for the comparison tool tests (task-565; GROUNDER.md review#1, #2, #5, #6, #11, #12, #16; G-R1-FOLD items 1-4, 7, 8; RR-1373 item 4, an orchestrator decision), 2026-12-24
 1. Red commit attempt with only the test file and the card staged (rule 18): refused at the typecheck before the related run:
    src/tests/surfaces/report-compare.logic.test.ts(27,77): error TS2305: Module '"../../../scripts/analysis/report-compare.mjs"' has no exported member 'failedMeasuresOf'.
 2. The new assertions evaluated with node against the tool at a9184f7f3 (tools/r1-tool-red.mjs in the lane folder; the same values as the tests):
@@ -33,3 +33,32 @@ MF-153 output review round 1 fold B, red evidence for the comparison tool tests 
         expected 10
         received 9
 3. After the change: the same script reads pass on all 10; the related run in this commit's hook is the green.
+
+Addendum 2026-12-24 (review#11, #12 fold; RR-1373 is an orchestrator decision): T-R5 pins that every RULED_DIFF row citing RR-1373 reads 'RR-1373 item 4, an orchestrator decision' and names task-575. Red: a commit attempt with only the test staged, refused by the pre-commit related run on 0ccc6b92a:
+    FAIL  src/tests/surfaces/report-compare.logic.test.ts > task-565 the shell rows (T-H1 to T-H5) > T-R5 the text-growth rows cite RR-1373 item 4; the not-found title cut is one narrow row (lots, nf, text 130, width 390)
+   AssertionError: expected [ [ false, true ], …(2) ] to deeply equal [ Array(3) ]
+   
+   - Expected
+   + Received
+   
+     Array [
+       Array [
+   +     false,
+         true,
+   -     true,
+       ],
+       Array [
+   -     true,
+   +     false,
+         true,
+       ],
+       Array [
+   -     true,
+   +     false,
+         true,
+       ],
+     ]
+   
+    ❯ src/tests/surfaces/report-compare.logic.test.ts:616:175
+   
+   

@@ -1,4 +1,4 @@
-MF-153 output review round 1 fold, red evidence for the phone tests (task-565; GROUNDER.md review#3, #4, #7, #8, #9, #10, #18, #21; G-R1-FOLD; RR-1373), 2026-12-24
+MF-153 output review round 1 fold, red evidence for the phone tests (task-565; GROUNDER.md review#3, #4, #7, #8, #9, #10, #18, #21; G-R1-FOLD; RR-1373, orchestrator decisions, not operator rulings), 2026-12-24
 1. New tests on the dc71322ce code (TMPDIR=... npx jest <files> --ci -t <names>): Tests: 4 failed, 92 skipped, 5 passed, 101 total
   FAILED   ● T8 the lot heart on the route (task-269, re-pinned by task-565 C3) › a failed Tracked Lots read leaves the heart live (untracked) and a press posts; a pending read keeps it neutral
   FAILED   ● T-N1 the miss and error screens fill from under the bar to the tabs, at least 200 high (red) › T-N2b miss: the tracked toast draws on the state screen
