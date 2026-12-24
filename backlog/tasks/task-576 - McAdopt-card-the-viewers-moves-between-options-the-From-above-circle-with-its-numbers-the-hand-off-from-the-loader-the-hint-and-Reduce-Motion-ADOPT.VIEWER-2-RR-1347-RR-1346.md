@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-23T14:50:00Z'
-updated_date: '2026-12-24T13:41:00Z'
+updated_date: '2026-12-24T19:39:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -85,6 +85,7 @@ Known failure points: the plan goes stale after the previous fold, so every cite
 - [ ] #26 The loader's option-4 slot is played by the one planner as the mock's planP4 does (M:7763, M:7830-7831, V10S.planLoader M:6105-6112): the House + Secondary Suite move from the loader's own state, fitted to its slot, on the loader rows card 574 holds, with a parity pin.
 - [ ] #27 The loader plays in the report's picture slot (the picture card task-565 sizes) and the opening's governed camera lands on the viewer's resting model (mock lStateG, LGOV, M:7836-7856; the note of Scope-Grounder-H5 moved here from 565); test: mock `ld=1&lt=<ms>` and the app at frozen times.
 - [ ] #28 the roll window for the top bubble's numbers is passed from the move plan (setBubble roll M:6655-6674).
+- [ ] #29 The v13-in landing fade (M:8522-8525): when the closing ends, the category chips and the rail that task-578 hides during the loader and the closing come back with the panel; test: the chips and rail are drawn and pressable after landing, and appear at once under Reduce Motion. Owed from task-578 #10 (Design ruling I1, RR-1018).
 <!-- AC:END -->
 
 ## Definition of Done

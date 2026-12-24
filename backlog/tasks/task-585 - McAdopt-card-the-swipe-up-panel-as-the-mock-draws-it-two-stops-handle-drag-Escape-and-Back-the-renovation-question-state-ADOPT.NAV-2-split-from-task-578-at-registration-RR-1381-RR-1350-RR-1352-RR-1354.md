@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-24T16:42:00Z'
-updated_date: '2026-12-24T16:42:00Z'
+updated_date: '2026-12-24T19:39:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -67,6 +67,11 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242) 
 - [ ] #11 Tests: the comparison pairs the handle and the panel stop at every option, lane 0 and 1, widths 360, 390, 768 and text 100 to 200; the map gains handle and the panel stop; the rows task-578 ruled open to this card read green. Moved from task-578 #22 (the chips and rail rows stay on task-578).
 - [ ] #12 Choosing an option while the panel is full returns it to rest before the page changes (choose M:6951-6972).
 - [ ] #13 The checklist stages A to F are in the plan (RR-1242).
+- [ ] #14 The Renovate Existing rail rows, two rows of three, ADD ON: Back + up (option-r2), Back (option-r1, key back.text), Envelope (option-r3); INSIDE: Gut job (option-r4), Basement (option-r6), Underpinning (option-r5): each chip's aria-label is the full option title (a content ref); pressing the chip already on only recentres and opens nothing; no sideways scroll; at width 360 the rows step tighter (fitRows M:6813); tests and M8 rows for each (REN_GROUPS M:6763-6765, click M:7026). Moved from task-578 #13 and the renovation part of #16 (Design ruling F1, RR-1381); the rail data stays in task-578's page-table rail list.
+- [ ] #15 An option change cross-fades the page 260 ms out and 300 ms in with a 120 ms delay (setPanel M:6884-6901), run by one animation owner that stops a pending fade on a page-key change; test: a rapid double press ends on the second option at opacity 1; instant under Reduce Motion. Moved from task-578 #20 (Design ruling F1).
+- [ ] #16 The rail top follows the picture card's height with the mock's 0.3 s move (.v11-rail transition, M:1526), using RAIL_H, RAIL_H2, the 6 gap and railTopOf that task-578 puts in reportSizing.ts. Moved from task-578 #11 (Design ruling F1).
+- [ ] #17 On an option change a screen reader hears the new option, the page heading takes focus, and focus is kept for the user who pressed the chip; a test pins each. Moved from task-578 (regression#13, Design ruling F1).
+- [ ] #18 The page scroll goes back to the top at an option change (pbody.scrollTop = 0, M:6900); test: scroll one option's page, press another chip, the new page starts at the top. Owed from task-578 (Design ruling I1, RR-1018).
 <!-- AC:END -->
 
 ## Definition of Done

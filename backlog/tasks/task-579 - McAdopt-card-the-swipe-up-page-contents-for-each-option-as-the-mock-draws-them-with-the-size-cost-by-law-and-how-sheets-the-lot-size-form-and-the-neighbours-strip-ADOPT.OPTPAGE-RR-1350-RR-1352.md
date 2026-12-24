@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-23T15:43:00Z'
-updated_date: '2026-12-24T19:16:00Z'
+updated_date: '2026-12-24T19:39:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -77,6 +77,7 @@ Known failure points: the plan goes stale after the previous fold, so every cite
 - [ ] #21 The checklist stages A to F are in the plan (RR-1242).
 - [ ] #22 The size, cost and other area tiles, the lot size and entered-size lines follow Units from served twin parts in both units (FE-44; M:7046-7052, 6418-6428), added to the page table with the manifest rows and docs/reference/maxbld-report-v2-schema.md.
 - [ ] #23 Owed from task-586 (RR-1392, RR-1393): where the engine's build-size-limit flag is set on an option, the size sheet notes list carries one more note, in the operator's words that this is our maximum build size and a larger building can potentially be built, stated as our own limit and not a by-law limit; the notes count pin is conditional on the flag; lots without the flag are unchanged.
+- [ ] #24 Owed from task-578 (Design rulings A1 and G1, RR-1018): the cells RS-13 lists as WARN (12) for o7 and o9 to o13 are filled or ruled; the comparison rows cost.value, nbr.answer and bigger.answer that task-578 rules open read green; once task-575 #29 lands, pressing a roof chip draws the page figures of that option's other roof form (its section's title, size and figures).
 <!-- AC:END -->
 
 ## Definition of Done

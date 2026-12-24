@@ -1,0 +1,41 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-24T18:51:26.651Z file_sha256=006ccf62bbe5077750cdc9cdbb724ac27523e5840940ea7ad550eb18d515c829 prompt_sha256=c1147e4079103ab077b6069aa4b19b90096d2002b922bb93b0d98cf11b7502e8
+🔍 Lens review of docs/reports/reviews/task-578/in-plan-compliance-agents-s7-s11.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — acceptance #2 M2 "the evidence is generated at the six-lot subset and the viewer settings: storeys 1 (paired to 2), 2 and 3 with 4 by server and headless-engine frames, lot i and c, lane 0 and 1, phone height s, m and l, width 390 and 360, text 100 and 130 (200 cut text accepted, standard rule 2), and state 0, rm and the data-poor states (RR-1347)" — plan M2 line "M2, comparison: per part, then the whole, at widths 360, 390 and 768, text 100 to 200, lane 0 and 1. Evidence goes in docs/reports/red-evidence/MF-165/m2-compare.txt." — the M2 evidence settings are narrowed: six-lot subset, storeys pairings by server and headless-engine frames, lot i and c, phone heights s, m and l, and state 0, rm and data-poor are named in neither the M2 answer nor P8 — add those exact settings to the M2 answer and to P8's run list into m2-compare.txt.
+
+BUG severity=HIGH — RR-1381 "the plan answers those three as moved to task-585 and rules the handle and panel-stop comparison rows open to it, narrowly" with "This card keeps the chips, the rail, the one shown option" — plan Not built list "To task-585 (MF-170): F19, the panel part of #20 and #21, the Escape and Back panel step, the handle and panel stop, and #12." — the list hands acceptance #12 (the rail chips, kept by this card and built in P5) to task-585 and never names #19 whole, which RR-1381 moves — replace "#12" with "#19 whole" and keep #12 in this card's scope.
+
+BUG severity=HIGH — acceptance #1 M1 "answered by the plan's trap 15 line and a result line for every part of the standard" and #3 M3 "the schema check is green at the first step and at close, and RS-13 runs strict for every option the chips, rail and page touches" — plan trap 15 "15: applies, the McAdopt standard is applied whole, with M1 to M8 answered below." — the M1 to M8 lines below answer a different set (M3 words, M4 states, M5 re-use, M6 rulings), so card M3 (RS-13 strict for every option touched), M4 (field trace, no literal in a binding), M5 (lines added and removed in the three named source trees) and M6 (both seat answers recorded as finding lines and ruled by the grounder) have no answer line or step — re-answer the card's own M1 to M8 wording, each with a build step and a result line.
+
+DEFER severity=MED — Implementation Note "every new test is shown red before the change for the right reason, and a guard that is green before is named a guard with no red evidence claimed" — Files line holds only "docs/reports/red-evidence/MF-165/p1-red.txt ... p4-red.txt, p5-red.txt, p7-red.txt, m2-compare.txt, schema-strict.txt" while P3 states "Tests first, in reportNav" and P2, P6, P8 also state tests first — P2, P3, P6 and P8 have no red-evidence record on the Files line and none in their parts — add a red run record for each of P2, P3, P6 and P8, or name the test as a guard with no red claimed.
+
+DEFER severity=MED — RR-1381 "Size after the split: expected about 300,000, stop 350,000" — plan "A1 size: about 300,000 bytes, under the 350,000 stop." against "expected about 342,000 against the 350,000 stop" and part estimates summing to "P5, New Build and Renovate rail (about 70,000 bytes)" plus the rest at 305,000 — three different expected sizes are carried (300,000 at A1, 305,000 from the parts, 342,000 at the additions block) and the note 8 x1.08 re-price is stated nowhere — give one expected size reconciled with the part estimates and the 350,000 stop.
+
+DEFER severity=MED — acceptance #11 "its top following the card's height with a 0.3 s move, hidden at ren-0 and during loaders" and #23 M8 "a behaviour in the mock's area that no row and no test names fails the card" — plan quote ".v11-rail { transition:opacity .25s ease-out, top .3s cubic-bezier(.2,.8,.2,1) }" with no P5 test, build line or M8 table row for it — the 0.3 s top-follow and the 0.25 s opacity are quoted but built, tested and listed nowhere — add the rail top and opacity transition to P5 build and tests and to the M8 table with its CSS line.
+
+DEFER severity=MED — acceptance #13 "each chip's aria-label is the full option title; pressing the chip already on only recentres; no sideways scroll (REN_GROUPS M:6763-6765, click M:7026)" — P5 tests list "toggles and targets per railModel; ... two rows at 96; padding 12 at 360; hidden at ren-0 and during loaders" — neither the full-title aria-label, the recentre-only press, nor the no sideways scroll appears in P5 tests or in the M8 behaviour table — add these three behaviours to P5 tests and to the M8 rows with their mock lines.
+
+MET — acceptance #18 with RR-1381 "only 3/3F, 4/4F and 8/8P share a page" — plan E12 "the twins 3/3F, 4/4F and 8/8P only retitle. Option 1 and option 2 are separate pages (#18 corrected, RR-1381)." — the correction is carried.
+
+MET — acceptance #10 "shown again at landing with the panel (task-576 lands them)" — plan "To task-576: the hint, hold and landing (#10)." — ownership is assigned to the named card.
+
+MET — Implementation Note (S4) "the lane links mobile/node_modules to the full phone install ... at its first step" — P0 "Link mobile/node_modules." — met at the first step.
+
+MET — Implementation Note (S1) "before the station, the lane runs the WHOLE property-test folder and every test file that reads a file on the Files line" — C2 "Then run the whole property folder, every reader, mobile jest and the src tests, all before the station." — met.
+
+MET — §11.1 "a line citation is read, not remembered" — plan trap 4 "every cite was re-read at head 1c5644b91, and C0 re-reads them at lane launch." — met.
+
+MET — task-540 note (G) "the output review of a build or fix task takes the form REVIEW_FORM" — plan Description "the output review is one separate reviewer." — met.
+
+MET — acceptance #14 correction "key to be added by this card" — plan P2 "report.flat_rear_not_offered, report.rear_pitched_only, shell.options, shell.categories and soon.h." — the key is added.
+
+REJECT — acceptance #17 "today o5, o6, o8) its toggle chip is not offered" — accused of offering o8 chips as Coming soon at E5 and E3 — the pasted RR-1382 "task-578 draws both Rental Build chips as the mock draws them" and RR-1385 item 1 cover them, and E5 records the override with its undo.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 7
+Rules met: none
+
+---
+⏱  54102ms (54.1s)
+📊 Tokens — total: 55846, input: 39881, output: 15965, reasoning: 14191

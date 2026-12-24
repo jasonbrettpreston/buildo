@@ -1,0 +1,39 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-24T18:51:26.648Z file_sha256=74dcbde031b1f4c45aada33e44dde75790be2f98081b56106f6755e14582eaeb prompt_sha256=102d3c10879cb811bcb340a378614ff8045c4e61a47673e2d9396cca7eedbc98
+🔍 Lens review of docs/reports/reviews/task-578/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — #23 M8 "#23 M8: the plan lists every behaviour of this card's area that the mock performs ... a behaviour in the mock's area that no row and no test names fails the card (RR-1352, RR-1354)" — plan Mock quotes list ".v11-rail { transition:opacity .25s ease-out, top .3s cubic-bezier(.2,.8,.2,1) }" — the rail top follow at 0.3 s and the 0.25 s opacity transition required by #11 "its top following the card's height with a 0.3 s move" have a quoted mock line but no build part, no M8 row (the table's nearest row is only "Two rows at 96", M:6520) and no test in P5 — add an M8 row and a P5 test for the rail top and opacity transitions, instant under Reduce Motion.
+
+BUG severity=HIGH — #2 M2 "the evidence is generated at the six-lot subset and the viewer settings: storeys 1 (paired to 2), 2 and 3 with 4 by server and headless-engine frames, lot i and c, lane 0 and 1, phone height s, m and l, width 390 and 360, text 100 and 130 (200 cut text accepted, standard rule 2), and state 0, rm and the data-poor states (RR-1347)" — plan "M2, comparison: per part, then the whole, at widths 360, 390 and 768, text 100 to 200, lane 0 and 1." — the named evidence set is narrower than the criterion: no six-lot subset, no storey pairings, no lots i and c, no phone heights s/m/l, no text 100 and 130, no state 0/rm/data-poor, no every-option run named in the M2 line or P8 — list those settings and every option in P8 and the M2 line and record them in m2-compare.txt.
+
+BUG severity=HIGH — RR-1381 "The swipe-up panel moves to task-585 (MF-170, ADOPT.NAV-2): acceptance #19 whole, the panel part of #21 (the hidden rail at the renovation question stays here), and the handle and panel-stop rows of #22" — plan Not built list "To task-585 (MF-170): F19, the panel part of #20 and #21, the Escape and Back panel step, the handle and panel stop, and #12." — the not-built list defers acceptance #12 (the rail model and targets) to task-585, which RR-1381 does not move and which P5 and P6 build here, so the plan contradicts its own scope — remove #12 from the task-585 line (if the intent was the #22 handle comparison row, say that).
+
+BUG severity=MED — #10 "The chips and the rail are hidden and inert while a loader or closing plays (v13-hide, M:8174-8184, 8248)" — plan failure paths "P5 hides the rail while a request is loading or has failed, as the mock's .v13-hide does during loaders." — only the rail is hidden; the category chips, and the closing state, are named in no build part, no test (P4's test list has no hide case) and no M8 row — add the chips hidden and inert during loader and closing to P4 with a test and an M8 row.
+
+BUG severity=MED — #13 "each chip's aria-label is the full option title; pressing the chip already on only recentres; no sideways scroll (REN_GROUPS M:6763-6765, click M:7026)" — plan P5 tests "toggles and targets per railModel; the stored roof form comes from scenes;" — the Renovate group labels ADD ON (Back + up, Back, Envelope) and INSIDE (Gut job, Basement, Underpinning), the full-title aria-label, the recentre-only press and the no-sideways-scroll rule are named in no test and no M8 row (the table has only "Two rows at 96" and "360 padding") — add these four to the P5 tests and a REN_GROUPS row to the M8 table.
+
+BUG severity=MED — #3 M3 "the schema check is green at the first step and at close, and RS-13 runs strict for every option the chips, rail and page touches" — plan C2 "run report-capture --check (src/tests/fixtures/surfaces/report/ must stay unchanged; its fingerprint list is scripts/surfaces/report-checks.mjs:22-28). Then run the whole property folder, every reader, mobile jest and the src tests, all before the station." — RS-13 strict is named in no build part or close step, while docs/reports/red-evidence/MF-165/schema-strict.txt sits on the Files line with no part that writes it — name the RS-13 strict command and its part in P1 and C2 and state which part writes schema-strict.txt.
+
+DEFER severity=LOW — #6 M6 "both seat answers are recorded as finding lines and ruled by the grounder" — plan "M6, rulings: quoted above." — the M6 result line answers with operator quotes, not with how the two seat answers are recorded and ruled, so #1's result line for this part is not answered — state in M6 that both seat answers land as finding lines ruled by the grounder at C4.
+
+DEFER severity=LOW — RR-1018 "When you say not in this card you ned to find an existing card and add" — plan "The rear chip's live use goes to the card that switches on o5 and o6." — the owed row names no existing card number or id, so the acceptance line to add on the board (RR-1379 L5) cannot be placed — name the switch-on card by its number and id.
+
+MET — #20 "The swipe-up page is the one article of the shown option under the rail (detHTML M:6341-6347), replacing the scrolling list and the options sheet from the address" — plan P7 deletes summaryItems, optionsBody, the options branch of barProps, the options sheet, its state and actions, and draws only the shown option's section plus its ad_ run.
+
+MET — #26 "The set shell comparison rows for o3 and o7 that task-565 left ruled open ... read green once the chips drive shownOption" — plan P3 "the o3 and o7 rows (#26), with ids taken from the view and not from literals" and P8 removes the RULED_OPEN chips entry for task-578.
+
+MET — #27 "The bar pill holds the address and the lot heart only, centred together as the mock (M:924, M:1609, M:1692)" — plan P7 deletes the options branch of barProps and tests "The heart is centred." with P8 removing the topbar#heart RULED_OPEN_ROW.
+
+MET — RR-1385 "A roof chip whose roof form has no stored data" / "is drawn in the RR-1382 Coming soon form, not pressable" — plan E3 and P5 build the roof soon form from the stored roof form in view.scenes with its own test and p5-red evidence.
+
+REJECT — RR-1382 "task-578 draws both Rental Build chips as the mock draws them" — accused of drawing the Rental Build chips Coming soon instead of the mock's pressable rail chips — the same ruling's second quote "each becomes pressable on the card that switches its data on" implies non-pressable now, P6 is its own build part per RR-1381 item 4, and the mock draws no soon chip.
+
+REJECT — #18 "roof twins share one page (option-1/2, 3/3F, 4/4F, 8/8P; baseId M:6255)" — accused of treating option-1 and option-2 as two pages — RR-1381 corrects it: "#18 option-1 and option-2 are two pages with the cross-fade; only 3/3F, 4/4F and 8/8P share a page (baseId M:6255, panelKey M:6883)".
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 48   Unmet: 6
+Rules met: none
+
+---
+⏱  79270ms (79.3s)
+📊 Tokens — total: 63463, input: 40308, output: 23155, reasoning: 21295

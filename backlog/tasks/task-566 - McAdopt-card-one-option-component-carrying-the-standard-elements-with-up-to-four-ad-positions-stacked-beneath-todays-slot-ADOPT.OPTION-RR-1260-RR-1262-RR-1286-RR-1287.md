@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-24T13:41:00Z'
+updated_date: '2026-12-24T19:39:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -67,6 +67,7 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 - [ ] #11 The checklist stages A to F are in the plan (RR-1242).
 - [ ] #12 The option component draws the picture slot through the viewer (ADOPT.VIEWER-1, task-575); no second per-option drawing code exists.
 - [ ] #13 M8: the plan lists every behaviour of this card's area that the mock performs (cite the mock function and lines, the mock setting or query key that drives it, and the test that fails if the app does not do it); a behaviour in the mock's area that no row and no test names fails the card (RR-1352, RR-1354).
+- [ ] #14 The ad run task-578 draws (each option section followed by ad_oN and every ad_oN_pK) draws positions 2 to 4 in K order after ad_oN; a planted ad_o1_p2 row draws on o1 only; the comparison row task-578 rules open (mock sponsor present, real page absent, nothing served, task-216) reads green once a creative is served. Owed from task-578 (integration#1, reality-check#7, Design ruling F1, RR-1018).
 <!-- AC:END -->
 
 ## Implementation Notes

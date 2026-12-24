@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-23T14:50:00Z'
-updated_date: '2026-12-24T19:16:00Z'
+updated_date: '2026-12-24T19:39:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -86,6 +86,7 @@ Known failure points: the plan goes stale after the previous fold, so every cite
 - [ ] #27 The set shell comparison rows at width 430 (the l-height phone) that task-565 left ruled open (shellModelBottom captures widths 360, 390 and 768 only) read green with the live model's extents (owed row from task-565 output review, RR-1373, RR-1018)
 - [ ] #28 Text growth is capped at the mock's size (RR-1374, operator: cap it at the mock's size): at phone text 130, 160 and 200 the state-screen button labels (back_to_search.text, retry.text), the bar address, the not-found title and the top bubble draw at the size the mock draws them, and the set shell rows task-565 ruled open under RR-1373 item 4 (review#11 and review#12 of task-565) read green with those tool rows removed
 - [ ] #29 Owed from task-586 (RR-1393, RR-1350): the phone reads the page key roof_forms; the roof chip of o3 and o4 (and o8 when ready) is pressable when that form is stored; pressing it swaps the option section, the scene and the saved picture to that form; a fixture with both forms stored draws the chip pressable.
+- [ ] #30 The rear chip (Garden suite, or Laneway suite on a lane lot; REAR M:6251) goes live under the rear option rule of #10: while o5 and o6 are hidden it is not offered; the card that switches o5 or o6 on adds only the ready-list row, and the chip, its target by lane and the flatRear and rearFlat locks that task-578 builds and tests on planted o5 fixtures then draw live; test: a fixture with o5 ready offers the chip. Owed from task-578 (Design rulings A1 and I1, RR-1018).
 <!-- AC:END -->
 
 ## Definition of Done

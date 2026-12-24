@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-24T18:51:26.673Z file_sha256=967a0be5a383a713f94e6d003434e0ec00530af3ce366b3f2d128d7782f8bbd9 prompt_sha256=1410124a953d4d0b30338d5b5e523b3aa13aa1c212235df4a4956a4c5c4eb914
+🔍 Lens review of docs/reports/reviews/task-578/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — acceptance #10 "The chips and the rail are hidden and inert while a loader or closing plays (v13-hide, M:8174-8184, 8248)" — Implementation Plan "E16: the rail is hidden at ren-0 and while loaders run." — the plan hides only the rail, only at ren-0 and during loaders, and names no hiding of the category chips and no closing state (M:8174-8184, 8248) — add the chip hide and the closing state to P5 with a test and an M8 row citing M:8174-8184 and M:8248
+BUG severity=HIGH — acceptance #2 "the evidence is generated at the six-lot subset and the viewer settings: storeys 1 (paired to 2), 2 and 3 with 4 by server and headless-engine frames, lot i and c, lane 0 and 1, phone height s, m and l, width 390 and 360, text 100 and 130 (200 cut text accepted, standard rule 2), and state 0, rm and the data-poor states" — Implementation Plan "Run 360, 390 and 768, text 100 to 200, lane 0 and 1, into m2-compare.txt." — the plan's M2 and P8 run omits the six-lot subset, storeys 1 to 4, lot i and c, phone height s, m and l, and states 0, rm and data-poor — add those settings to M2 and the P8 run line
+BUG severity=HIGH — acceptance #3 "the schema check is green at the first step and at close, and RS-13 runs strict for every option the chips, rail and page touches" — Implementation Plan "- M3, words: every text uses the mock keys (P2)." — no step in the plan runs RS-13 strict and docs/reports/red-evidence/MF-165/schema-strict.txt on the Files line has no writer — add the RS-13 strict run at P0 and at close, writing schema-strict.txt
+BUG severity=HIGH — acceptance #11 "its top following the card's height with a 0.3 s move" and #23 "a behaviour in the mock's area that no row and no test names fails the card (RR-1352, RR-1354)" — Implementation Plan "- hidden at ren-0 and during loaders;" — no build step, P5 test or M8 row names the rail top following the card's height with a 0.3 s move (M:6790-6812) — add the top-follow move to P5 and an M8 row quoting the mock transition M:6790-6812
+DEFER severity=MED — RR-1349 "also ensure the settings button is capture and the chips for Rental Build, New Build and Renovate Existing" — Implementation Plan "- M6, rulings: quoted above." — the ruling sits in this card's own title yet no build part, test or owed card row captures the settings button — name the card that captures it or add it to this plan
+DEFER severity=MED — acceptance #5 "lines added and removed in the three named source trees are reported" — Implementation Plan "- M5, re-use: see the map above." — the plan names deleted code and reused components but no step reports lines added and removed in the named source trees — add a close step reporting per-tree additions and removals against the deleted list code
+DEFER severity=MED — acceptance #13 "each chip's aria-label is the full option title; pressing the chip already on only recentres; no sideways scroll (REN_GROUPS M:6763-6765, click M:7026)" — Implementation Plan "- toggles and targets per railModel;" — the P5 test list and the M8 table name none of the renovation aria-label, the recentre-only press on an already-pressed chip, or the no sideways scroll rule — add the three tests to P5 and rows to the M8 table citing M:6763-6765 and M:7026
+DEFER severity=LOW — acceptance #15 "The pressed state is the amber fill with a check glyph and aria-pressed" — Implementation Plan "- the amber colours;" — no P5 test or M8 row names the aria-pressed attribute or the check glyph on the pressed rail chip — name aria-pressed and the check glyph in the P5 tests and the M8 table
+
+MET — #18 — Implementation Plan "Option 1 and option 2 are separate pages (#18 corrected, RR-1381)." — twins 3/3F, 4/4F, 8/8P retitle only and 1/2 cross-fade, as RR-1381 rules
+MET — #9 — Implementation Plan "a press follows chipOpen with the #9 correction;" — the chipOpen press rule and the ren deep-link case are named in P3
+MET — #25 — Implementation Plan "shell.options, shell.categories and soon.h" — the Categories accessible-name key and host-state shownOption are named
+MET — #24 — Implementation Plan "Checklist A to F" — stages A to F are in the plan text
+MET — #26 — Implementation Plan "and the o3 and o7 rows (#26), with ids taken from the view and not from literals" — the owed o3 and o7 rows are tested in P3
+MET — #27 — Implementation Plan "E14: the heart is centred in the top bar (#27)." — the options button leaves the pill and the heart is centred, with the RULED_OPEN_ROW removed in P8
+MET — #21 — Implementation Plan "E16: the rail is hidden at ren-0 and while loaders run." — the rail is hidden at the renovation question and the panel part is moved to task-585 per RR-1381
+MET — #7 — Implementation Plan "the mock's own code is the guide for the port, adapted to the phone and never pasted (RR-1354, RR-1278)" — no mock page file, mock-only text or trial data is in the diff
+
+REJECT — RR-1350 "When you press rental build, two chips appear 6 Units and Flat roof and we you press them the animation changes depending on the option." — the plan draws the Rental Build chips in the Coming soon form, not pressable — RR-1382 "each becomes pressable on the card that switches its data on" and RR-1385 "is drawn in the RR-1382 Coming soon form, not pressable" rule the non-pressable form, so this is not a violation
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 30   Unmet: 8
+Rules met: none
+
+---
+⏱  54242ms (54.2s)
+📊 Tokens — total: 46781, input: 30186, output: 16595, reasoning: 15126

@@ -1,0 +1,653 @@
+LIST agents-s7-s11 sha256:55f9b8330cc0780b1ab0921a0e4a4b6c7d5476bb3f15f4ea7be6fdee0808a43a material sha256:64ea5fed2f08339f8f0ddb9b54baa006cf355d8ef0be5070f2e264141476b9a3 part 1 of 1
+RULE LIST agents-s7-s11 (docs/specs/00-architecture/08_agents.md, sections 7. Rules & economics; 11. Grounded Verification Protocol), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+## 7. Rules & economics
+
+1. **Two altitudes, same roles — both mandatory per WF (§6.4).** *Plan review* points agents at `.cursor/active_task.md` + the live tree/DB (grounders query reality; CLIs read the plan text) — hunts completeness/consistency/factual-correctness BEFORE code. *Output review* points them at the diff + re-run values. The two are COMPLEMENTARY: the reality-grounders (RC/SF/GT/Integration) earn their keep at BOTH — RC caught the $105.24M gut-line and the $159.9M T3 tail at PLAN altitude (`review_followups.md` 25/2510). WF3 runs a LEAN plan roster (premise-verifiers only); it is no longer output-only.
+2. **Ground-truth gates Compliance** (§5.1/§5.2): validate the spec against reality before checking code against the spec.
+3. **Round-2 always** for money/pipeline-critical work (§5.3): panel → DeepSeek+Integration adjudicate the findings → fold survivors, file rejections with reasons.
+4. **Cost-tiering — DeepSeek as multi-pass breadth at BOTH altitudes.** DeepSeek is ~free and a distinct lineage. NEVER run one generic pass — run the LENS SET in parallel, each a narrow prompt: (1) `spec` = the Compliance (A10) substrate, (2) security, (3) idempotency/dedup, (4) error-paths/degrade-safety. Run the set at plan AND output for WF1/WF2; at output for WF3. Every DeepSeek finding is adjudicated by a tool-having grounder before folding (§9 CLI blind spots — the 25E cursor-leak HIGH was a false premise refuted by `streamQuery` try/finally). Reserve the pricier Claude Task agents for the tool-needing roles (Integration/Guardian/Reality-Check/Schema-Fidelity/Ground-truth — they read the tree, git, or the DB; a CLI can't).
+   Dated note 2026-11-19 (M-246, prior text kept; task-358 REVIEW.LENSES, lane BL-LENSES; operator, verbatim, 2026-11-19, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, entry 'Operator: the review protocol': "I believe deepseek does the compliance seat" and "Deepseek is respoonsible for many of these seats - too many tokens to run all claude ones"): the repo lens set is five narrow DeepSeek templates in `.claude/review-templates/`: `lens-compliance.md` (A10), `lens-code-review.md` (A3), `lens-ux.md` (A11), `lens-error-paths.md` (A2 lens 4), `lens-security.md` (A12, money/auth/PII only), plus `plan-review-deepseek.md` as the failure-modes lens; run with `scripts/deepseek-review.js review <file> --template <lens> --context <pasted context>`; the lane brief written by `backlog-lane.mjs` names the lenses by task type; one Claude grounder adjudicates every finding as round 2. Table: `.claude/review-templates/README.md`.
+   Dated note 2026-11-21 (M-246, prior text kept; task-423 PROTOCOL.SIMPLE, lane BL-SIMPLE423, Increment 1·B; operator, verbatim, 2026-11-21, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, RR-0363 at :1718: "We just need the rules for deepseek." and the objective at :1711: "the objective is an effective compliance review on the plan and the output.  It isn't 17"): the joined run is an accepted form of the compliance lens output set and is NOT the default: the resolved rule lists may be joined whole in table order and packed by size (`node scripts/analysis/rule-lists.mjs lens-input --list rules --lists <ids>`), one output set per stage, `out-compliance-rules[-pN].txt` (a round file `-rN` of it counts as joined), and the close check and the plan gate accept it; a stage that holds both forms is refused (`scripts/hooks/check-lane-close.mjs`). The default stays one compliance run per rule list, as the notes above say, because the join was measured and found 10 of 15 findings against 14 of 15 for the per-document form (RR-0374, 2026-11-22, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, operator, verbatim: "Apprvoe step 1 and step 2 - when it arrives"); a list is never trimmed in either form (the "never trimmed" sentence above stays true), and nothing orders the join. Plan findings are ruled once, at the plan: when GROUNDER-PLAN.md at the launch commit is non-empty and holds a `Plan: <task id> sha256:<12 hex>` line, the lane close requires no `plan-*.txt` in the lane folder and reads only the `out-*.txt` findings and their `Ruled:` lines; absent that file the older rule stands. Rule 6 is not changed here.
+   Dated note 2026-11-22 (M-246, prior text kept; task-438 FINAL.3, McFix Final; RR-0385 item 2, decision-170; operator, verbatim, 2026-11-22, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, :1909 "We want to seperate the compliance from the engineering standards seat. For both the plan and output." and "We need a new name for an agent called engineering."): a review seat named `engineering`, separate from compliance, at plan and at output. A rule list whose file is the engineering standards (`docs/specs/00_engineering_standards.md`, today `eng-all`; `seatOf` in `scripts/analysis/rule-lists.mjs`) is reviewed by `.claude/review-templates/lens-engineering.md`, and every other list by `lens-compliance.md`, which is not edited. The per-list rule of the section 5.3 note of 2026-11-21 and of this rule now reads `out-compliance-<id>` or `out-engineering-<id>` (and `plan-compliance-<id>` or `plan-engineering-<id>`), by the seat of the list; the joined form is per seat (`out-compliance-rules`, `out-engineering-rules`), chosen per seat and per stage. The launch gate requires the engineering name from the landing of task-438 and refuses the compliance name for an engineering list, with no alias. The close applies the split when the range base holds `lens-engineering.md`: a lane launched before the landing closes as before with `out-compliance-eng-all`, a deliberate exception for lanes already launched; their engineering list is still reviewed, under the compliance name.
+   Dated note 2026-11-22 (M-246, prior text kept; task-431 INPUTS.3, McFix Final; RR-0385 item 7, decision-170, and RR-0380 Q1, decision-165; operator, verbatim, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, :1913 "Task 431 - this now serves teh engineering seat with the right sections for the task - front-end vs backend" and :1865 "drop the full engineering when arts can be sent"): the engineering seat of the note above is sent the sections of the engineering standards that fit the task. Three section lists join `eng-all` in `scripts/analysis/rule-lists.json`: `eng-front` (section 1), `eng-back` (sections 3 and 9) and `eng-shared` (sections 2, 4 to 8 and 10 to 14: 8, 10 and 12 by RR-0380 Q2, 11 and 14 placed here by the plan review). The phone row gets `eng-front` and `eng-shared`; the pipeline-step and library rows and the API routes (ui-app no longer matches src/app/api) get `eng-back` and `eng-shared`; every other row that had `eng-all` keeps it. Each of them is an engineering list (`seatOf`), so "today `eng-all`" in the note above now reads "today `eng-all`, `eng-front`, `eng-back` and `eng-shared`", and the per-list rule asks for one `out-engineering-<id>` per resolved engineering list, or the joined `out-engineering-rules`. When a task resolves a whole list and a sections list of the same file, the whole list is kept and the sections list is dropped (`resolveTask`), so each rule is sent once and no rule that a matched row asked for is lost.
+   Dated note 2026-11-23 (M-246, prior text kept; task-439 FINAL.4, McFix Final; RR-0380 Q1, decision-165, and RR-0383, decision-168; operator, verbatim, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, :1853 "Just send the handbook rules for the task except for infastructure rules (spec 08 and the Mclane) and then the relevant sections of the engineering protocols.", :1865 "once the handbook has been updated iwth the critical items" and :1895 "1. what is your recommendation. I approve it"): the McFrontend handbook (Spec 136 section 2) now holds the 13 lines he approved for task-430 (RR-0384, decision-169), so the surfaces and mobile rows of `scripts/analysis/rule-lists.json` no longer attach `surface-126`, `surface-127`, `surface-128` and `surface-135`; they attach `surface-136` with their engineering lists, and the mobile row keeps its five mobile lists. A front-end review therefore no longer receives the text of those four specs and receives the handbook rule lines instead; a rule of those specs with no handbook line yet reaches no front-end review until a line is added (RR-0379, :1859: "we will add to the rules overtime"). The specs-web-admin row keeps all five surface lists, so a task that edits a spec under `docs/specs/02-web-admin/` is reviewed with that spec. Every other row is unchanged. The words "the surface specs 126, 127, 128 and the full Spec 135 rows go into the path table" in the task-366 note of section 5.3 above now hold for those rows only.
+   Dated note 2026-11-23 (M-246, prior text kept; task-448 FINAL.11, McFix Final; RR-0418, RR-0421, RR-0422, RR-0423, RR-0424, RR-0426 (decisions 203, 205, 207, 208, 209, 211); operator, verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, :2140 "TWe only want to run these tings off not rewrite a new feature. This is simple.", :2161 "1-4 recommendations approved", :2166 "Minimum and 1a. Let's add these small fixes to the cost review task.", :2171 "add teh first two.  Plan approved.  Move forward with the task", :2176 "add it", :2186 "1 and 2 as recommended"): rule lists are turned off in scripts/analysis/rule-lists.json. A front-end task is reviewed against Spec 136 section 2, its engineering lists, the four lenses and the four every-task lists; a back-end task the same with its own handbook. Off on every row: Specs 126, 127, 128 and 135 (RR-0421 item 1 a reverses RR-0383), Specs 100 and 96, the four Airtight lists, doc-16. Spec 08 sections 5.1 to 5.3, 7 and 11, Spec 137 and doc-17 stay on the lane-tools row only; the Spec 124 list is attached to no row. This supersedes "(a record-only task gets the queue lists)" (:229) and, in the task-439 note (:356), "the mobile row keeps its five mobile lists" and "The specs-web-admin row keeps all five surface lists" with the clause after it. The launch brief, the close check's refusal clause and one launch-script comment now say that a fix round re-makes every review file under the same names. Known loss: findings only the turned-off lists raised are no longer raised (tasks 367 and 442).
+   Dated note 2026-11-24 (M-246, prior text kept; task-453 SEARCHFIX.5; RR-0440, RR-0450, RR-0452; operator, verbatim, MORNING-DECISIONS.md:2265 "Let's plan to drop the planning and process lists", :2338 "five principles off"): five-words is off at both stages (out of every_task); plan-protocol is off for the output review of a build or fix task (rule-lists.json output_off) and kept at a build task's plan review; queue-137 and orchestrator-doc17 are off the lane-tools row. This supersedes, in the task-448 note above, "the four every-task lists" and that Spec 137 and doc-17 stay on the lane-tools row.
+   Dated note 2026-11-24 (M-246, prior text kept; task-460 PROC.OUTSHAPE; RR-0457, RR-0458, RR-0459; operator, verbatim, MORNING-DECISIONS.md:2372 "the output approach can stay for all front-end back end etc."): the output review of a build or fix task is the code-review lens on the diff, the commit hook's checks and one separate read-only grounder that also validates the diff against the plan and each acceptance line, each changed descriptor against its code and the milestone objectives against the diff; every rule list is off at output (rule-lists.json output_off). This supersedes, for those tasks, the output half of this rule, of the task-438 note and RR-0385 item 2 (engineering at output), of RR-0418 (ux, error-paths and security at output) and of the 6.4 OUTPUT column (Co, UX, Sec); a fix task never had rule lists at its plan stage, so it has none at either. Security is off at output and stays at the plan stage; the grounder reads the changed sensitive files for exploit paths (RR-0464, :2402, "C: grounder reads instead").
+   Dated note 2026-11-26 (M-246, prior text kept; task-470; RR-0511, MORNING-DECISIONS.md:2654 "turn off the generic plan and if its easy just run security on security based items"): plan-review-deepseek is off; rollback modes, data reality and sibling bugs rest on the reality-check and integration seats. Security fires on sign-in, money and personal-data words only (rule-lists.mjs SEC_WORDS); this supersedes the 5.7 task-445 api/lib note.
+5. **Panel sizing scales to stakes.** "quick check" → a couple of lenses, single-vote. "thoroughly audit / money code / pipeline data" → full domain roster + round-2 (manual: scale to what's asked).
+6. **Findings triage** (WF6): BUG → WF3 before Green Light; DEFER → `review_followups.md` with reasons.
+   Dated note 2026-11-20 (M-246, prior text kept; task-399 FOLD.ADOPT, lane BL-OUTCOME; operator, verbatim, 2026-11-20, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1580`: "the findings that are deemed low priorities are filed in a review pile for later"; :1517 "don't makr the task complete until it actually works"): the lane close now refuses unless every CONFIRMED or CONFLICT finding of the lane's GROUNDER.md (seat findings listed by a `Seat: <name> <repo path> sha256:<12 hex>` line included) has one outcome line in the lane's TRIAGE.md, the last line per id judged (`node scripts/hooks/check-lane-close.mjs --outcomes <lane dir>` runs it before the close). Forms: `fixed:<sha> <path>` (the commit is an ancestor of HEAD, in the range from the launch commit, touches the path, is not reverted), `task:task-N` (the task exists, is not DROPPED and names the finding id; only for a DEFER finding), `ruling:RR-NNNN` or `ruling:decision-N` (the decision record exists), `wontfix:"<reason>"` and `pile:"<reason>"` (30+ characters; LOW and NIT only). CRITICAL, HIGH and MED close by fixed or ruling (rule 6 above: a BUG is fixed before Green Light); LOW and NIT close by any form whatever the kind (his :1580 words override rule 6 for them). Until the review_followups.md table row exists, pile lines in TRIAGE.md are the pile. The task's Final Summary carries the round line and one line per CRITICAL, HIGH or MED finding. This is part of the same omission guard as the task-410 note (it proves presence, form and git facts, never that a fix fixes); forgery routes stay with tasks 401 and 402.
+   Dated note 2026-11-20 (M-246, prior text kept; task-399 fix round 1, grounder out-code-review#1 and g399#3; decisions RR-0333 and RR-0338): the note above is corrected in three places. (1) `task:task-N` passes only when the card's text holds the finding id as a whole token; the earlier alternative (the cited file path in the card's text) is removed because any card naming the file closed the deferral, and the closing task itself is refused as the card. (2) CRITICAL, HIGH and MED close by fixed or ruling, and by task only for a DEFER finding (rule 6: DEFER goes to review_followups.md with reasons); the sentence above left the DEFER exception out. (3) A fix round does not file `out-<lens>-rN.txt`: the close requires every in- input and out- output to equal the diff of the whole range at HEAD, so after any fix commit every input is re-made with `rule-lists.mjs lens-input` and every lens output re-run under the same names (re-running only the changed chunks is task-414). The Final Summary block is looked for in the Final Summary section of the task, not the whole file.
+   Dated note 2026-11-22 (M-246, prior text kept; task-437 FINAL.2, McFix Final; RR-0385 items 3 and 4, decision-170; operator, verbatim, 2026-11-22, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, :1910 "2b is round one is Med. High and Critical amd Round 2 High and Critical 2c. Round one stil fixes Critical, Hihg and Medium." and :1912 "Validate the plan and the output as you mentioned as per your criteria."): at the plan and at the output, round 1 resolves the CONFIRMED CRITICAL, HIGH and MED findings (RR-0359) and round 2, the second review round (not the grounder's 5.3 round-2 pass), resolves CRITICAL and HIGH only; two rounds at most. Two is the most: when a second round is run stays as RR-0363 and RR-0369 left it. This supersedes the third output round of RR-0371 (its two-round plan cap stands) and keeps RR-0369. LOW and NIT are recorded (pile or wontfix with a reason), not required to be fixed or folded (RR-0364, whose medium part RR-0369 replaced). A MED confirmed in round 2 is recorded with the outcome line `<id> ruling:RR-0385`, a form the close check and the launch gate already accept; pile stays LOW and NIT only. The grounder's verdict line for that id gives the reason and names the round (the round line on the card cannot), and the orchestrator lists it in MEDIUM-LATER-ROUNDS.md (his order, :1792). After round 2 the separate grounder validates the fold (plan: FOLD-CHECK.md, which the launch gate requires; output: GROUNDER.md, which the close reads; neither is a review round) and the work moves on without the operator. It comes to the operator only when (i) a CRITICAL or HIGH is still open after round 2, (ii) a decision needs his word (a product choice no spec settles, or an earlier answer of his that rests on a wrong fact or reads two ways), or (iii) a push is due. Not enforced: the cap and the round-2 MED rule are process; `scripts/hooks/check-lane-close.mjs` counts "Review round N" lines without a bound and accepts a recorded ruling id (RR-0385 included) for a finding of any severity, on any task, in any round, so it cannot tell a round-1 MED from a round-2 MED; plan-prep supports one round, and a second plan round line is entered by hand.
+   Dated note 2026-11-26 (M-246, prior text kept; task-470; RR-0511, RR-0513 A, RR-0514): the plan folds PLAN_FOLD (CRITICAL, HIGH, MED); others are TRIAGE-PLAN.md pile lines. ROUND2: a TEST_ROOT-only fix plus a later STATION.pass skips round 2 (form checked; push station gates; task-414 narrows; amends RR-0367 item 2, same-names clauses). Records commits check REVIEW form. Residuals: the lane times round 1; a fix deleting or weakening a test still matches TEST_ROOT.
+7. **The roster is a MENU, not a checklist.** Never run all ~12 roles on one change. Compose the **smallest DIVERSE panel that covers this change's actual risks** (typically 5–8 lenses) + round-2. Lens-diversity beats agent-count (manual §6.2): running the whole menu floods you with the ⅓-false-premise noise (§9) it takes longer to triage than the bugs are worth. Security fires only on money/auth/PII/admin; Op-Model Compliance only at WF6; Reality-Check/Schema-Fidelity/Ground-truth only when values/DB-fields/spec-claims are in play.
+8. **Spend on reality-touching agents; economize on file-readers.** Empirically (§7b), the agents that verify against reality — Reality-Check (runs code / queries the live DB), Integration, Schema-Fidelity, Ground-truth — catch the subtlest, highest-severity bugs and carry the lowest false-premise rate, because they don't guess. The file-only CLIs (Gemini/DeepSeek) are cheap breadth, not ground truth (§9 CLI blind spots). Budget accordingly: a FEW reality-touching Claude agents + a couple of cheap DeepSeek lens-passes beats a large panel of file-readers.
+9. **Substrate economics.** DeepSeek handles execution and static reviews at low cost; spend tool-bearing Claude only when live tree / DB / git tools are strictly required. The execution half is `PLANNED` (SUB-ENG-1) — until it ships, execution is Claude. Rule 8 ("spend on reality-touching agents") is unchanged and takes precedence: cheap breadth never substitutes for a grounder.
+   Dated note 2026-11-06 (MB-85, M-246, prior text kept; E2, revised form): the orchestrator does short mechanical steps itself; anything over about a minute runs in the background; a multi-step build goes to the owning lane, on Sonnet, which reports with a STATUS line (§11.9 TKT-2), so the operator conversation is not held behind a build or a suite. Operator, verbatim: "E2a".
+   Dated note 2026-11-22 (M-246, prior text kept; task-436 FINAL.1, McFix Final; RR-0385 item 1, decision-170; operator, verbatim, 2026-11-22, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, :1909 "Teh seat that writes the plan is opus and the seat that build is Opus", :1910 "Change this to Opus - approved by operator.", :1912 "keep the current split with opus and sonnet"): the seat that writes a task's plan and the lane that builds it run on Opus; the reality-check, integration and regression seats and every grounder run on Sonnet; the review lenses are DeepSeek. This supersedes "on Sonnet" in the note above for the building lane only, and the sentence "Opus only for hard design adjudication" at `.cursor/MCBYLAWS-QUEUE.md:247` for the plan seat and the building lane. `scripts/analysis/backlog-lane.mjs` prints `AGENT-MODEL: opus` on the line before its BRIEF-FILE line and writes the same split into the brief. Not enforced: the lane guard (outside the repo) allows "sonnet" or "opus" on every Agent call and cannot tell a planner or a builder from a seat or a grounder; the building lane's model is carried by that line and the brief, the plan seat's by this note alone.
+   Dated note 2026-11-26 (M-246, prior text kept; task-470; RR-0512, MORNING-DECISIONS.md:2660 "Let's add fable as the planner and opus stays as the writer"): the planner runs on Fable, the builder on Opus, seats and grounders on Sonnet; section B (solely the orchestrator session) now also covers the planner. The lane guard (~/.claude/hooks/lane-guard.mjs) is outside the repo and unchanged: that edit is the operator's own.
+10. **Claims and briefs are checked before they leave the orchestrator.** (a) No recommendation goes to the operator without its rule quoted with `file:line` (`card-cite-check.mjs`, to be built by MB-67). (b) A DeepSeek brief names only checks runnable through `bash_allow` (§C.4); otherwise provider `claude` with the reason logged (§B). Recorded as Spec 124a R-KO (`2026-10-30-batch-aj#CHAT-211.G10`).
+    Dated note 2026-11-06 (MB-85, M-246, prior text kept; C2 and C3): (C2) a rule is cited by its id and anchor first, with the line number as a hint dated by the commit sha (form: `R-KG (124a; :1015 at <sha>)`); the id governs and the verbatim-quote check of arm D is unchanged. This amends the cite form of M-381 by a dated note. (C3) every answered card ends with one four-line compliance block: (1) the rule quoted, with id and anchor; (2) compliant yes or no; (3) the five-principle test, one clause each; (4) the condition, or none. Operator, verbatim: "C1-C4" (source `~/Buildo-scratch/mcbylaws/MB-85/cite-review.md`, proposals 1-4; C5 not taken, infra frozen).
+    Dated note 2026-11-19 (M-246, prior text kept; RR-0232 (c), RR-0235; task-308 R8c · lane BL-R8c · stage 8; operator, verbatim, RR-0232 (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:925): "recommendation approved - however the open decisions need to provide whether it has been grounded (the issue) and the recommendation (verified)."; RR-0235 (:931): "We need them linked with all the relevant data - beyond just the data references"): the review records of rule 10 (a) stay in `docs/reports/reviews/<task>/`; lane reports join them in the repo. The lane close step copies the lane's `REPORT.md` (and its `TRIAGE.md` and the review output, when they exist) into `docs/reports/lanes/<date>/<lane>/` in the lane's last commit, and the task's references point at that repo copy, so a reference resolves from the board (measured at fa08e8f24: 162 task references pointed at lane `REPORT.md` files under `~/Buildo-scratch`, outside the repo). The 2026-11-19 reports of BL-R6, BL-R7a and BL-R7b are copied as the first set.
+    Dated note 2026-12-11, belonging to rules 4 and 6 above (M-246, prior text kept; task-540, lane mctools540; operator, verbatim, RR-1084 "1-4 yes", RR-1086 "Let's just turn off the reviw output and do the grounder approach but it should be easy to flip it back on."): (G) the output review of a build or fix task takes the form `REVIEW_FORM` in scripts/hooks/check-lane-close.mjs names at the lane's launch commit (absent: lens); any other type stays lens. With single, one separate reviewer with tools, launched with `backlog-brief.mjs --reviewer` as a read-only agent, verifies each finding against the code and is the output grounder of record (GROUNDER.md, `Form: single`, `Reviewed: <sha>`, `Diff-sha256`, one verdict line per verified finding, a Dropped section with a reason per drop), and the close runs the quote check on its lines and binds it to the whole range; a second reader of the drops is not part of single, and blindness is prompt text, not enforced in code. A lane keeps the form of its launch; the flip is one value in one file by a carded board commit and takes effect for lanes launched after it. (B, amends the round-2 sentence of the task-437 note under rule 6) there is no second output round: a fix after the reviewed commit stands with a STATION.pass of the fix and a FIX-CHECK.md in which an agent that is not the lane confirms each fixed path on its newest commit; a deleted test path is named there too; a net loss of test cases stays the residual of the task-470 note; ROUND2.confirmedFixSkip false restores round 2. (D, beside the task-399 note) a LOW or NIT finding citing only paths under docs/reports/ is piled by default: it needs no verdict line, and TRIAGE.md carries its default pile line, which `--outcomes` prints.
+
+## 11. Grounded Verification Protocol — execute claims, validate folds (ratified by operator 2026-08-13)
+
+> **Calibration scope:** this section is EVIDENCE-BASED FOR BACKEND/PIPELINE (DB/SQL/chain) work — the Phase A C1–C7 ledger below is its provenance. The general form that transfers to every domain: **execute what's executable; ground what's groundable; judge the rest.** See §11.5 for the frontend nuance (operator-ruled: this may not be the case for front-end work — do not port the roster mechanics there uncritically).
+
+### 11.1 No unexecuted executable claim
+A plan or fold may not contain a claim that COULD be executed but wasn't: a data claim carries its query **run** (host + `current_database()` printed — lessons `:83`); a SQL shape is **parse-tested** against a real DB before any reviewer approves it; a census grep runs at the **full scope its conclusion covers**; a line citation is **read**, not remembered. "Approved on paper" is not a verification state.
+*Incidents:* C2's "397 permits" premise — one missing column (`permit_type`) survived four review rounds (2026-08-12) · C7's `$16` CASE — THREE review passes approved SQL that Postgres rejects (`inconsistent types deduced`); Case C2's red caught it by executing (2026-08-13) · C7's Q1 census — the plan's recorded query could not reproduce the plan's own fourth-writer finding (fold-validation #1).
+
+### 11.2 Fold-validation is a STEP, not a courtesy
+After folding any review round, and BEFORE implementation: **one grounder re-executes every claim in the fold** + **one cross-read adversary checks the folded decisions PAIRWISE and walks every checklist line for staleness**. Folds are read as a SET — the worst defects are collisions between corrections adopted separately (`tasks/lessons.md:117`). Sub-rules with incident bodies: **a fold must be exercised in every execution mode the file has** (the C4 `!pool` guard redded plain-Husky mode — cross-reading could not catch it, only running could) · **an expanded edit set kills every restated scope claim** ("the three SET terms. Nothing else." survived one fold past its own falsification).
+*Yield:* C4 fold-validation — 2 blocking (four-chain watchdog scope; the dropped `PIPELINE_CHAIN` harness line). C7 fold-validation — 10 defects incl. an unwritten fourth SQL expression and a falsified census query. Orchestrator folds averaged ~5 defects each across the session; the validation pass caught every one at the cost of two agents.
+
+Dated note 2026-11-21 (M-246, prior text kept; task-419 LAUNCH.GAPS · Backlog · lane BL-GAPS419; RR-0351, RR-0352, RR-0354, RR-0360 (decision-145); operator, verbatim, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, :1647 "Gap 3 we dont need the cross check.", :1651 "Let's resolve 1 and 2 now.", :1663 "change the spec's wording", :1692 "change the claude.md to remove the cross check.  The agent stays available on request is fine froma wording perspective"): the cross-read adversary pass of 11.2 and the Cross-read Adversary row of the roster (:449) is no longer required after a fold; the agent stays in the roster and may be asked for. The grounder's re-execution of every claim in the fold stays, and, for a plan launch, it now leaves a committed record, docs/reports/reviews/<task>/FOLD-CHECK.md, written by the grounder beside GROUNDER-PLAN.md (the launch check and the plan-prep commit require it: see the Spec 137 note of the same date; a fold checked at a later round leaves no required record). SCOPE: the operator's words name the cross check and the spec's wording; that the pass is no longer required anywhere, not only after a plan fold, is the orchestrator's reading (decision-139), not a ruling. The wording "the agent stays in the roster and may be asked for" is approved by RR-0360 (:1692). CLAUDE.md is edited by this task on RR-0360 (lines 139 and 143); the copies in .claude/workflows.md, the review template packs and Spec 119 are not edited by this task.
+
+Dated note 2026-11-23 (M-246, prior text kept; task-448 FINAL.11, McFix Final; RR-0423, decision-208; operator, verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2171 "add teh first two.  Plan approved.  Move forward with the task"): for a plan launch, the plan grounder itself writes FOLD-CHECK.md, once, after the last fold of the plan; no separate fold-check agent is run. The scope of :486 (every claim in the fold) and the launch gate (check-lane-close.mjs:692-712) are unchanged.
+
+### 11.3 Red-first mechanics
+Every lock is proven in BOTH directions (fails on the old shape, passes on the new) before red is claimed — a lock that was never red against the defect it names is not a lock (the 2026-08-13 envelope regex matched nothing; its "red" was the not-found branch). Red must land at the DESIGNED assertion; red-for-the-wrong-reason is a test defect found NOW. Survive-the-fix locks (green-both) are stated as such per case.
+
+### 11.4 Tests live in the plan; the plan panel reviews them
+The failing tests — cases, fixtures, red/green expectations, invocation mode — are written INTO the plan and reviewed at PLAN altitude, collapsing the separate test-panel round. *Incident:* C7 Case B's hash-guard vacuity was caught by three blind reviewers BEFORE the test file existed; the authored test then enforced the corrected design.
+
+### 11.5 Roster consequences (Backend/Pipeline) + the frontend nuance
+* **Lean grounder-first PLAN panel (3–4 seats):** Integration (main tree, live DB — the session's highest hit-rate seat: refuted C2's premise, found the live fourth writer, ruled the `--file` harness) · **Idempotency lens** (agent charter — owns replay/transaction/collision classes: F18, the backup-atomicity race, the stuck-interim-accretion collision) · **Regression Guardian, ALWAYS provisioned with shell+git** (fence archaeology: `f238b814`, the `c6bf9f1d` founding-intent ruling, Spec 41's fiction-from-birth, the inverted runSync-history claim) · + Reality-Check when derived values change (subject-matter trigger, §10.3).
+* **Cross-read Adversary is a NAMED role** (spawn: *"Hunt collisions between the plan's separately-folded decisions — pairwise, mechanically, with zero deference; walk every checklist line for staleness against the fold; verify the tests still cohere as a suite."*).
+* **CLI models (Gemini/DeepSeek raw) are DEMOTED to whole-file audit generators.** Their yield files to `review_followups.md`, never folds into a diff review. Evidence 2026-08-13: two CLI diff reviews produced ZERO diff findings; one produced a critical-sounding verdict phrase that did not reproduce and matched no line finding; DeepSeek re-raised the C1-refuted `PG_HOST` claim verbatim. Their pre-existing-defect inventories remain genuinely valuable (the close-stale safety-guard bundle) — that is their job now. Always grounder-adjudicated (§9).
+* **Lean OUTPUT panel: Guardian + one grounded reviewer.** The C7 five-seat output round produced exactly two novel catches, both reachable by that pair.
+* **§11.5-FE (operator nuance, 2026-08-13):** for Admin/Expo/frontend work, §11.1 applies to the domain's executable surface — typecheck, UI-regression suites (`*.ui.test.tsx`), render tests, a running app — but visual/UX/interaction-quality claims are NOT executable; reviewer judgment, the non-pipeline 3-reviewer panel, and the Spec 33/99 conventions carry the weight there. Fold-validation is recommended-lean (one validator) for multi-round frontend folds and mandatory only where a fold asserts executable facts. Do not demand queries of a design decision.
+
+### 11.6 Why this is the EFFICIENT shape, not just the safe one
+Grounding first means the plan panel argues about a true map instead of discovering the territory mid-round; tests-in-plan merges two panel rounds into one; fold-validation replaces "another full round" (historically low-yield — eight reviewers missed what one cross-read caught) with two targeted agents (which caught everything). C7 ran ~11 agent passes plan-to-ship under the old shape; this protocol's shape is ~7 for the same defect coverage. Reviewer METHOD diversity beats reviewer count.
+
+### 11.7 Validation panels for calculation answer keys (McProof; operator 2026-10-31)
+McProof is the validation standard for every Phase 3 increment (MB-77; `~/Buildo-scratch/mcbylaws/MB-77/MCPROOF.md`). Its rows are in Spec 69a, M-436 to M-447 and the dated note on M-358 (batch `2026-10-31-batch-an`); the two seat rules below live here because this spec governs seats and panels (operator, `CARD-mcproof-1-7` item 7).
+1. (MCPROOF-3, M-438) Independence. The author of an example never reviews its own example. The blind check withholds the answer, the working and all evidence. The calculation recheck does its own sums before it sees the key. A different seat or model family runs stage 3 from stage 4.
+2. (MCPROOF-13, M-447) Gemini tie-break and parking. Gemini runs when the blind value differs from the key or stage 4 says change; its answer is recorded in the blind stage; agreeing with DeepSeek sends the example back to stage 4 once; a three-way split goes to the operator; after `max_fix_rounds` the example is parked with an operator card. Scope: disagreements about worked-example ANSWERS only; keying of law and formula rows stays under M-17 and M-62 (operator adjudicates every disagreement), see `conflicts.md`. Gemini runs when the blind answer (stage 3) differs from the key or the Claude check (stage 4) recommends a change (card decision 3); two fix rounds, then the example is parked and goes to the operator (card decision 5). MCPROOF-13 covers worked-example answers only. M-17 and M-62 disagreements stay with the operator. (The clause "its answer is recorded ... goes to the operator" was drafted by lane R and confirmed by the operator at O-27, CARD-o27-foot18: "0-27 confirm all if in compliance with handbook, foot 18 keet it as pending"; handbook compliance checked in ~/Buildo-scratch/mcbylaws/MB-78/verify.md.)
+Dated note 2026-11-06 (MB-85, M-246, prior text kept; operator, `CARD-ticket-status.md`): MCPROOF-3 and MCPROOF-13 gain the answer-first and empty-or-truncated rules of §11.9 (TKT-3, TKT-4). The text above stands.
+Dated note 2026-11-13 (M-246, prior text kept; operator Q4 b, verbatim: "Q4 b"; record `~/Buildo-scratch/review-20261113/HOLISTIC-RECOMMENDATION.md` Q4 and the ruling section, verbatim: "all recommendations accepted. proceed with the plan"; seat-4 finding F5, `~/Buildo-scratch/review-20261113/seat4-process.md`): item 2's Gemini tie-break is not run. McProof runs Claude and DeepSeek only, no Gemini (increments 5 and 6; Gemini was unavailable in increments 3 and 5). Every disagreement about a worked-example answer goes to the operator, so the three-way split of item 2 becomes a two-way split to the operator. The text above stands. Missing mandatory stages (MCPROOF stages 3-5, or the independent seat of item 1) are listed as named, accepted gaps in each increment's decision list D-0 (MCINC-3), never silently.
+
+### 11.8 The McIncrement recipe (MCINC; operator 2026-11-06)
+Every Phase 3 increment runs the same six steps, starting with increment 3 (card MCINC, `~/Buildo-scratch/mcbylaws/inc2/CARD-mcincrement-recipe.md`; operator "a) now, so increment 3 uses the recipe from day one, and (b) with DR-5 when the freeze lifts."). Its rows are in Spec 69a, M-488 to M-493 (batch `2026-11-06-batch-bb`); the dated note on the McBylaws queue increments table points every later increment here. Enforcement (a), now: the existing loop gate, prereg checker and door already refuse any move that no ruling names; the recipe moves those catches to step 2. Added check: none. The second-seat check on each increment's plan verifies the impact map exists and was measured on the tip. Enforcement (b) is OWED to card DR-5: the prereg names its impact-map file, and the prereg checker fails if a moved test, golden or version is missing from that file. It extends the checker that exists, with no new gate; it is infra work, so it waits for the freeze lift by name (operator rule, 2026-11-02).
+1. (MCINC-1, M-488) Scope and answer key (McProof first). The increment's targets and the 25-case answer key are hand-derived from the by-law text under McProof (§11.7, M-436..M-447). The operator walks the disputed items one at a time. Nothing is built before this.
+2. (MCINC-2, M-489) One impact map, measured on the current origin tip. Use a throwaway sandbox worktree with the work applied and the affected tests run. It lists every file, assertion, worked example, golden and oracle file that moves; every version and pin that moves; whether a Layer 2 night is needed; every disclosure the increment produces. Anything not measured is marked UNVERIFIED.
+Dated note 2026-11-13 (M-246, prior text kept; operator, verbatim: "all recommendations accepted. proceed with the plan"; record `~/Buildo-scratch/review-20261113/HOLISTIC-RECOMMENDATION.md` K5; seat-4 finding F7): the impact-map form gains a "Map defects" heading. Every stop the map missed (step 3) is listed under it, and the increment's close note counts them. Text only; the map's other contents are unchanged.
+3. (MCINC-3, M-490) One decision list. Every ruling the map needs goes to the operator at once. For each: the rule quoted, compliant options only, a recommendation. The answers are recorded verbatim. A stop during the build that the map missed is a map defect: it is recorded and added to the map template.
+4. (MCINC-4, M-491) Build on the tip. Red tests first, then the code, through the real hooks. The full suite runs on the current origin tip before "ready" (existing memory rule). Never port a stale draft: re-cut it on the tip.
+5. (MCINC-5, M-492) At most one Layer 2 night per increment, from the standard checklist. The night uses the night-checklist-axis.v2 form: dry run, prereg, go, C1-C6, the night record.
+6. (MCINC-6, M-493) Close. The increment is green in the loop: every case passes or is a named, accepted finding. Every owed item has a card and a lock, and the disclosure lock is green (L3-DISC). One push per landing set.
+
+Dated note 2026-11-12 (M-246, prior text kept; card MCINC, "Amendment 2026-11-12: MCINC-7 and MCINC-8"): the recipe gains steps 7 and 8. Operator, verbatim: "1 and 2" and "the rules need to be written into the recipe and followed - not just memory". Their rows are in Spec 69a, M-514 and M-515 (batch `2026-11-12-batch-bf`). They apply to every lane and every DB job, not only Phase 3 increments. Why: on 2026-11-12 one DB job (MB-35) needed five night attempts, each a stop found live (a shell path bug, row-level security text, a composite-key retract, a JSON type, 22 retired settings rows), then a witness hard stop at commit; separately three numbers collided across lanes (MF-77, FE-38, migration 313). Enforcement: two scratch tools named in each step (no repo tool or code; infra freeze, operator rule 2026-11-02).
+7. (MCINC-7, M-514) Rehearse every DB job before the go. The job runs end to end first on the local test stack (`~/Buildo-teststack`, project `buildo-mctest`, ports 55320-55329, env `~/Buildo-scratch/mctest/teststack.env`, whose values are never printed). The target is a setting of the job (`JOB_TARGET=teststack`), never an edited copy of its blocks. Then the real commit hooks run on the rehearsal captures: `node scripts/analysis/step-validate.mjs --staged` and `node scripts/analysis/mcbylaws/gate.mjs --ci --base <origin tip>`. OPERATOR-GO is asked only after both pass. Enforcement: the rehearsal gate `~/Buildo-scratch/rarms/night-tools/rehearsal-gate.zsh`, sourced in each job's first block, refuses the dev target (127.0.0.1:54322) unless the job's `REHEARSAL.pass` names the job's current BLOCKS.sha256 digest and records hooks rc=0 from a test-stack run.
+8. (MCINC-8, M-515) One ID ledger. Every MF, FE, MB, migration, prereg round, D and M number is claimed in `~/Buildo-scratch/ids` before it is used anywhere: `mkdir ~/Buildo-scratch/ids/<kind>-<n>` (atomic) with an `owner` file naming the lane and branch. If mkdir fails, the number is taken: take the next one. The orchestrator runs the ledger check `node ~/Buildo-scratch/ids/check.mjs <worktree>` before every push command; a failure means no push command. Dated note 2026-12-11 (task-540; RR-1082, operator, verbatim: "option 1"): a board carrying several folded lanes is checked in one run with `--lane <name>` once per lane, each named by a fold merge of the checked range; a name no fold merge names makes the check refuse to decide (exit 2).
+
+Dated note 2026-11-17 (M-246, prior text kept; MCINC-4 above; McBylaws queue · lane INC6-RECORDS; operator 2026-11-06, "P3" (memory note ready-means-hooks-and-suite-on-tip, "Amended 2026-11-06 (operator P3: "P3")"); panel record `~/Buildo-scratch/plan-gen/data/rule-conflicts.md`, row 1): MCINC-4 reads "the current origin tip"; under the operator's P3 the base is the current mb-rul tip once that tip is suite-green and push-ready, and need not be on origin. The suite runs locally on your commits stacked on the latest suite-green tip, in a clean worktree, and the push is made from a clean worktree at the pushed commit (the pre-push suite tests the working tree). GitHub is not a substitute. Applies the spec; no new decision.
+
+Dated note 2026-11-17 (M-246, prior text kept; MCINC-7 above; McBylaws queue lanes row D · lane INC6-RECORDS; operator, verbatim: "y to all" (2026-11-16, DBJ-FIX (b)); record `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:456): the test-stack guard checks the target database only; dev keeps the global match. (b) is the standing rule.
+
+### 11.9 Ticket header and closed reply status (TKT; operator 2026-11-06, MB-85)
+Operator, verbatim: "push complete - let's take the 1-4 as you suggested can will also apply any learnings ie status to the non deepseek part of our queue system as well." Items 1 and 2 apply to every seat and lane agent, Claude and DeepSeek (Sonnet seats, lane agents, panel seats, lane reports). Items 3 and 4 apply to McProof (§11.7). Added check: none; no tool or code change.
+1. (TKT-1) Ticket header. The first lines of every brief and prompt (after any front-matter block) are: `Ticket: MB-nn · lane X · stage N` (queue Process 11); `Rule:` the rule quoted with file:line; `Scope:` the files or targets; `Done-condition:`; `max_fix_rounds:` a number; when the header omits it the default is 2 (D6 B). Wider scope than the header is a new MB item, not a longer brief.
+   Dated note 2026-11-19 (M-246, prior text kept; task-1 BL.0 · McIncrement plan · lane BL-R4 · stage R4; operator, verbatim, RR-0205 (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:843-844): "yes of course"; RR-0212 (:864-867): "we needd the loader and the three gates"): for a lane working a plan task the header form is `Ticket: task-N (<MB-nn | MF-nn | plan id>) · lane X · stage N`; `Rule:`, `Scope:`, `Done-condition:` (the task's acceptance criteria) and `max_fix_rounds:` come from the task and are generated by `scripts/analysis/backlog-brief.mjs`. A lane cut before the import may still carry `Ticket: MB-nn · lane X · stage N`. The review context file for a task is written by the same tool to `docs/reports/reviews/<task>/context-<date>.md`, so the rule quoted with file:line (§7 rule 10 (a)) comes from the task's decisions and acceptance criteria, not from scratch. A code commit names its task by the trailer `Task: task-N` (Spec 137 §4 rule 3, gate G3). MCINC-4 (§11.8): a lane's base is the programme tip that carries the import (`backlog/`), so its `Task:` trailer and the task file are in the same commit.
+   Dated note 2026-11-21 (M-246, prior text kept; task-375 FIX.TOOLS, lane BL-GATE375, Increment 1·B; operator, verbatim, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, :1595 "1y 2 n - run a review on the output with the compliance and ground lens 3. yes we neeed reality check and integration and also potentially regression to run at your discrecition", :1615 "397 reality check and regression need to be claude sonnet . they need to be included in the protocol - grounding is different than reality check - whcih independantly runs the calculations and regression looks back over previous decisions", :1620 "Let's include them in the protocol as they are defined in the spec  - regression only required when code is changed and reality check is only required when a figure is changed or you can figure something else independently", :1625 "If it can't tell if a figure is changed than it just runs anyways for now and we can determine later if its not required", :1630 "these only run on the plan", :1605 "agreed"): two points. (1) The review context file of a task is docs/reports/reviews/<task>/context-rN.md, one per review round and never overwritten (N = the context-r*.md files already there + 1), written by `scripts/analysis/backlog-brief.mjs`; it replaces the earlier name context-<date>.md in every note above that uses it. Every lens command passes it with `--context` and one `--section` per entry of CONTEXT_SECTIONS (scripts/lib/review-template.js: Task, Description, Acceptance criteria, Decisions naming this task, Implementation Notes), `rule-lists.mjs lens-input` refuses without `--context`, and the close check recomputes each output's prompt hash with the committed context. (2) The tool-having seats (Integration and Reality-Check on every build or fix launch, Regression when the Files line names a path tracked at the board head) run on the PLAN only, as Claude Sonnet agents with tools, and the launch gate (`scripts/analysis/backlog-lane.mjs`, `planGateErrors` in `scripts/hooks/check-lane-close.mjs`) requires their Seat lines in GROUNDER-PLAN.md. This differs from rule 1 (:344, both altitudes mandatory), from rule 7 (:351, Reality-Check by subject matter) and from the section 6.4 table that also lists Integration and Regression on the output roster: no seat is required on the output, which keeps the DeepSeek lens set per rule list and the separate grounder, who also verifies each fix (his :1605). Reality-Check is required at every build or fix launch for now (his :1625); emptying that name is his later decision.
+2. (TKT-2) Closed reply status. Every reply ends with one line `STATUS: ready|blocked|failed|dropped` and carries at most one question. ready: the done-condition is met and the evidence is in the reply. blocked: a ruling, card or input is missing; the question names it. failed: the work did not complete, or the reply is empty or truncated (TKT-4). dropped: the ticket is withdrawn or superseded; the reason is one line. This is a reply-level word. It never writes a queue status cell: the queue's own words (DONE, RUNNING, WAITS, OPERATOR, HELD, LATER; stage 10 is set by the checker) stay as they are.
+3. (TKT-3) McProof answer-first. A McProof reply puts its answers first, in the answer table the code already requires (`scripts/analysis/mcproof/prompts.mjs:10`, one row per example id: a number with an optional unit, a closed status, or `cannot decide`); the working follows the table. Rows outside the table are not read.
+4. (TKT-4) Empty or truncated is failed. An empty or truncated reply is `failed`, never a verdict and never a pass. One concise rerun is allowed; a second empty or truncated reply parks the ticket with an operator card (MCPROOF-13). McProof stage runs keep the configured retry count (`scripts/analysis/mcproof/mcproof.config.json:69`, `max_retries_per_stage` = 2) until that value is moved by a ruling (OWED, infra, frozen): this rule changes no config and no code. Output-cap and stop-reason logging are infra and frozen.
+5. (TKT-5, E1) No agent teams; lane-to-lane facts go through the orchestrator. A fact one lane needs from another goes through the orchestrator as a note of at most 100 words that cites file:line and grants no authority. Claude Code agent teams are not enabled (a harness setting is infra, frozen until lifted by name). Source (verbatim, operator 2026-11-06): "E1 a" ("E1 a, E2 who will do the build? Another opus ? how many more tokens will this consume? E3 not sure this is important E4 a will this work with our queue update - board merge e5 a ( ineed you to evaluate them). In a ticket system - arent incompleted or cards not respondend to - wait on the list with a date for expiry").
+Operator source lines for this section (verbatim): "E2a, E4 as long as this isnt a big infa creation E7 E7 7 days. Does this get us to a better place? I also find me doing all the pushes slows us down and in some cases we slow the lanes to do the push. can we optimize this in anyway?" "P3 Mb-86 D1-D7. Teh final quesstion is the rules citation and compaince check - has this been optimized as well?" Rulings: D1 B, D2 A, D3 A, D4 A, D5 A, D6 B, D7 A (MB-85 DECISIONS.md); TKT-1 carries D6 (default `max_fix_rounds` 2) and D7 (header in the body); TKT-3 is D2 A; TKT-4 is D3 A; TKT-2 is D5 A.
+
+Dated note 2026-11-14 (M-246, prior text kept; McQueue · lane MQ; operator, verbatim: "a - let's do it but it needs to properly point to the tasks - it was too much work to bring them into a central location"): where every queue lives, the one-line status form and the queue rules (7-day expiry, DB lane, dated-note rulings, the weekly snapshot) are in Spec 137 (`docs/specs/00-architecture/137_mcqueue.md`). Nothing in §11.8 or §11.9 changes.
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+Full title: McAdopt card: the category chips and option rail as the mock draws them, and the swipe-up page showing one option at a time, driven by those chips (ADOPT.NAV; RR-1349, RR-1350, RR-1352, RR-1354)
+
+This card is ADOPT.NAV, added to the McAdopt cards of the phone report adoption by the operator rulings RR-1352, RR-1354 and RR-1357 (card set: orchestrator decision RR-1357, Placement-Grounder-Q9), so that every behaviour of the approved mock sits on exactly one card.
+
+Why: RR-1350 and RR-1352 say the chips drive the option and the page; the app has a plain ScrollView of chips that only select (RB:1290) and a scrolling list of every option.
+
+What: the three category chips as the centred loop; the option rail (toggles, locks, the renovation two rows); one shown-option state; the swipe-up panel with two stops; the page shows exactly the shown option; the options sheet from the address goes.
+
+Ruling: RR-1350: "When you press rental build, two chips appear 6 Units and Flat roof and we you press them the animation changes depending on the option." and "Depending on the option selected the siwpe up page changes as per the mock". RR-1349: "also ensure the settings button is capture and the chips for Rental Build, New Build and Renovate Existing".
+
+Not in scope: the viewer's move (576); the per-option page contents (OPTPAGE); the hint and the hold (576); the top bubble (565).
+
+Standard: docs/specs/02-web-admin/mcadopt-standard.md
+
+Design source: the approved phone report mock v34, pinned by sha at this card's plan; the mock's own code is the guide for the port, adapted to the phone and never pasted (RR-1354, RR-1278).
+
+Size: R 130k (mock about 25k x 1.8 = 45k, one-option page conversion and deleted list code 40k, hidden-option rule and every-combination fixtures 25k, comparison map and harness 20k), D 15k, G 5k, F 44k: expected about 252,000, high about 304,000, stop 305,000. Sized at registration, RR-1238; RR-1270 item 1.
+
+Order (Placement-Grounder-Q9, orchestrator decision RR-1357): 574, 565, ADOPT.NAV, 575, 576, ADOPT.VIEWER-2B, 566, ADOPT.OPTPAGE, 567, 568, ADOPT.SHEETS, 577, 537, ADOPT.SAVE, then the switch-on cards. The cards share ReportBinding.tsx, ReportPageHost.tsx and reportPage.ts, so they run one after another, and each is planned only after the one before it folds.
+
+Ids claimed in the ledger: MF-165, round-308. FE ids are claimed at plan time.
+
+Draft paths, which the planner confirms (no Files line is written at registration): RB, RH, mobile/src/constants/reportPage.ts, mobile/src/lib/reportSizing.ts, the page-table report-page.json (category chips data from 564), mobile/__tests__ (behaviour, goldens), scripts/analysis/report-compare.mjs, tests/e2e/report-compare.measure.ts, the page-text keys.
+
+Source: the whole-mock inventories and the placement text in ~/Buildo-scratch/lanes-20261223/storeys-lot-lane/ (INVENTORY-S1-shell.txt, INVENTORY-P2-option-page.txt, SCOPE-GROUNDER-V7.txt, PLACEMENT-GROUNDER-Q9.txt); every planner and every integration seat is given them (RR-1357).
+
+The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
+
+Known failure points: the plan goes stale after the previous fold, so every cite is re-read on the folded tree (trap 4). A removed pin is re-pinned with its prior value kept in a dated comment. The first step runs node scripts/analysis/report-schema.mjs --check green. Shared failure points: readers in the plan-readers form, one path per line with a reason of 30 or more characters (scripts/analysis/plan-readers.mjs:286-295); triage quotes hold no asterisk, backtick or double quote; posting the plan review moves the plan hash, so the grounder re-issues after the post; a path under src/tests/surfaces needs a prereg file, a panel record and the McFrontend-Task trailer; the output review is one separate reviewer.
+
+Files: mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/components/surfaces/SurfaceRenderer.tsx, mobile/src/hooks/useReportShell.ts, mobile/src/lib/reportSizing.ts, mobile/src/constants/reportPage.ts, mobile/src/constants/railFit.ts, mobile/app/(auth)/report-compare.tsx, mobile/tailwind.config.js, src/app/globals.css, src/lib/surfaces/web/theme.generated.json, scripts/surfaces/_schema/report-page.json, scripts/analysis/report-schema.mjs, docs/reference/maxbld-report-v2-schema.md, scripts/surfaces/emit-mobile-surfaces.mjs, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, scripts/analysis/report-compare.mjs, tests/e2e/report-compare.measure.ts, mobile/__tests__/reportNav.behaviour.test.tsx, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/reportShell.behaviour.test.tsx, mobile/__tests__/reportScreen.mount.behaviour.test.tsx, mobile/__tests__/reportChecked.behaviour.test.tsx, mobile/__tests__/reportSizing.logic.test.ts, mobile/__tests__/fixtures/report-sizing.mock.json, mobile/__tests__/buildAnimation.behaviour.test.tsx, mobile/__tests__/surfaceRenderer.smoke.test.tsx, src/tests/surfaces/report-compare.logic.test.ts, src/tests/property/report-compare.property.test.ts, src/tests/surfaces/report-units.logic.test.ts, src/tests/surfaces/report-colours.logic.test.ts, src/tests/surfaces/build-animation-content.logic.test.ts, src/tests/surfaces/report-failure.logic.test.ts, src/tests/surfaces/report-favourite.logic.test.ts, src/tests/report-schema.logic.test.ts, src/tests/report-categories.logic.test.ts, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, docs/specs/00-architecture/00_system_map.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/specs/03-mobile/90_mobile_engineering_protocol.md, docs/specs/03-mobile/98_mobile_testing_protocol.md, docs/specs/03-mobile/99_mobile_state_architecture.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-165-1.json, docs/reports/panels/MF-165.json, docs/reports/red-evidence/MF-165/p1-red.txt, docs/reports/red-evidence/MF-165/p1-generators.txt, docs/reports/red-evidence/MF-165/p4-red.txt, docs/reports/red-evidence/MF-165/p5-red.txt, docs/reports/red-evidence/MF-165/p7-red.txt, docs/reports/red-evidence/MF-165/m2-compare.txt, docs/reports/red-evidence/MF-165/schema-strict.txt, docs/reports/lanes/2026-12-24/mcnav578/TASK, docs/reports/lanes/2026-12-24/mcnav578/NEXT.md, docs/reports/lanes/2026-12-24/mcnav578/REPORT.md, docs/reports/lanes/2026-12-24/mcnav578/TRIAGE.md
+
+
+## Acceptance criteria
+- #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
+- #2 M2: applies; the switch subset's evidence from ADOPT.COMPARE for every option is regenerated at the current page-table sha and green, each failed pair fixed or ruled; the evidence is generated at the six-lot subset and the viewer settings: storeys 1 (paired to 2), 2 and 3 with 4 by server and headless-engine frames, lot i and c, lane 0 and 1, phone height s, m and l, width 390 and 360, text 100 and 130 (200 cut text accepted, standard rule 2), and state 0, rm and the data-poor states (RR-1347).
+- #3 M3: the schema check is green at the first step and at close, and RS-13 runs strict for every option the chips, rail and page touches.
+- #4 M4: every field the chips, rail and page shows traces to the signed field table or a page-text key; no literal in a binding.
+- #5 M5: lines added and removed in the three named source trees are reported, with the per-option drawing code it replaces named as deleted and the existing components named as reused.
+- #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
+- #7 M7: the chips, rail and page is rebuilt with existing components; no mock page file, mock-only text or trial data is in the diff.
+- #8 The three category chips are New Build, Renovate Existing, Rental Build in that order (CAT_ORDER, M:6454-6457) as the three-copy loop: the pressed chip is the category of the shown option, not the last tap (syncChips M:6861); the chosen chip slides to the centre over 420 ms by the shorter way and settles to the middle copy 140 ms after a hand scroll (CCT M:6858, M:6875-6880); under Reduce Motion it moves at once; the edges fade; test: __v12.state().cats (cat, on, rect) at each option id.
+- #9 A press opens the category's first option: New Build option-1, Rental Build option-3 (the 2 to 4 unit houseplex, pitched), Renovate Existing option-r1 after house details else the renovation question ren-0; pressing the chip already shown, at rest, only re-syncs (chipOpen M:6260, click M:7031-7032); test: __v12.chipOpen and the mock at chip=ren&details=entered and hd=0 and 1.
+- #10 The chips and the rail are hidden and inert while a loader or closing plays (v13-hide, M:8174-8184, 8248) and shown again at landing with the panel (task-576 lands them).
+- #11 The option rail sits under the picture card, 44 high (96 for the renovation rows), its top following the card's height with a 0.3 s move, hidden at ren-0 and during loaders (M:6790-6812, 6522-6525).
+- #12 New Build shows Flat roof, Secondary suite and the rear chip (Garden suite, or Laneway suite on a lane lot: REAR M:6251); Rental Build shows 6 Units and Flat roof; the targets are the mock's map (railModel M:6766-6783: o1/o2/o4/o4F/o5/o6; option-3/3F/8/8P); every combination offered is tested at lane 0 and 1; test: __v12.state().rail.chips (key, text, on, lock, why, to).
+- #13 Renovate Existing shows two rows of three, ADD ON: Back + up (option-r2), Back (option-r1, key back.text), Envelope (option-r3); INSIDE: Gut job (option-r4), Basement (option-r6), Underpinning (option-r5); each chip's aria-label is the full option title; pressing the chip already on only recentres; no sideways scroll (REN_GROUPS M:6763-6765, click M:7026).
+- #14 A locked combination is dimmed to 40 percent with a lock glyph in place of the check and aria-disabled, and a tap shows a white pill (role status) above the rail for 2.6 s with a 260 ms fade: 'Flat roof is not offered with the {rear}' (key report.flat_rear_not_offered) and 'The {rear} comes with a pitched roof only.' (page-text key to be added; the mock holds it as an English literal, M:6763) (lockNote M:6855).
+- #15 The pressed state is the amber fill with a check glyph and aria-pressed and follows the shown option; the look values come from design tokens (chipHTML M:6784-6789, CSS M:1396-1399).
+- #16 The rail centres the chosen chip as near as the ends allow, the last visible chip cut part-way, over 380 ms, edge fades only where more chips lie beyond (railTarget M:6817-6834, railScrollTo M:6836, railFade M:6847); at width 360 the renovation rows step tighter (fitRows M:6813).
+- #17 Where an option is hidden by the ready list (today o5, o6, o8) its toggle chip is not offered, the other toggles keep the mock's targets, and a category whose options are all hidden shows the chip row empty (OPERATOR Q2 default).
+- #18 The shown option is one value; roof twins share one page (option-1/2, 3/3F, 4/4F, 8/8P; baseId M:6255): the page changes only its title and the bubble figures between twins (o.rf).
+- #19 The swipe-up panel has two stops, rest and full: a handle (22 px, role button, aria-expanded, key panel.handle.more); a drag locks to vertical after 6 px, clamps FULL minus 20 to rest plus 40, and on release a velocity above 0.3 px/ms decides, otherwise the nearer stop; 300 ms ease-out (1 ms under Reduce Motion); tap or Enter or Space on the handle toggles; Escape or Back returns it to rest before anything else; content scrolls only at full and resets at rest; a drag at full moves the panel only when pulled down from the top (panelTo M:6911-6918, grab M:6906-6950, M:7041).
+- #20 The swipe-up page is the one article of the shown option under the rail (detHTML M:6341-6347), replacing the scrolling list and the options sheet from the address; an option change cross-fades the page 260 ms out and 300 ms in with a 120 ms delay, slides the panel to rest if it was up, and re-renders the rail smoothly inside a category and at once across categories (choose M:6951-6972, setPanel M:6884-6901).
+- #21 At the renovation question the page is the form, the panel cannot be dragged or opened, and the rail is hidden (M:6912, 6931).
+- #22 Tests: the comparison pairs the chips, rail, handle and the panel stop at every option, lane 0 and 1, widths 360, 390, 768 and text 100 to 200; the map gains cats, rail, handle.
+- #23 M8: the plan lists every behaviour of this card's area that the mock performs (cite the mock function and lines, the mock setting or query key that drives it, and the test that fails if the app does not do it); a behaviour in the mock's area that no row and no test names fails the card (RR-1352, RR-1354).
+- #24 The checklist stages A to F are in the plan (RR-1242).
+- #25 The category nav carries the page-text key for its accessible name 'Categories' (M:6495); the shown option is host state shownOption added by task-565, driven here.
+- #26 The set shell comparison rows for o3 and o7 that task-565 left ruled open (the shown option is the first in summary order, mobile useReportShell) read green once the chips drive shownOption (owed row from task-565, RR-1018)
+- #27 The bar pill holds the address and the lot heart only, centred together as the mock (M:924, M:1609, M:1692), once this card removes the options button from the pill; the set shell topbar#heart rows at 390, 360 and 768 that task-565 left ruled open read green (owed row from task-565 output review, RR-1373, RR-1018)
+
+
+## Implementation Plan
+Planned at board head 1c5644b91; readers re-checked with the tool at that head. Mock sha256 156fcf3517666d6508df220551318c90dbbc7712daa0a19fbe8effa6f875d076.
+
+Known traps: Spec 137 §7.6 sha256:a3e9643dc17f
+
+Known traps block
+1: applies, P5 adds three colour tokens. The golden colour count in reportScreens.golden.test.ts moves from 43 to 46 in the same commit as the report-colours MAP test. P1 moves the page-table pins in report-schema.logic and report-categories.logic. Each pin is re-pinned in the commit that moves it.
+2: applies, P1 lists each generated output with its generator. Slice: emit-mobile-surfaces. The 40 report-page goldens and web_landing.sample.json: report-page-capture. The 8 page props goldens: the props write. docs/reference/maxbld-report-v2-schema.md: report-schema --write. Registry and review queue: the registry generator. System map: system-map.
+3: applies, C4 checks every commit message for these tokens before each commit.
+4: applies, every cite was re-read at head 1c5644b91, and C0 re-reads them at lane launch. No cite names a file that a running lane is changing. The lane checks the list of running lanes at launch.
+5: applies, P1 adds the `rail` key to the page table and regenerates all 40 report-page goldens, web_landing.sample.json and the page props goldens. The fingerprint is PAGE_FP_FILES in scripts/surfaces/report-page-capture.ts:28.
+6: applies, P4 adds the new file mobile/src/constants/railFit.ts and adds its row to the PHONE list in report-units.logic.test.ts. The new test file reportNav.behaviour.test.tsx needs no ledger row because no chk3 glob covers mobile/__tests__.
+7: applies, every red test and count pin is on the Files line or is named under readers with its reason. C2 runs the whole property folder and every reader before the station.
+8: applies, the data sources for the flags:
+- P5 reads the stored roof arm and the lane from view.scenes (mobile/src/lib/schemas.ts:458). scenes holds a value once the report read has returned, and it holds one roof form per option.
+- A chip whose target roof form is not the stored one is drawn Coming soon (E3).
+- P3's shown option reads view.sections, which hold a value only after the read.
+9: applies, the 32 report-page goldens for admin, pdf and web change only in the page-table fingerprint line. Their named writer is report-page-capture --write, run in P1.
+10: applies, the Files line is written once, in the Description. This plan refers to it and never repeats it.
+11: applies, the panel MF-165.json and the lane REPORT.md are each written once, last, at C5.
+12: applies, every build part states its 375px and tablet (768) layout. P8 compares at 360, 390 and 768.
+13: applies, every placeholder text is a mock text quoted below. The Coming soon text is the mock key soon.h (M:3284), used under RR-1382 and RR-1385 item 1.
+14: applies, F19 and F13 of the earlier fold are on the not-built list. F19 goes to task-585 (panel) and F13 to task-579 (option page contents).
+15: applies, the McAdopt standard is applied whole, with M1 to M8 answered below.
+16 (named trap, report-no-maths): applies in P3, P4, P5 and P7. src/tests/surfaces/report-no-maths.logic.test.ts scans SurfaceRenderer.tsx, ReportBinding.tsx, ReportPageHost.tsx and BuildAnimation.tsx. In those files it bans arithmetic, compound operators, Math, Number, parseInt, .reduce, .toFixed, string + joins and any numeric literal except 0 and 1. All rail and loop numbers and all centring, slide and fade maths therefore go in useReportShell.ts, reportSizing.ts, railFit.ts or reportPage.ts, never in the four scanned files.
+17 (named trap, option-literal-scan): applies in P3, P5 and P7. src/tests/surfaces/option-literal-scan.logic.test.ts fails on any quoted 'o1' to 'o13' or 'ad_o1' to 'ad_o13' in a non-test .ts or .tsx file under mobile/src, src/lib, src/components or src/app. Every option id must come from the page table, the slice or the view. The baseline does not move.
+18 (named trap, report-mobile props rule): applies in P4 and P5. The props judge is scripts/surfaces/screen-checks.mjs propsProblems, mirrored in reportScreens.golden textProblems and in src/tests/surfaces/report-mobile.logic.test.ts:30.
+- The new loop ScrollView and rail nodes carry no numeric or string prop, only booleans and `{action}` objects.
+- The SurfaceRenderer action wrapper (SurfaceRenderer.tsx:238-241) throws the event away. onScroll therefore needs a new action signature that carries the scroll offset to the host.
+- If any numeric or string prop proves needed, scripts/surfaces/_schema/bindings.json (non_display_keys) joins the Files line.
+
+Failure paths
+null: applies, P5 and P6 draw a chip whose target roof form has no stored data in the Coming soon form, never as a false on or off. P7 draws the task-565 null mark for a null option value.
+link expired: not applicable, the rail and the chips read only the report already loaded, so no link or token is followed here.
+request fails: applies, P7 keeps the task-565 error screen. P5 hides the rail while a request is loading or has failed, as the mock's .v13-hide does during loaders.
+row absent: applies, P3 falls back to the first option in summary order when the shown option's section is absent. A two-lots test covers it.
+user not entitled: not applicable, the entitlement gate sits before the report page; this card draws nothing for a user who has no report.
+Reduce Motion: applies, P4 and P5 make the 420 ms and 380 ms scrolls, the fades and the rail slide instant through motionOf. P7 makes the 260/300 ms cross-fade instant.
+read error: applies, P3 and P7 reuse the task-565 read-error screen unchanged, and the chips are not drawn on it.
+
+Database: adds no table, the card changes phone drawing, one page-table list and the comparison tool only
+
+Ids claimed: MF-165
+
+(round-308 is owned in the ids ledger but is not a token the tool reads. The register entry is a dated note on FE-45 under RR-1385 item 2, so no FE id is claimed.)
+
+Mock and Ruling quotes (each checked with the quote tool)
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "var CAT_ORDER = ['nb', 'ren', 'rent'];"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "ccAnim = 0, CCT = 420;"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "if (Math.abs(x - chips.scrollLeft) > 0.5) chips.scrollLeft = x; }, 140);"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "if (cat === 'nb') return 'option-1'; if (cat === 'rent') return 'option-3';"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "var RAIL_H = 44, RAIL_H2 = 96, GAP = 6"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "var a = rail.scrollLeft, ts = performance.now(), T = 380;"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "}, 260); }, 2600); }"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ".oc.on .oc-in { background:#FCEBD0; box-shadow:inset 0 0 0 1.5px #C9821E }"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ".oc.lk .oc-in { color:rgba(29,27,24,.4); cursor:default }"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "id="chips" aria-label="Categories""
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "' comes with a pitched roof only.'"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "function baseId(id) { return id === 'ren-0' ? 'ren-0' : id.replace(/(F|P)$/, ''); }"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "function panelKey(id) { return id === 'ren-0' ? 'question' : baseId(id); }"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' });"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "{ duration: 300, delay: 120, easing: 'linear', fill: 'backwards' }"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "var REAR = LANE ? 'option-6' : 'option-5'"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "if (curId === want && !P) { syncChips(); return; }"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "@media (max-width:370px) { .v11-rail.two .v11-rin { padding:0 12px }"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ".v4-app .oc { flex:none; height:44px;"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ""soon.h":{"mock":"Coming soon""
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ".v4-chip.soon { color:var(--t3); background:transparent; border-style:dashed"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ""report.6_units":{"mock":"6 units""
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ""report.flat_rear_not_offered":{"mock":"Flat roof is not offered with the {rear}"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ".v11-chips.ctr { -webkit-mask-image:linear-gradient(90deg, transparent, #000 18px"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ".v11-rail.fr { -webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 24px)"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ".v11-rail { transition:opacity .25s ease-out, top .3s cubic-bezier(.2,.8,.2,1) }"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ".v4-app .v11-chips.ctr .v9-chip { flex:none; padding:0 18px; font:600 15px/20px var(--sans) }"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "if (b.dataset.why) { lockNote(b.dataset.why); return; }"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "renderRail(id, prevId && catOf(prevId) === catOf(id) ? 'smooth' : 'instant');"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "if (catOf(id) === 'ren' && id !== 'ren-0' && !st.hd) id = 'ren-0';"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "if (id === 'ren-0') return null;"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ".v11-rail.two .v11-rin { display:grid; grid-template-rows:44px 44px; row-gap:8px;"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ".v13-hide { opacity:0 !important; visibility:hidden !important; pointer-events:none !important }"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "rail.classList.toggle('off', !m);"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "now inside each option at its end"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ".col > aside.spon:not(.ph-spon) { display:none }"
+- Ruling: RR-1382 "task-578 draws both Rental Build chips as the mock draws them"
+- Ruling: RR-1382 "each becomes pressable on the card that switches its data on"
+- Ruling: RR-1385 "A roof chip whose roof form has no stored data"
+- Ruling: RR-1385 "is drawn in the RR-1382 Coming soon form, not pressable"
+- Ruling: RR-1350 "When you press rental build, two chips appear 6 Units and Flat roof and we you press them the animation changes depending on the option."
+- Ruling: RR-1347 "the app should mirror the mock 100%"
+- Ruling: RR-1329 "yes re-use existing components and never build any component from scratch unless no alternatives exist"
+- Ruling: RR-1349 "also ensure the settings button is capture and the chips for Rental Build, New Build and Renovate Existing"
+- Ruling: RR-1238 "seperating a card after the plan"
+- Ruling: RR-1018 "When you say not in this card you ned to find an existing card and add"
+- Ruling: RR-1354 "its an incredibly easy guide to getting this right the first time"
+
+Re-use map (RR-1329)
+- Category chip loop: the existing categoryChipsProps (ReportBinding.tsx:1463), its ScrollView key report-cats, and the catChip, catText and chipOn classes (reportPage.ts:367-385). The three copies are drawn in the same ScrollView. No new component.
+- Scroll motion (420 ms slide, 380 ms rail centring): the requestAnimationFrame pattern of the useReportShell bubble roll, and the `ease` (smootherstep) export at mobile/src/lib/buildScene.ts:972, which is the mock's one easing curve. The maths lives in useReportShell.ts (trap 16).
+- Scroll, layout and ref hooks: SurfaceRenderer ACTION_PROPS (SurfaceRenderer.tsx:267) gains onScroll and onLayout, with a new action signature that carries the offset. The ref is passed through derived data. No new component name (E8). Reason: no existing renderer path offers scroll or a ref. No test pins ACTION_PROPS.
+- Rail chips: the SurfaceRenderer Button and Text nodes, using the Check and Lock icons already in ICONS. The classes go in reportPage.ts beside catChip.
+- Lock note pill: the cost-note toast pattern already in ReportPageHost.tsx (costNoteOpen state, role status). The hold and fade numbers go in the reportSizing.ts motion block.
+- Pressed amber look: three tokens added to the existing report-* family in tailwind.config.js and globals.css.
+- Coming soon form: catChipOff and catTextOff (reportPage.ts:383-384, from the mock's .v4-chip.soon), plus one tag Text with the .soon-t values (M:935).
+- Shown option state: useReportShell shownOptionOf as the start value, held as host state. The REPORT_UI.selectChip reducer (ReportPageHost.tsx:78) is the one press path.
+- Rail data: a new `rail` list in the existing page table, carried into the slice by the loader precedent (emit-mobile-surfaces.mjs:129-139). The table already holds the rear-by-lane rule data. The viewer card (rule B10, SCOPE-GROUNDER-V7 :275, :387) reads it from this list, not from a second list.
+- Ads of an option: one pure helper in ReportBinding.tsx that uses the page table's ad id naming (`ad_` followed by the option id, as a template literal). No server change (RR-1385 item 3).
+- Text-fit table: one new constants file, mobile/src/constants/railFit.ts. Reason: no existing table holds the mock's measured rail widths at 360 and at each text size. The capture follows the reportSizing fixture pattern.
+- Page cross-fade: the RN Animated opacity already used by the task-565 host fades.
+- Comparison: ELEMENT_MAP, SHELL_PRESS and the RULED_* lists in report-compare.mjs, and the probes in measure.ts, are extended.
+- New test file mobile/__tests__/reportNav.behaviour.test.tsx. Reason: reportPage.behaviour is about 1,500 lines and navigation is a new area. It reuses the reportShell.behaviour render helpers.
+
+Rental Build rail as its own build part (RR-1350, RR-1382): this is P6.
+- Ruled form: both chips, "6 units" and "Flat roof", are drawn in the .v4-chip.soon look with the .soon-t tag "Coming soon". They are aria-disabled, not pressable, and never drawn on or off. Each becomes pressable on the card that switches its data on.
+- The mock itself draws no soon chip. Only the CSS (M:934-935) and the key soon.h (M:3284) exist, so the phone copies a CSS definition, not a drawn state. REPORT.md says this too.
+- If the answer were "hide": only P6 changes. The Rental row draws nothing (rail off, as rail.classList.toggle('off', !m)), two P6 tests flip, and P8 drops its Rental soon entry.
+
+Chips under E3 (RR-1385 item 1) at head, read from the page table (only o3, o4 and o8 have roof_forms 2, at report-page.json:3063, :4163 and :8723) and from scenes (one stored roof form each).
+
+Coming soon today:
+- every roof toggle at o3, o4 and o8, for both roof forms;
+- at o4 (the detached house pair, 4/4F), the Flat roof toggle;
+- at o3 (2-to-4-unit rental, 3/3F), the Flat roof toggle;
+- at o8 (sixplex), both chips;
+- 6 units, everywhere it appears (RR-1382; o8 is hidden);
+- at o1 and o2, the Secondary suite chip whenever its target is o4's form that is not stored.
+
+Live today:
+- at New Build o1, the Flat roof chip (it goes to o2);
+- at o2, the Flat roof chip (it goes back to o1);
+- the Secondary suite chip when its target is o4's stored form, and from o4 back to o1 or o2;
+- all six Renovate chips in the two groups Add on and Inside (o7, o9 to o13).
+
+Not offered (RR-1356, o5 and o6 hidden): the rear chip. So the flatRear and rearFlat locks do not show today. They are built and tested on planted o5 fixtures.
+
+Open choices E1 to E16 as ruled (each with its undo)
+- E1: the shown option is host state in ReportPageHost. Undo: a zustand store.
+- E2: the category chips use the plain mock words (RR-1356, RR-1357 item 4). The task-564 counts and lock stay behind one setting. Undo: turn the setting on.
+- E3: a roof chip whose roof form has no stored data is drawn in the RR-1382 Coming soon form, not pressable (RR-1385 item 1, an orchestrator decision under RR-1292 and RR-1311, on the operator's morning list). Undo: hide the chip (the RR-1356 reading), which is one condition in P5 plus its tests.
+- E4: the rear chip is not offered while o5 and o6 are hidden (RR-1356). The rear target by lane is data in the rail list, and viewer rule B10 reads the same list. Undo: draw it locked with the rearFlat sentence.
+- E5: 6 units at o8 is Coming soon (RR-1382), which overrides the card's #17 mention of o8. Undo: hide it.
+- E6: the lock note uses the toast pattern, with a 2,600 ms hold and a 260 ms fade. Undo: a sheet.
+- E7: rail text fit uses the captured table railFit.ts. Undo: measure with onLayout at run time.
+- E8: SurfaceRenderer gains onScroll and onLayout (the offset-carrying action) and a derived ref, with no new component. Undo: a ChipLoop component listed in bindings.json.
+- E9: the three-copy loop marks copies 1 and 3 aria-hidden. Undo: one copy, with no loop.
+- E10: the text is 6 units with a lowercase u, as the mock has it (RR-1350 writes 6 Units). Undo: one content value.
+- E11: Escape and Back step back through the cost note, then settings. The panel step goes to task-585. Undo: none needed.
+- E12: the twins 3/3F, 4/4F and 8/8P only retitle. Option 1 and option 2 are separate pages (#18 corrected, RR-1381). Undo: cross-fade the twins too.
+- E13: the options sheet and the summary glance are deleted. Undo: revert the P7 commit.
+- E14: the heart is centred in the top bar (#27). Undo: restore the RULED_OPEN_ROW.
+- E15: a dated note on FE-45, appended at the end of the last cell. The leading word OWED is kept. Test names are written in plain text with no backticks, so cite-parse locksOf does not move; the 136 handbook moves only in the fe.45 status line (its dated-note count) and is on the Files line (RR-1385 item 2). Undo: a new row FE-77.
+- E16: the rail is hidden at ren-0 and while loaders run. Undo: none, this is the mock's behaviour.
+
+M1 to M8 (McAdopt standard)
+- M1, the mock area: the category chips (M:6454-6495), the rail (M:6759-6861), page change (M:6883-6954), clicks (M:7022-7041), the test hooks __v12 (M:10213) and the ads inside each option (M:874-876).
+- M2, comparison: per part, then the whole, at widths 360, 390 and 768, text 100 to 200, lane 0 and 1. Evidence goes in docs/reports/red-evidence/MF-165/m2-compare.txt.
+- M3, words: every text uses the mock keys (P2).
+- M4, states: pressed, disabled (lock and soon), Reduce Motion, text 200, 375px and tablet, each tested in P4 to P7.
+- M5, re-use: see the map above.
+- M6, rulings: quoted above.
+- M7, not built: see the list below.
+- M8, behaviour table, as (behaviour, mock line, mock setting, reportNav test that fails without it):
+
+| Behaviour | Mock line | Mock setting | Test |
+|---|---|---|---|
+| Category press | M:7029 | cat | "category press" |
+| 420 ms loop slide, shorter way | M:6858-6861 | CCT | "loop shorter way" |
+| 140 ms hand settle | M:6875-6880 | none | "hand settle" |
+| Rail model nb, ren, rent | M:6766-6783 | railModel | "rail model" |
+| 380 ms centring | M:6836 | T | "rail centre" |
+| Edge fades fl and fr | M:6847 | none | "rail fade" |
+| Lock press shows the note | M:7022-7028 | why | "lock note" |
+| Note 2,600 ms hold, 260 ms fade | M:6855 | none | "note timing" |
+| Two rows at 96 | M:6520, M:1457 | RAIL_H2 | "two rows" |
+| 360 padding | M:1462 | none | "narrow" |
+| Rail hidden at ren-0 | M:6767, M:6954 | hd | "ren-0 hide" |
+| Instant across categories, smooth within | M:6951 area | none | "smooth same cat" |
+| Cross-fade 260/300/120 | M:6884 | panelKey | "page fade" |
+| Twins only retitle | M:6255 | baseId | "twin retitle" |
+| Reduce Motion instant | M:1433, M:6559 | REDUCE | "reduce instant" |
+| Rental soon | M:934-935 CSS only, M:3284; RR-1382 | none | "rent soon" |
+| Roof soon | RR-1385 item 1 | none | "roof soon" |
+| Ad inside the option at its end | M:874-876 | none | "ad run" |
+| OPEN_REN deep link | chip=ren&details=entered | OPEN_REN | "open ren" |
+
+Build parts in generator order. Each part has tests first, then the build, then a comparison step, and reports its size against the 350,000-byte stop.
+
+P0, commit 0 (about 8,000 bytes)
+- Write prereg-MF-165-1.json, docs/reports/panels/MF-165.json, and the lane TASK and NEXT.md.
+- Link mobile/node_modules.
+- Run `node scripts/analysis/report-schema.mjs --check`, which must be green.
+- Ruled differences go in as narrow fails-list entries from this first commit (L3).
+
+P1, rail data in the page table (about 40,000 bytes with goldens)
+- Tests first:
+  - In report-schema.logic, gate RS-17 refuses a rail target that does not name an existing option section, a roof form outside the section's roof_forms, or a category outside `categories`.
+  - In build-animation-content, the slice carries `rail` exactly as the table declares it.
+- Build: add the `rail` list to report-page.json. Add gate RS-17 to report-schema.mjs. Emit the list into the slice in emit-mobile-surfaces.mjs. report-page.schema.json is not edited: it describes the built page tree, not top-level table keys.
+- Generator order:
+  1. emit-mobile-surfaces --write
+  2. report-page-capture --write (40 goldens and web_landing.sample.json)
+  3. the props write: REPORT_PROPS_WRITE=1 on a mobile jest run of reportScreens.golden.test.ts, from mobile/. It writes only the props member of the 8 page_* files.
+  4. `node scripts/analysis/report-schema.mjs --write` (adds the RS-17 row to docs/reference/maxbld-report-v2-schema.md)
+  5. the registry generator
+  6. system-map
+  7. `node scripts/analysis/report-schema.mjs --check`
+- Record this order in p1-generators.txt, with the reason emit runs first: P2's content keys are read from the slice.
+- Compare: the rail data against the mock's railModel and REN_GROUPS (M:6763-6783), row by row.
+- 375px and tablet: data only.
+
+P2, words (about 12,000 bytes)
+- Tests first: reportScreens.golden SCREEN_CONTENT_KEYS holds each new key with its mock value, and options.hint is gone.
+- Build: content.json, the descriptor and the slice. The new keys are report.flat_roof, report.6_units, report.secondary_suite, report.garden_suite, report.laneway_suite, report.add, report.inside, report.back_up, report.envelope, report.gut_job, row.basement, report.underpinning, report.flat_rear_not_offered, report.rear_pitched_only, shell.options, shell.categories and soon.h.
+- Compare: each value against its mock LABELS line (M:3284).
+
+P3, shown option as host state (about 25,000 bytes)
+- Traps 16 and 17 bind here.
+- Tests first, in reportNav: the start value is the first option in summary order; it resets on a lot change (two lots); a press follows chipOpen with the #9 correction; and the o3 and o7 rows (#26), with ids taken from the view and not from literals.
+- Build: ReportPageHost.tsx, useReportShell.ts and ReportBinding.tsx.
+- Compare: probe the __v12 panelKey and choose hooks.
+- 375px and tablet: unchanged.
+
+P4, category chip loop (about 40,000 bytes)
+- Traps 16 and 18 bind here.
+- Tests first: three copies, two of them aria-hidden; pressed follows the shown option's category; the 420 ms slide takes the shorter way; the 140 ms settle, driven by the onScroll action carrying the offset; instant under Reduce Motion; the 18px mask; text 200 stays on one row; no numeric or string prop on the loop node (textProblems).
+- Build: SurfaceRenderer.tsx (ACTION_PROPS, the offset-carrying signature), ReportBinding.tsx categoryChipsProps, and the slide maths and numbers in useReportShell.ts and reportSizing.ts.
+- Compare: __v12 state().cats {cat, dup, on, rect, text}.
+- 375px and tablet: centred at 375; centred with no scroll at 768.
+
+P5, New Build and Renovate rail (about 70,000 bytes)
+- Traps 16, 17 and 18 bind here.
+- Tests first:
+  - toggles and targets per railModel;
+  - the stored roof form comes from scenes;
+  - E3 roof soon for every toggle whose target form is not stored (o3, o4 and o8 today);
+  - the live chips listed above;
+  - the lock note (role status, 2,600 ms and 260 ms) on planted o5 fixtures;
+  - the amber colours;
+  - 380 ms centring;
+  - the edge fades;
+  - two rows at 96;
+  - padding 12 at 360;
+  - hidden at ren-0 and during loaders;
+  - Reduce Motion instant;
+  - text 200 follows the fit table;
+  - no numeric or string prop on the rail nodes.
+- Build: ReportBinding.tsx, ReportPageHost.tsx, reportPage.ts, reportSizing.ts, useReportShell.ts, railFit.ts, tailwind.config.js, globals.css and the report-colours test. Re-pin the golden colour count from 43 to 46.
+- Compare: __v12 rail {rect, scroll, shift, max, fl, fr, chips, words}.
+- 375px and tablet: one row at 375, or two where the fit table says so; one centred row at 768.
+
+P6, Rental Build rail (about 15,000 bytes)
+- Tests first: two chips with the mock words; the soon tag reads "Coming soon"; aria-disabled; a press does nothing; never drawn on.
+- Build: ReportBinding.tsx and reportPage.ts (catChipOff and catTextOff plus the .soon-t tag).
+- Compare: against the CSS at M:934-935. The mock draws no soon chip; the narrow ruled entry cites RR-1382.
+
+P7, one-option page (about 45,000 bytes)
+- Traps 16 and 17 bind here.
+- Tests first:
+  - The page draws only the shown option's run: the option section, plus the following sections of kind ad whose id is `ad_` followed by that option's id.
+  - A naming test fails if any ad row in the page table that has an option key has an id other than `ad_` plus that option.
+  - ad_reno is drawn on no one-option page. The mock puts each ad inside its option (M:874), hides separate ad blocks (M:875), and the ren-0 question has no option entry. This is the one point for the plan grounder.
+  - lot_size, lot_size_entered and house_details keep their own rules. legal, lot, footer and sheet trail the page, as task-565 drew them.
+  - The glance and the options sheet are absent.
+  - The heart is centred.
+  - The 260/300/120 cross-fade runs on a page-key change.
+  - The twins only retitle.
+  - Option 1 and option 2 are separate pages.
+- Build:
+  - ReportBinding.tsx: the run helper (template literal, no option literal, no maths); delete summaryItems, optionsBody and the options branch of barProps.
+  - ReportPageHost.tsx: delete the options sheet, its state, the Back branch and the open_options and close_options actions.
+  - SurfaceRenderer.tsx: delete the action cases.
+  - reportPage.ts: delete barOptions, optionsCap and the glance classes.
+  - Delete the content key options.hint.
+  - Regenerate the props goldens.
+- BottomSheetScrollView stays in use by the detail sheet, so the conformance count of 6 host parts does not move.
+- Compare: the page against each option at 390.
+- 375px and tablet: as task-565.
+
+P8, comparison (about 50,000 bytes)
+- Tests first: report-compare.logic and the property tests, for the new ELEMENT_MAP rows cats and rail and for the removed open entries.
+- Build: report-compare.mjs, measure.ts, and the harness input `<id>` in report-compare.tsx.
+- Remove the RULED_OPEN chips entry for task-578, the HIT_RULED_OPEN report-options-open entry and the topbar#heart RULED_OPEN_ROW.
+- Add narrow entries:
+  - the handle and panel stop, to task-585;
+  - the cover title, address, legal and footer rows, to task-579;
+  - Rental soon (RR-1382);
+  - roof soon (RR-1385 item 1).
+- Run 360, 390 and 768, text 100 to 200, lane 0 and 1, into m2-compare.txt.
+
+Close
+- C0: re-read the cites at head.
+- C1: spec notes in 126, 90, 98 and 99, and the dated FE-45 note in 135. Run generate-surface-handbook --write, then --check (the FE-45 dated note moves the fe.45 status line of 136; the rule map must stay unchanged), the registry generator --check and system-map --check.
+- C2: run report-capture --check (src/tests/fixtures/surfaces/report/ must stay unchanged; its fingerprint list is scripts/surfaces/report-checks.mjs:22-28). Then run the whole property folder, every reader, mobile jest and the src tests, all before the station.
+- C3: the lane self-checks below.
+- C4: review seats, then one fold of all findings, then the fix check. Check commit messages for the trap 3 tokens.
+- C5: the station, aiming for two runs. Write the panel and REPORT.md last.
+
+L1 to L6 as plan steps
+- L1: the station runs only when the card is finished (C5).
+- L2: comparison per part (P1 to P8), then the whole (P8), before the station.
+- L3: ruled differences are narrow fails-list entries from P0.
+- L4: one fold of all review findings, with the fix check before the station (C4).
+- L5: aim for two station runs.
+- L6: size is reported at each part against the 350,000-byte stop (expected about 300,000).
+
+Outcome forms
+- A MED bug closes by `fixed:<sha> <path>`, or by `ruling:` with a decision record.
+- `task:` is only for DEFER.
+- wontfix or pile is only for LOW and NIT.
+- Quotes are 20 or more characters from one cited line, with no double quote, backtick or asterisk.
+
+Lane self-checks before review
+1. A value that differs from the mock.
+2. A reader or pin left red or unlisted, including report-no-maths, option-literal-scan and report-mobile.
+3. A state the mock has and the build lacks: pressed, disabled, Reduce Motion, text 200, 375px, tablet.
+4. A part built new where an existing part fits.
+5. An acceptance line settled for less than its words.
+
+Checklist A to F
+- A1 size: about 300,000 bytes, under the 350,000 stop. The split to task-585 is done under RR-1381.
+- A2 files and readers: the Files line, plus the readers list below.
+- A3 ids: MF-165 and round-308 are owned by ADOPT.NAV. No FE id is claimed (FE-45 note).
+- A4 open choices: E1 to E16 as ruled above, each with its undo.
+- B: tests are written first and quote mock values.
+- C: comparison per part.
+- D: failure paths, above.
+- E: traps 1 to 18, above.
+- F: phone card, below.
+
+Phone card: the phone-install modules are linked at lane launch.
+- What the operator newly sees:
+  - three category chips in a loop;
+  - the rail under them with the amber pressed look;
+  - the lock note, on planted fixtures only, since the rear chip is not offered today;
+  - the Rental chips and every roof toggle at o3, o4 and o8 in the Coming soon form;
+  - one option per page, each with its ad at its end, with a cross-fade between pages;
+  - no "Show all options" button and no glance list;
+  - the heart centred.
+- Mock settings to compare: ?chip=nb|ren|rent, &details=entered, lane=1, Reduce Motion on and off, text 100 and 200, widths 360, 390 and 768.
+
+Not built (each owed row names its existing card, RR-1018)
+- To task-585 (MF-170): F19, the panel part of #20 and #21, the Escape and Back panel step, the handle and panel stop, and #12.
+- To task-579: F13 and the per-option page contents.
+- To task-566: the mock_only words and the ads' contents.
+- To task-576: the hint, hold and landing (#10).
+- To task-575: the live model and the RR-1374 text cap.
+- The rear chip's live use goes to the card that switches on o5 and o6. The rule data stays in the rail list for viewer rule B10.
+- Nothing else is cut (RR-1221).
+
+Readers not on the Files line, not changed
+- .husky/pre-commit-checks.sh: not changed, it runs report-schema.mjs --check as a command, and gate RS-17 keeps that command and its exit codes as they are
+- mobile/app/(app)/parcel-tool/[parcelId].tsx: not changed, it mounts ReportPageHost and passes reportProps output through; the host's props and the binding exports it names keep their names
+- mobile/app/(app)/parcel-tool/account.tsx: not changed, it renders the account tree through SurfaceRenderer and uses none of the removed actions or the new scroll props
+- mobile/app/(app)/parcel-tool/delete-account.tsx: not changed, it renders the deletion tree through SurfaceRenderer and uses none of the removed actions or the new scroll props
+- mobile/app/(app)/parcel-tool/disambiguate.tsx: not changed, it renders the address list through SurfaceRenderer and uses none of the removed actions or the new scroll props
+- mobile/app/(app)/parcel-tool/index.tsx: not changed, it renders the search page through SurfaceRenderer and uses none of the removed actions or the new scroll props
+- mobile/app/(app)/parcel-tool/semi-question.tsx: not changed, it renders the semi question through SurfaceRenderer and uses none of the removed actions or the new scroll props
+- mobile/app/(app)/parcel-tool/tracked.tsx: not changed, it renders Tracked Lots through SurfaceRenderer and uses none of the removed actions or the new scroll props
+- mobile/scripts/check-spec99-matrix.mjs: not changed, it compares the Spec 99 section 3.1 field table with the profile schema; the Spec 99 note adds no field row
+- mobile/src/components/parcel/MaxbldAppGate.tsx: not changed, it renders the gate screens through SurfaceRenderer and touches no report action or scroll prop
+- mobile/src/components/surfaces/BuildAnimation.tsx: not changed, it reads the loader and bar members of reportPage.ts, and this card adds rail and soon classes beside them without renaming any
+- mobile/src/components/surfaces/SearchBinding.tsx: not changed, it reads the shared layout members of reportPage.ts, which this card leaves with their names and values
+- mobile/src/hooks/useTrackedLots.ts: not changed, it imports binding types and helpers from ReportBinding.tsx that this card neither renames nor removes
+- mobile/src/hooks/useWallState.ts: not changed, it renders the wall through SurfaceRenderer and uses none of the removed actions or the new scroll props
+- scripts/analysis/gates/mobile-never-do.mjs: not changed, it cites Spec 90 lines 55 to 60, and the Spec 90 note is appended after line 60 so no cited line moves
+- scripts/analysis/gates/rule-map.mjs: not changed, it is the shared handbook CLI shell; the regenerated Spec 136 line for fe.45 needs no change to it
+- scripts/analysis/mcbylaws/mcbylaws-queue-check.mjs: not changed, it reads the FE rows owned and their ids from Spec 135; the FE-45 note adds no row and no id
+- scripts/surfaces/emit-mobile-theme.mjs: not changed, it hashes only the role source colours of tailwind.config.js, and the three new report-rail keys are not role sources
+- scripts/surfaces/emit-web-theme.mjs: not changed, the generator is run with --write to refresh theme.generated.json for the three new colour vars; its code is unchanged
+- scripts/surfaces/generate-surface-handbook.mjs: not changed, the generator is run with --write for the FE-45 dated-note count; its code is unchanged
+- scripts/surfaces/house-details-golden-capture.ts: not changed, it calls houseSectionProps and reads the view member of the house details props golden, neither of which this card changes
+- scripts/surfaces/report-page-capture.ts: not changed, the writer is run with --write after the rail key lands; its code and its fingerprint list are unchanged
+- scripts/violations/generate-surface-registry.mjs: not changed, the registry generator is run to refresh the registry and the queue; its code is unchanged
+- src/app/admin/report-preview/goldens.ts: not changed, it imports the v21 and report goldens whole; their content changes only in the page-table fingerprint line
+- src/app/layout.tsx: not changed, it imports globals.css as a stylesheet, and three added colour variables need no change to the layout
+- src/components/surfaces/web/AdminMantineProvider.tsx: not changed, it merges theme.generated.json, whose colour keys stay the same; only its input sha comment moves
+- src/lib/parcels/lot-view-rule.ts: not changed, it reads the lot view rows of the page table, and the new rail list leaves those rows as they are
+- src/lib/placements/preview.ts: not changed, it imports two report goldens that report-capture leaves unchanged, since its fingerprint has no page-table file
+- src/lib/report-projection/pictures.ts: not changed, it reads scene_facts and option sections of the page table, which the rail list leaves as they are
+- src/lib/report-projection/project.ts: not changed, it reads ready, accepted and the sections of the page table; the rail list is not projected to the server view
+- src/lib/surfaces/maxbld-landing.ts: not changed, it imports the landing sample, which changes only in its page-table fingerprint lines
+- src/lib/surfaces/report/data.ts: not changed, it builds the page from sections and the other table keys it already reads; the rail list is emitted to the phone slice only
+- mobile/__tests__/daylightApp.test.ts: not changed, it maps the 18 theme roles to existing report keys of tailwind.config.js, and the new rail keys are not roles
+- mobile/__tests__/lotMapPage.behaviour.test.tsx: not changed, it renders the lot map through SurfaceRenderer, which keeps every component, icon and action it uses
+- mobile/__tests__/lotMapScreens.golden.test.ts: not changed, it reads only the route of the detail descriptor, and this card edits no route in that descriptor
+- mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx: not changed, it reads the view and checked members of two props goldens, and the props write leaves those members as they are
+- mobile/__tests__/schemas.test.ts: not changed, it parses the view member of the page_v21 props golden and runs reportProps on it; the view does not change and reportProps still returns
+- mobile/__tests__/semiQuestionPage.behaviour.test.tsx: not changed, it imports ReportPageHost only for the semi question route, which draws no chip, rail or options sheet
+- mobile/__tests__/spec99.mandates.lint.test.ts: not changed, it reads the Spec 99 sections 7 and 8 mandate headings, and the Spec 99 note adds no mandate heading
+- mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx: not changed, it renders the tracked rows through SurfaceRenderer, which keeps every part those rows use
+- mobile/__tests__/trackedScreens.golden.test.ts: not changed, it renders the tracked goldens through SurfaceRenderer, which keeps every part and action they use
+- mobile/__tests__/useParcelLookup.test.ts: not changed, it serves the view member of the page_v21 props golden, which the props write does not touch
+- mobile/__tests__/fixtures/surfaces/: not changed, these are emitted copies of other surfaces goldens; the detail surface has no golden copy, so the emit run rewrites none of them
+- mobile/__tests__/fixtures/account.situations.json: not changed, the account situations are a fixture of the account screen, which this card does not draw
+- mobile/__tests__/fixtures/lotMap.situations.json: not changed, the lot map situations are a fixture of the lot map screen, which this card does not draw
+- mobile/__tests__/fixtures/parcelSearch.situations.json: not changed, the search situations are a fixture of the search screen, which this card does not draw
+- mobile/__tests__/fixtures/tracked.situations.json: not changed, the tracked situations are a fixture of Tracked Lots, which this card does not draw
+- mobile/__tests__/fixtures/wall.situations.json: not changed, the wall situations are a fixture of the wall screen, which this card does not draw
+- src/tests/backlog/: not changed, the backlog tool tests name these card paths as strings in replay, light-path and readers cases; the card renames and deletes no named path
+- src/tests/fixtures/surfaces/: not changed, these goldens are fingerprinted on their own descriptor, content and contract files, none edited here; report-capture --check confirms the report folder
+- src/tests/fixtures/layer3/golden-25/: not changed, the golden-25 lot fixtures are engine inputs and expectations, read beside the page table but holding none of its keys
+- src/tests/fixtures/cost/: not changed, the cost scenario fixtures hold engine areas and cost keys, which the rail list in the page table does not touch
+- src/tests/fixtures/mcbylaws-gate/: not changed, the gate driver fixture reads Spec 135 FE row ids, and the FE-45 note adds no row and no id
+- src/tests/fixtures/report-lots/: not changed, the six-lot comparison fixture holds lot inputs that the new ELEMENT_MAP rows read without needing a change
+- src/tests/admin-report-preview-live.logic.test.ts: not changed, it reads the option sections of the page table for the admin preview; the rail list adds no section
+- src/tests/customer-report-read.logic.test.ts: not changed, it reads the sections and flags of the page table, which the rail list leaves as they are
+- src/tests/deepseek-exec-policy-parity.infra.test.ts: not changed, it names the system map path as a string, and the map stays at that path
+- src/tests/fix-tune.logic.test.ts: not changed, it reads PAGE_SETTINGS and the whitelist in the emitter, and the rail emit changes neither
+- src/tests/gate-spec-diff.infra.test.ts: not changed, it names the system map path as a string, and the map stays at that path
+- src/tests/hooks-composition.infra.test.ts: not changed, it pins the hook commands and pin routes, and the card adds no hook command; the Spec 98 note sits outside section 5
+- src/tests/mcbylaws-frontend.logic.test.ts: not changed, it reads FE row ids and owners from Spec 135, and the FE-45 note adds no row
+- src/tests/mcbylaws-gate.logic.test.ts: not changed, it reads FE row ids from Spec 135, and the FE-45 note adds no row
+- src/tests/mctest/sweep.logic.test.ts: not changed, it serves the view member of the page_v21 props golden, which the props write does not touch
+- src/tests/media-contract.logic.test.ts: not changed, it reads the picture parts of the page table, which the rail list leaves as they are
+- src/tests/non-null-assertion-comment.logic.test.ts: not changed, every new non-null assertion in ReportBinding.tsx carries its reason comment, so the pinned count rule holds
+- src/tests/parcel-cost-scenario.logic.test.ts: not changed, it reads the cost parts of the page table, which the rail list leaves as they are
+- src/tests/parcel-lot-view.logic.test.ts: not changed, it reads the lot view rows of the page table, which the rail list leaves as they are
+- src/tests/parcel-tool-meter.logic.test.ts: not changed, it reads the meter config of the detail descriptor, and this card edits no config member
+- src/tests/parcels-lookup-page.logic.test.ts: not changed, it reads the view and response fixture members of goldens that change only in the fingerprint line
+- src/tests/parcels-tracked.infra.test.ts: not changed, it reads the ready list and option sections of the page table, which the rail list leaves as they are
+- src/tests/placements-preview.logic.test.ts: not changed, it reads two report goldens that report-capture leaves unchanged
+- src/tests/proof-slice.logic.test.ts: not changed, it names the report-failure test as a string, and that test stays at its path
+- src/tests/property/report-counts.property.test.ts: not changed, it reads the categories and option sections of the page table, which the rail list leaves as they are
+- src/tests/report-fields.infra.test.ts: not changed, it reads the field whitelist of the detail descriptor, and this card edits no whitelist entry
+- src/tests/report-lotset-mirror.logic.test.ts: not changed, it reads the lot set rows of the page table, which the rail list leaves as they are
+- src/tests/report-mock-manifest.logic.test.ts: not changed, it reads the standard element bindings of the page table, which the rail list leaves as they are
+- src/tests/report-page-expiry-floor.logic.test.ts: not changed, it is the pin test for report-page goldens and is run in C2; the regenerated goldens keep their expiry stamps
+- src/tests/report-roof-pair.logic.test.ts: not changed, it reads roof_forms and the roof arms of o3, o4 and o8, which the rail list reads without changing
+- src/tests/semi-question-design.logic.test.ts: not changed, it checks that SurfaceRenderer grows only by addition and keeps its icon names; the new props are additions
+- src/tests/spec-notes-1b.logic.test.ts: not changed, it finds one 2026-11-20 note in Spec 126 and Spec 135 by its marker; the new notes use other markers
+- src/tests/spec134-resolve-bylaws.logic.test.ts: not changed, it names the system map path as a string, and the map stays at that path
+- src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts: not changed, it reads option section ids of the page table, which the rail list leaves as they are
+- src/tests/surface-registry.infra.test.ts: not changed, it checks the registry and queue equal their generator output, and both are regenerated in P1
+- src/tests/surfaces/contract-binding.logic.test.ts: not changed, it reads FE rows of Spec 135 and the report-schema exports, and neither the rows nor those exports are renamed
+- src/tests/surfaces/handbook-rule-map.logic.test.ts: not changed, it checks Spec 136 and the rule map equal the generator output, and Spec 136 is regenerated in C1
+- src/tests/surfaces/mcfront-proof.infra.test.ts: not changed, it copies the listed paths into a scratch tree; the paths still exist and railFit.ts is not read by any copied gate
+- src/tests/surfaces/mcfrontend-status.infra.test.ts: not changed, it reads the Spec 126 status block and the 11b.3 heading, and the Spec 126 note is appended outside both
+- src/tests/surfaces/nav-by-route.logic.test.ts: not changed, the rail and chip presses are disclosure actions, not NAV actions, and select_slide stays in ReportBinding.tsx
+- src/tests/surfaces/register-locks-resolve.infra.test.ts: not changed, it resolves backticked test paths in Spec 135 lock cells, and the FE-45 note names tests in plain text only
+- src/tests/surfaces/render-smoke.logic.test.ts: not changed, it reads FE rows of Spec 135 by id, and the FE-45 note adds no row
+- src/tests/surfaces/report-binding.logic.test.ts: not changed, it lists report-schema.mjs among the binding inputs by path, and the file stays at that path
+- src/tests/surfaces/report-bylaw-results-source.logic.test.ts: not changed, it imports loadInputs from report-schema.mjs, which keeps its signature
+- src/tests/surfaces/report-checked.logic.test.ts: not changed, it reads the checked-screen block of globals.css, and the three new colour vars sit outside that block
+- src/tests/surfaces/report-footer-date.logic.test.ts: not changed, it reads the footer rows of the page table and report-schema exports, which keep their shape and names
+- src/tests/surfaces/report-generator-fields.logic.test.ts: not changed, it runs report-schema.mjs --check and needs it green, which P1 keeps with the md row regenerated
+- src/tests/surfaces/report-honest-k2.logic.test.ts: not changed, it reads option section parts of the page table, which the rail list leaves as they are
+- src/tests/surfaces/report-honest-k2b.logic.test.ts: not changed, it reads option section parts of the page table, which the rail list leaves as they are
+- src/tests/surfaces/report-image-select.logic.test.ts: not changed, it imports loadInputs from report-schema.mjs, which keeps its signature
+- src/tests/surfaces/report-mobile.logic.test.ts: not changed, its props rule passes because the new nodes carry only booleans and action objects and every content ref exists
+- src/tests/surfaces/report-neighbourhood-source.logic.test.ts: not changed, it reads the neighbourhood parts of the page table and a v21 web golden whose content does not change
+- src/tests/surfaces/report-neighbours-source.logic.test.ts: not changed, it imports report-schema.mjs helpers that keep their names and signatures
+- src/tests/surfaces/report-page.logic.test.ts: not changed, it names reportScreens.golden.test.ts as the mobile golden test of F02, which stays at that path
+- src/tests/surfaces/report-page.ui.test.tsx: not changed, it reads web colour vars by name and the heart words of the content file, which this card keeps
+- src/tests/surfaces/report-projects-part.logic.test.ts: not changed, it reads a v21 web golden whose content changes only in the fingerprint line
+- src/tests/surfaces/report-sheet-a11y.ui.test.tsx: not changed, it reads existing web colour vars by name, and this card changes no existing value
+- src/tests/surfaces/report-shell-fields.logic.test.ts: not changed, it reads a v21 web golden whose content changes only in the fingerprint line
+- src/tests/surfaces/rules-acc-notes.logic.test.ts: not changed, it reads anchored dated notes in Spec 126 and Spec 135; the new notes go after the anchors it reads
+- src/tests/surfaces/screen-fixture.ts: not changed, it is a helper that names Spec 126 as an identity string, which stays at that path
+- src/tests/surfaces/search-follow-ups.logic.test.ts: not changed, it reads the tagline text of surfaceRenderer.smoke, which this card leaves as it is
+- src/tests/surfaces/spec-paths.infra.test.ts: not changed, it checks that the spec paths cited in Spec 135 exist, and the FE-45 note cites only existing paths
+- src/tests/surfaces/surface-conformance.logic.test.ts: not changed, the host keeps its 6 parts, the renderer adds props and no component, and both theme checks pass after the P5 rerun
+- src/tests/surfaces/surface-goldens.ts: not changed, it maps F02 to reportScreens.golden.test.ts, which stays at that path
+- src/tests/surfaces/surface-validate.infra.test.ts: not changed, it runs the generators by path, and report-schema.mjs and emit-mobile-surfaces.mjs keep their CLIs
+- src/tests/surfaces/surface-validate.logic.test.ts: not changed, it lists the generators by path for the S-gen step, and those paths and CLIs stay the same
+- src/tests/surfaces/user-input-provenance.logic.test.ts: not changed, it reads the user_input parts of the page table, which the rail list leaves as they are
+- src/tests/surfaces/web-daylight.logic.test.ts: not changed, it checks that each report class resolves to a globals.css key, and the new keys resolve
+- src/tests/surfaces/web-landing.logic.test.ts: not changed, it reads the landing sample and web colour vars, which change only in the fingerprint line and by three additions
+- src/tests/surfaces/web-landing.ui.test.tsx: not changed, it reads existing landing colour vars of globals.css by name, and none of them changes
+- src/tests/system-map.infra.test.ts: not changed, it checks the system map equals its generator output, and the map is regenerated in P1
+- src/tests/web-library-css.logic.test.ts: not changed, it checks the layer order of globals.css and that no library sheet is imported; adding colour vars changes neither
+
+Additions from the readers revision (planner, same head)
+- P5: run emit-web-theme --write after the globals.css edit.
+- Close and notes: every spec note is appended after the lines other files cite.
+  - Spec 90: after line 60, which mobile-never-do.mjs cites at lines 55 to 60.
+  - Spec 98: outside section 5, where hooks-composition counts one note.
+  - Spec 99: adds no section 7 or 8 mandate heading and no section 3.1 field row (spec99.mandates.lint, check-spec99-matrix).
+  - Spec 126: outside its status block and the 11b.3 heading.
+  - FE-45: the note names tests in plain text, with no backticks (register-locks-resolve).
+- C1: generate-surface-handbook --write, then --check.
+- Trap 2 (generators on the Files line) gains theme.generated.json with emit-web-theme, and 136 with the handbook generator.
+- Files line form: the report-page goldens and the report golden folder are folder entries, as on task-564 and task-574, because the readers tool accepts no other form for a generated folder; report-capture --check in C2 must show src/tests/fixtures/surfaces/report/ unchanged.
+- Size: the lane reports size at each part as the close measures it (review diff on covered paths); expected about 342,000 against the 350,000 stop.
+

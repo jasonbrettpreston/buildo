@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-24T18:51:26.671Z file_sha256=c7a5f72fb7e13cb6fe322f8d9036ede5b64fa1432b04e8c151741f8ad0e81b98 prompt_sha256=99e11769c96ea0f037fcf1e3329a78f7b79083a673f098dca35fe54394594c10
+🔍 Lens review of docs/reports/reviews/task-578/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — #3 M3 "the schema check is green at the first step and at close, and RS-13 runs strict for every option the chips, rail and page touches" — plan:M3 "M3, words: every text uses the mock keys (P2)." — the plan answers M3 with words, never names RS-13, and plans report-schema --check only at P0 and P1 step 7, no close run — add a close `report-schema.mjs --check` and an RS-13 strict run over every option the chips, rail and page touches, recorded in schema-strict.txt, and answer M3 with that
+BUG severity=HIGH — #4 M4 "every field the chips, rail and page shows traces to the signed field table or a page-text key; no literal in a binding" — plan:M4 "M4, states: pressed, disabled (lock and soon), Reduce Motion, text 200, 375px and tablet, each tested in P4 to P7." — the plan answers M4 with states, no step traces each shown field to the signed field table or a page-text key, and no binding-literal guard covers the new chip and rail nodes — answer M4 with the field and key trace and a binding-literal test over the new nodes
+DEFER severity=MED — #2 M2 "the evidence is generated at the six-lot subset and the viewer settings: storeys 1 (paired to 2), 2 and 3 with 4 by server and headless-engine frames, lot i and c, lane 0 and 1, phone height s, m and l, width 390 and 360, text 100 and 130 (200 cut text accepted, standard rule 2), and state 0, rm and the data-poor states (RR-1347)" — plan:P8 "Run 360, 390 and 768, text 100 to 200, lane 0 and 1, into m2-compare.txt." — the run drops the six-lot subset, the storeys pairings, lot i and c, phone heights and state 0, rm, data-poor states — state the full setting matrix and six-lot subset for P8 and the M2 line — narrower evidence leaves required pairs uncompared
+DEFER severity=MED — #13 "each chip's aria-label is the full option title" — plan:P5 "toggles and targets per railModel; the stored roof form comes from scenes" — no P5 test and no M8 table row names the full-option-title aria-label on the six renovation chips, so a mock behaviour is unnamed (#23) — add a P5 test and an M8 row for the aria-label — an unnamed mock behaviour fails the card under M8
+DEFER severity=MED — RR-1381 "The swipe-up panel moves to task-585 (MF-170, ADOPT.NAV-2): acceptance #19 whole, the panel part of #21 (the hidden rail at the renovation question stays here), and the handle and panel-stop rows of #22" — plan:Not built "To task-585 (MF-170): F19, the panel part of #20 and #21, the Escape and Back panel step, the handle and panel stop, and #12." — it names #12 (the rail model, built here in P5 and P6) as owed to task-585 — replace "#12" with "#19 whole" and keep only #19, part of #21 and the #22 rows moved — the owed list contradicts the split ruling
+DEFER severity=MED — #6 M6 "both seat answers are recorded as finding lines and ruled by the grounder" — plan:M6 "M6, rulings: quoted above." — the plan answers M6 with ruling quotes, names neither seat, and no step records both seat answers as finding lines, C4 only says "review seats" — name the two seats and record both answers as finding lines ruled by the grounder in C4 — the acceptance requires the seat answers recorded
+DEFER severity=MED — #7 M7 "the chips, rail and page is rebuilt with existing components; no mock page file, mock-only text or trial data is in the diff" — plan:M7 "M7, not built: see the list below." — M7 answers with the not-built list and no step checks that no mock page file, mock-only text or trial data enters the diff — answer M7 with the re-use map plus a diff guard against mock files, mock text and trial data — the clause is answered by the wrong list
+DEFER severity=LOW — #5 M5 "lines added and removed in the three named source trees are reported" — plan:M5 "M5, re-use: see the map above." — the plan names deleted and reused code but no step reports lines added and removed in the three named source trees — add the three-tree line count to the close report and the M5 line — reporting is an explicit M5 obligation
+
+MET — #8 — plan:P4 "three copies, two of them aria-hidden; pressed follows the shown option's category; the 420 ms slide takes the shorter way; the 140 ms settle ... instant under Reduce Motion; the 18px mask" and Compare "__v12 state().cats" — covers order, loop, 420/140 ms, Reduce Motion, fades and the test hook
+MET — #9 — plan:P3 "a press follows chipOpen with the #9 correction" — the RR-1381 correction is carried
+MET — #18 (corrected by RR-1381) — plan:E12 "the twins 3/3F, 4/4F and 8/8P only retitle. Option 1 and option 2 are separate pages (#18 corrected, RR-1381)." — matches the ruling
+MET — #19 / #21 panel / #22 handle rows — plan:Not built "the panel part of #20 and #21 ... the handle and panel stop" to task-585 — the split ruling is followed
+MET — #24 — plan "Checklist A to F" — stages A to F are present (RR-1242)
+MET — #25 — plan:P2 "shell.categories" and P3 host state shownOption — the Categories key and the shown option state are planned
+MET — #26 — plan:P3 "the o3 and o7 rows (#26)" — the owed set shell rows are driven by shownOption
+MET — #27 — plan:P7 "The heart is centred." plus deleted options branch of barProps — the pill loses the options button and centres the heart
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 27   Unmet: 8
+Rules met: none
+
+---
+⏱  68006ms (68.0s)
+📊 Tokens — total: 47746, input: 26436, output: 21310, reasoning: 19864
