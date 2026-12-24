@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcshell565'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-24T02:20:00Z'
+updated_date: '2026-12-24T02:21:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -736,4 +736,6 @@ Dated note 2026-12-23 (size overrun; RR-1369, the orchestrator decision on Size-
 2026-12-23 C7 fixes from the first shell comparison (o1, 42 layouts; grounder ruling G-C7-shell-rows, text unchanged at the lane's grounders/G-C7-shell-rows.md): the bubble's i is a 48 hit box with its vertical margin derived from the sized label line (shell.bubbleInfo; it no longer holds the bubble 3 px taller at k below 1); the wordmark's BLD tail carries 13/16 and -0.39 px (the Text default 16/24 won on the nested Text); Retry is 48. The tool: the picture card pairs as a shell row (card); RULED_DIFF records the ruled differences (cost note RR-1367 and the mock's own 44 px offset; settings RR-1367 and the 48 X; the bar heart's 48 hit box, T-B6; the state screens replacing the page; the gear on every state, a plan-level deviation); HIT_RULED_OPEN names the option openers' cards (task-579; the options opener task-566, weaker, for the orchestrator to confirm); the measure compares a host state against the mock's app frame, not the option article behind it (the 900 px rows were the tool's), and waits 1500 ms for the settings sheet. Found in passing: the C5 null mark was missing from the measure's content (every harness draw threw); fixed in this commit. Undo per item in the ruling text.
 
 2026-12-23 station run 1 FAIL (04f62da0d; S6 grounder ruling G-STATION-1, text unchanged at the lane's grounders/G-STATION-1.md): correction to the READER CHECK lines for src/tests/surfaces/report-failure.logic.test.ts and src/tests/surfaces/report-favourite.logic.test.ts ('not changed'): both are re-pinned. Causes: C5 made the binding's buildFrame import a value import, which the web test's alias mocks did not cover (three mocks added from the real files); C2 added reportProps' 4th parameter shown and C3 made the heart call useHeart(parcelId, trackedList, tracked === true) (tracked is boolean or null until the list loads), which report-favourite pinned as text (two dated re-pins). The S2 plan check missed two readers that read phone source as text or by import. Files line widened by the two test paths (RR-0570). Test-only fix; the plan text is left as signed (an edit would change the plan hash). Undo: revert the three mocks, the two regexes, the Files line edit and this note.
+
+2026-12-23 station run 1 fix committed (test-only, G-STATION-1): the three alias mocks in report-failure and the two dated re-pins in report-favourite; station run 2 follows.
 <!-- SECTION:NOTES:END -->

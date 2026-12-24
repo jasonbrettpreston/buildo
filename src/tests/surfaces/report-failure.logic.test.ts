@@ -10,9 +10,15 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 
-// The binding imports two mobile-alias modules (`@/` is the mobile tsconfig's); mocked for this file only, from the real files (the precedent:
+// The binding imports mobile-alias modules (`@/` is the mobile tsconfig's; five with the chain below, prior: two); mocked for this file only, from the real files (the precedent:
 // admin-lead-schemas.contract.test.ts). The binding is loaded by a dynamic import so the web tsconfig never traces the mobile alias.
 vi.mock('@/constants/reportPage', async () => import('../../../mobile/src/constants/reportPage'));
+// 2026-12-23, task-565 station run 1 (grounder ruling G-STATION-1): C5 made the binding's buildFrame import a value import (areaSplitOf), so buildFrame
+// and its own two alias imports are mocked from the real files too (buildScene and buildAnimation import relatively, so the chain stops there). Each
+// path is a local imported with vite-ignore, as BINDING below, so the web tsconfig never traces the phone files (it refuses buildFrame.ts's indexing).
+vi.mock('@/lib/buildFrame', async () => { const f = '../../../mobile/src/lib/buildFrame'; return import(/* @vite-ignore */ f); });
+vi.mock('@/constants/buildAnimation', async () => { const f = '../../../mobile/src/constants/buildAnimation'; return import(/* @vite-ignore */ f); });
+vi.mock('@/lib/buildScene', async () => { const f = '../../../mobile/src/lib/buildScene'; return import(/* @vite-ignore */ f); });
 vi.mock('@/generated/surfaces/mobile_parcel_detail.json', () => ({
   default: JSON.parse(fs.readFileSync(path.join(process.cwd(), 'mobile/src/generated/surfaces/mobile_parcel_detail.json'), 'utf8')),
 }));
