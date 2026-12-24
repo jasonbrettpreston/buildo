@@ -11,7 +11,7 @@ require('react-native-css-interop/test');
 import * as React from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
-import { AccessibilityInfo, BackHandler, LayoutAnimation, StyleSheet } from 'react-native';
+import { AccessibilityInfo, BackHandler, LayoutAnimation, Platform, StyleSheet } from 'react-native';
 import BottomSheet from '@gorhom/bottom-sheet';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { ReportPageHost } from '@/components/surfaces/ReportPageHost';
@@ -688,6 +688,64 @@ describe('T-W the top bubble and the cost note (red: no bubble before C5)', () =
     act(() => { handlers[handlers.length - 1]!(); });
     expect(screen.queryByTestId('report-settings')).toBeNull();
     spy.mockRestore();
+  });
+  // T-W4c output review round 1 review#7 (grounder ruling G-R1-ESC; the mock's Escape, M:7042; acceptance #11, #23): where key events arrive (web), Escape
+  // closes the cost note first, else the settings sheet; an open detail sheet ignores it; the panel step is task-578's. The listener goes on unmount, and a
+  // platform without key events gets none.
+  describe('T-W4c Escape (web)', () => {
+    const P = Platform as { OS: string };
+    const realOS = P.OS;
+    const g = globalThis as { document?: unknown };
+    const realDoc = g.document;
+    let keys: Array<(e: { key: string }) => void> = [];
+    let removed: unknown[] = [];
+    const fakeDoc = (os: string) => {
+      P.OS = os;
+      keys = [];
+      removed = [];
+      g.document = { addEventListener: (t: string, h: (e: { key: string }) => void) => { if (t === 'keydown') keys.push(h); }, removeEventListener: (t: string, h: unknown) => { if (t === 'keydown') removed.push(h); } };
+    };
+    const key = (k: string) => { expect(['a keydown listener', keys.length > 0]).toEqual(['a keydown listener', true]); act(() => { keys[keys.length - 1]!({ key: k }); }); };
+    afterEach(() => { P.OS = realOS; g.document = realDoc; });
+    it('Escape closes the note, then the settings sheet; another key does nothing', () => {
+      fakeDoc('web');
+      render(at());
+      fireEvent.press(screen.getByTestId('report-cost-info'));
+      fireEvent.press(screen.getByTestId('report-gear'));
+      key('Enter');
+      expect([screen.queryByTestId('report-cost-note') !== null, screen.queryByTestId('report-settings') !== null]).toEqual([true, true]);
+      key('Escape');
+      expect([screen.queryByTestId('report-cost-note') !== null, screen.queryByTestId('report-settings') !== null]).toEqual([false, true]);
+      key('Escape');
+      expect(screen.queryByTestId('report-settings') !== null).toBe(false);
+    });
+    it('Escape is ignored while a detail sheet is open (the settings sheet and the detail stay)', () => {
+      fakeDoc('web');
+      const v = view('page_v21');
+      render(at({ view: { ...v, layout: { ...v.layout, details_view: 'sheet' } } as PageView }));
+      fireEvent.press(screen.getByTestId('report-gear'));
+      fireEvent.press(screen.getByTestId('report-o1-size-open'));
+      if (keys.length > 0) key('Escape');
+      expect([screen.queryByTestId('report-o1-size-panel') !== null, screen.queryByTestId('report-settings') !== null]).toEqual([true, true]);
+    });
+    it('the keydown listener is removed on unmount', () => {
+      fakeDoc('web');
+      const r = render(at());
+      fireEvent.press(screen.getByTestId('report-cost-info'));
+      const h = keys[keys.length - 1];
+      r.unmount();
+      expect([h !== undefined, removed.includes(h)]).toEqual([true, true]);
+    });
+    it('a platform without key events (ios, android) adds no keydown listener', () => {
+      for (const os of ['ios', 'android']) {
+        fakeDoc(os);
+        const r = render(at());
+        fireEvent.press(screen.getByTestId('report-cost-info'));
+        fireEvent.press(screen.getByTestId('report-gear'));
+        expect([os, keys.length]).toEqual([os, 0]);
+        r.unmount();
+      }
+    });
   });
   it('T-W4 an outside tap closes the note, and an option change closes it', () => {
     render(at());

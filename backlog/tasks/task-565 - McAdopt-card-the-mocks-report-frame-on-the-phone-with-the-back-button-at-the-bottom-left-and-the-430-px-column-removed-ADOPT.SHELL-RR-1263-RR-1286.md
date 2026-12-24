@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcshell565'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-24T10:04:00Z'
+updated_date: '2026-12-24T10:25:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -762,4 +762,6 @@ Dated note 2026-12-23 (size overrun; RR-1369, the orchestrator decision on Size-
 2026-12-24 Files line widened by docs/reports/generated/127-surface-review-queue.md (grounder ruling G-R1-FILES, RR-0570): the review#17 fix edits the census source of the remove contract, and the registry generator rewrites the queue with it (the pre-commit --check refuses a stale queue). Undo: remove the path and restore the queue, descriptor and census together.
 
 2026-12-24 fold C carries the remove contract edit in its census source (scripts/surfaces/_schema/census/contracts.json), the emitted descriptor and the two registry reports (G-R1-FILES).
+
+2026-12-24 output review round 1 review#7 (MED): Escape built where key events arrive (web), the mock's chain M:7042 (cost note, else settings sheet; ignored with a detail sheet open; panel step is task-578's), sharing the Back chain's first two steps; grounder ruling G-R1-ESC. Tests first (T-W4c).
 <!-- SECTION:NOTES:END -->
