@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-23T14:50:00Z'
-updated_date: '2026-12-24T11:16:00Z'
+updated_date: '2026-12-24T13:05:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -84,6 +84,7 @@ Known failure points: the plan goes stale after the previous fold, so every cite
 - [ ] #25 reportSizing.ts's model-bottom table is replaced by the live model's extents; the bubble's bottom (bubbleTops M:6632-6637) comes from task-565's bubble.
 - [ ] #26 The set shell comparison rows at width 360 that task-565 left ruled open (shellModelBottom captures window heights 667, 740, 844 and 932 only) read green with the live model's extents (owed row from task-565, RR-1018)
 - [ ] #27 The set shell comparison rows at width 430 (the l-height phone) that task-565 left ruled open (shellModelBottom captures widths 360, 390 and 768 only) read green with the live model's extents (owed row from task-565 output review, RR-1373, RR-1018)
+- [ ] #28 Text growth is capped at the mock's size (RR-1374, operator: cap it at the mock's size): at phone text 130, 160 and 200 the state-screen button labels (back_to_search.text, retry.text), the bar address, the not-found title and the top bubble draw at the size the mock draws them, and the set shell rows task-565 ruled open under RR-1373 item 4 (review#11 and review#12 of task-565) read green with those tool rows removed
 <!-- AC:END -->
 
 ## Definition of Done
