@@ -25,6 +25,7 @@ import {
   DEFAULT_LAYOUT, OPTION_IDS, appPageOf, homeRel, lotsSet, STOREYS_MAP, testPagesOf, triplesSet, TOLERANCES, drawnSha, fullSet, judge, layoutProblems, mockQuery, notPairedReason, pair, ruledProblems, run, sha256, shaRefusal, subset,
   STATE_PAGE, tableFor, tableName, viewportOf, writeRun,
   CAMERA_LINE, ELEMENT_MAP, HIT_RULED_OPEN, hostContainerOf, cutWithMockOf, failedMeasuresOf, LOADER_LT, RULED_DIFF, RULED_OPEN, ruledDiffOf, ruledOpenOf, SHELL_GROUPS, SHELL_MOCK, layoutsOf, parseArgs, shellPairs, shellSet,
+  ELEMENT_MAP_VERSION, SHELL_PROBES,
 } from '../../../scripts/analysis/report-compare.mjs';
 
 const ROOT = process.cwd();
@@ -345,6 +346,8 @@ describe('the tool: --ruled, a failed group ruled to a card with its row count (
   it('a key narrows the match to one pair; entries of another option are not applied to this table', () => {
     const t = tableFor('o1', 'subset', two, header, TOLERANCES, [entry({ key: 'a', count: 1 }), entry({ option: 'o2', count: 9 })]);
     expect(t.header.open).toBe(2);
+    // re-pin 2026-12-24 task-578 P8 (plan P8: remove the HIT_RULED_OPEN report-options-open entry; the options opener is gone, #20). Prior: a report-options-open>c1 hit row read task-566.
+    expect(ruledOpenOf({ kind: 'hit', testID: 'report-options-open>c1', group: null }, { ...DEFAULT_LAYOUT }, 'shell')).toBeNull();
     expect(t.header.ruled).toEqual([{ ...entry({ key: 'a', count: 1 }), matched: 1 }]);
   });
   it('open 0 after rulings reads green', () => {
@@ -423,7 +426,8 @@ describe('task-574 the lot sets and the harness override', () => {
   it('T26 report-compare.tsx: override is taken out before the spread and read only inside if (__DEV__)', () => {
     const src = stripComments(fs.readFileSync(path.join(ROOT, ROUTE), 'utf8'));
     // re-pin 2026-12-23 (task-565 C6): the take also lifts the shell inputs out before ...f (prior: 'const { override, ...f } =')
-    const dev = src.indexOf('if (__DEV__) {'), redirect = src.indexOf('<Redirect'), take = src.search(/const \{ override,[^}]*\.\.\.f \} =/), spread = src.indexOf('{...f}');
+    // re-pin 2026-12-24 (task-578 P8): the take lifts option first (prior: /const \{ override,[^}]*\.\.\.f \} =/)
+    const dev = src.indexOf('if (__DEV__) {'), redirect = src.indexOf('<Redirect'), take = src.search(/const \{ option: at, override,[^}]*\.\.\.f \} =/), spread = src.indexOf('{...f}');
     expect(dev).toBeGreaterThan(-1);
     expect(take).toBeGreaterThan(dev);
     expect(spread).toBeGreaterThan(take);
@@ -541,12 +545,15 @@ describe('task-565 the shell rows (T-H1 to T-H5)', () => {
     expect(t.header.lines).toContain(CAMERA_LINE);
     expect(CAMERA_LINE).toMatch(/task-576/);
   });
-  it('T-H5 chips read ruled open to task-578; the other ruled groups name their cards; shell groups and other stay judged; cut at text 200 is accepted', () => {
-    const t = tableFor('o1', 'shell', [{ layout: { ...DEFAULT_LAYOUT }, pairs: [failed('chips', 'chips'), failed('topbubble', 'topbubble'), failed('other', 'other')], unpaired: [], cut: [], overlap: [], hit: [] },
+  it('T-H5 a ruled group (title) reads ruled open to its card; chips are no longer ruled open (task-578 P8 closes them); the other ruled groups name their cards; shell groups and other stay judged; cut at text 200 is accepted', () => {
+    const t = tableFor('o1', 'shell', [{ layout: { ...DEFAULT_LAYOUT }, pairs: [failed('title', 'title'), failed('topbubble', 'topbubble'), failed('other', 'other')], unpaired: [], cut: [], overlap: [], hit: [] },
       { layout: { ...DEFAULT_LAYOUT, text: '200' }, pairs: [], unpaired: [], cut: [{ kind: 'cut', testID: 'x', group: null, px: 9 }], overlap: [], hit: [] }] as never, header as never) as { header: Record<string, unknown>; rows: Array<Record<string, unknown>> };
-    expect(t.rows.map((r) => r.ruledOpen ?? null)).toEqual(['task-578', null, null, null]);
-    expect([t.header.open, t.header.ruledOpen, t.header.acceptedCut]).toEqual([2, { 'task-578': 1 }, 1]);
-    expect(RULED_OPEN).toMatchObject({ chips: 'task-578', loader: 'task-576', concepts: 'task-575', title: 'task-566', size: 'task-579', bubble: 'task-567' });
+    // re-pin 2026-12-24 task-578 P8 (plan P8: remove the RULED_OPEN chips entry for task-578). Prior: failed('chips') read ruled open to task-578.
+    expect(t.rows.map((r) => r.ruledOpen ?? null)).toEqual(['task-566', null, null, null]);
+    expect([t.header.open, t.header.ruledOpen, t.header.acceptedCut]).toEqual([2, { 'task-566': 1 }, 1]);
+    expect((RULED_OPEN as Record<string, unknown>).chips).toBeUndefined();
+    expect(ruledOpenOf(failed('chips', 'chips') as never, { ...DEFAULT_LAYOUT }, 'shell')).toBeNull();
+    expect(RULED_OPEN).toMatchObject({ loader: 'task-576', concepts: 'task-575', title: 'task-566', size: 'task-579', bubble: 'task-567' });
     for (const g of SHELL_GROUPS) expect(RULED_OPEN[g as keyof typeof RULED_OPEN]).toBeUndefined();
     // outside set shell nothing is ruled open or accepted: the other sets keep their MF-147 and MF-148 form
     const sub = tableFor('o1', 'subset', [{ layout: { ...DEFAULT_LAYOUT, state: 'slow' }, pairs: [failed('chips', 'chips')], unpaired: [], cut: [], overlap: [], hit: [] }] as never, header as never) as { header: Record<string, unknown> };
@@ -616,10 +623,10 @@ describe('task-565 the shell rows (T-H1 to T-H5)', () => {
     expect(RULED_DIFF.filter((d) => d.ruling.includes('RR-1373')).map((d) => [d.ruling.includes('RR-1373 item 4, an orchestrator decision'), d.ruling.includes('task-575')])).toEqual([[true, true], [true, true], [true, true], [true, true]]); // re-pin 2026-12-24 G-R1-SHELL58 addendum 2 (the nf and err heart row at 768). Prior: three rows.
   });
   // task-565 output review round 1, the 58-layout shell run (grounder ruling G-R1-SHELL58 and its addenda; task-575 #27 at board 1239aea85)
-  it('T-R6 the bar heart: at text 100 on a page the options button fills the pill (ruled open to task-578); at 360 text 130 to 200 the box differs (ruled); at 768 nf and err the mock text-size mode (ruled, RR-1373 item 4)', () => {
+  it('T-R6 the bar heart: at text 100 on a page an off-centre heart is judged (task-578 P8 removed the options button and its ruled-open row); at 360 text 130 to 200 the box differs (ruled); at 768 nf and err the mock text-size mode (ruled, RR-1373 item 4)', () => {
     const heart = (app: ReturnType<typeof box>, mock = box(100, 10, 44, 44)) => ({ kind: 'pair', tier: 'shell', key: 'topbar#heart', group: 'topbar', testID: 'report-track', mock, app });
     const shifted = heart(box(114, 8, 48, 48));
-    expect([ruledOpenOf(shifted, { ...DEFAULT_LAYOUT }, 'shell'), ruledOpenOf(shifted, { ...DEFAULT_LAYOUT, state: 'long', width: '768' }, 'shell'), ruledOpenOf(shifted, { ...DEFAULT_LAYOUT, state: 'nf', width: '768' }, 'shell'), ruledOpenOf(heart(box(114, 2, 48, 48)), { ...DEFAULT_LAYOUT }, 'shell')]).toEqual(['task-578', 'task-578', null, null]);
+    expect([ruledOpenOf(shifted, { ...DEFAULT_LAYOUT }, 'shell'), ruledOpenOf(shifted, { ...DEFAULT_LAYOUT, state: 'long', width: '768' }, 'shell'), ruledOpenOf(shifted, { ...DEFAULT_LAYOUT, state: 'nf', width: '768' }, 'shell'), ruledOpenOf(heart(box(114, 2, 48, 48)), { ...DEFAULT_LAYOUT }, 'shell')]).toEqual([null, null, null, null]); // re-pin 2026-12-24 task-578 P8 (plan P8: remove the topbar#heart RULED_OPEN_ROW). Prior: ['task-578', 'task-578', null, null].
     const box360 = heart(box(100, 8, 48, 48), box(108, 10, 26, 44));
     expect([ruledDiffOf(box360, { ...DEFAULT_LAYOUT, text: '130', width: '360' }, 'shell')?.ruling ?? null, ruledDiffOf(box360, { ...DEFAULT_LAYOUT, text: '130' }, 'shell')]).toEqual([expect.stringContaining('G-R1-SHELL58'), null]);
     // grounder ruling G-R1-HEART360 (the fix check's merit note): the 360 row holds a centre shift of at most 4 px, the 768 state row at most 160 px
@@ -661,12 +668,12 @@ describe('task-565 the shell rows (T-H1 to T-H5)', () => {
     const t = tableFor('o1', 'shell', [
       // re-pin 2026-12-24 task-565 review#2: the cost note and the heart rows differ as their rulings say (centred; four sides, left and right). Prior: failed().
       { layout: { ...DEFAULT_LAYOUT }, pairs: [{ ...failed('costnote', 'costnote'), tier: 'shell', app: box(-3, -3, 16, 16) }, { ...failed('topbar', 'topbar#heart'), tier: 'shell', app: box(-3, 0, 16, 10) }, { ...failed('wordmark', 'wordmark'), tier: 'shell' }], unpaired: [], cut: [], overlap: [],
-        hit: [{ kind: 'hit', testID: 'report-o1-cost-open', group: null, w: 30, h: 30 }, { kind: 'hit', testID: 'report-options-open>c1', group: null, w: 30, h: 30 }, { kind: 'hit', testID: 'report-cost-info', group: null, w: 44, h: 44 }] },
+        hit: [{ kind: 'hit', testID: 'report-o1-cost-open', group: null, w: 30, h: 30 }, { kind: 'hit', testID: 'report-cost-info', group: null, w: 44, h: 44 }] },
       { layout: { ...DEFAULT_LAYOUT, state: 'nf' }, pairs: [], unpaired: [{ tier: 'shell', key: 'wordmark', group: 'wordmark', reason: 'app testID absent (report-wordmark)' }, { tier: 'shell', key: 'gear', group: 'gear', reason: 'mock element not drawn' }], cut: [], overlap: [], hit: [] },
     ] as never, header as never) as { header: Record<string, unknown>; rows: Array<Record<string, unknown>> };
     expect(t.rows.map((r) => [r.key ?? r.testID, r.ruledDiff ?? r.ruledOpen ?? null])).toEqual([
       ['costnote', 'RR-1367 item 1; G-C7-shell-rows item 1'], ['topbar#heart', 'plan T-B6; G-C7-shell-rows item 3'], ['wordmark', null],
-      ['report-o1-cost-open', 'task-579'], ['report-options-open>c1', 'task-566'], ['report-cost-info', null],
+      ['report-o1-cost-open', 'task-579'], ['report-cost-info', null],
       ['wordmark', 'plan 5.10 and T-N1; G-C7-shell-rows item 7a'], ['gear', 'plan C4 and T-B4; G-C7-shell-rows item 7b (a plan-level deviation)'],
     ]);
     expect(t.header.open).toBe(2);
@@ -677,8 +684,41 @@ describe('task-565 the shell rows (T-H1 to T-H5)', () => {
     // re-pin 2026-12-24 task-565 C10 (G-C9-NF-REMAINDER: three ruled differences). Prior: 6.
     // re-pin 2026-12-24 task-565 review#12 (G-R1-FOLD item 8: the not-found title cut row, RR-1373 item 4). Prior: 9.
     // re-pin 2026-12-24 G-R1-SHELL58 (two heart rows, three text-200 rows at 360). Prior: 10.
-    expect([RULED_DIFF.length, HIT_RULED_OPEN.length, ELEMENT_MAP.card, SHELL_MOCK.card]).toEqual([15, 2, ['report-card'], { scene: 'rest', state: 'v12.card' }]);
+    expect([RULED_DIFF.length, HIT_RULED_OPEN.length /* re-pin 2026-12-24 task-578 P8. Prior: 2 */, ELEMENT_MAP.card, SHELL_MOCK.card]).toEqual([15, 1, ['report-card'], { scene: 'rest', state: 'v12.card' }]);
     const src = stripComments(fs.readFileSync(path.join(ROOT, 'tests/e2e/report-compare.measure.ts'), 'utf8'));
     expect(src).toContain("hostState ? document.querySelector('.v4-app')");
+  });
+});
+
+// task-578 P8 (MF-165; plan P8 and #22 'the map gains cats, rail'; plan lines 'Compare: __v12 state().cats {cat, dup, on, rect, text}' and '__v12 rail {rect,
+// scroll, shift, max, fl, fr, chips, words}'): the category chips and the option rail are shell rows, measured on the mock's __v12.state() and paired by testID.
+describe('task-578 P8 the cats and rail rows', () => {
+  const box = (x: number, y: number, w: number, h: number) => ({ x, y, w, h });
+  it('T-N1 the map gains cats (report-cats) and rail (report-rail), both shell groups of the rest scene read from state(): chipsRect and rail.rect', () => {
+    expect([ELEMENT_MAP.cats, ELEMENT_MAP.rail]).toEqual([['report-cats'], ['report-rail']]);
+    expect(['cats', 'rail'].every((g) => SHELL_GROUPS.includes(g as never))).toBe(true);
+    expect([SHELL_MOCK.cats, SHELL_MOCK.rail]).toEqual([{ scene: 'rest', state: 'chipsRect' }, { scene: 'rest', state: 'rail.rect' }]);
+    expect(ELEMENT_MAP_VERSION.startsWith('element-map 3 (MF-165')).toBe(true);
+    // the probes: each rail chip by its key (the drawn pill, vis) to report-rail-<key>-in; each category chip of the middle copy (not dup) to report-cat-<cat>
+    expect(SHELL_PROBES).toEqual({ rail: { list: 'rail.chips', key: 'key', box: 'vis', app: 'report-rail-{k}-in' }, cats: { list: 'cats', key: 'cat', box: 'rect', skip: 'dup', app: 'report-cat-{k}' } });
+  });
+  it('T-N2 shell pairs: the rail and cats groups pair; each probed chip pairs by key; a chip on one side only is unpaired with its reason', () => {
+    const els = (ids: string[]) => ids.map((id, i) => ({ testID: id, text: '', box: box(0, i * 10, 50, 10) }));
+    const r = shellPairs({ rest: { cats: box(0, 120, 390, 44), rail: box(0, 600, 390, 40), 'rail#flat': box(20, 604, 80, 32), 'rail#suite': box(110, 604, 80, 32), 'cats#nb': box(10, 124, 100, 36) } } as never,
+      { rest: els(['report-cats', 'report-rail', 'report-rail-flat-in', 'report-cat-nb', 'report-rail-rear-in']) } as never);
+    expect(r.pairs.map((p) => [p.key, p.group, p.testID])).toEqual([['cats', 'cats', 'report-cats'], ['rail', 'rail', 'report-rail'], ['rail#flat', 'rail', 'report-rail-flat-in'], ['cats#nb', 'cats', 'report-cat-nb']]);
+    expect(r.unpaired).toEqual([
+      { tier: 'shell', key: 'rail#suite', group: 'rail', reason: 'app testID absent (report-rail-suite-in)' },
+      { tier: 'shell', key: 'rail#rear', group: 'rail', reason: 'mock element not drawn' },
+    ]);
+    // no rail on either side (a page with no rail row, the mock's rail.off): no row
+    expect(shellPairs({ rest: { rail: null } } as never, { rest: els([]) } as never).unpaired).toEqual([]);
+  });
+  it('T-N3 the measure feeds the job option to the harness (the one-option page draws only the shown option) and reads the probes from state()', () => {
+    const src = stripComments(fs.readFileSync(path.join(ROOT, 'tests/e2e/report-compare.measure.ts'), 'utf8'));
+    expect(src).toContain('PAGE_STATES.has(job.appPage.page) ? job.option : undefined');
+    expect(src).toContain('tool.SHELL_PROBES');
+    const route = stripComments(fs.readFileSync(path.join(ROOT, 'mobile/app/(auth)/report-compare.tsx'), 'utf8'));
+    expect(route).toContain('option: at');
   });
 });

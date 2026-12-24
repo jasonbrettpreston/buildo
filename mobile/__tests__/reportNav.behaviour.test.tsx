@@ -20,6 +20,8 @@ jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), addBread
 jest.mock('@gorhom/bottom-sheet', () => ({ __esModule: true, ...jest.requireActual('@gorhom/bottom-sheet/mock') }));
 let mockWin = { width: 390, height: 844, fontScale: 1, scale: 3 };
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({ __esModule: true, default: () => mockWin }));
+// task-578 P8: the harness route imports Redirect (its production branch); the router itself is not under test here
+jest.mock('expo-router', () => ({ Redirect: () => null }));
 jest.mock('@/lib/haptics', () => ({ lightImpact: jest.fn(), mediumImpact: jest.fn(), heavyImpact: jest.fn(), successNotification: jest.fn(), errorNotification: jest.fn() }));
 
 type Json = Record<string, unknown>;
@@ -560,5 +562,33 @@ describe('P7 the one-option page', () => {
     await settle();
     press('report-cat-ren');
     expect([shownInCard(), Boolean(screen.queryByTestId('report-o7')), Boolean(screen.queryByTestId('report-o1'))]).toEqual(['o7', true, false]);
+  });
+});
+
+// task-578 P8 (plan P8 'the harness input <id> in report-compare.tsx'): the one-option page draws only the shown option, so the comparison's harness route
+// takes the option the job measures and draws the page at it (the page the host draws when that option is shown); without the input, the first drawn option.
+describe('P8 the comparison harness draws the option it is given', () => {
+  const Route = (require('../app/(auth)/report-compare') as { default: () => React.ReactElement }).default;
+  const mount = (input: Record<string, unknown>): void => { globalThis.__REPORT_COMPARE__ = { view: pictured(fixture('page_v21')), lifecycle: 'loading', content: CONTENT, ...input }; render(<Route />); };
+  afterEach(() => { globalThis.__REPORT_COMPARE__ = undefined; });
+  it('option o4: the page is the o4 page (its section and its picture card), o1 is not drawn; the option input never reaches the host', async () => {
+    mount({ option: 'o4' });
+    await settle();
+    expect([screen.queryByTestId('report-o4') !== null, screen.queryByTestId('report-o1') !== null, shownInCard()]).toEqual([true, false, 'o4']);
+  });
+  it('option o8 (Rental Build): the pressed category follows; no option: the first drawn option (o1)', async () => {
+    mount({ option: 'o8' });
+    await settle();
+    expect([screen.queryByTestId('report-o8') !== null, shownInCard()]).toEqual([true, 'o8']);
+    expect(screen.getByTestId('report-cat-rent').props.accessibilityState?.selected).toBe(true);
+    screen.unmount();
+    mount({});
+    await settle();
+    expect([screen.queryByTestId('report-o1') !== null, shownInCard()]).toEqual([true, 'o1']);
+  });
+  it('an option the page does not draw changes nothing: the first drawn option', async () => {
+    mount({ option: 'o99' });
+    await settle();
+    expect(shownInCard()).toBe('o1');
   });
 });

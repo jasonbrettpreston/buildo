@@ -24,7 +24,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 export const TOOL_VERSION = 'report-compare 2 (MF-153, the shell rows; prior: report-compare 1, MF-147)';
-export const ELEMENT_MAP_VERSION = 'element-map 2 (MF-153, the shell groups and concepts to the picture card; prior: element-map 1, MF-147, mock v32 data-el groups to app testIDs at section and role level)';
+export const ELEMENT_MAP_VERSION = 'element-map 3 (MF-165, + the category chips and the option rail, cats and rail, with each chip probed by key; prior: element-map 2, MF-153, the shell groups and concepts to the picture card; element-map 1, MF-147, mock v32 data-el groups to app testIDs at section and role level)';
 
 /** The seven switches (plan 3a; read in the mock: the host reads w and ph, the report page reads st, lot, lane, tsz and stt). Default first. */
 export const SWITCHES = Object.freeze([
@@ -111,13 +111,16 @@ export const ELEMENT_MAP = Object.freeze({
   wordmark: ['report-wordmark'],
   // task-565 C7 (plan 8 'green at close: ... card'): the picture card itself, beside concepts (the gallery, ruled open)
   card: ['report-card'],
+  // task-578 P8 (MF-165, #22 'the map gains cats, rail'): the category chip loop and the option rail (their chips: SHELL_PROBES)
+  cats: ['report-cats'],
+  rail: ['report-rail'],
 });
 
 /** task-565 (plan 8): the shell groups and, for each, where the mock draws it and the scene it is measured in. state names a box of the mock's
  *  __v12.state() (rect [left, top, right, bottom] in page px; the wordmark's is relative to the card, v12.card); dom names a mock selector (the bar, #gear
  *  and #set, which state() does not hold, and the Tracked strip, whose state() entry has no rect). press is the mock control and the app testID the scene
  *  presses first; the toast is drawn on the app from the input (the harness route is stateless); the units scene loads both sides in m2. */
-export const SHELL_GROUPS = Object.freeze(['topbar', 'gear', 'settings', 'topbubble', 'toast', 'costnote', 'wordmark', 'card']);
+export const SHELL_GROUPS = Object.freeze(['topbar', 'gear', 'settings', 'topbubble', 'toast', 'costnote', 'wordmark', 'card', 'cats', 'rail']);
 export const SHELL_MOCK = Object.freeze({
   topbar: { scene: 'rest', dom: 'header.v4-top' },
   gear: { scene: 'rest', dom: '#gear' },
@@ -127,6 +130,16 @@ export const SHELL_MOCK = Object.freeze({
   costnote: { scene: 'costnote', state: 'v12.cnote.rect', press: { mock: '#bI', app: 'report-cost-info' } },
   settings: { scene: 'settings', dom: '#set .v4-set-panel', press: { mock: '#gear', app: 'report-gear' } },
   toast: { scene: 'toast', dom: '#save', press: { mock: '#trk', app: null } },
+  // task-578 P8: state().chipsRect (the chip strip, M:10229) and state().rail.rect (null while the rail is off, M:10226)
+  cats: { scene: 'rest', state: 'chipsRect' },
+  rail: { scene: 'rest', state: 'rail.rect' },
+});
+/** task-578 P8 (plan: 'Compare: __v12 state().cats {cat, dup, on, rect, text}' and '__v12 rail {rect, scroll, shift, max, fl, fr, chips, words}'): the chips
+ *  measured one by one in the rest scene. list names a state() array, key the field that names a chip, box its rect (a rail chip's drawn pill, vis), skip a
+ *  field whose true value leaves the chip out (the loop's two outer copies); app the testID ({k} the chip key). Each becomes the row <group>#<key>. */
+export const SHELL_PROBES = Object.freeze({
+  rail: { list: 'rail.chips', key: 'key', box: 'vis', app: 'report-rail-{k}-in' },
+  cats: { list: 'cats', key: 'cat', box: 'rect', skip: 'dup', app: 'report-cat-{k}' },
 });
 /** The scenes of a shell job, in the order the measure runs them (the toast after the presses: it tracks the mock lot); units repeats the bubble in m2. */
 export const SHELL_SCENES = Object.freeze(['rest', 'costnote', 'settings', 'toast', 'units']);
@@ -149,6 +162,15 @@ export const shellPairs = (mock, app) => {
     if (m === undefined || a === undefined) continue;
     const rows = groupsOf(scene).map((g) => ({ g, key: scene === 'units' ? `${g}@units` : g, ids: ELEMENT_MAP[g], mBox: m[g] ?? null }));
     if (scene === 'rest') rows.push({ g: 'topbar', key: 'topbar#heart', ids: ['report-track'], mBox: m.heart ?? null });
+    // task-578 P8: each probed chip by key, the mock's (rows <group>#<key> in the mock scene) and then any the app draws that the mock does not
+    if (scene === 'rest') {
+      for (const [g, p] of Object.entries(SHELL_PROBES)) {
+        const [pre, post] = p.app.split('{k}');
+        const keys = Object.keys(m).filter((k) => k.startsWith(`${g}#`)).map((k) => k.slice(g.length + 1));
+        const appKeys = a.map((e) => String(e.testID ?? '')).filter((id) => id.startsWith(pre) && id.endsWith(post)).map((id) => id.slice(pre.length, id.length - post.length));
+        for (const k of [...keys, ...appKeys.filter((k) => !keys.includes(k))]) rows.push({ g, key: `${g}#${k}`, ids: [`${pre}${k}${post}`], mBox: m[`${g}#${k}`] ?? null });
+      }
+    }
     for (const r of rows) {
       const aBox = appBox(a, r.ids);
       if (r.mBox === null && aBox === null) continue;
@@ -165,15 +187,14 @@ export const shellPairs = (mock, app) => {
  *  bar and the gear (the gear and Skip swap) is the loader's: task-576, with the opening camera (M:7836-7856). Other and the shell groups are judged. */
 export const RULED_OPEN = Object.freeze({
   loader: 'task-576', above_side: 'task-576',
-  chips: 'task-578',
   title: 'task-566', ad: 'task-566',
   size: 'task-579', cost: 'task-579', bigger_projects: 'task-579', lot_size: 'task-579', lot_details: 'task-579', variances: 'task-579', bylaw_specs: 'task-579',
   blueprints: 'task-567', bubble: 'task-567',
   concepts: 'task-575',
 });
 /** task-565 C7 (grounder ruling G-C7-shell-rows item 8): the hit rows of controls other cards draw (group null), by app testID: the option's size, cost and how
- *  openers (task-579, as MF-161 recorded) and the options opener (task-566, the nearest owner; weaker, for the orchestrator to confirm). */
-export const HIT_RULED_OPEN = Object.freeze([[/^report-o\d+-(size-open|cost-open|unit-open|how)(>|$)/, 'task-579'], [/^report-options-open(>|$)/, 'task-566']]);
+ *  openers (task-579, as MF-161 recorded). task-578 P8: the options opener entry (task-566) is gone with the opener (#20). */
+export const HIT_RULED_OPEN = Object.freeze([[/^report-o\d+-(size-open|cost-open|unit-open|how)(>|$)/, 'task-579']]);
 export const LOADER_PAIRED = Object.freeze(['topbar', 'gear']);
 export const LOADER_CARD = 'task-576';
 export const LOADER_JUDGED_ID = /^report-(back|track|gear|title|bar)(-|>|$)/;
@@ -232,7 +253,6 @@ const centredOf = (row, tol) => Math.abs(row.app.x + row.app.w / 2 - (row.mock.x
  *  the shell groups another card closes, matched as RULED_DIFF entries are (keys, texts, states, widths, heights, every failed measure in fails); offCentre:
  *  only a row whose centre moved (a centred heart stays the ruled 48 hit box, plan T-B6); centreMax: the most the centre may move (G-R1-HEART360). */
 export const RULED_OPEN_ROWS = Object.freeze([
-  { key: 'topbar#heart', texts: ['100'], states: ['0', 'part', 'rm', 'long'], fails: ['left', 'right'], offCentre: true, card: 'task-578', why: 'the options button (flex-1, title and chevron) fills the pill, so the heart sits at its end; the mock centres address and heart (M:924, M:6492); task-578 #20 removes the options sheet from the address' },
   { keys: ['card', 'wordmark'], heights: ['l'], fails: ['top', 'bottom'], card: 'task-575', why: 'the model-bottom table captures widths 360, 390 and 768 only; the l height is 430 wide (task-575 #27)' },
 ]);
 const entryHolds = (d, row, layout, tol) => (d.keys ? d.keys.includes(row.key) : d.key === undefined || d.key === row.key)

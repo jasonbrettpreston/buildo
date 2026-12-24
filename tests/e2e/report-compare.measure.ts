@@ -46,14 +46,16 @@ const content = (): Record<string, string> => {
 
 /** The harness input: the test page's fields under the host's own prop names (plan section 5). A page with no lifecycle reads loading. task-574: + the
  *  override, which the harness takes out before the host's props (report-compare.tsx). */
-const inputOf = (page: string, override: Override | undefined, shell: ShellInput): Record<string, unknown> => {
+// task-578 P8: + option, the option the job measures; the harness route draws the page at it (the one-option page draws only the shown option).
+const inputOf = (page: string, override: Override | undefined, shell: ShellInput, option?: string): Record<string, unknown> => {
   const tp = rj(`src/tests/fixtures/report-page/props/${page}.mobile.json`);
-  return { view: tp.view ?? null, lifecycle: tp.lifecycle ?? 'loading', screen: tp.screen, checked: tp.checked, lineElapsedMs: tp.elapsed_ms, content: content(), ...(override === undefined ? {} : { override }),
+  return { view: tp.view ?? null, ...(option === undefined ? {} : { option }), lifecycle: tp.lifecycle ?? 'loading', screen: tp.screen, checked: tp.checked, lineElapsedMs: tp.elapsed_ms, content: content(), ...(override === undefined ? {} : { override }),
     address: shell.address, track: shell.track, inset: true, ...(shell.units === undefined ? {} : { units: shell.units }) };
 };
 
 /** task-565: in the mock page, the shell boxes of one scene (viewport px), from __v12.state() and the named selectors; a hidden element is null. */
-const collectMockShell = (arg: { spec: ShellSpec; scene: string }): Record<string, Box | null> => {
+type ProbeSpec = Record<string, { list: string; key: string; box: string; skip?: string; app: string }>;
+const collectMockShell = (arg: { spec: ShellSpec; scene: string; probes?: ProbeSpec }): Record<string, Box | null> => {
   const st = (window as unknown as { __v12?: { state: () => Record<string, unknown> } }).__v12?.state() ?? {};
   const get = (o: unknown, at: string): unknown => at.split('.').reduce<unknown>((a, k) => (a === null || a === undefined ? null : (a as Record<string, unknown>)[k]), o);
   const fromRect = (r: unknown): Box | null => (Array.isArray(r) && r.length === 4 && r[2] > r[0] && r[3] > r[1] ? { x: r[0], y: r[1], w: r[2] - r[0], h: r[3] - r[1] } : null);
@@ -67,6 +69,11 @@ const collectMockShell = (arg: { spec: ShellSpec; scene: string }): Record<strin
     out[g] = off[g] ? null : b;
   }
   if (arg.scene === 'rest') out.heart = fromRect(get(st, 'track.rect'));
+  // task-578 P8: the rail and category chips one by one (SHELL_PROBES), as <group>#<key>
+  if (arg.scene === 'rest') for (const [g, p] of Object.entries(arg.probes ?? {})) {
+    const list = get(st, p.list);
+    if (Array.isArray(list)) for (const c of list as Array<Record<string, unknown>>) if (!(p.skip && c[p.skip] === true)) out[`${g}#${String(c[p.key])}`] = fromRect(c[p.box]);
+  }
   return out;
 };
 
@@ -193,7 +200,7 @@ for (const job of plan.jobs) {
     const mockShell: Record<string, Record<string, Box | null>> = {};
     if (job.shell) {
       const press = async (sel: string): Promise<boolean> => mp.locator(sel).first().click({ timeout: 3000 }).then(() => true, () => false);
-      mockShell.rest = await mp.evaluate(collectMockShell, { spec, scene: 'rest' });
+      mockShell.rest = await mp.evaluate(collectMockShell, { spec, scene: 'rest', probes: tool.SHELL_PROBES as unknown as ProbeSpec });
       for (const scene of ['costnote', 'settings', 'toast']) {
         const g = Object.keys(spec).find((k) => spec[k]?.scene === scene) as string;
         if (await press(spec[g]?.press?.mock ?? '')) { await mp.waitForTimeout(600); mockShell[scene] = await mp.evaluate(collectMockShell, { spec, scene }); }
@@ -206,11 +213,13 @@ for (const job of plan.jobs) {
     }
     await mockCtx.close();
 
+    // task-578 P8: a page job draws the page at its option (a host state has none)
+    const at = PAGE_STATES.has(job.appPage.page) ? job.option : undefined;
     const appCtx = await browser.newContext({ viewport: job.viewport, reducedMotion: reduce });
     const ap = await appCtx.newPage();
     const errors: string[] = [];
     ap.on('pageerror', (e) => errors.push(String(e.message)));
-    await ap.addInitScript((x) => { (globalThis as unknown as { __REPORT_COMPARE__: unknown }).__REPORT_COMPARE__ = x; }, inputOf(job.appPage.page, job.appPage.override, { address, track: { tracked: false } }));
+    await ap.addInitScript((x) => { (globalThis as unknown as { __REPORT_COMPARE__: unknown }).__REPORT_COMPARE__ = x; }, inputOf(job.appPage.page, job.appPage.override, { address, track: { tracked: false } }, at));
     if (job.layout.state === 'slow') await ap.clock.install();
     await ap.goto('/report-compare', { waitUntil: 'load' });
     await ap.waitForSelector('[data-testid="report-host"]', { timeout: 120_000 });
@@ -244,7 +253,7 @@ for (const job of plan.jobs) {
         const fresh = async (shell: ShellInput): Promise<Page> => {
           const ctx = await browser.newContext({ viewport: job.viewport, reducedMotion: reduce });
           const pg = await ctx.newPage();
-          await pg.addInitScript((x) => { (globalThis as unknown as { __REPORT_COMPARE__: unknown }).__REPORT_COMPARE__ = x; }, inputOf(job.appPage.page, job.appPage.override, shell));
+          await pg.addInitScript((x) => { (globalThis as unknown as { __REPORT_COMPARE__: unknown }).__REPORT_COMPARE__ = x; }, inputOf(job.appPage.page, job.appPage.override, shell, at));
           await pg.goto('/report-compare', { waitUntil: 'load' });
           await pg.waitForSelector('[data-testid="report-host"]', { timeout: 120_000 });
           if (isPage) await pg.waitForSelector('[data-testid="report-page"]', { timeout: 60_000 }).catch(() => undefined);
