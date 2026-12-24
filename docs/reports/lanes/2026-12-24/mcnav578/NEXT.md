@@ -8,7 +8,13 @@ Status line (Spec 137 rule 3): mcnav578 lane · P0 to P4 landed; P5 to P8 and th
 - A3 ids: MF-165 and round-308 owned in ~/Buildo-scratch/ids; no FE id (dated notes on FE-45 and FE-41 at C1).
 - A4 open choices E1 to E16, each with its undo. B tests first; C comparison per part then P8; D failure paths; E traps 1 to 18; F phone card.
 
+## Size (RR-1397, Size-Grounder-V4; /Users/brettpreston_macmini/Buildo-scratch/mcfrontend/card578/SIZE-GROUNDER-V4.txt)
+- Dated note 2026-12-24 (lane mcnav578, Size-Grounder-V4 under RR-1238, RR-1311 and mcadopt-standard E2; orchestrator decision, not a ruling; reversible): measured review diff after P4 is 180,948 bytes against the cumulative budget 144,250 (P4 alone 81,571 against 46,750). Re-priced: expected about 394,000, high about 468,000, stop 470,000, from the parts P5 to close. Nothing is cut (RR-1221) and no card is split after its plan (RR-1238); the F1 moves stay held and are named in the Size-Grounder-V4 file. Per-part check at every boundary; any reading over 420,000 before the close goes to a grounder. Undo: restore stop 350,000 and let the lane stop and report at it.
+- Stop 470,000. Measure at every boundary (check-lane-close --review-diff task-578 | wc -c), part bytes and cumulative here and in a card note. Stop for a grounder if cumulative passes P5 256,000; P6 280,000; P7 362,000; P8 452,000; close 468,000; or a part passes 1.3 x expected (P5 62,000, P6 18,000, P7 64,000, P8 58,000, close 11,000); or any reading passes 420,000 before the close.
+- Red evidence kept short; no trim of existing evidence without a grounder.
+
 ## Station learnings
+- S8 no station before the card is finished (RR-1379 L1); single-file src runs are refused (lane-guard B6), so at each part read the scanners' own rules (report-no-maths banned operators, idents, numbers 0/1 only; option-literal-scan quoted o1-o13 / ad_oN; report-mobile props rule) against the changed scanned files and record it here; check SUITE.lock before the station (task-586 shares it), never remove it.
 - S7 P4 src tests not yet run: report-rail.property.test.ts and the report-units PHONE row did not run in the pre-commit related run (it ran system-map and report-colours only); the station runs them.
 - S1 before the station: the whole src/tests/property folder, every reader test, report-capture --check, mobile-never-do, report-gallery.logic, both typechecks.
 - S2 nothing written or committed while the station runs; one suite at a time; a held SUITE.lock means wait and retry.
@@ -23,7 +29,7 @@ Status line (Spec 137 rule 3): mcnav578 lane · P0 to P4 landed; P5 to P8 and th
 - P2 45622a4d1 (test) and 6ff6983ec: 17 content keys with mock values, NAV_CONTENT_KEYS. 67,893 / 64,700.
 - P3 5073e8afb: shown option host state (chosen plus lotKey, chooseOption, openTargetOf, shownPairOf, categoryOfShown); the chip press via chooseOption; T14 retargeted. 99,377 / 97,500.
 
-- P4 a95cf1e79: the three-copy category loop (categoryLoopProps, useChipLoop, loop maths in reportSizing, SurfaceRenderer onScroll/onLayout and scrollEventThrottle, SHOW_CATEGORY_COUNTS, the SvgXml mask), railFit.ts and rail-fit.mock.json from the lane capture, report-rail.property, the guard table. 180,948 / 144,250 (P4 alone about 78,000 against 46,750: railFit, its fixture and the property file came forward from P5 by grounder ruling, plus the guard retargets).
+- P4 a95cf1e79: the three-copy category loop (categoryLoopProps, useChipLoop, loop maths in reportSizing, SurfaceRenderer onScroll/onLayout and scrollEventThrottle, SHOW_CATEGORY_COUNTS, the SvgXml mask), railFit.ts and rail-fit.mock.json from the lane capture, report-rail.property, the guard table. 180,948 / 144,250 (P4 alone 81,571 = 180,948 less 99,377, against 46,750; railFit.ts, its fixture and the property test are 11,717 bytes; the rest of the overrun is the guard-table rewrites).
 
 ## Deviations recorded on the card
 - options.hint removal moves from P2 to P7 with its user.
@@ -33,7 +39,7 @@ Status line (Spec 137 rule 3): mcnav578 lane · P0 to P4 landed; P5 to P8 and th
 
 ## Left
 - P4 the loop (three copies, 420 ms shorter way, 140 ms settle by onScroll, Reduce Motion, mask, zero rule B1, SHOW_CATEGORY_COUNTS, SurfaceRenderer onScroll/onLayout and scrollEventThrottle, report-rail.property, 375 test) and the rest of the guard table (delete chipSelected, CATEGORY_CHIP, ui.chip.report, T17; keep T13, T15 and the T14 hint, retargeted).
-- P5 New Build rail. FIRST: the size check. Measured 180,948 after P4; P5 to close budgets 168,500 give 349,448 with no slack left (unallocated used up), so get the Design ruling F1 grounder ruling (the lastChip memory and the ad-absent test to task-566 / task-579) before building P5, as the coordinator's point 5 says; do not trim on the lane's own. railFit.ts is already in (P5 reads railFitOf for the rail scroll room). Then P6 Rental Build rail.
+- P5 New Build rail (the F1 items, lastChip memory and the ad-absent test, stay on this card and are built as planned, RR-1397). Then P6 Rental Build rail.
 - P7 one-option page, carrying the options.hint removal (with its re-pins) and the o9 not_evaluated target case.
 - P8 comparison, C0 to C5, station before the output review, review inputs, the one separate reviewer, GROUNDER.md, TRIAGE.md, close.
 
