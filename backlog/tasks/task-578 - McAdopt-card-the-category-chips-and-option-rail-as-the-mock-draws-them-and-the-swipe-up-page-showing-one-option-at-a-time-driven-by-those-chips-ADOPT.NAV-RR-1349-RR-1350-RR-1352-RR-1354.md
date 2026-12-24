@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcnav578'
 created_date: '2026-12-23T15:43:00Z'
-updated_date: '2026-12-24T20:14:00Z'
+updated_date: '2026-12-24T20:15:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -796,4 +796,6 @@ Dated note 2026-12-24 (lane mcnav578, P2 tests first): the P2 words test in mobi
 Dated note 2026-12-24 (lane mcnav578, P2 build): 17 content keys in mobile_parcel_detail.content.json with the mock values, NAV_CONTENT_KEYS joined to SCREEN_CONTENT_KEYS in ReportBinding.tsx, the slice regenerated; reportScreens.golden and reportPage.behaviour green (184). Compare: shell.categories (M:6495) and report.rear_pitched_only (M:6761) by their quotes, report.flat_rear_not_offered with its full stop (M:3284), the rest by their LABELS line (M:3284): all equal. The descriptor needed no change (it lists no content key).
 
 Dated note 2026-12-24 (lane mcnav578, P3): the shown option is host state in ReportPageHost (chosen with its lot key; chooseOption the one press path with the marked place for task-576 and task-585), read by useReportShell (chosen counts while drawn, else shownOptionOf); openTargetOf, shownPairOf and categoryOfShown in useReportShell.ts; the page view type carries scenes; the route passes lotKey. The category chip press goes through chooseOption and never writes ui.chip; the pressed chip is the shown option's category, handed to categoryChipsProps as a derived choice until P4 replaces the row. reportPage.behaviour T14's select half is retargeted now, because the press changes in this part (prior pin kept in a dated comment); the rest of the P4 guard table stays for P4. The not_evaluated target case (o9) is left to P7, where the one-option page draws it. Tests: reportNav P3 (9, red in p3-red.txt; three named guards), mobile report suites 387 green.
+
+Dated note 2026-12-24 (lane mcnav578, hand-over at a part boundary): P0 to P3 landed (606eaf776, 3d5bbbfd4, 45622a4d1, 6ff6983ec, 5073e8afb); measured review-diff 99,377 bytes against the cumulative budget 97,500 for P0 to P3 (unallocated 37,000 covers it). NEXT.md in docs/reports/lanes/2026-12-24/mcnav578/ holds the state, the deviations and what is left (P4 to P8, close).
 <!-- SECTION:NOTES:END -->

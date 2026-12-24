@@ -1,22 +1,32 @@
 # NEXT: lane mcnav578 (task-578, MF-165, ADOPT.NAV)
 
-Status line (Spec 137 rule 3): mcnav578 lane · commit 0 landed; P1 to P8 and the close next.
+Status line (Spec 137 rule 3): mcnav578 lane · P0 to P3 landed; P4 to P8 and the close next.
 
 ## Checklist stages carried from the plan
-- A1 size: 349,750 bytes net of the Design ruling F1 moves, stop 350,000; per-part table P0 11,000, P1 41,500, P2 12,200, P3 32,800, P4 46,750, P5 50,500, P6 16,200, P7 46,300, P8 55,200, close 300, unallocated 37,000. If P5 passes its figure: the lastChip memory and the ad-absent test move to task-566 and task-579 through a grounder.
+- A1 size: 349,750 bytes net of the Design ruling F1 moves, stop 350,000; per part P0 11,000, P1 41,500, P2 12,200, P3 32,800, P4 46,750, P5 50,500, P6 16,200, P7 46,300, P8 55,200, close 300, unallocated 37,000. If P5 passes its figure: the lastChip memory and the ad-absent test move to task-566 and task-579 through a grounder.
 - A2 files and readers: the Files line of the card Description plus the readers list of the plan.
-- A3 ids: MF-165 and round-308 owned in ~/Buildo-scratch/ids; no FE id (dated notes on FE-45 and FE-41).
-- A4 open choices E1 to E16, each with its undo.
-- B tests first, quoting mock values; C comparison per part then the whole in P8; D failure paths; E traps 1 to 18; F phone card.
+- A3 ids: MF-165 and round-308 owned in ~/Buildo-scratch/ids; no FE id (dated notes on FE-45 and FE-41 at C1).
+- A4 open choices E1 to E16, each with its undo. B tests first; C comparison per part then P8; D failure paths; E traps 1 to 18; F phone card.
 
 ## Station learnings
 - S1 before the station: the whole src/tests/property folder, every reader test, report-capture --check, mobile-never-do, report-gallery.logic, both typechecks.
 - S2 nothing written or committed while the station runs; one suite at a time; a held SUITE.lock means wait and retry.
 - S3 on a station failure: read the fail file, send the cause to a grounder, make the one fix it rules, then the station again.
-- S4 mobile/node_modules and node_modules are linked to the board worktree install (done at launch).
+- S4 node_modules and mobile/node_modules are links to the board worktree install.
+- S5 the pre-commit related run covers src/ and scripts/ only: a mobile-only test commit lands, so phone red is shown by npx jest in mobile/ on the test commit (p2-red.txt form); src scanners (report-no-maths, option-literal-scan, report-mobile) run only at the station, so check the four scanned files by eye for arithmetic, numeric literals and quoted oN ids.
+- S6 commit subjects need type(NN_spec): the build parts use feat(126_maxbld_surface_standard).
 
-## Done
-- P0: report-schema --check green (RS-13 WARN 12, no option accepted); prereg-MF-165-1.json (round 308), MF-165.json, the card file note, TASK, NEXT.md, the review context context-r3.md.
+## Done (sha, measured review-diff bytes cumulative against the cumulative budget)
+- P0 606eaf776: prereg-MF-165-1.json (round 308), MF-165.json, TASK, NEXT.md, context-r3.md; report-schema --check green. 11,660 / 11,000.
+- P1 3d5bbbfd4: rail list in report-page.json, RS-17, slice emit, generators, p1-generators.txt (compare all MATCH), schema-strict.txt. 57,104 / 52,500.
+- P2 45622a4d1 (test) and 6ff6983ec: 17 content keys with mock values, NAV_CONTENT_KEYS. 67,893 / 64,700.
+- P3 5073e8afb: shown option host state (chosen plus lotKey, chooseOption, openTargetOf, shownPairOf, categoryOfShown); the chip press via chooseOption; T14 retargeted. 99,377 / 97,500.
+
+## Deviations recorded on the card
+- options.hint removal moves from P2 to P7 with its user.
+- reportPage.behaviour T14 select half retargeted in P3 (the press changed there).
+- the o9 not_evaluated target case is left to P7.
 
 ## Left
-- P1 to P8, C0 to C5, station, review inputs, the output review, GROUNDER.md, TRIAGE.md, close.
+- P4 the loop (three copies, 420 ms shorter way, 140 ms settle by onScroll, Reduce Motion, mask, zero rule B1, SHOW_CATEGORY_COUNTS, SurfaceRenderer onScroll/onLayout and scrollEventThrottle, report-rail.property, 375 test, guard table: delete chipSelected, CATEGORY_CHIP, ui.chip.report, T17; T13, T15 and T14 hint kept).
+- P5 New Build rail, P6 Rental Build rail, P7 one-option page, P8 comparison, C0 to C5, station, review inputs, the output review, GROUNDER.md, TRIAGE.md, close.
