@@ -5,17 +5,20 @@
 // or 4, sent beside the page as the optional key roof_forms, derived at every read from the stored rows (project.ts roofFormsFactsOf on the picture facts;
 // report-page.ts roofFormsOf; core.ts validRoofForms; the lookup flow sets page.roof_forms). RED FIRST on the parent: no forms facts, no roofFormsOf, no
 // validRoofForms, and the strict page schema refuses the key.
-//   RF-1 member and shown (flat headline, pitched A, tie lots) and the second picture read at that form's storeys.
+//   RF-1 member, shown and title (flat headline, pitched A, tie lots; pitched B under RR-1398) and the second picture read at that form's storeys.
 //   RF-2 stored (flat only, pitched only, both, neither; o4 headline not_buildable; o3 headline not_evaluated; the flat footprint refused).
 //   RF-3 the other form's title and size; RF-3b its size text equals the page's own text with the headline word flipped; its omissions.
 //   RF-4 a form not stored is null; a form whose size row is not computed is not stored and sends no size values.
-//   RF-5 no member: pitched B, no word, two words, an unknown word, the headline row not computed, a hidden and a not-evaluated o3, every option the ready
+//   RF-5 no member: no word, two words, an unknown word, the headline row not computed, a hidden and a not-evaluated o3, every option the ready
 //        list hides (read from the page table, never an id literal); unrelated options untouched.
 //   RF-7 additive through the lookup flow; the fast read sends no key.   RF-8 the closed validator and the strict schema.
 //   RF-9 each form's scene and picture facts use that form's storeys and roof; the existing facts members keep today's values.
 //   RF-10 no gallery or side part in the other form's section.   RF-11 no by-law value in the other form's section.   RF-12 lot.response unchanged.
 //   RF-13 a failed second picture read: form pictures null, images, concepts and sides as today.   RF-14 a failed member build still serves the page.
 // RF-6 (the refusal bodies) is a GUARD in src/tests/parcel-routes.security.test.ts.
+// Dated 2026-12-24 (RR-1398, operator verbatim "yes" to "Do you want the flat roof figures shown on those 86 lots?"; shape by a separate grounder,
+// Pitched-B-Shape-Grounder): a pitched B lot (fit none, title pitched) with the flat form stored gets a member: shown none, title pitched, the flat form's own
+// section, scene and picture, the pitched form all null with stored false. Prior text: RF-5 listed pitched B among the no-member cases.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -67,7 +70,7 @@ const WORD = { flat: 'gfa_flat_m2', a: 'gfa_pitched_a_m2', b: 'gfa_pitched_b_m2'
 
 const computed = (bt: string, vals: Record<string, number>): StoredRow[] => Object.entries(vals).map(([field_id, v]) => makeStoredScenarioRow({ building_type: bt, field_id, status: 'computed', value: String(v) }));
 const permitted = (bt: string, status = 'permitted'): StoredRow => makeStoredScenarioRow({ building_type: bt, field_id: 'permitted', status });
-interface TypeOpts { flat?: boolean; pitched?: boolean; flatSize?: number; pitchedSize?: number; headStatus?: string; flags?: string[] | null; refuseFlatFoot?: boolean; pitchedSizeStatus?: string; permit?: string }
+interface TypeOpts { flat?: boolean; pitched?: boolean; flatSize?: number; pitchedSize?: number; headStatus?: string; flags?: string[] | null; refuseFlatFoot?: boolean; refusePitchedFoot?: boolean; pitchedSizeStatus?: string; permit?: string }
 /** One building type's stored rows: permitted, the headline row with its word, the shared rows, and each form's fitted set and size row when asked. */
 const typeRows = (bt: string, word: string | null, o: TypeOpts = {}): StoredRow[] => {
   const flat = o.flat ?? true;
@@ -83,8 +86,8 @@ const typeRows = (bt: string, word: string | null, o: TypeOpts = {}): StoredRow[
     out.push(...computed(bt, PITCHED_SET));
     out.push(makeStoredScenarioRow({ building_type: bt, field_id: 'gfa_pitched_m2', status: o.pitchedSizeStatus ?? 'computed', value: (o.pitchedSizeStatus ?? 'computed') === 'computed' ? String(pitchedSize) : null }));
   }
-  if (o.refuseFlatFoot) return out.map((r) => (r.field_id === 'footprint_fit_m2' ? { ...r, status: 'not_applicable', value: null } : r));
-  return out;
+  const refused = [o.refuseFlatFoot ? 'footprint_fit_m2' : null, o.refusePitchedFoot ? 'footprint_fit_pitched_m2' : null];
+  return out.map((r) => (refused.includes(r.field_id) ? { ...r, status: 'not_applicable', value: null } : r));
 };
 const sideRow = (cls: string): BylawResultRow => ({ class: cls, structure: 'principal', target: 'side_setback_m', option: null, status: 'applies', value_kind: 'number', value: 0.9, evidence_ref: '10.10.40.70(3)', lot_gate: null });
 const SIDE_TEXT = '3.0 ft (0.90 m)';
@@ -136,6 +139,7 @@ describe('RF-1 member and shown (MF-171; plan ruling A1)', () => {
     for (const id of ['o3', 'o4']) {
       const m = r.forms?.[id];
       expect(m?.shown, id).toBe('flat');
+      expect(m?.title, id).toBe('flat');
       expect(m?.flat.section, id).toEqual(ownSection(r.page, id));
       expect(m?.flat.stored).toBe(true);
       expect(m?.pitched.stored).toBe(true);
@@ -145,12 +149,13 @@ describe('RF-1 member and shown (MF-171; plan ruling A1)', () => {
   it('pitched A: shown pitched, with a built flat section', async () => {
     const r = await run(both(WORD.a, WORD.a));
     expect(r.forms?.o3?.shown).toBe('pitched');
+    expect(r.forms?.o3?.title).toBe('pitched');
     expect(r.forms?.o3?.pitched.section).toEqual(ownSection(r.page, 'o3'));
     expect((r.forms?.o3?.flat.section as { id?: string } | null)?.id).toBe('o3');
   });
   it('a tie lot (flat headline, pitched stored, equal size): shown flat with both sections', async () => {
     const r = await run(both(WORD.flat, WORD.flat, { pitchedSize: FLAT_SIZE }));
-    expect(r.forms?.o3?.shown).toBe('flat');
+    expect([r.forms?.o3?.shown, r.forms?.o3?.title]).toEqual(['flat', 'flat']);
     expect(r.forms?.o3?.flat.section).not.toBeNull();
     expect(r.forms?.o3?.pitched.section).not.toBeNull();
     expect(sizeParts(r.forms?.o3?.pitched.section)).toEqual(sizeParts(r.forms?.o3?.flat.section));
@@ -166,6 +171,23 @@ describe('RF-1 member and shown (MF-171; plan ruling A1)', () => {
     expect(r.forms?.o3?.flat.picture).toEqual(FULL_SET.images.o3);
     expect(JSON.stringify(r.page)).toBe(r.pageBefore);
   });
+  it('RR-1398 pitched B (fit none, title pitched, the pitched fitted rows not computed): shown none, title pitched, the flat form\'s own section, scene and picture; the pitched form all null (o3 and o4)', async () => {
+    second.fn.mockImplementation(async (_db: unknown, facts: Record<string, PictureFacts>) => ({ images: Object.fromEntries(Object.entries(facts).map(([o, f]) => [o, picture(o, `${String(f.roof)}-${String(f.storeys)}`)])), concepts: {}, sides: {} }));
+    const r = await run(both(WORD.b, WORD.b, { refusePitchedFoot: true }));
+    expect(second.fn).toHaveBeenCalledTimes(1);
+    for (const id of ['o3', 'o4']) {
+      const f = r.facts[id]?.forms;
+      expect([f?.shown, f?.title, f?.flat.stored, f?.pitched.stored], id).toEqual(['none', 'pitched', true, false]);
+      const m = r.forms?.[id];
+      expect([m?.shown, m?.title], id).toEqual(['none', 'pitched']);
+      expect((m?.flat.section as { id?: string } | null)?.id, id).toBe(id);
+      expect(m?.flat.scene, id).toEqual({ corner: false, lane: false, storeys: 3, roof: 'flat_or_shallow_roof' });
+      expect(m?.flat.picture, id).toEqual(picture(id, 'flat_or_shallow_roof-3'));
+      expect(m?.pitched, id).toEqual({ stored: false, section: null, scene: null, picture: null });
+    }
+    expect(titleOf(r.forms?.o3?.flat.section)).toEqual(['Houseplex · 2–4 Units · Flat Roof']);
+    expect(JSON.stringify(r.page)).toBe(r.pageBefore);
+  });
 });
 
 describe('RF-2 stored (MF-171; plan ruling L1)', () => {
@@ -177,7 +199,7 @@ describe('RF-2 stored (MF-171; plan ruling L1)', () => {
   });
   it('pitched only (pitched A): pitched stored, flat not stored', async () => {
     const f = await formsOf(typeRows(HP, WORD.a, { flat: false }));
-    expect([f?.shown, f?.flat.stored, f?.pitched.stored]).toEqual(['pitched', false, true]);
+    expect([f?.shown, f?.title, f?.flat.stored, f?.pitched.stored]).toEqual(['pitched', 'pitched', false, true]);
   });
   it('both stored', async () => {
     const f = await formsOf(typeRows(HP, WORD.flat));
@@ -194,6 +216,15 @@ describe('RF-2 stored (MF-171; plan ruling L1)', () => {
   });
   it('a flat headline with the flat footprint refused: no member (fail closed)', async () => {
     expect(await formsOf(typeRows(HP, WORD.flat, { refuseFlatFoot: true }))).toBeUndefined();
+  });
+  it('RR-1398 pitched B with the flat form not stored (no flat rows, or the flat footprint refused): no member (fail closed)', async () => {
+    expect(await formsOf(typeRows(HP, WORD.b, { flat: false, refusePitchedFoot: true }))).toBeUndefined();
+    expect(await formsOf(typeRows(HP, WORD.b, { refuseFlatFoot: true, refusePitchedFoot: true }))).toBeUndefined();
+  });
+  it('RR-1398 pitched B with a pitched footprint row computed: the pitched form is still not stored (RR-0741 stands: no pitched fitted figures on fit none)', async () => {
+    const r = await run(typeRows(HP, WORD.b));
+    expect([r.facts.o3?.forms?.shown, r.facts.o3?.forms?.pitched.stored]).toEqual(['none', false]);
+    expect(r.forms?.o3?.pitched).toEqual({ stored: false, section: null, scene: null, picture: null });
   });
 });
 
@@ -212,6 +243,20 @@ describe('RF-3 the other form\'s section: its title and size, and what it leaves
       expect(sizeParts(flatLot.forms?.[id]?.pitched.section), id).toEqual(sizeParts(ownSection(pitchedLot.page, id)));
       expect(sizeParts(pitchedLot.forms?.[id]?.flat.section), id).toEqual(sizeParts(ownSection(flatLot.page, id)));
     }
+  });
+  it('RR-1398 pitched B: RF-3b does not hold there (the page\'s own size is the headline gfa_max_m2); the flat section carries the flat lot\'s flat size, Most space false and the B1 omissions', async () => {
+    const bLot = await run(typeRows(HP, WORD.b, { refusePitchedFoot: true }), { bylaws: [sideRow(HP)], set: FULL_SET });
+    const flatLot = await run(typeRows(HP, WORD.flat, { refusePitchedFoot: true }));
+    expect(sizeParts(bLot.forms?.o3?.flat.section).length).toBeGreaterThan(0);
+    expect(sizeParts(bLot.forms?.o3?.flat.section)).toEqual(sizeParts(ownSection(flatLot.page, 'o3')));
+    expect(sizeParts(bLot.forms?.o3?.flat.section)).not.toEqual(sizeParts(ownSection(bLot.page, 'o3')));
+    const headLot = await run(typeRows(HP, WORD.a)); // the same headline row value (gfa_max_m2 = PITCHED_SIZE) under a fitted word
+    expect(bLot.response.values['o3.size.value']).toBe(headLot.response.values['o3.size.value']);
+    expect(bLot.response.values['o3.size.value']).not.toBe(flatLot.response.values['o3.size.value']);
+    expect(bLot.facts.o3?.forms?.flat.flags).toMatchObject({ most_space_o3: false, roof_flat_o3: true, title_flat_o3: true, title_pitched_o3: false });
+    expect(bLot.facts.o3?.forms?.flat.drop).toEqual(expect.arrayContaining(['o3.unit.value', 'o3.above.sides']));
+    const sec = bLot.forms?.o3?.flat.section;
+    expect(partsOf(sec).some((p) => p.role.startsWith('bylaws.') || p.role.startsWith('gal.'))).toBe(false);
   });
   it('the other form of o3 sends no unit area value and no by-law list; the shown form keeps both', async () => {
     const r = await run(typeRows(HP, WORD.flat), { bylaws: [sideRow(HP)] });
@@ -240,12 +285,11 @@ describe('RF-4 a form not stored', () => {
   });
 });
 
-describe('RF-5 no member when the headline fails closed or the option is not shown (MF-171; plan rulings A1, K1)', () => {
+describe('RF-5 no member when the headline fails closed or the option is not shown (MF-171; plan rulings A1, K1; pitched B moved to RF-1 by RR-1398)', () => {
   it('control: the control lot has an o3 member', async () => {
     expect((await run(typeRows(HP, WORD.flat))).forms?.o3).toBeDefined();
   });
   const cases: Array<[string, StoredRow[]]> = [
-    ['pitched B', typeRows(HP, WORD.b)],
     ['no word', typeRows(HP, null)],
     ['null flags', typeRows(HP, WORD.flat, { flags: null })],
     ['two words', typeRows(HP, WORD.flat, { flags: ['headline:gfa_flat_m2', 'headline:gfa_pitched_a_m2'] })],
@@ -325,7 +369,13 @@ describe('RF-8 the closed validator and the strict schema (MF-171; fe.67)', () =
     const sec = (good.flat as Json).section;
     const bad: Array<[string, Json]> = [
       ['an unknown key', { ...good, extra: true }],
-      ['shown outside flat and pitched', { ...good, shown: 'none' }],
+      ['shown outside flat, pitched and none', { ...good, shown: 'x' }],
+      ['no title', Object.fromEntries(Object.entries(good).filter(([k]) => k !== 'title'))],
+      ['title plain', { ...good, title: 'plain' }],
+      ['shown flat with title pitched', { ...good, title: 'pitched' }],
+      ['shown none with title flat', { ...good, shown: 'none', title: 'flat' }],
+      ['shown none with the flat form not stored', { ...good, shown: 'none', title: 'pitched', flat: { stored: false, section: null, scene: null, picture: null } }],
+      ['shown pitched with the pitched form not stored', { ...good, shown: 'pitched', title: 'pitched' }],
       ['a non-boolean stored', { ...good, flat: { ...(good.flat as Json), stored: 'yes' } }],
       ['a bad scene', { ...good, flat: { ...(good.flat as Json), scene: { corner: 'no', lane: false, storeys: 3, roof: null } } }],
       ['stored true with a null section', { ...good, flat: { ...(good.flat as Json), section: null } }],
@@ -333,6 +383,12 @@ describe('RF-8 the closed validator and the strict schema (MF-171; fe.67)', () =
       ['stored false with a scene', { ...good, pitched: { stored: false, section: null, scene: { corner: false, lane: false, storeys: 3, roof: null }, picture: null } }],
       ['stored false with a picture', { ...good, pitched: { stored: false, section: null, scene: null, picture: picture('o3', 'x') } }],
     ];
+    const b = await run(typeRows(HP, WORD.b, { refusePitchedFoot: true }));
+    const goodB = b.forms?.o3 as unknown as Json;
+    expect([goodB.shown, goodB.title]).toEqual(['none', 'pitched']);
+    expect(validRoofForms({ o3: goodB })).toEqual({ o3: goodB });
+    expect(ReportPageViewSchema.safeParse({ ...b.page, roof_forms: { o3: goodB } }).success).toBe(true);
+    bad.push(['shown none with the pitched form stored', { ...goodB, pitched: { ...(goodB.flat as Json), stored: true } }]);
     for (const [name, e] of bad) {
       expect(validRoofForms({ o3: e }), name).toBeNull();
       expect(ReportPageViewSchema.safeParse({ ...r.page, roof_forms: { o3: e } }).success, name).toBe(false);

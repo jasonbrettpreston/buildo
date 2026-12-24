@@ -236,8 +236,21 @@ export const ReportPageViewSchema = z
     // task-574 (MF-161, A14): the per-option scene facts (core validScenes), keyed by option id, strict at every level.
     scenes: z.record(z.string(), PageSceneSchema).optional(),
     // task-586 (MF-171, ROOF.FORMS; RR-1393, RR-1350): both roof forms of each shown roof option with a member, keyed by option id; optional, so with the key
-    // removed the page is today's. Unrelated to the page table's section count of the same name.
-    roof_forms: z.record(z.string(), z.object({ shown: z.enum(['flat', 'pitched']), flat: PageRoofFormSchema, pitched: PageRoofFormSchema }).strict()).optional(),
+    // removed the page is today's. Unrelated to the page table's section count of the same name. Dated 2026-12-24 (RR-1398): title is the roof word the page
+    // draws; shown none (pitched B) needs title pitched, flat stored and pitched not stored; else shown equals title and that form is stored (core
+    // validRoofForms, the same rule). Prior text: shown flat or pitched, no title.
+    roof_forms: z
+      .record(
+        z.string(),
+        z
+          .object({ shown: z.enum(['flat', 'pitched', 'none']), title: z.enum(['flat', 'pitched']), flat: PageRoofFormSchema, pitched: PageRoofFormSchema })
+          .strict()
+          .superRefine((v, ctx) => {
+            const ok = v.shown === 'none' ? v.title === 'pitched' && v.flat.stored && !v.pitched.stored : v.shown === v.title && v[v.shown].stored;
+            if (!ok) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'shown, title and stored disagree' });
+          }),
+      )
+      .optional(),
   })
   .strict();
 export type ReportPageView = z.infer<typeof ReportPageViewSchema>;

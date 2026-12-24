@@ -85,6 +85,8 @@ const TAG = '[report-page]';
 const STAGE = 'report_roof_forms';
 const FORM_NAMES: readonly RoofFormName[] = ['flat', 'pitched'];
 const otherForm = (shown: RoofFormName): RoofFormName => (shown === 'flat' ? 'pitched' : 'flat');
+/** RR-1398: the form the page draws: the fitted form, or on pitched B (shown none) the title's form. */
+const drawnForm = (forms: RoofFormsFacts): RoofFormName => (forms.shown === 'none' ? forms.title : forms.shown);
 const NOT_STORED: RoofFormView = Object.freeze({ stored: false, section: null, scene: null, picture: null }) as RoofFormView;
 const errName = (err: unknown): string => (err instanceof Error ? err.name : 'unknown');
 /** The picture read's arguments, as the lookup flow passes them to its first call. */
@@ -117,7 +119,8 @@ function formCopy(response: Json, set: PictureSet | null, edits: Array<{ id: str
  * carry forms: the shown form is the page's own section, scene and picture; the other form, when stored, is the option section of a page built from a
  * request-scoped copy for that form (at most one build per form), the scene of that form's storeys and roof, and its main picture from one second picture
  * read (made after the first, under its own deadline; a failure there loses only these pictures). A form not stored carries null section, scene and
- * picture. Never throws: a failed build drops the member of every option it served, logged by stage, option and form (no parcel field); an entry the
+ * picture. Dated 2026-12-24 (RR-1398): on pitched B (shown none, title pitched) the drawn form is not stored (its entry is all null) and the flat form is
+ * built as the other form. Never throws: a failed build drops the member of every option it served, logged by stage, option and form (no parcel field); an entry the
  * closed check drops is logged as report_roof_forms_dropped. No member, no second read and no build.
  */
 export async function roofFormsOf(pageResponse: Json, page: ReportPageView, pictureFacts: Record<string, PictureFacts>, set: PictureSet | null, pictureArgs: RoofPictureArgs): Promise<RoofFormsView | null> {
@@ -141,26 +144,27 @@ export async function roofFormsOf(pageResponse: Json, page: ReportPageView, pict
       }
     }
     const formFacts = (m: Member, form: FormFacts): PictureFacts => ({ corner: m.facts.corner, lane: m.facts.lane, entered: m.facts.entered, storeys: form.storeys, frontage_m: m.facts.frontage_m, lot_size_m2: m.facts.lot_size_m2, roof: form.roof });
-    const want = members.filter((m) => !failed.has(m.id) && m.forms[otherForm(m.forms.shown)].stored);
+    const want = members.filter((m) => !failed.has(m.id) && m.forms[otherForm(drawnForm(m.forms))].stored);
     let images: Record<string, ViewImage> = {};
     if (want.length > 0) {
       try {
-        images = (await readOptionPictureSet(pictureArgs.db, Object.fromEntries(want.map((m) => [m.id, formFacts(m, m.forms[otherForm(m.forms.shown)])])), pictureArgs.signer, pictureArgs.opts)).images;
+        images = (await readOptionPictureSet(pictureArgs.db, Object.fromEntries(want.map((m) => [m.id, formFacts(m, m.forms[otherForm(drawnForm(m.forms))])])), pictureArgs.signer, pictureArgs.opts)).images;
       } catch (err) {
-        for (const m of want) logWarn(TAG, 'roof form picture left out', { stage: STAGE, option: m.id, form: otherForm(m.forms.shown), error: errName(err) });
+        for (const m of want) logWarn(TAG, 'roof form picture left out', { stage: STAGE, option: m.id, form: otherForm(drawnForm(m.forms)), error: errName(err) });
       }
     }
     const built: Json = {};
     for (const m of members) {
       const own = page.sections.find((x) => x.id === m.id);
       if (failed.has(m.id) || own === undefined) continue;
-      const other = otherForm(m.forms.shown);
+      const drawn = drawnForm(m.forms);
+      const other = otherForm(drawn);
       const o = m.forms[other];
       const shownView = { stored: true, section: own, scene: page.scenes?.[m.id] ?? null, picture: page.images?.[m.id] ?? null };
       const otherView = o.stored
         ? { stored: true, section: sections[m.id] ?? null, scene: validScenes(sceneFactsOf({ [m.id]: formFacts(m, o) }))?.[m.id] ?? null, picture: images[m.id] ?? null }
         : NOT_STORED;
-      built[m.id] = { shown: m.forms.shown, [m.forms.shown]: shownView, [other]: otherView };
+      built[m.id] = { shown: m.forms.shown, title: m.forms.title, [drawn]: m.forms.shown === 'none' ? NOT_STORED : shownView, [other]: otherView };
     }
     const valid = validRoofForms(built);
     for (const id of Object.keys(built)) if (valid === null || valid[id] === undefined) logWarn(TAG, 'roof forms entry refused', { stage: 'report_roof_forms_dropped', option: id });

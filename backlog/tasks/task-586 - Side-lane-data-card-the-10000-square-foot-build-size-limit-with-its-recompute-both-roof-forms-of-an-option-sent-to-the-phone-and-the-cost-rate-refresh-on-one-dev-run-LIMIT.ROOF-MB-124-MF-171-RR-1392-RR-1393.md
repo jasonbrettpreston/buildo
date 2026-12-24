@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcroof586'
 created_date: '2026-12-24T19:16:00Z'
-updated_date: '2026-12-24T21:03:00Z'
+updated_date: '2026-12-24T21:08:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -526,4 +526,6 @@ regression#7 MED folded which states that th
 
 2026-12-24 RR-1398 (operator ruling, MORNING-DECISIONS.md RR-1398). Asked: "Do you want the flat roof figures shown on those 86 lots?" Operator, verbatim: "yes". Ruled: on a pitched B lot (title pitched, fit none; o3 84 lots, o4 2 lots) the roof_forms member is sent with the flat form's own section, scene and picture; the pitched form's detailed figures stay Not yet available (RR-0741 stands). This reverses Design rulings A1 and A2 of the plan ruling for pitched B only; no word, two words, an unknown word, no pairing key, the headline row not computed, or neither form stored still give no member.
 2026-12-24 Shape of RR-1398, ruled by a separate grounder (Pitched-B-Shape-Grounder, read-only, sonnet; lane record GROUNDER-RR1398.md): the entry gains one closed member title (flat or pitched, the roof word the page draws, the pressed chip) and shown widens to flat, pitched or none (none = pitched B). Member rule: in the shown set, and either fit flat or pitched with that form stored (title equals shown), or fit none with title pitched and the flat form stored; on fit none the pitched form is forced not stored, so it is the all-null stored false entry (F1 unchanged: stored false means section, scene and picture null). The validator and the strict schema share one rule: shown none needs title pitched, flat stored and pitched not stored; else shown equals title and that form is stored. The flat section on pitched B carries gfa_flat_m2 (smaller than the headline), Most space false and the B1 omissions unchanged. Plan lines replaced (prior text kept above): Design ruling A1 "pitched B (title pitched, fit none) gives no member" and A2 "shown is closed to flat or pitched; no title member". AC #1's no-member list no longer names pitched B (dated here; the AC text is the card's, left as written, read with this note). RF-3b holds for flat and pitched A only; pitched B gets its own size case. The phone side is task-575 #32 (owed, not this card's to edit).
+
+2026-12-24 C1b (lane mcroof586): RR-1398 built in project.ts, report-page.ts, core.ts, types.ts and pictures.ts (comment), with the test cases red in b3c2a0796; evidence docs/reports/red-evidence/MF-171/c1b-green.txt (goldens byte-identical to the launch head). One addition the grounder named beyond the minimum: the strict schema now checks the shown-stored rule (superRefine), so it agrees with the closed validator.
 <!-- SECTION:NOTES:END -->

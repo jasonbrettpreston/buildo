@@ -216,8 +216,10 @@ export type RoofFormName = 'flat' | 'pitched';
  *  row computed), its roof form and picture storeys, and the edits that turn the page response into that form's (the size values set from the form's own
  *  size row, the keys dropped: no size text, every by-law value and the shared unit area; the roof and title flags of the form, Most space false). */
 export interface FormFacts { stored: boolean; roof: string | null; storeys: number | null; values: Record<string, string>; drop: string[]; flags: Record<string, boolean> }
-/** task-586: both forms of a roof option and the one the page shows (always flat or pitched: a member exists only on a fitted headline, plan ruling A1). */
-export interface RoofFormsFacts { shown: RoofFormName; flat: FormFacts; pitched: FormFacts }
+/** task-586: both forms of a roof option, the fitted form the page shows (shown) and the roof word it draws (title). Dated 2026-12-24 (RR-1398; shape by
+ *  Pitched-B-Shape-Grounder): shown none is a pitched B lot (title pitched, fit none), whose member carries the flat form only. Prior text: shown always flat
+ *  or pitched, a member only on a fitted headline (plan ruling A1). */
+export interface RoofFormsFacts { shown: RoofFormName | 'none'; title: RoofFormName; flat: FormFacts; pitched: FormFacts }
 const ROOF_NONE: RoofArm = Object.freeze({ fit: 'none', title: 'plain', roof: null }) as RoofArm;
 /**
  * task-132 (pure, total): the roof arms of one building type from its stored rows: the one headline word on the pairing row (gfa_max_m2) of a computed row,
@@ -964,8 +966,9 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
   const pictureFacts = pictureFactsOf(lot, storeysOfArm, ALL_OPTION_IDS, (o) => (ROOF_OPTIONS.includes(o) ? roofArms[o]?.roof ?? null : null), enteredStoreys);
   // task-586 (MF-171, ROOF.FORMS; RR-1393, RR-1350; plan rulings A1, B1, K1, L1): both roof forms of each shown roof option, beside the response on its
   // picture facts (never in the response, never stored). A member exists only for an option in the shown set whose headline arm is flat or pitched and
-  // whose shown form is stored; pitched B, no word, two words, an unknown word and neither form stored give none (fail closed). The shown set is read, never
-  // an id, so an option hidden by the ready rule has none until it is ready.
+  // whose shown form is stored; no word, two words, an unknown word and neither form stored give none (fail closed). The shown set is read, never
+  // an id, so an option hidden by the ready rule has none until it is ready. Dated 2026-12-24 (RR-1398): a pitched B arm (fit none, title pitched) with the
+  // flat form stored also gets one (shown none), its pitched form never stored (RR-0741 stands). Prior text: pitched B gives none.
   for (const id of ROOF_OPTIONS) {
     const forms = roofFormsFactsOf(id);
     const pf = pictureFacts[id];
@@ -976,7 +979,7 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
   function roofFormsFactsOf(id: string): RoofFormsFacts | undefined {
     const arm = roofArms[id];
     const bt = OPTIONS.find((x) => x.id === id)?.building_type;
-    if (arm === undefined || bt === undefined || !shownPermitted.has(id) || (arm.fit !== 'flat' && arm.fit !== 'pitched')) return undefined;
+    if (arm === undefined || bt === undefined || !shownPermitted.has(id) || (arm.fit === 'none' && arm.title !== 'pitched')) return undefined;
     const headField = sizeFieldOf(id);
     const unitFields = sharedUnitFields(id);
     const computedRow = (field: string | null): StoredRow | undefined => {
@@ -1004,7 +1007,9 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
       const n = num(storeysOf(`${id}.side.storeys${FORM_SUFFIX[form]}`));
       return { stored, roof: FORM_ROOF[form] ?? null, storeys: n !== null && Number.isInteger(n) ? n : null, values, drop, flags };
     };
-    const forms: RoofFormsFacts = { shown: arm.fit, flat: formOf('flat'), pitched: formOf('pitched') };
-    return forms[forms.shown].stored ? forms : undefined;
+    const title: RoofFormName = arm.title === 'flat' ? 'flat' : 'pitched';
+    const pitched = formOf('pitched');
+    const forms: RoofFormsFacts = { shown: arm.fit, title, flat: formOf('flat'), pitched: arm.fit === 'none' ? { ...pitched, stored: false } : pitched };
+    return (forms.shown === 'none' ? forms.flat.stored : forms[forms.shown].stored) ? forms : undefined;
   }
 }

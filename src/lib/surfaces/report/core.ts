@@ -630,11 +630,14 @@ export const validSide = (x: unknown): x is SideView => {
 // main picture. Checked here in the validScenes form: closed keys at every level, shown flat or pitched and stored; a form not stored carries null section,
 // scene and picture; a stored form carries its section (the option's own id). An invalid entry is DROPPED WHOLE (that option keeps today's single form);
 // none left is null. The page-view key is unrelated to the page table's section count of the same name.
+// Dated 2026-12-24 (RR-1398; shape by Pitched-B-Shape-Grounder): title (flat or pitched) names the roof word the page draws; shown none is a pitched B lot,
+// whose entry needs title pitched, the flat form stored and the pitched form not stored; otherwise shown equals title and that form is stored. Prior text:
+// shown flat or pitched and stored, no title.
 export interface RoofFormView { stored: boolean; section: PageSection | null; scene: SceneView | null; picture: ViewImage | null }
-export interface RoofFormsEntry { shown: 'flat' | 'pitched'; flat: RoofFormView; pitched: RoofFormView }
+export interface RoofFormsEntry { shown: 'flat' | 'pitched' | 'none'; title: 'flat' | 'pitched'; flat: RoofFormView; pitched: RoofFormView }
 export type RoofFormsView = Record<string, RoofFormsEntry>;
 const ROOF_FORM_KEYS = ['stored', 'section', 'scene', 'picture'];
-const ROOF_FORMS_KEYS = ['shown', 'flat', 'pitched'];
+const ROOF_FORMS_KEYS = ['shown', 'title', 'flat', 'pitched'];
 const ROOF_FORM_NAMES = ['flat', 'pitched'];
 const SECTION_KEYS = ['kind', 'id', 'brief', 'scenario', 'category', 'ad', 'parts'];
 const validFormSection = (x: unknown, option: string): boolean => closed(x, SECTION_KEYS) && x.id === option && typeof x.kind === 'string' && Array.isArray(x.parts);
@@ -644,8 +647,13 @@ const validRoofForm = (x: unknown, option: string): x is RoofFormView => {
   if (x.stored === false) return x.section === null && x.scene === null && x.picture === null;
   return validFormSection(x.section, option) && (x.scene === null || validScene(x.scene)) && validFormPicture(x.picture);
 };
-const validRoofFormsEntry = (x: unknown, option: string): x is RoofFormsEntry => closed(x, ROOF_FORMS_KEYS) && ROOF_FORMS_KEYS.every((k) => k in x)
-  && ROOF_FORM_NAMES.includes(String(x.shown)) && validRoofForm(x.flat, option) && validRoofForm(x.pitched, option) && (x[String(x.shown)] as Json).stored === true;
+const validRoofFormsEntry = (x: unknown, option: string): x is RoofFormsEntry => {
+  if (!closed(x, ROOF_FORMS_KEYS) || !ROOF_FORMS_KEYS.every((k) => k in x)) return false;
+  if (!ROOF_FORM_NAMES.includes(String(x.title)) || !(ROOF_FORM_NAMES.includes(String(x.shown)) || x.shown === 'none')) return false;
+  if (!validRoofForm(x.flat, option) || !validRoofForm(x.pitched, option)) return false;
+  if (x.shown === 'none') return x.title === 'pitched' && (x.flat as Json).stored === true && (x.pitched as Json).stored === false;
+  return x.shown === x.title && (x[String(x.shown)] as Json).stored === true;
+};
 export const validRoofForms = (o: unknown): RoofFormsView | null => {
   if (o === null || typeof o !== 'object' || Array.isArray(o)) return null;
   const kept = Object.entries(o as Json).filter(([id, v]) => validRoofFormsEntry(v, id));
