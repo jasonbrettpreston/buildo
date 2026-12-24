@@ -4,10 +4,11 @@ title: >-
   McAdopt data card: the one recompute of the 1,921 stored lots at the board
   head, rehearsed on the test stack then run on dev on the operator's typed GO,
   with a saved data check of every report field (MB-123; RR-1324, RR-1325)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcdata571'
 created_date: '2026-12-23T01:43:00Z'
-updated_date: '2026-12-24T00:44:00Z'
+updated_date: '2026-12-24T00:48:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -21,6 +22,11 @@ references:
   - docs/reports/reviews/task-571/seat-integration-1.md
   - docs/reports/reviews/task-571/seat-reality-check-1.md
   - docs/reports/reviews/task-571/seat-regression-1.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 type: build
 ordinal: 242210
 ---
@@ -589,4 +595,6 @@ Dated note 2026-12-23 (planner, PLAN-571-v2; PENDING the operator): class R (use
 Dated note 2026-12-23 (planner, PLAN-571-v2; PENDING the operator): M2 for acceptance 8 is the data part on all 1,368 dev lots plus the drawing part on fixture pages (default built); a no names a tool card that draws dev rows, by id, as owner. The compare tool owner is task-559.
 
 Dated note 2026-12-23 (planner, PLAN-571-v2; PENDING the operator): the Roywood Dr reading (G7) stays at the built default for the rehearsal; the GO waits for his answer; a no means a board change card, then re-pin and re-rehearse.
+
+2026-12-24 taken on the board at lane launch (lane mcdata571, worktree /Users/brettpreston_macmini/Buildo-wt-mcdata571, branch wf2/mcdata571), RR-0240
 <!-- SECTION:NOTES:END -->
