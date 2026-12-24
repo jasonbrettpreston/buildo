@@ -106,9 +106,11 @@ export const REPORT_PAGE_LAYOUT = {
   barTitle: 'shrink text-[16px] leading-[20px] font-extrabold tracking-[-0.16px] text-report-ink',
   barHit: 'min-h-[48px] h-[48px] w-[48px] items-center justify-center rounded-full bg-transparent px-0 shadow-none opacity-100 -m-[2px]',
   barRound: 'h-[44px] w-[44px] items-center justify-center rounded-full border border-report-line bg-report-card shadow-report-small',
-  barPill: 'h-[48px] min-w-0 flex-1 flex-row items-center justify-center gap-[4px] rounded-full border border-report-line bg-report-card px-[18px] shadow-report-small',
+  // task-565 C9 (acceptance #27; mock .v15-app .v4-addr padding 0 6 0 14, M:1692; the heart margin-right -14 on its 44 box, M:1609): the pill pads 14 left and
+  // 6 right; the 48 heart box takes -16 so its centre sits where the mock's 44 box centres. Prior: px-[18px] and -mr-[14px].
+  barPill: 'h-[48px] min-w-0 flex-1 flex-row items-center justify-center gap-[4px] rounded-full border border-report-line bg-report-card pl-[14px] pr-[6px] shadow-report-small',
   barSpace: 'flex-1',
-  lotHeart: 'min-h-[48px] h-[48px] w-[48px] -mr-[14px] items-center justify-center bg-transparent px-0 shadow-none opacity-100',
+  lotHeart: 'min-h-[48px] h-[48px] w-[48px] -mr-[16px] items-center justify-center bg-transparent px-0 shadow-none opacity-100',
   // task-565 (MF-153 C3; the mock's .v12-save and .v12-undo M:1469-1478, showSave M:7263): the Tracked toast, 44 high in the ink with Undo in the light amber,
   // placed by the derived style shell.toast (top 70, centred, card wide at most); the failure lines are an alert overlay at the same place.
   toast: 'h-[44px] flex-row items-center gap-[2px] rounded-full bg-report-ink pl-[16px] pr-[2px] shadow-report-small',

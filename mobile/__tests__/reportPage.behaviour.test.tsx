@@ -304,7 +304,8 @@ describe('T8 the lot heart in the bar (task-269, re-pinned by task-565 C3)', () 
   type T = { state: { tracked: boolean | null; busy: boolean }; onTrack: () => void; onUntrack?: () => void; toast?: { kind: 'tracked' | 'track_failed' | 'untrack_failed'; key: string } | null };
   const host = (track: T | null, withView = true) =>
     render(<ReportPageHost view={withView ? view('page_v21') : null} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} track={track} address="26 Hurlingham Cres, Toronto" />);
-  it('on a drawn page the pill carries the heart, and a press calls onTrack once; with no page there is no heart', () => {
+  // re-title 2026-12-23 task-565 C9 (G-C9-HEART): the case is the loading screen (the miss and error screens keep the heart, T-N2). Prior: '...; with no page there is no heart'.
+  it('on a drawn page the pill carries the heart, and a press calls onTrack once; on the loading screen there is no heart', () => {
     const onTrack = jest.fn();
     host({ state: { tracked: false, busy: false }, onTrack });
     fireEvent.press(screen.getByTestId('report-track'));

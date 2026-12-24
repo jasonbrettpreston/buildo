@@ -187,7 +187,8 @@
               "key": "message",
               "className": "mt-[4px] text-center text-[18px] leading-[24px] font-bold text-report-ink",
               "accessibilityRole": "text",
-              "role": "heading"
+              "role": "heading",
+              "numberOfLines": 1
             },
             "children": [
               {
@@ -200,7 +201,8 @@
             "props": {
               "key": "miss-note",
               "className": "text-center text-[14px] leading-[20px] font-normal text-report-soft",
-              "accessibilityRole": "text"
+              "accessibilityRole": "text",
+              "numberOfLines": 1
             },
             "children": [
               {

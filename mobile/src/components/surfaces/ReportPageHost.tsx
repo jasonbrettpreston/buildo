@@ -288,9 +288,13 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   const staged = view === null && !failed && !wall && story !== null && story.stage && checked !== null && checked !== undefined && (screen === 'checking' || screen === 'ready' || screen === 'holding');
   // task-572 C6 (D8): the pill shows from after_ms while the story plays with motion; it leaves at once on Skip and at the closing mark (storyDone)
   const showSkip = staged && story !== null && !story.reduceMotion && story.storyDone !== true && (story.elapsedMs ?? 0) >= (checked?.skip.after_ms ?? 0);
+  // task-565 C2 (plan 5.10, T-N1): the miss and error trees only (the lifecycle ending, not the server lines of a checked screen) sit in the state box.
+  // task-565 C9 (grounder ruling G-C9-HEART; the mock keeps its bar on the state screens, #trk visible, M:2067): the lot heart draws on a drawn page and on
+  // the miss and error screens; loading and the checked screens draw none. Prior: a drawn page only (view !== null).
+  const ending = view === null && (failed || (!(checked && screen && screen !== 'view') && lifecycle !== 'loading'));
   const top = (
     <Box style={shell.styles.column}>
-      <Renderer tree={backProps(Boolean(address), view !== null && track !== null ? track.state : null, Boolean(trees?.options), showSkip, !showSkip) as SurfaceTree} content={content} data={screenData} actions={actions} />
+      <Renderer tree={backProps(Boolean(address), (view !== null || ending) && track !== null ? track.state : null, Boolean(trees?.options), showSkip, !showSkip) as SurfaceTree} content={content} data={screenData} actions={actions} />
     </Box>
   );
   // task-565 C4 (plan 5.3; the mock's settings sheet M:6503-6506, 1046-1057): mounted only while open (the options-sheet pattern), on every state screen
@@ -334,8 +338,6 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
       ready: closingShown, summary: checked.summary, open: checked.open.text, dates: checked.dates?.text ?? null, counts: story?.page?.counts ?? null,
       kind: 'locked' as const, lockReason: content['house.form_h'] ?? '', onOpen,
     } : null;
-    // task-565 C2 (plan 5.10, T-N1): the miss and error trees only (the lifecycle ending, not the server lines of a checked screen) sit in the state box.
-    const ending = failed || (!(checked && screen && screen !== 'view') && lifecycle !== 'loading');
     return (
       <Box className={L.host} style={shell.styles.host} testID="report-host" onLayout={onSlot}>
         {top}

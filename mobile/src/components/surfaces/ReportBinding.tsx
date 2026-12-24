@@ -1104,8 +1104,9 @@ const missProps = (): PropsNode => node('View', { key: 'report-lifecycle', testI
         node('SvgLine', { key: 'miss-line-b', x1: '9.5', y1: '16.5', x2: '12.5', y2: '16.5', stroke: H.field, strokeWidth: '1.2' }),
       ]),
     ]),
-    node('Text', { key: 'message', className: L.missTitle, accessibilityRole: 'text', role: 'heading' }, [{ content: 'states.lifecycle.miss' }]),
-    node('Text', { key: 'miss-note', className: L.missNote, accessibilityRole: 'text' }, [{ content: 'miss.note' }]),
+    // task-565 C9 (mock .v23-state h2 and p M:2064-2065: one line, cut with an ellipsis): the heading and the note keep one line (the bar title's numberOfLines path)
+    node('Text', { key: 'message', className: L.missTitle, accessibilityRole: 'text', role: 'heading', numberOfLines: 1 }, [{ content: 'states.lifecycle.miss' }]),
+    node('Text', { key: 'miss-note', className: L.missNote, accessibilityRole: 'text', numberOfLines: 1 }, [{ content: 'miss.note' }]),
     node('Button', { key: 'back-to-search', testID: 'report-back-to-search', className: L.missBack, accessibilityRole: 'button', onPress: { action: 'back' } }, [
       node('Text', { key: 'back-to-search-label', className: L.missBackText }, [{ content: 'back_to_search.text' }]),
     ]),
@@ -1123,7 +1124,7 @@ const errorProps = (): PropsNode => node('View', { key: 'report-lifecycle', test
         node('SvgLine', { key: 'error-dot', x1: '12', y1: '16.3', x2: '12', y2: '17.2', stroke: H.field, strokeWidth: '2' }),
       ]),
     ]),
-    node('Text', { key: 'message', className: L.missTitle, accessibilityRole: 'text', role: 'heading' }, [{ content: 'states.lifecycle.error' }]),
+    node('Text', { key: 'message', className: L.missTitle, accessibilityRole: 'text', role: 'heading', numberOfLines: 1 }, [{ content: 'states.lifecycle.error' }]),
     retryButton(),
   ]),
 ]);

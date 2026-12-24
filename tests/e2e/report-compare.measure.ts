@@ -87,7 +87,10 @@ const collectMock = ({ mockId, hostState }: { mockId: string; hostState: boolean
   const drawn = (e: Element): boolean => { const r = e.getBoundingClientRect(); return e.getClientRects().length > 0 && r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
   const anchor = els.find((e) => drawn(e) && ['title', 'bylaw_specs', 'concepts'].includes(e.getAttribute('data-el') ?? ''));
   const art = hostState ? document.querySelector('.v4-app') : (anchor ? anchor.closest('article.opt') : null) ?? [...document.querySelectorAll('article.opt')].find((a) => drawn(a)) ?? null;
-  const out = els.map((e) => ({ key: e.getAttribute('data-key'), el: e.getAttribute('data-el'), text: own(e).map((n) => n.nodeValue).join(' '), box: bx(e.getBoundingClientRect()), drawn: drawn(e), textWidth: textWidth(e) }));
+  // task-565 C9 (acceptance #27): a control's own label (the state screens' buttons, .v23-sb) is measured by its text, as the app measures its label Text,
+  // not by the control's box. Prior: the element box always (a 200x48 button against the app's label).
+  const textBox = (e: Element): Box => { const r = document.createRange(); let u: Box | null = null; for (const n of own(e)) { r.selectNodeContents(n); const q = r.getBoundingClientRect(); if (q.width > 0) u = u === null ? bx(q) : { x: Math.min(u.x, q.left), y: Math.min(u.y, q.top), w: Math.max(u.x + u.w, q.right) - Math.min(u.x, q.left), h: Math.max(u.y + u.h, q.bottom) - Math.min(u.y, q.top) }; } return u ?? bx(e.getBoundingClientRect()); };
+  const out = els.map((e) => ({ key: e.getAttribute('data-key'), el: e.getAttribute('data-el'), text: own(e).map((n) => n.nodeValue).join(' '), box: e.matches('button, [role="button"]') ? textBox(e) : bx(e.getBoundingClientRect()), drawn: drawn(e), textWidth: textWidth(e) }));
   return { container: art ? bx(art.getBoundingClientRect()) : null, els: out, counts: { withText: out.length, keyed: out.filter((e) => e.key).length, bypass: out.filter((e) => !e.key).length, drawn: out.filter((e) => e.drawn).length, groups: new Set(out.map((e) => e.el)).size } };
 };
 
@@ -225,6 +228,8 @@ for (const job of plan.jobs) {
       line = { option: job.option, layout: job.layout, notPaired: 'not paired: harness drew nothing' };
     } else {
       const app = await collectApp(ap, containerId, job.shell ? ['report-bar', 'report-bubble'] : []);
+      // task-565 C9 (acceptance #27): a host state pairs against the column, as the mock's app frame
+      if (!isPage) { const bar = await ap.evaluate(() => { const e = document.querySelector('[data-testid="report-bar"]'); if (!e) return null; const q = e.getBoundingClientRect(); return { x: q.left, y: q.top, w: q.width, h: q.height }; }); app.container = tool.hostContainerOf(app.container, bar); }
       const hit = await measureHits(ap, app.controls);
       const r = tool.pair(mock as never, app as never, job.option);
       line = { option: job.option, layout: job.layout, pairs: strip(r.pairs), unpaired: r.unpaired, cut: app.cut, overlap: app.overlap, hit, mockCounts: mock.counts };

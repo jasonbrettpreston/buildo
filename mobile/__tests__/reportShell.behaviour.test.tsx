@@ -195,6 +195,20 @@ describe('T-N1 the miss and error screens fill from under the bar to the tabs, a
     for (const k of ['missBack', 'retry']) expect([k, /\bmin-w-\[200px\]/.test(L[k]!), /\bw-full\b/.test(L[k]!), /\bmt-\[8px\]/.test(L[k]!)]).toEqual([k, true, false, true]);
     expect([/\bjustify-center\b/.test(L.missScreen!), /\bflex-1\b/.test(L.missCentre!), /\bmax-w-\[340px\]/.test(L.missCentre!)]).toEqual([true, false, true]);
     expect(lifecycleProps('loading').props).toEqual(expect.objectContaining({ className: L.lifecycle }));
+    // task-565 C9 (acceptance #27; mock .v23-state h2 and p M:2064-2065, nowrap with an ellipsis): the heading and the note keep one line
+    const lines = (n: N): unknown => (n.props as Record<string, unknown>).numberOfLines;
+    expect([lines(miss.children![0]!.children![1]!), lines(miss.children![0]!.children![2]!), lines(error.children![0]!.children![1]!)]).toEqual([1, 1, 1]);
+  });
+  // T-N2 task-565 C9 (grounder ruling G-C9-HEART; the mock keeps its bar on the state screens: #trk visible, only #chips and #gear hidden, M:2067)
+  it.each(['miss', 'error'] as const)('T-N2 %s: the bar keeps the lot heart, as the mock', async (lc) => {
+    render(<ReportPageHost view={null} lifecycle={lc} content={CONTENT} onRetry={NOOP} onBack={NOOP} address="306 Cranbrooke Ave" track={{ state: { tracked: false, busy: false }, onTrack: NOOP }} />);
+    await settle();
+    expect(within(screen.getByTestId('report-bar')).getByTestId('report-track')).toBeTruthy();
+  });
+  it('T-N2 guard: the loading screen draws no lot heart (unchanged)', async () => {
+    render(<ReportPageHost view={null} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} address="306 Cranbrooke Ave" track={{ state: { tracked: false, busy: false }, onTrack: NOOP }} />);
+    await settle();
+    expect(screen.queryByTestId('report-track')).toBeNull();
   });
   it('guard: the loading state and a drawn page have no state box', async () => {
     render(host(null, 'loading'));

@@ -24,7 +24,7 @@ import path from 'node:path';
 import {
   DEFAULT_LAYOUT, OPTION_IDS, appPageOf, homeRel, lotsSet, STOREYS_MAP, testPagesOf, triplesSet, TOLERANCES, drawnSha, fullSet, judge, layoutProblems, mockQuery, notPairedReason, pair, ruledProblems, run, sha256, shaRefusal, subset,
   STATE_PAGE, tableFor, tableName, viewportOf, writeRun,
-  CAMERA_LINE, ELEMENT_MAP, HIT_RULED_OPEN, LOADER_LT, RULED_DIFF, RULED_OPEN, ruledDiffOf, ruledOpenOf, SHELL_GROUPS, SHELL_MOCK, layoutsOf, parseArgs, shellPairs, shellSet,
+  CAMERA_LINE, ELEMENT_MAP, HIT_RULED_OPEN, hostContainerOf, LOADER_LT, RULED_DIFF, RULED_OPEN, ruledDiffOf, ruledOpenOf, SHELL_GROUPS, SHELL_MOCK, layoutsOf, parseArgs, shellPairs, shellSet,
 } from '../../../scripts/analysis/report-compare.mjs';
 
 const ROOT = process.cwd();
@@ -549,6 +549,14 @@ describe('task-565 the shell rows (T-H1 to T-H5)', () => {
     expect([sub.header.open, sub.header.ruledOpen, sub.header.lines]).toEqual([1, undefined, undefined]);
   });
   // task-565 C7 (grounder ruling G-C7-shell-rows): the ruled differences of the shell rows, the hit rows of other cards' controls, the card pair; set shell only.
+  it('T-H5d a host state pairs against the column (the mock app frame): x and width of the bar, y and height of the host; a control label is its text', () => {
+    expect(hostContainerOf({ x: 0, y: 44, w: 768, h: 897 }, { x: 24, y: 44, w: 720, h: 64 })).toEqual({ x: 24, y: 44, w: 720, h: 897 });
+    expect(hostContainerOf({ x: 0, y: 44, w: 390, h: 717 }, null)).toEqual({ x: 0, y: 44, w: 390, h: 717 });
+    expect(hostContainerOf(null, { x: 24, y: 44, w: 720, h: 64 })).toBeNull();
+    const src = stripComments(fs.readFileSync(path.join(ROOT, 'tests/e2e/report-compare.measure.ts'), 'utf8'));
+    expect(src).toContain('tool.hostContainerOf(app.container');
+    expect(src).toContain("e.matches('button, [role=");
+  });
   it('T-H5c the bubble at text 130 to 200 is a ruled difference (100 is not); the unit opener is task-579s; the override line leaves the slot alone', () => {
     const at = (text: string) => ({ ...DEFAULT_LAYOUT, text });
     expect(['100', '130', '160', '200'].map((x) => ruledDiffOf({ tier: 'shell', key: 'topbubble' }, at(x), 'shell')?.ruling ?? null)).toEqual([null, ...Array(3).fill('G-M2-SHELL-REMAINDER item 2 (open question for the operator)')]);

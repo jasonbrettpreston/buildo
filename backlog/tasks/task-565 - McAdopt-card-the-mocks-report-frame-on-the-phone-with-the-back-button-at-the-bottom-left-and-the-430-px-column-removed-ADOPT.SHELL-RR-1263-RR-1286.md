@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcshell565'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-24T05:50:00Z'
+updated_date: '2026-12-24T06:04:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -744,4 +744,6 @@ Dated note 2026-12-23 (size overrun; RR-1369, the orchestrator decision on Size-
 2026-12-23 size after C8: 483,156 bytes of review diff, over RR-1369's 480,000 stop (C8 was the set shell comparison's grounded fixes: the state screens, the harness slot, two tool rows). Orchestrator decision RR-1371 (basis RR-1238, the grounded raise logged; Size-Grounder-V7's saved ruling that no tool refuses at this size; RR-1221 nothing cut): the stop is 500,000 bytes; the evidence is not trimmed. Undo: restore 480,000 and trim the red-evidence files under a grounder's ruling as task-574 did.
 
 2026-12-24 M2 run at c539dfbbf (shell 210 jobs, lots 1320 jobs, all passed); final remainder ruled by G-M2-FINAL-REMAINDER (text at the lane's grounders/): card/wordmark at 360 ruled open to task-575 #25; o3/o7 card heights ruled open to task-578 #25; wordmark 768 text 200 and two pairing differences ruled in the evidence only (no tool change after station run 3); RED owed to a follow-up card: state screens 24 px off centre at 768, state heading/note wrap at text 130+. Acceptance #27 'other 0 at nf' not met. Evidence docs/reports/red-evidence/MF-153/m2-compare-shell.txt.
+
+2026-12-24 C9 (acceptance #27 met on this card, orchestrator order under RR-1221, RR-0693, RR-1364, RR-1347): (1) the lot heart draws on the miss and error screens as the mock keeps its bar there (#trk visible on stt=nf/err; grounder ruling G-C9-HEART, text at the lane's grounders/), correcting G-C7 item 7a for the heart only; acceptance #24's 'the lot heart draws on a drawn page only' and plan 5.2's 'Drawn on a drawn page only (decision (7))' now read: except the miss and error screens, as the mock; loading and the checked screens draw none (T-N2). (2) the pill pads 14 left and 6 right and the 48 heart takes -16 (mock .v15-app .v4-addr M:1692, .v15-trk M:1609). (3) the state heading and note keep one line with an ellipsis (numberOfLines 1, the bar title's prop path; mock M:2064-2065). (4) the comparison harness: a host state pairs against the column (the mock's app frame, 720 centred at 768; hostContainerOf), and a mock control's own label is measured by its text, as the app's label Text. Undo: restore view !== null && at ReportPageHost.tsx:293, px-[18px] and -mr-[14px], drop numberOfLines from the three Texts, drop hostContainerOf and the control-label rule; revert T-N2, T-H5d and the re-titles.
 <!-- SECTION:NOTES:END -->

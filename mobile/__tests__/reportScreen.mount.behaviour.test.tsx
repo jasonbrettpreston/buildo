@@ -315,7 +315,9 @@ describe('task-267 the loading screen on the real route', () => {
 describe('T8 the lot heart on the route (task-269, re-pinned by task-565 C3)', () => {
   const page = () => { mockHook = { data: hit(VIEW), isError: false, retry: jest.fn() }; };
   const sel = (): unknown => screen.getByTestId('report-track').props.accessibilityState?.selected;
-  it('the heart is on a drawn page only, never on the loading, error or miss screens', () => {
+  // re-title 2026-12-23 task-565 C9 (G-C9-HEART): the miss and error screens keep the lot heart, as the mock (T-N2); the assertion is the loading screen's.
+  // Prior title: 'the heart is on a drawn page only, never on the loading, error or miss screens'.
+  it('the heart is on a drawn page, never on the loading screen', () => {
     mockTrackedLots = { lots: [] };
     render(<Screen />);
     expect(screen.queryByTestId('report-track')).toBeNull();

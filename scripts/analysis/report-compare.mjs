@@ -186,6 +186,9 @@ export const ruledOpenOf = (row, layout, set = 'shell') => {
 /** task-565 C7 (grounder ruling G-C7-shell-rows items 1, 2, 3, 7): the ruled differences of the shell rows from the mock, each with its ruling. A failed or
  *  unpaired shell row an entry matches (its key, its states, the start of its unpaired reason, when given) keeps its row with ruledDiff and counts in
  *  header.ruledDiff, not in open. Set shell only. */
+/** task-565 C9 (acceptance #27): the box a host state (the miss and error screens) pairs against: the column, as the mock's app frame (.v4-app, 720 wide
+ *  and centred at 768): the bar's x and width (the bar spans the column cap) with the host's y and height; with no bar, the host. Prior: the host (768 wide). */
+export const hostContainerOf = (host, bar) => (host === null || host === undefined ? null : bar ? { x: bar.x, y: host.y, w: bar.w, h: host.h } : host);
 export const RULED_DIFF = Object.freeze([
   { key: 'costnote', ruling: 'RR-1367 item 1; G-C7-shell-rows item 1', why: 'the note reads "The cost is an estimate." (shorter than the mock text); the mock draws it 44 px lower than its code intends (bubble bottom + 6 set in viewport px inside the frame that starts at 44, M:7267), the app 6 under the bubble (plan T-W4)' },
   { key: 'settings', ruling: 'RR-1367 item 2; G-C7-shell-rows item 2', why: 'title and Units only (no more-preferences line); the header holds the close X in a 48 hit box; the grab bar is the sheet handle outside the box; both bottoms meet' },
