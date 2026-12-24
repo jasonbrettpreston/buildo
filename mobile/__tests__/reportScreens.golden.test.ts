@@ -995,3 +995,31 @@ describe('task-564 T20 the category chips in every state', () => {
     expect(textProblems(noPress(t), 'p')).toEqual(['raw string at p/children/0/children/0/children/0/children/0']);
   });
 });
+
+// task-578 (MF-165 P2, ADOPT.NAV; RR-1350, RR-1382, RR-1388 item 3): the words of the category nav, the option rail, the lock sentences and the Coming soon
+// tag are screen content keys with the approved mock v34 values (LABELS M:3284; shell.categories from the nav aria-label M:6495; report.rear_pitched_only
+// from the rearFlat literal M:6761, its rear word a {rear} placeholder as report.flat_rear_not_offered has). The values are quoted from the mock, never read.
+describe('task-578 P2 the rail and nav words', () => {
+  const SCREEN = require('@/components/surfaces/ReportBinding') as { SCREEN_CONTENT_KEYS: readonly string[]; REPORT_SLICE: { content: Record<string, string> } };
+  const MOCK: Record<string, string> = {
+    'report.flat_roof': 'Flat roof', 'report.6_units': '6 units', 'report.secondary_suite': 'Secondary suite', 'report.garden_suite': 'Garden suite',
+    'report.laneway_suite': 'Laneway suite', 'report.add': 'Add on', 'report.inside': 'Inside', 'report.back_up': 'Back + up', 'report.envelope': 'Envelope',
+    'report.gut_job': 'Gut job', 'row.basement': 'Basement', 'report.underpinning': 'Underpinning',
+    'report.flat_rear_not_offered': 'Flat roof is not offered with the {rear}.', 'report.rear_pitched_only': 'The {rear} comes with a pitched roof only.',
+    'shell.options': 'Options', 'shell.categories': 'Categories', 'soon.h': 'Coming soon',
+  };
+  it('P2 every new key is a screen content key and the slice holds the mock value', () => {
+    expect(Object.keys(MOCK).filter((k) => !SCREEN.SCREEN_CONTENT_KEYS.includes(k))).toEqual([]);
+    expect(Object.fromEntries(Object.keys(MOCK).map((k) => [k, SCREEN.REPORT_SLICE.content[k]]))).toEqual(MOCK);
+  });
+  it('P2 every content key the rail list names is a key of the slice', () => {
+    const rail = rj(path.join(REPO, 'scripts/surfaces/_schema/report-page.json')).rail as { rows: { chips?: { text: string; lane_text?: string }[]; states?: { to: Record<string, { lock?: string }> }[]; groups?: { text: string; chips: { text: string }[] }[] }[] };
+    const keys = new Set<string>();
+    for (const r of rail.rows) {
+      for (const c of r.chips ?? []) { keys.add(c.text); if (c.lane_text) keys.add(c.lane_text); }
+      for (const s of r.states ?? []) for (const t of Object.values(s.to)) if (t.lock) keys.add(t.lock);
+      for (const g of r.groups ?? []) { keys.add(g.text); for (const c of g.chips) keys.add(c.text); }
+    }
+    expect([...keys].filter((k) => typeof SCREEN.REPORT_SLICE.content[k] !== 'string')).toEqual([]);
+  });
+});

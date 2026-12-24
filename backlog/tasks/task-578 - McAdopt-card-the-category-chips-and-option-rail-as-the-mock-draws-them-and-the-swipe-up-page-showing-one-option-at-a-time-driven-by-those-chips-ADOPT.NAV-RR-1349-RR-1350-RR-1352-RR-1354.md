@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcnav578'
 created_date: '2026-12-23T15:43:00Z'
-updated_date: '2026-12-24T20:01:00Z'
+updated_date: '2026-12-24T20:06:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -790,4 +790,6 @@ Dated note 2026-12-24 (lane mcnav578, P0 commit 0): report-schema.mjs --check gr
 Dated note 2026-12-24 (lane mcnav578, P1 tests first): RS-17 T1 to T8 in src/tests/report-schema.logic.test.ts and the slice rail test in src/tests/surfaces/build-animation-content.logic.test.ts, shown red by a refused commit (docs/reports/red-evidence/MF-165/p1-red.txt).
 
 Dated note 2026-12-24 (lane mcnav578, P1 build): the rail list in report-page.json (open presses, the nb and rent toggle states, the ren one-of groups: the mock's chipOpen, railModel and REN_GROUPS as data, compared row by row in docs/reports/red-evidence/MF-165/p1-generators.txt, all MATCH); gate RS-17 in report-schema.mjs (a Rental press names no roof form: it opens o3 in its stored form, card #9 as amended); emit-mobile-surfaces carries rail into the slice; generators in the order of p1-generators.txt; report-schema --check green with RS-17 PASS; schema-strict.txt written (RS-13 WARN 12 unchanged, no option accepted). No pin in report-categories.logic moved: it pins no page-table key the rail list touches.
+
+Dated note 2026-12-24 (lane mcnav578, P2 tests first): the P2 words test in mobile/__tests__/reportScreens.golden.test.ts (17 keys with their mock values, and every rail content key in the slice). The options.hint removal moves with its user to P7, where the plan deletes the content key: removing it in P2 would leave the options button's spoken hint unresolved until P7 (reportPage.behaviour pins the slice to SCREEN_CONTENT_KEYS).
 <!-- SECTION:NOTES:END -->
