@@ -1,6 +1,6 @@
 # NEXT: lane mcnav578 (task-578, MF-165, ADOPT.NAV)
 
-Status line (Spec 137 rule 3): mcnav578 lane · P0 to P4 landed; P5 to P8 and the close next.
+Status line (Spec 137 rule 3): mcnav578 lane · P0 to P5 landed; P6 to P8 and the close next.
 
 ## Checklist stages carried from the plan
 - A1 size: 349,750 bytes net of the Design ruling F1 moves, stop 350,000; per part P0 11,000, P1 41,500, P2 12,200, P3 32,800, P4 46,750, P5 50,500, P6 16,200, P7 46,300, P8 55,200, close 300, unallocated 37,000. If P5 passes its figure: the lastChip memory and the ad-absent test move to task-566 and task-579 through a grounder.
@@ -14,6 +14,7 @@ Status line (Spec 137 rule 3): mcnav578 lane · P0 to P4 landed; P5 to P8 and th
 - Red evidence kept short; no trim of existing evidence without a grounder.
 
 ## Station learnings
+- S9 P5 scanner read (2026-12-24, by eye against the rules): report-no-maths: the P5 lines in SurfaceRenderer, ReportBinding and ReportPageHost use no arithmetic or compound operator, no banned identifier or method, and no numeric literal other than 0 (comparisons > 0 only; all maths in useReportShell and reportSizing, which it does not scan); option-literal-scan: no quoted o1-o13 or ad_oN in mobile/src (option ids come from the rail list and the view); report-mobile props rule: the rail nodes carry booleans, action objects, refs and non-display keys (testID, key, className, accessibilityRole, accessibilityState, role, accessibilityLiveRegion, style); the Icon size and color come from REPORT_RAIL_ICON, the same form as the P4 Lock (BACK.size), and the rail tree is not in the page goldens. report-colours (MAP + 3) runs at the station.
 - S8 no station before the card is finished (RR-1379 L1); single-file src runs are refused (lane-guard B6), so at each part read the scanners' own rules (report-no-maths banned operators, idents, numbers 0/1 only; option-literal-scan quoted o1-o13 / ad_oN; report-mobile props rule) against the changed scanned files and record it here; check SUITE.lock before the station (task-586 shares it), never remove it.
 - S7 P4 src tests not yet run: report-rail.property.test.ts and the report-units PHONE row did not run in the pre-commit related run (it ran system-map and report-colours only); the station runs them.
 - S1 before the station: the whole src/tests/property folder, every reader test, report-capture --check, mobile-never-do, report-gallery.logic, both typechecks.
@@ -31,16 +32,18 @@ Status line (Spec 137 rule 3): mcnav578 lane · P0 to P4 landed; P5 to P8 and th
 
 - P4 a95cf1e79: the three-copy category loop (categoryLoopProps, useChipLoop, loop maths in reportSizing, SurfaceRenderer onScroll/onLayout and scrollEventThrottle, SHOW_CATEGORY_COUNTS, the SvgXml mask), railFit.ts and rail-fit.mock.json from the lane capture, report-rail.property, the guard table. 180,948 / 144,250 (P4 alone 81,571 = 180,948 less 99,377, against 46,750; railFit.ts, its fixture and the property test are 11,717 bytes; the rest of the overrun is the guard-table rewrites).
 
+- P5 49c53b61a: the New Build rail (railModelOf, useRail with lastChip, 380 ms centring, cut-chip target and 24 px fades, railProps, the lock note 2,600/260 ms, open_rail and rail_lock, railTopOf, RAIL_H, RAIL_H2, RAIL_GAP, three amber tokens, colour count 46). 225,643 cumulative, under the P5 check 256,000; P5 alone 44,695 (225,643 less 180,948), under 62,000. Phone suites 467 passed; mobile typecheck clean.
+
 ## Deviations recorded on the card
 - options.hint removal moves from P2 to P7 with its user.
 - reportPage.behaviour T14 select half retargeted in P3 (the press changed there).
 - the o9 not_evaluated target case is left to P7.
+- P5: the rail sits in flow under the card box (marginTop RAIL_GAP), so its top equals railTopOf; the animated top move stays task-585's. The unknown stored roof form (scene roof null) draws chips whose on-state differs across the candidate states as soon and off (lane design; no rule names this case).
 - P4: the rail-fit capture is the lane's own capture/rail-fit-capture.mjs (Sonnet-RailFit-G578); railFit.ts, its fixture and the monotone property landed in P4; T-U2 retargeted to the settings sheet alone (T-U2b holds the lot-size order); motionOf gains loopMs (T-S6 re-pinned).
 
 ## Left
-- P4 the loop (three copies, 420 ms shorter way, 140 ms settle by onScroll, Reduce Motion, mask, zero rule B1, SHOW_CATEGORY_COUNTS, SurfaceRenderer onScroll/onLayout and scrollEventThrottle, report-rail.property, 375 test) and the rest of the guard table (delete chipSelected, CATEGORY_CHIP, ui.chip.report, T17; keep T13, T15 and the T14 hint, retargeted).
-- P5 New Build rail (the F1 items, lastChip memory and the ad-absent test, stay on this card and are built as planned, RR-1397). Then P6 Rental Build rail.
-- P7 one-option page, carrying the options.hint removal (with its re-pins) and the o9 not_evaluated target case.
+- P6 Rental Build rail (6 units soon and never on; Flat roof at o3 pressed-soon or soon; fixtures flat, pitched A, pitched B, none; the press guard). Measure: P6 check 280,000 cumulative, 18,000 alone.
+- P7 one-option page (with the F1 ad-absent test, RR-1397), carrying the options.hint removal (with its re-pins) and the o9 not_evaluated target case.
 - P8 comparison, C0 to C5, station before the output review, review inputs, the one separate reviewer, GROUNDER.md, TRIAGE.md, close.
 
 ## Grounder rulings this sitting (Grounder: Sonnet-Gate-Panel-G578, 2026-12-24)

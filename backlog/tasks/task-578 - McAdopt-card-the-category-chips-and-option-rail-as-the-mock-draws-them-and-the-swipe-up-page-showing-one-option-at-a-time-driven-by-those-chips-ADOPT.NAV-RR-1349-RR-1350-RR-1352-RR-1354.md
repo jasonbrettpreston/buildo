@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcnav578'
 created_date: '2026-12-23T15:43:00Z'
-updated_date: '2026-12-24T21:07:00Z'
+updated_date: '2026-12-24T21:09:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -808,4 +808,6 @@ Dated note 2026-12-24 (lane mcnav578, hand-over at the P4 boundary): P4 landed a
 Dated note 2026-12-24 (lane mcnav578, Size-Grounder-V4 under RR-1238, RR-1311 and mcadopt-standard E2; orchestrator decision, not a ruling; reversible): measured review diff after P4 is 180,948 bytes against the cumulative budget 144,250 (P4 alone 81,571 against 46,750). Re-priced: expected about 394,000, high about 468,000, stop 470,000, from the parts P5 to close. Nothing is cut (RR-1221) and no card is split after its plan (RR-1238); the F1 moves stay held and are named in the Size-Grounder-V4 file. Per-part check at every boundary; any reading over 420,000 before the close goes to a grounder. Undo: restore stop 350,000 and let the lane stop and report at it.
 
 2026-12-24 P5 built (New Build rail): railModelOf (live, lock, soon per stored roof form; rear chip not offered while o5 and o6 are hidden; locks tested on planted o5 and o6), railProps and the lock note (role status, 2,600 ms hold, 260 ms fade, cleared on a new tap, a lot change and unmount), useRail (lastChip, 380 ms centring, cut-chip target, 24 px edge fades, 250 ms fade-in, all instant under Reduce Motion), railTopOf, RAIL_H, RAIL_H2, RAIL_GAP; three amber tokens (report-rail-on, -ring, -check), colour count 43 to 46. Red: docs/reports/red-evidence/MF-165/p5-red.txt. Phone suites 467 passed; mobile typecheck clean. Size is measured after this commit and recorded in NEXT.md.
+
+2026-12-24 size after P5 (commit 49c53b61a): review diff 225,643 bytes cumulative (check 256,000); P5 alone 44,695 (check 62,000). No stop. Scanner rules read by eye against the P5 changes (NEXT.md S9); the five src tests run at the station.
 <!-- SECTION:NOTES:END -->
