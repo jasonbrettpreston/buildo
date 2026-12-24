@@ -114,4 +114,6 @@ Dated note 2026-12-23 (orchestrator; station learnings of task-570 and task-574,
 Dated note 2026-12-23 (PLAN-565-v2): the card's model-bottom table is mobile/__tests__/fixtures/report-sizing.mock.json, read by reportSizing.ts; #25 here replaces it.
 
 Dated note 2026-12-23 (from task-565 fold): #25 deletes mobile/src/constants/shellModelBottom.ts (RR-1365 D4) and takes over the report-card content; the shown option picture node with its caption and gallery controls now sits inside report-card.
+
+2026-12-24 from task-565 output review (RR-1373 item 4, orchestrator decision): review#11 and review#12 of task-565, the state-screen button labels, the bar address and the not-found title grow with the phone's text size where the mock caps them; kept as built pending the operator; if he says cap, it is built on this card.
 <!-- SECTION:NOTES:END -->
