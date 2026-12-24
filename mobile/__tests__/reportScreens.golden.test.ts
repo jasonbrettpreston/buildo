@@ -131,7 +131,8 @@ describe('MF-48 mobile REPORT props goldens', () => {
   it('16 committed goldens: 8 page states (task-556: + page_house_details_open; prior 15 and 7), the 3 lifecycle states and the 5 loading screen states', () => {
     expect(Object.keys(goldens)).toEqual([...LIFE_STATES, ...PAGE_STATES, ...CHECKED_STATES].sort());
     // task-485 (dated 2026-12-10; MF-130, RR-0989): + report-stage-hi, report-stage-mid, report-stage-lo (the picture stage gradient stops, B5:88); prior 40.
-    expect(REPORT_COLOURS).toHaveLength(43); // task-474 D-95 (dated 2026-11-29): + report-band, report-wordmark, report-amber-hi, report-small, report-deep; prior 35
+    // task-578 P5 (dated 2026-12-24; MF-165): + report-rail-on, report-rail-ring, report-rail-check (the rail's pressed look, M:1398, M:1400); prior 43.
+    expect(REPORT_COLOURS).toHaveLength(46); // task-474 D-95 (dated 2026-11-29): + report-band, report-wordmark, report-amber-hi, report-small, report-deep; prior 35
   });
   it('T1: reportProps(view) and lifecycleProps(state) equal the committed props exactly', () => {
     for (const n of PAGE_STATES) {

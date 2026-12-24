@@ -115,10 +115,11 @@ describe('task-565 reportSizing against the mock capture', () => {
       const m = motionOf(r);
       expect([m.cardEaseMs, m.sheetSlideMs, m.toastFadeMs, m.popMs, ...m.roll]).toEqual([0, 0, 0, 0, 0, 0]);
     }
-    // task-578 P4 (dated 2026-12-24; prior pin without loopMs): + loopMs, the category loop slide (CCT 420, M:6858), 0 with Reduce Motion on or unresolved
-    for (const r of [true, null, undefined]) expect(motionOf(r).loopMs).toBe(0);
+    // task-578 P4, P5 (dated 2026-12-24; prior pin without them): + loopMs (CCT 420, M:6858), railMs (380, M:6836), railFadeMs (.25s, M:1388) and noteFadeMs
+    // (260, M:6855), each 0 with Reduce Motion on or unresolved
+    for (const r of [true, null, undefined]) expect([motionOf(r).loopMs, motionOf(r).railMs, motionOf(r).railFadeMs, motionOf(r).noteFadeMs]).toEqual([0, 0, 0, 0]);
     const on = motionOf(false);
-    expect(on).toEqual({ cardEaseMs: 300, sheetSlideMs: 300, toastFadeMs: 220, toastHoldMs: 4000, popMs: 300, popScale: 1.22, roll: [0, 900], loopMs: 420 });
+    expect(on).toEqual({ cardEaseMs: 300, sheetSlideMs: 300, toastFadeMs: 220, toastHoldMs: 4000, popMs: 300, popScale: 1.22, roll: [0, 900], loopMs: 420, railMs: 380, railFadeMs: 250, noteFadeMs: 260 });
     expect(reportSizing({ slot: null, window: { w: 390, h: 844 }, fontScale: 1, reduceMotion: true }).motion.cardEaseMs).toBe(0);
   });
 });

@@ -134,6 +134,10 @@
   --color-report-band: #ebe5da; /* the band behind the figures and the footer (artifact --band) */
   --color-report-wordmark: #b45309; /* BLD of the wordmark, large text only (artifact --wm; 4.45:1 on paper, 4.01:1 on the band) */
   --color-report-amber-hi: #fbbf24; /* the main button hover (artifact --amber-hi) */
+  /* task-578 P5 (MF-165; .oc.on .oc-in and .oc-ck M:1398, M:1400): the option rail's pressed look; twins of the report-rail-* keys in mobile/tailwind.config.js. */
+  --color-report-rail-on: #fcebd0; /* pressed rail chip fill */
+  --color-report-rail-ring: #c9821e; /* pressed rail chip ring */
+  --color-report-rail-check: #9a5a0a; /* the check glyph of a pressed rail chip */
   --shadow-report-small: 0 1px 2px rgba(70,50,20,.06), 0 1px 1px rgba(70,50,20,.03); /* artifact --sh-1 */
   --shadow-report-deep: 0 2px 4px rgba(70,50,20,.06), 0 24px 64px -12px rgba(70,50,20,.22); /* artifact --sh-3: the sample frame and the trial plan box */
 

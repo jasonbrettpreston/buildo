@@ -266,3 +266,160 @@ describe('P4 the category chip loop', () => {
     expect(() => fireEvent.scroll(screen.getByTestId('report-cats'), { nativeEvent: { contentOffset: { x: 12 } } })).not.toThrow();
   });
 });
+
+// task-578 P5 (MF-165; railModel M:6766-6783, chipHTML M:6784-6789, railTarget M:6817-6834, railScrollTo M:6836, railFade M:6847, lockNote M:6855,
+// lastChip M:6815, M:7027; RR-1356 item 1, RR-1388 item 3; Design rulings E3, E4, E6, H1): the New Build rail. Views: the v21 page with o5, o6 and o8
+// hidden as today (planted o5 and o6 kept for the locks), scenes with each option's stored roof form and the lot's lane.
+describe('P5 the New Build rail', () => {
+  const { railModelOf, useRail } = require('@/hooks/useReportShell') as typeof import('@/hooks/useReportShell');
+  const { railProps } = require('@/components/surfaces/ReportBinding') as typeof import('@/components/surfaces/ReportBinding');
+  const { railTopOf, reportSizing, RAIL_H, RAIL_GAP, SIZING } = require('@/lib/reportSizing') as typeof import('@/lib/reportSizing');
+  const { REPORT_PAGE_LAYOUT: L } = require('@/constants/reportPage') as typeof import('@/constants/reportPage');
+  const { renderHook } = require('@testing-library/react-native') as typeof import('@testing-library/react-native');
+  const { LayoutAnimation } = require('react-native') as typeof import('react-native');
+  const P = 'pitched', F = 'flat_or_shallow_roof';
+  const lot = (roofs: Record<string, string | null>, opts: { lane?: boolean; keep?: string[]; base?: string } = {}): PageView => {
+    const v = pictured(fixture(opts.base ?? 'page_v21'));
+    const hide = ['o5', 'o6', 'o8'].filter((o) => !(opts.keep ?? []).includes(o));
+    const sections = v.sections.filter((s) => !hide.includes(s.id));
+    const scenes = Object.fromEntries(sections.filter((s) => s.kind === 'option').map((s) => [s.id, { corner: false, lane: opts.lane === true, storeys: 2, roof: roofs[s.id] ?? null }]));
+    return { ...v, sections, scenes } as PageView;
+  };
+  const chipsAt = (v: PageView, at: string) => railModelOf(v, RAIL, at)?.chips.map((c) => [c.key, c.on, c.state, c.to, c.text]) ?? null;
+  const pill = (key: string) => screen.getByTestId(`report-rail-${key}-in`);
+  it('o1 and o2 today: Flat roof live both ways; Secondary suite live only to o4 in the form it asks for (o1 asks pitched, o2 asks flat); the rear chip is not offered while o5 and o6 are hidden', () => {
+    expect(chipsAt(lot({ o1: P, o2: F, o4: P }), 'o1')).toEqual([['flat', false, 'live', 'o2', 'report.flat_roof'], ['suite', false, 'live', 'o4', 'report.secondary_suite']]);
+    expect(chipsAt(lot({ o1: P, o2: F, o4: F }), 'o1')).toEqual([['flat', false, 'live', 'o2', 'report.flat_roof'], ['suite', false, 'soon', 'o4', 'report.secondary_suite']]);
+    expect(chipsAt(lot({ o1: P, o2: F, o4: F }), 'o2')).toEqual([['flat', true, 'live', 'o1', 'report.flat_roof'], ['suite', false, 'live', 'o4', 'report.secondary_suite']]);
+    expect(chipsAt(lot({ o1: P, o2: F, o4: P }), 'o2')?.[1]).toEqual(['suite', false, 'soon', 'o4', 'report.secondary_suite']);
+  });
+  it('o4, one fixture per stored form: flat: Flat roof pressed with Coming soon, the suite on and live to o2; pitched: Flat roof the dashed soon, never on, the suite live to o1; none: Flat roof soon and off', () => {
+    expect(chipsAt(lot({ o4: F }), 'o4')).toEqual([['flat', true, 'soon', 'o4', 'report.flat_roof'], ['suite', true, 'live', 'o2', 'report.secondary_suite']]);
+    expect(chipsAt(lot({ o4: P }), 'o4')).toEqual([['flat', false, 'soon', 'o4', 'report.flat_roof'], ['suite', true, 'live', 'o1', 'report.secondary_suite']]);
+    expect(chipsAt(lot({ o4: null }), 'o4')).toEqual([['flat', false, 'soon', 'o4', 'report.flat_roof'], ['suite', true, 'live', 'o1', 'report.secondary_suite']]);
+    const t = railProps(railModelOf(lot({ o4: F }), RAIL, 'o4')) as unknown as { children: Array<{ children: Array<{ children: Array<{ props: Json; children: Array<{ props: Json; component: string }> }> }> }> };
+    const flat = t.children[0]!.children[0]!.children[0]!;
+    expect([flat.props.onPress, flat.props.accessibilityState, flat.children[0]!.props.className]).toEqual([null, { checked: true, disabled: true }, L.railInOn]);
+  });
+  it('the planted o5 and o6 lot: the rear word by lane (Garden suite, Laneway suite on a lane lot to o6); the locks flatRear at o5 and rearFlat at o2', () => {
+    expect(chipsAt(lot({ o1: P, o2: F, o4: P }, { keep: ['o5', 'o6'] }), 'o1')?.[2]).toEqual(['rear', false, 'live', 'o5', 'report.garden_suite']);
+    expect(chipsAt(lot({ o1: P, o2: F, o4: P }, { keep: ['o5', 'o6'], lane: true }), 'o1')?.[2]).toEqual(['rear', false, 'live', 'o6', 'report.laneway_suite']);
+    expect(railModelOf(lot({ o2: F }, { keep: ['o5', 'o6'] }), RAIL, 'o2')?.chips[2]).toEqual(expect.objectContaining({ key: 'rear', state: 'lock', why: 'report.rear_pitched_only' }));
+    expect(railModelOf(lot({ o4: P, o5: P }, { keep: ['o5', 'o6'] }), RAIL, 'o5')?.chips.map((c) => [c.key, c.on, c.state, c.why])).toEqual([['flat', false, 'lock', 'report.flat_rear_not_offered'], ['suite', false, 'live', null], ['rear', true, 'live', null]]);
+  });
+  it('drawn: the pressed chip is the amber look with the Check glyph and checked; a live press opens its target; each chip is a named togglebutton with its state; the rail is named Options', async () => {
+    render(host(lot({ o1: P, o2: F, o4: P })));
+    await settle();
+    expect(screen.getByTestId('report-rail').props.accessibilityLabel).toBe('Options');
+    expect([pill('flat').props.className, screen.getByTestId('report-rail-flat').props.accessibilityState]).toEqual([expect.stringContaining('bg-report-card'), expect.objectContaining({ checked: false, disabled: false })]);
+    press('report-rail-flat');
+    expect(shownInCard()).toBe('o2');
+    expect([String(pill('flat').props.className).includes('bg-report-rail-on'), screen.getByTestId('report-rail-flat').props.accessibilityState.checked]).toEqual([true, true]);
+    expect(within(pill('flat')).getByText('Flat roof')).toBeTruthy();
+    press('report-rail-flat');
+    expect(shownInCard()).toBe('o1');
+    expect(within(screen.getByTestId('report-rail-suite')).queryByText('Coming soon')).toBeNull();
+  });
+  it('the soon chip: the Coming soon tag, disabled, a press does nothing', async () => {
+    render(host(lot({ o1: P, o2: F, o4: F })));
+    await settle();
+    expect(within(screen.getByTestId('report-rail-suite')).getByText('Coming soon')).toBeTruthy();
+    expect([screen.getByTestId('report-rail-suite').props.accessibilityState, pill('suite').props.className]).toEqual([expect.objectContaining({ checked: false, disabled: true }), L.railInSoon]);
+    press('report-rail-suite');
+    expect(shownInCard()).toBe('o1');
+  });
+  it('the lock note: role status, the sentence with the rear word, held 2,600 ms then gone; a second locked tap restarts the hold; a lot change clears it', async () => {
+    jest.useFakeTimers();
+    const r = render(host(lot({ o1: P, o2: F, o4: P }, { keep: ['o5', 'o6'] })));
+    await settle();
+    press('report-rail-flat');
+    press('report-rail-rear');
+    const note = screen.getByTestId('report-rail-note');
+    expect([note.props.role, [within(note).getByText(/pitched roof/).props.children].flat().join('')]).toEqual(['status', 'The garden suite comes with a pitched roof only.']);
+    act(() => { jest.advanceTimersByTime(2000); });
+    press('report-rail-rear');
+    act(() => { jest.advanceTimersByTime(2000); });
+    expect(screen.queryByTestId('report-rail-note')).not.toBeNull();
+    act(() => { jest.advanceTimersByTime(600); });
+    expect(screen.queryByTestId('report-rail-note')).toBeNull();
+    press('report-rail-rear');
+    r.rerender(host(lot({ o1: P, o2: F, o4: P }, { keep: ['o5', 'o6'] }), 'PIN-B'));
+    expect(screen.queryByTestId('report-rail-note')).toBeNull();
+    r.unmount();
+    jest.useRealTimers();
+  });
+  it('the rail top per category is railTopOf (the card bottom plus 6); the rail box is RAIL_H high under the card; none at the question, on Renovate (task-585 rows) or while loading', async () => {
+    const z = reportSizing({ slot: null, window: { w: 390, h: 844 }, fontScale: 1 });
+    expect([railTopOf(z, 'new'), railTopOf(z, 'rent')]).toEqual([z.card.y + z.card.hBy.new + 6, z.card.y + z.card.hBy.rent + 6]);
+    render(host(lot({ o1: P, o2: F, o4: P })));
+    await settle();
+    expect(StyleSheetFlat(screen.getByTestId('report-rail-box').props.style)).toEqual(expect.objectContaining({ height: RAIL_H, marginTop: RAIL_GAP }));
+    const ren = lot({}, { base: 'page_renovation' });
+    expect([railModelOf(ren, RAIL, 'o9'), railModelOf(fixture('page_house_details_open'), RAIL, 'house_details')]).toEqual([null, null]);
+    screen.unmount();
+    render(host(null));
+    await settle();
+    expect(screen.queryByTestId('report-rail')).toBeNull();
+  });
+  it('an all-hidden page: no rail and the three category chips still drawn', async () => {
+    const v = lot({});
+    render(host({ ...v, sections: v.sections.filter((s) => s.kind !== 'option') }));
+    await settle();
+    expect([screen.queryByTestId('report-rail'), screen.getAllByTestId(/^report-cat-(nb|ren|rent)$/).length]).toEqual([null, 3]);
+  });
+  it('a 375 wide rail never wraps (row flex-row, chips shrink-0 and 44 high); no numeric or string display prop in the rail tree', () => {
+    const t = railProps(railModelOf(lot({ o1: P, o2: F, o4: P }), RAIL, 'o1'));
+    const all = (n: unknown): Array<{ component: string; props: Json; children: unknown[] }> => (typeof n === 'object' && n !== null && 'component' in n ? [n as never, ...((n as unknown as { children: unknown[] }).children.flatMap(all))] : []);
+    const row = all(t).find((n) => n.props.key === 'report-rail-row')!;
+    expect([/flex-wrap/.test(String(row.props.className)), String(row.props.className).includes('flex-row')]).toEqual([false, true]);
+    expect(all(t).filter((n) => n.component === 'Button').every((b) => String(b.props.className).includes('shrink-0') && String(b.props.className).includes('min-h-[44px]'))).toBe(true);
+    const shown = all(t).flatMap((n) => n.children.filter((c) => typeof c === 'string' || typeof c === 'number'));
+    expect(shown).toEqual([]);
+  });
+  // the hook with a rail 300 wide holding chips 100 and 140 wide at x 16 and 124 (content 280: fits) or 300 and 340 wide (content 680: scrolls)
+  const geoOf = (h: { result: { current: ReturnType<typeof useRail> } }, wide: boolean): void => {
+    h.result.current.layout('view', 0, 300);
+    h.result.current.layout('row', 0, wide ? 680 : 280);
+    h.result.current.layout('flat', 16, wide ? 300 : 100);
+    h.result.current.layout('suite', wide ? 324 : 124, wide ? 340 : 140);
+  };
+  it('the centring: the last chip tapped when on, else the last chip on (lastChip); 380 ms inside a category, at once across categories and under Reduce Motion; the edge fades only where chips lie beyond', () => {
+    jest.useFakeTimers();
+    const go = jest.fn();
+    const both = railModelOf(lot({ o4: F }), RAIL, 'o4')!;
+    const flatOnly = railModelOf(lot({ o1: P, o2: F, o4: P }), RAIL, 'o2')!;
+    const h = renderHook(({ m, s, ms }: { m: typeof both; s: string | null; ms: number }) => useRail(m, s, ms, '#f4f1eb'), { initialProps: { m: both, s: 'o4' as string | null, ms: 380 } });
+    h.result.current.ref.current = { scrollTo: go };
+    act(() => geoOf(h, true));
+    expect(go.mock.calls.at(-1)![0]).toEqual({ x: 344, animated: false }); // the suite (last on) centred, clamped to the end 380 less the cut rule
+    expect(String(h.result.current.mask)).toMatch(/offset="0" [^>]*stop-opacity="1"/);
+    go.mockClear();
+    act(() => { h.result.current.tapped('flat'); });
+    h.rerender({ m: flatOnly, s: 'o2', ms: 380 });
+    act(() => { jest.advanceTimersByTime(100); });
+    expect(go.mock.calls.length).toBeGreaterThan(1);
+    act(() => { jest.advanceTimersByTime(400); });
+    expect(go.mock.calls.at(-1)![0]).toEqual({ x: 16, animated: false });
+    go.mockClear();
+    act(() => { h.result.current.tapped('suite'); });
+    h.rerender({ m: both, s: 'o4', ms: 0 });
+    expect(go.mock.calls.map((c) => c[0])).toEqual([{ x: 344, animated: false }]);
+    h.unmount();
+    const fit = renderHook(() => useRail(flatOnly, 'o2', 380, '#f4f1eb'));
+    fit.result.current.ref.current = { scrollTo: go };
+    act(() => geoOf(fit, false));
+    expect(fit.result.current.mask).toBeNull();
+    jest.useRealTimers();
+  });
+  it('the rail fades in over 250 ms when it appears with motion on, and not under Reduce Motion', async () => {
+    for (const [on, want] of [[false, [SIZING.motion.railFadeMs]], [true, []]] as const) {
+      const spy = jest.spyOn(LayoutAnimation, 'configureNext').mockImplementation(NOOP);
+      const r = render(<ReportPageHost view={lot({ o1: P, o2: F, o4: P })} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} lotKey="PIN-A" motion={{ on, settled: true }} />);
+      await settle();
+      expect(spy.mock.calls.filter((c) => (c[0] as { create?: { property?: string } }).create?.property === 'opacity').map((c) => (c[0] as { duration: number }).duration)).toEqual(want);
+      r.unmount();
+      spy.mockRestore();
+    }
+  });
+});
+const StyleSheetFlat = (s: unknown): Json => (require('react-native') as typeof import('react-native')).StyleSheet.flatten(s as never) as Json;

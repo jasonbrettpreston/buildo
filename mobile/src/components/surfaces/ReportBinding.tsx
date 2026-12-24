@@ -29,7 +29,8 @@
 // the title); the glance three across on the page (summaryItems' page form; the options sheet keeps the row form); the option title row (label, title,
 // heart) above the picture; the icon-only Back; the footer links (the closed open_page action) before change, sources and copyright; and, with
 // details_view sheet, the See details bar as its own tree (detailBar: Back to close_detail, the option title part, the panel heading part).
-import { BUILD_STAGE_LAYOUT, REPORT_BACK as BACK, REPORT_BAR_BACK as BAR_BACK, REPORT_BUBBLE as BUBBLE, REPORT_BAR_CHEVRON as CHEVRON, REPORT_CARD as CARD, REPORT_GLANCE as GLANCE, REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING, SHOW_CATEGORY_COUNTS } from '@/constants/reportPage';
+import { BUILD_STAGE_LAYOUT, REPORT_BACK as BACK, REPORT_BAR_BACK as BAR_BACK, REPORT_BUBBLE as BUBBLE, REPORT_BAR_CHEVRON as CHEVRON, REPORT_CARD as CARD, REPORT_GLANCE as GLANCE, REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING, REPORT_RAIL_ICON as RAIL_ICON, SHOW_CATEGORY_COUNTS } from '@/constants/reportPage';
+import type { RailModel } from '@/hooks/useReportShell';
 import { LOOP_COPIES } from '@/lib/reportSizing';
 import slice from '@/generated/surfaces/mobile_parcel_detail.json';
 // task-499 W: types only from the phone's frame library (erased at build), so the root tests that load this binding need no further mobile mock
@@ -1490,6 +1491,46 @@ export function categoryLoopProps(view: PageView, pressed: string | null, order:
     node('SvgXml', { key: 'report-cats-mask', testID: 'report-cats-mask', xml: { derived: 'loop.mask' }, style: { derived: 'shell.loopMask' } }),
   ]);
 }
+
+/** task-578 (MF-165 P5; railModel M:6766-6783, chipHTML M:6784-6789, the .oc CSS M:1395-1402, .v4-chip.soon M:934-935; RR-1382, RR-1388 item 3): the option
+ *  rail of the shown option (railModelOf) under the card: one ScrollView named shell.options, its row and a 44 hit Button per chip holding the 36 high
+ *  pill. A live chip opens its target (open_rail, the host's chooseOption); a locked chip is dimmed with the Lock glyph and its press shows the lock note
+ *  (rail_lock); a soon chip is the Coming soon form with the soon.h tag and opens nothing. A chip that is on is pressed (the amber look, checked) with the
+ *  Check glyph unless locked. The ref, the offset and the layouts reach the host as in the loop (derived rail.ref; strip_scroll and strip_layout id rail);
+ *  the edge fades are an SvgXml over the rail (derived rail.mask). No numbers and no text in the tree (traps 16 and 18). No model: no rail, null. */
+export function railProps(model: RailModel | null): PropsNode | null {
+  if (model === null) return null;
+  const chips = model.chips.map((c) => {
+    const id = `report-rail-${c.key}`, live = c.state === 'live', lock = c.state === 'lock', soon = c.state === 'soon';
+    const pill = lock ? L.railInLock : c.on ? L.railInOn : soon ? L.railInSoon : L.railIn;
+    return node('Button', {
+      key: id, testID: id, className: L.railChip, accessibilityRole: 'togglebutton', accessibilityState: { checked: c.on, disabled: !live },
+      onPress: live ? { action: 'open_rail', value: c.key, option: c.to } : lock ? { action: 'rail_lock', value: c.key } : null,
+      onLayout: { action: 'strip_layout', id: 'rail', value: c.key },
+    }, [
+      node('View', { key: `${id}-in`, testID: `${id}-in`, className: pill }, [
+        ...(lock ? [node('Icon', { key: `${id}-lock`, icon: 'Lock', size: RAIL_ICON.lock, color: RAIL_ICON.lockColor, 'aria-hidden': true })]
+          : c.on ? [node('Icon', { key: `${id}-check`, icon: 'Check', size: RAIL_ICON.check, color: RAIL_ICON.checkColor, 'aria-hidden': true })] : []),
+        node('Text', { key: `${id}-word`, className: soon && !c.on ? L.railTextSoon : L.railText }, [{ content: c.text }]),
+        ...(soon ? [node('View', { key: `${id}-soon`, testID: `${id}-soon`, className: L.soonTag }, [node('Text', { key: `${id}-soon-text`, className: L.soonTagText }, [{ content: 'soon.h' }])])] : []),
+      ]),
+    ]);
+  });
+  return node('View', { key: 'report-rail-box', testID: 'report-rail-box', style: { derived: 'shell.rail' } }, [
+    node('ScrollView', {
+      key: 'report-rail', testID: 'report-rail', horizontal: true, showsHorizontalScrollIndicator: false, accessibilityLabel: { content: 'shell.options' },
+      ref: { derived: 'rail.ref' }, onScroll: { action: 'strip_scroll', id: 'rail' }, onLayout: { action: 'strip_layout', id: 'rail', value: 'view' },
+    }, [node('View', { key: 'report-rail-row', className: L.railRow, onLayout: { action: 'strip_layout', id: 'rail', value: 'row' } }, chips)]),
+    node('SvgXml', { key: 'report-rail-mask', testID: 'report-rail-mask', xml: { derived: 'rail.mask' }, style: { derived: 'shell.railMask' } }),
+  ]);
+}
+/** task-578 P5 (lockNote M:6855, .v11-lk M:1406; E6): the lock note, a white pill 46 above the rail top, spoken politely (role status): the locked chip's
+ *  sentence with the lot's rear word ({rear}, derived rail.rear). */
+export const railNoteProps = (why: string): PropsNode => node('View', { key: 'report-rail-note', style: { derived: 'shell.railNote' } }, [
+  node('View', { key: 'report-rail-note-pill', testID: 'report-rail-note', className: L.railNote, role: 'status', accessibilityLiveRegion: 'polite' }, [
+    node('Text', { key: 'report-rail-note-text', className: L.railNoteText }, [{ text: { content: why }, vars: { rear: { derived: 'rail.rear' } } }]),
+  ]),
+]);
 
 /** The screen's stable signals (Spec 99 §6.5: never isFetching). `data` is the report read's answer (the page), `checked` the fast read's view (null: no
  *  lines), `elapsedMs` the time since the pick mark, `gaveUp` the 60 s give-up, `answeredThisVisit` whether `data` was answered since this visit (or

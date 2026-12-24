@@ -11,7 +11,7 @@
 // when the Reduce Motion read is settled and off (the mock's setCard, M:6559-6566).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { LayoutAnimation, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
-import { cardGradientXml, loopCentre, loopMaskXml, loopNearest, loopReady, loopSettle, loopShare, reportSizing, shellStylesOf, SIZING, type CardCategory, type LoopGeo, type ReportSizing, type Size } from '@/lib/reportSizing';
+import { cardGradientXml, edgeMaskXml, loopCentre, loopMaskXml, loopNearest, loopReady, loopSettle, loopShare, railFadesOf, railTargetOf, RAIL_H, reportSizing, shellStylesOf, SIZING, type CardCategory, type LoopGeo, type RailGeo, type ReportSizing, type Size } from '@/lib/reportSizing';
 import { ease } from '@/lib/buildScene';
 import type { PageView, PagePart } from '@/components/surfaces/ReportBinding';
 import { areaSplitOf, rollFrame } from '@/lib/buildFrame';
@@ -239,4 +239,101 @@ export function useChipLoop(cat: string | null, loopMs: number, color: string): 
     }, SIZING.loop.settleMs);
   };
   return { ref, mask: viewW > 0 ? loopMaskXml(viewW, SIZING.chips.h, color) : null, scroll, layout };
+}
+
+// task-578 P5 (MF-165; railModel M:6766-6783, chipHTML M:6784-6789; RR-1356 item 1, RR-1382, RR-1388 item 3; Design rulings E3, E4, H1): the toggle rail
+// of the shown option from the slice's rail list. Each chip: on (from the state of the shown option and its stored roof form), and one of
+// live (pressable: its target is drawn in the roof form the press asks for), lock (the list names a lock: dimmed, its sentence on a press) or soon (the
+// target is drawn but not in that roof form, or the stored form is unknown: the Coming soon form, not pressable). A chip whose target the page does not
+// draw (o5, o6 while hidden) is not offered. No rail for a category without a toggle row (Renovate's rows are task-585's) or the question screen.
+export type RailChip = { key: string; text: string; on: boolean; state: 'live' | 'lock' | 'soon'; to: string; why: string | null };
+export type RailModel = { category: string; lane: boolean; chips: RailChip[] };
+export function railModelOf(view: PageView | null, rail: RailList, shown: string | null): RailModel | null {
+  const s = view?.sections.find((x) => x.id === shown);
+  if (view === null || s === undefined || s.kind !== 'option') return null;
+  const row = rail.rows.find((r): r is RailToggleRow => r.kind === 'toggle' && r.category === s.category);
+  if (row === undefined) return null;
+  const scene = view.scenes?.[s.id];
+  const stored = scene?.roof ?? null, lane = scene?.lane === true;
+  const cands = row.states.filter((st) => st.at.option === s.id);
+  const exact = cands.find((st) => st.at.roof === undefined || st.at.roof === stored);
+  const st = exact ?? cands[0];
+  if (st === undefined) return null;
+  const drawn = (id: string): boolean => view.sections.some((x) => x.id === id && x.kind === 'option');
+  const chips = row.chips.flatMap((c): RailChip[] => {
+    const t = st.to[c.key];
+    if (t === undefined) return [];
+    const to = lane && t.lane_option !== undefined ? t.lane_option : t.option;
+    if (!drawn(to)) return [];
+    const unsure = exact === undefined && cands.some((o) => o.on.includes(c.key) !== st.on.includes(c.key));
+    const soon = unsure || (t.roof !== undefined && (exact === undefined || view.scenes?.[to]?.roof !== t.roof));
+    const text = lane && c.lane_text !== undefined ? c.lane_text : c.text;
+    return [{ key: c.key, text, on: st.on.includes(c.key) && !unsure, state: t.lock !== undefined ? 'lock' : soon ? 'soon' : 'live', to, why: t.lock ?? null }];
+  });
+  return { category: row.category, lane, chips };
+}
+/** The rear chip's word inside a lock sentence (LOCK M:6759-6761: REARW lower-cased): the garden or laneway suite word of the lot. */
+export const rearWordOf = (rail: RailList, model: RailModel | null, content: Record<string, string>): string => {
+  const row = rail.rows.find((r): r is RailToggleRow => r.kind === 'toggle' && r.category === model?.category);
+  const rear = row?.chips.find((c) => c.lane_text !== undefined);
+  const key = rear === undefined ? undefined : model?.lane === true ? rear.lane_text : rear.text;
+  return key === undefined ? '' : (content[key] ?? '').toLowerCase();
+};
+
+// task-578 P5 (railTarget M:6817-6834, railScrollTo M:6836, railFade M:6847, lastChip M:6815, M:7027, M:7031): the rail's centring from the host. On a new
+// shown option the rail centres the chip last tapped when it is on, else the last chip that is on: over railMs inside a category, at once on a category
+// change, at first placing and under Reduce Motion. A category press clears the memory (forget). The edge fades follow every offset (scroll).
+export type RailMotion = { ref: { current: LoopView | null }; mask: string | null; scroll: (x: number) => void; layout: (item: string, x: number, w: number) => void; tapped: (key: string) => void; forget: () => void };
+export function useRail(model: RailModel | null, shown: string | null, railMs: number, color: string, fadeMs = 0): RailMotion {
+  const ref = useRef<LoopView | null>(null);
+  const geo = useRef<RailGeo>({ view: 0, content: 0, chips: {} });
+  const at = useRef(0);
+  const frame = useRef<number | null>(null);
+  const last = useRef<string | null>(null);
+  const placed = useRef<{ category: string; shown: string | null } | null>(null);
+  const [fades, setFades] = useState({ left: false, right: false, w: 0 });
+  const order = model?.chips.map((c) => c.key) ?? [];
+  // the rail fades in over fadeMs when it appears or its category changes (.v11-rail opacity .25s M:1388; none under Reduce Motion, M:1433)
+  const seen = useRef<string | null>(null);
+  if (seen.current !== (model?.category ?? null)) {
+    seen.current = model?.category ?? null;
+    if (model !== null && fadeMs > 0) LayoutAnimation.configureNext({ duration: fadeMs, create: { type: LayoutAnimation.Types.easeOut, property: LayoutAnimation.Properties.opacity } });
+  }
+  const fade = (x: number): void => {
+    const f = railFadesOf(geo.current, order, x), w = geo.current.view;
+    setFades((p) => (p.left === f.left && p.right === f.right && p.w === w ? p : { ...f, w }));
+  };
+  const to = (x: number): void => { at.current = x; ref.current?.scrollTo({ x, animated: false }); fade(x); };
+  const stop = (): void => { if (frame.current !== null) { cancelAnimationFrame(frame.current); frame.current = null; } };
+  const centre = (): void => {
+    const g = geo.current;
+    if (model === null || g.view <= 0 || g.content <= 0 || order.some((k) => g.chips[k] === undefined)) return;
+    const ons = model.chips.filter((c) => c.on);
+    const chosen = ons.find((c) => c.key === last.current)?.key ?? ons[ons.length - 1]?.key ?? null;
+    const target = railTargetOf(g, order, chosen), now = at.current;
+    const instant = placed.current === null || placed.current.category !== model.category || railMs <= 0 || Math.abs(target - now) < SIZING.loop.snap;
+    placed.current = { category: model.category, shown };
+    stop();
+    if (instant) { to(target); return; }
+    let t0: number | null = null;
+    const step = (t: number): void => {
+      if (t0 === null) t0 = t;
+      const k = loopShare(t - t0, railMs);
+      to(now + (target - now) * ease(k));
+      frame.current = k < 1 ? requestAnimationFrame(step) : null;
+    };
+    frame.current = requestAnimationFrame(step);
+  };
+  useEffect(() => { if (model !== null && (placed.current === null || placed.current.shown !== shown)) centre(); });
+  useEffect(() => { if (model === null) { stop(); placed.current = null; geo.current = { view: 0, content: 0, chips: {} }; } }, [model === null]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => stop(), []);
+  const layout = (item: string, x: number, w: number): void => {
+    const g = geo.current;
+    if (item === 'view') g.view = w; else if (item === 'row') g.content = w; else g.chips[item] = { x, w };
+    if (placed.current === null || placed.current.shown !== shown) centre(); else fade(at.current);
+  };
+  return {
+    ref, scroll: (x) => { at.current = x; fade(x); }, layout, tapped: (key) => { last.current = key; }, forget: () => { last.current = null; },
+    mask: fades.w > 0 && (fades.left || fades.right) ? edgeMaskXml(fades.w, RAIL_H, color, SIZING.rail.fade, fades.left, fades.right) : null,
+  };
 }

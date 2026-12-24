@@ -270,7 +270,8 @@ describe('mobile render smoke (FE-33 mobile case)', () => {
     expect([a.strip_scroll.mock.calls, a.strip_layout.mock.calls, a.open_category.mock.calls]).toEqual([[['cats', 42.5]], [['cats', 'view', 3, 360]], [['rent']]]);
     expect([screen.getByTestId('s').props.scrollEventThrottle, screen.getByTestId('p').props.scrollEventThrottle]).toEqual([SCROLL_THROTTLE_MS, undefined]);
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
-    for (const [prop, name] of [['onScroll', 'strip_scroll'], ['onLayout', 'strip_layout'], ['onPress', 'open_category']]) {
+    // task-578 P5: + open_rail and rail_lock (the rail's live and locked presses)
+    for (const [prop, name] of [['onScroll', 'strip_scroll'], ['onLayout', 'strip_layout'], ['onPress', 'open_category'], ['onPress', 'open_rail'], ['onPress', 'rail_lock']]) {
       expect(() => render(<SurfaceRenderer tree={{ component: 'ScrollView', props: { [prop as string]: { action: name } }, children: [] }} content={SEARCH_SLICE.content} data={data} actions={actions()} />)).toThrow(`unknown action "${name}"`);
     }
   });

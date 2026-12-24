@@ -63,6 +63,10 @@ module.exports = {
         'report-band': '#ebe5da', // the landing band (artifact --band)
         'report-wordmark': '#b45309', // BLD of the wordmark, large text only (artifact --wm)
         'report-amber-hi': '#fbbf24', // the main button hover (artifact --amber-hi)
+        // task-578 P5 (MF-165; .oc.on .oc-in and .oc-ck M:1398, M:1400): the option rail's pressed fill, its ring and the check glyph
+        'report-rail-on': '#fcebd0', // pressed rail chip fill
+        'report-rail-ring': '#c9821e', // pressed rail chip ring
+        'report-rail-check': '#9a5a0a', // the check glyph of a pressed rail chip
       },
       // MF-83 fix 5: the twin of --shadow-report-card (the mock --sh-2). React Native carries ONE shadow, so this is the middle layer of the three (offset, blur, colour at the same values); the web key holds all three.
       boxShadow: {

@@ -119,6 +119,9 @@ export type ReportActions = {
   open_category?: (category: string) => void;
   strip_scroll?: (strip: string, x: number) => void;
   strip_layout?: (strip: string, part: string, x: number, w: number) => void;
+  /** task-578 P5: a live rail chip opens its target (the chip key and the option id); a locked rail chip shows its lock note. Optional like heart. */
+  open_rail?: (chip: string, option: string) => void;
+  rail_lock?: (chip: string) => void;
 };
 type ScrollEvt = { nativeEvent: { contentOffset: { x: number } } };
 type LayoutEvt = { nativeEvent: { layout: { x: number; width: number } } };
@@ -266,6 +269,10 @@ const action = (a: Json, ctx: Ctx): ((arg?: unknown) => void) => {
     // task-578 P4: the event is read here and only plain values reach the host
     case 'open_category':
       return () => act.open_category?.(String(a.value));
+    case 'open_rail':
+      return () => act.open_rail?.(String(a.value), String(a.option));
+    case 'rail_lock':
+      return () => act.rail_lock?.(String(a.value));
     case 'strip_scroll':
       return (e) => act.strip_scroll?.(String(a.id), (e as ScrollEvt).nativeEvent.contentOffset.x);
     case 'strip_layout':

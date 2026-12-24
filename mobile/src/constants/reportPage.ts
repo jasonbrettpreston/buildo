@@ -47,6 +47,8 @@ export const REPORT_BAR_CHEVRON = { size: 16, color: REPORT_HEX.soft } as const;
 export const REPORT_BACK = { size: 22, color: REPORT_HEX.ink } as const;
 /** task-565 (MF-153 C3; the mock's .v4-rb svg 20 x 20, M:922): the top bar's Back chevron at 20 pt; the See details back and the Lock keep REPORT_BACK (22). */
 export const REPORT_BAR_BACK = { size: 20, color: REPORT_HEX.ink } as const;
+/** task-578 P5 (MF-165; .oc-ck 14 px #9a5a0a, .oc-lk 12 px, M:1400-1402): the rail chip's check and lock glyphs (the check colour is the report-rail-check twin). */
+export const REPORT_RAIL_ICON = { check: 14, lock: 12, checkColor: '#9a5a0a', lockColor: REPORT_HEX.ink } as const;
 /** task-565 (MF-153 C5; the mock's .v11-heart svg 20 and .v12-i svg 13, M:1365, M:1470): the bubble's heart and the cost (i) icon sizes (props, not classes). */
 export const REPORT_BUBBLE = { heart: 20, info: 13, infoColor: REPORT_HEX.muted } as const;
 /** task-565 (MF-153 C5; plan 5.5, a deviations row under FE-45 in the census; the mock's titleOf with rt=d, M:6284, M:6289): the bubble title drops the
@@ -384,6 +386,21 @@ export const REPORT_PAGE_LAYOUT = {
   catTextOn: 'text-[15px] leading-[20px] font-semibold text-report-card',
   catChipOff: 'min-h-[44px] shrink-0 flex-row items-center justify-center gap-[6px] rounded-full border border-dashed border-report-tile-border bg-transparent px-[18px]',
   catTextOff: 'text-[15px] leading-[20px] font-semibold text-report-soft',
+  // task-578 P5 (MF-165; .v11-rin M:1394, .oc and .oc-in M:1395-1401, .v4-chip.soon and .soon-t M:934-935, .v11-lk M:1406): the option rail row (gap 8,
+  // padding 0 16); a chip is a 44 hit box around its 36 high pill (padding 0 14, radius 18, 500 15/20); pressed: the amber fill and ring; locked: 40 %;
+  // Coming soon: the dashed form with the small upper-case tag; the lock note pill (white, 500 13/18).
+  railRow: 'h-[44px] flex-row items-center gap-[8px] px-[16px]',
+  railChip: 'min-h-[44px] shrink-0 justify-center',
+  railIn: 'h-[36px] flex-row items-center gap-[6px] rounded-[18px] border border-report-line bg-report-card px-[14px]',
+  railInOn: 'h-[36px] flex-row items-center gap-[6px] rounded-[18px] border-[1.5px] border-report-rail-ring bg-report-rail-on px-[14px]',
+  railInLock: 'h-[36px] flex-row items-center gap-[6px] rounded-[18px] border border-report-line bg-report-card px-[14px] opacity-40',
+  railInSoon: 'h-[36px] flex-row items-center gap-[6px] rounded-[18px] border border-dashed border-report-tile-border bg-transparent px-[14px]',
+  railText: 'text-[15px] leading-[20px] font-medium text-report-ink',
+  railTextSoon: 'text-[15px] leading-[20px] font-medium text-report-soft',
+  soonTag: 'rounded-full border border-report-line bg-report-tile px-[6px] py-[1px]',
+  soonTagText: 'text-[10px] leading-[14px] font-bold uppercase tracking-wide text-report-soft',
+  railNote: 'rounded-full bg-report-card px-[12px] py-[5px] shadow-report-small',
+  railNoteText: 'text-[13px] leading-[18px] font-medium text-report-ink',
   bylawGroup: 'mt-[12px] rounded-[16px] border border-report-tile-border bg-report-card px-[16px]',
   bylawGroupHead: 'flex-row items-baseline justify-between gap-[12px] pb-[10px] pt-[14px]',
   bylawGroupLabel: 'text-[15px] leading-[20px] font-semibold text-report-ink',
