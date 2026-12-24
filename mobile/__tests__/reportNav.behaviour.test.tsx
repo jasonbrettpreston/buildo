@@ -134,3 +134,135 @@ describe('P3 the shown option is host state, driven by the chips (chipOpen M:626
     expect(Object.keys(REPORT_UI_CLOSED).sort()).toEqual(['chip', 'how', 'panel', 'slide']);
   });
 });
+
+// task-578 P4 (MF-165; catChip M:6454-6456, syncChips M:6857-6880, the hand-scroll settle M:6875-6880, the mask M:1437; Design rulings B1, E2, E8, H1;
+// RR-1356 item 2): the three category chips as the mock's three-copy loop. Geometry for the hook: nine chips 100 wide, gap 8, padding 16, the loop 360 wide.
+describe('P4 the category chip loop', () => {
+  const { categoryLoopProps } = require('@/components/surfaces/ReportBinding') as typeof import('@/components/surfaces/ReportBinding');
+  const { useChipLoop } = require('@/hooks/useReportShell') as typeof import('@/hooks/useReportShell');
+  const { LOOP_COPIES, SCROLL_THROTTLE_MS, loopMaskXml } = require('@/lib/reportSizing') as typeof import('@/lib/reportSizing');
+  const { REPORT_PAGE_LAYOUT: L, SHOW_CATEGORY_COUNTS } = require('@/constants/reportPage') as typeof import('@/constants/reportPage');
+  const { renderHook } = require('@testing-library/react-native') as typeof import('@testing-library/react-native');
+  type N = { component: string; props: Json; children: unknown[] };
+  const flat = (n: N | null): N[] => (n === null ? [] : [n, ...n.children.flatMap((c) => (typeof c === 'object' && c !== null && 'component' in c ? flat(c as N) : []))]);
+  const ORDER = RAIL.open.map((o) => o.category);
+  const v = (counts: PageCount[]): PageView => ({ ...fixture('page_v21'), counts });
+  const buttons = (t: unknown): N[] => flat(t as N).filter((n) => n.component === 'Button');
+  const at = (x: number) => ({ nativeEvent: { layout: { x, width: 100 } } });
+  const laid = (loop: ReturnType<typeof useChipLoop>): void => {
+    loop.layout('view', 0, 360);
+    loop.layout('row', 0, 996);
+    LOOP_COPIES.forEach((k, ki) => ORDER.forEach((c, ci) => loop.layout(`${k}:${c}`, 16 + (ki * 3 + ci) * 108, 100)));
+  };
+  it('three copies in CAT_ORDER; the left and right copies are hidden from the screen reader and not focusable; only the middle copy has the report-cat ids', () => {
+    expect(ORDER).toEqual(['nb', 'ren', 'rent']);
+    const bs = buttons(categoryLoopProps(v(COUNTS), 'nb', ORDER));
+    expect(bs.map((b) => b.props.key)).toEqual(['l', 'm', 'r'].flatMap((k) => ORDER.map((c) => (k === 'm' ? `report-cat-${c}` : `report-cat-${k}-${c}`))));
+    expect(bs.filter((b) => b.props.testID !== undefined).map((b) => b.props.testID)).toEqual(['report-cat-nb', 'report-cat-ren', 'report-cat-rent']);
+    for (const b of bs.filter((x) => x.props.testID === undefined)) expect([b.props.accessibilityElementsHidden, b.props.importantForAccessibility, b.props.focusable]).toEqual([true, 'no-hide-descendants', false]);
+    for (const b of bs) expect(Object.keys(b.props.accessibilityState as Json).sort()).toEqual(['disabled', 'selected']);
+    expect(bs.map((b) => (b.props.accessibilityState as Json).selected)).toEqual([true, false, false, true, false, false, true, false, false]);
+    const sv = flat(categoryLoopProps(v(COUNTS), 'nb', ORDER) as N).find((n) => n.component === 'ScrollView')!;
+    expect([sv.props.accessibilityLabel, sv.props.ref, sv.props.onScroll, sv.props.onLayout]).toEqual([{ content: 'shell.categories' }, { derived: 'loop.ref' }, { action: 'strip_scroll', id: 'cats' }, { action: 'strip_layout', id: 'cats', value: 'view' }]);
+  });
+  it('words and counts are read by category id, never by index (shuffled server order); the drawn middle copy reads the server words in CAT_ORDER', async () => {
+    const shuffled = [COUNTS[2]!, COUNTS[0]!, COUNTS[1]!];
+    const words = buttons(categoryLoopProps(v(shuffled), 'nb', ORDER)).slice(3, 6).map((b) => (b.children[0] as N).children[0]);
+    expect(words).toEqual(ORDER.map((c) => ({ derived: `cats.${c}.word` })));
+    render(host(pictured({ ...v(shuffled), counts: shuffled })));
+    await settle();
+    expect(ORDER.map((c) => [within(screen.getByTestId(`report-cat-${c}`)).getByText(/./).props.children].flat().join(''))).toEqual(['New Build', 'Renovate Existing', 'Rental Build']);
+  });
+  it('SHOW_CATEGORY_COUNTS (default false): plain words, no digit and no Lock; on: the count and the Lock on a locked chip; the hint stays either way', () => {
+    expect(SHOW_CATEGORY_COUNTS).toBe(false);
+    const locked = [COUNTS[0]!, { ...COUNTS[1]!, locked: true }, COUNTS[2]!];
+    const off = buttons(categoryLoopProps(v(locked), 'nb', ORDER)).slice(3, 6);
+    expect(off.map((b) => flat(b).filter((n) => n.component !== 'Button').length)).toEqual([1, 1, 1]);
+    expect(off[1]!.props.accessibilityHint).toEqual({ content: 'house.form_h' });
+    const on = buttons(categoryLoopProps(v(locked), 'nb', ORDER, true)).slice(3, 6);
+    expect(on.map((b) => flat(b).slice(1).map((n) => n.component === 'Icon' ? n.props.icon : (n.children[0] as Json).derived))).toEqual([['cats.nb.word', 'cats.nb.count'], ['cats.ren.word', 'cats.ren.count', 'Lock'], ['cats.rent.word', 'cats.rent.count']]);
+    expect(on[1]!.props.accessibilityHint).toEqual({ content: 'house.form_h' });
+  });
+  it('the zero rule (B1): a count of 0 or a category the server did not send is dimmed, disabled and opens nothing; a press on it changes nothing', async () => {
+    const zero = [COUNTS[0]!, COUNTS[1]!, { ...COUNTS[2]!, count: 0 }];
+    const bs = buttons(categoryLoopProps(v(zero), 'nb', ORDER)).slice(3, 6);
+    expect(bs.map((b) => [b.props.disabled, b.props.onPress, String(b.props.className).includes(L.catChipOff)])).toEqual([[false, { action: 'open_category', value: 'nb' }, false], [false, { action: 'open_category', value: 'ren' }, false], [true, null, true]]);
+    expect(buttons(categoryLoopProps(v([COUNTS[0]!, COUNTS[2]!]), 'nb', ORDER))[1]!.props.disabled).toBe(true);
+    expect(buttons(categoryLoopProps(v(COUNTS.map((c) => ({ ...c, count: 0 }))), null, ORDER)).every((b) => b.props.disabled === true && b.props.onPress === null)).toBe(true);
+    render(host({ ...pictured(fixture('page_v21')), counts: zero }));
+    await settle();
+    const before = shownInCard();
+    press('report-cat-rent');
+    expect([shownInCard(), screen.getByTestId('report-cat-nb').props.accessibilityState.selected]).toEqual([before, true]);
+  });
+  it('no chip tree while the loading branch shows (view null); a 375 wide loop never wraps: the row has no wrap and no full width, every chip shrink-0', async () => {
+    render(host(null));
+    await settle();
+    expect(screen.queryByTestId('report-cats')).toBeNull();
+    const t = categoryLoopProps(v(COUNTS), 'nb', ORDER) as N;
+    const row = flat(t).find((n) => n.props.key === 'report-cats-row')!;
+    expect([/flex-wrap|min-w-full|justify-center/.test(String(row.props.className)), /flex-row/.test(String(row.props.className))]).toEqual([false, true]);
+    expect(buttons(t).every((b) => /\bshrink-0\b/.test(String(b.props.className)) && String(b.props.className).includes('min-h-[44px]'))).toBe(true);
+    mockWin = { width: 375, height: 812, fontScale: 2, scale: 3 };
+    render(host(pictured(fixture('page_v21'))));
+    await settle();
+    expect(screen.getAllByTestId(/^report-cat-(nb|ren|rent)$/).length).toBe(3);
+  });
+  it('the 18 px edge mask: the page colour clear from 18 px in to 18 px from the right end; drawn once the loop is laid out', async () => {
+    expect(loopMaskXml(360, 56, '#f4f1eb')).toMatch(/offset="0" stop-color="#f4f1eb" stop-opacity="1".*offset="0\.05" [^>]*stop-opacity="0".*offset="0\.95" [^>]*stop-opacity="0".*offset="1" [^>]*stop-opacity="1"/);
+    render(host(pictured(fixture('page_v21'))));
+    await settle();
+    expect(screen.queryByTestId('report-cats-mask')).toBeNull();
+    fireEvent(screen.getByTestId('report-cats'), 'layout', { nativeEvent: { layout: { x: 0, width: 360 } } });
+    expect(String(screen.getByTestId('report-cats-mask').props.xml)).toMatch(/width="360" height="56"/);
+    expect(screen.getByTestId('report-cats').props.scrollEventThrottle).toBe(SCROLL_THROTTLE_MS);
+  });
+  it('placed at once; the 420 ms slide takes the shorter way to the nearest copy and settles on the middle copy; Reduce Motion (0 ms) is at once', () => {
+    jest.useFakeTimers();
+    const go = jest.fn();
+    const h = renderHook(({ cat, ms }: { cat: string | null; ms: number }) => useChipLoop(cat, ms, '#f4f1eb'), { initialProps: { cat: 'nb' as string | null, ms: 420 } });
+    h.result.current.ref.current = { scrollTo: go };
+    act(() => laid(h.result.current));
+    expect(go.mock.calls.map((c) => c[0])).toEqual([{ x: 210, animated: false }]);
+    go.mockClear();
+    h.rerender({ cat: 'rent', ms: 420 });
+    act(() => { jest.advanceTimersByTime(200); });
+    const mid = go.mock.calls.map((c) => (c[0] as { x: number }).x);
+    expect(mid.length).toBeGreaterThan(2);
+    expect(mid.every((x) => x <= 210 && x >= 102)).toBe(true);
+    act(() => { jest.advanceTimersByTime(400); });
+    expect(go.mock.calls.at(-1)![0]).toEqual({ x: 426, animated: false });
+    go.mockClear();
+    h.rerender({ cat: 'ren', ms: 0 });
+    expect(go.mock.calls.map((c) => c[0])).toEqual([{ x: 318, animated: false }]);
+    h.unmount();
+    jest.useRealTimers();
+  });
+  it('a hand scroll that rests 140 ms steps back into the middle copy (same view); none before 140 ms; none during a slide; the timer is cleared on unmount', () => {
+    jest.useFakeTimers();
+    const go = jest.fn();
+    const h = renderHook(() => useChipLoop('nb', 420, '#f4f1eb'));
+    h.result.current.ref.current = { scrollTo: go };
+    act(() => laid(h.result.current));
+    go.mockClear();
+    act(() => h.result.current.scroll(534));
+    act(() => { jest.advanceTimersByTime(139); });
+    expect(go).not.toHaveBeenCalled();
+    act(() => { jest.advanceTimersByTime(1); });
+    expect(go.mock.calls.map((c) => c[0])).toEqual([{ x: 210, animated: false }]);
+    go.mockClear();
+    act(() => h.result.current.scroll(400));
+    h.unmount();
+    act(() => { jest.advanceTimersByTime(500); });
+    expect(go).not.toHaveBeenCalled();
+    jest.useRealTimers();
+  });
+  it('the host hands the chips layout and the offset as plain numbers: a press on a copy chip opens the category; a chip without testID still reports its layout', async () => {
+    render(host(pictured(fixture('page_v21'))));
+    await settle();
+    press('report-cat-rent');
+    expect(screen.getByTestId('report-cat-rent').props.accessibilityState.selected).toBe(true);
+    expect(() => fireEvent(screen.getByTestId('report-cat-nb'), 'layout', at(340))).not.toThrow();
+    expect(() => fireEvent.scroll(screen.getByTestId('report-cats'), { nativeEvent: { contentOffset: { x: 12 } } })).not.toThrow();
+  });
+});

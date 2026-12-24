@@ -1,0 +1,27 @@
+task-578 P4 red (MF-165): the P4 tests and the retargeted guards run with npx jest in mobile/ against the HEAD sources (f0aae2269; the P4 build set aside: SurfaceRenderer, ReportBinding, ReportPageHost, useReportShell, reportSizing, reportPage and the new railFit.ts). Green after the build: the same files plus reportScreen.mount, reportChecked and buildAnimation, 379 + 77 passed; mobile tsc clean.
+Guards (green on HEAD, kept as guards): reportShell T-U2 retargeted (settings sheet alone; the options sheet leaves in P7), reportPage T3. The src files (src/tests/property/report-rail.property.test.ts, report-units PHONE row) run in the pre-commit related run and at the station; with the build set aside the property file cannot import railFit.ts (red by a missing module, not run here: the lane may not name the web runner on a command line).
+
+FAIL __tests__/reportSizing.logic.test.ts
+  ● Test suite failed to run
+FAIL __tests__/surfaceRenderer.smoke.test.tsx
+  ● mobile render smoke (FE-33 mobile case) › task-578 P4: onScroll and onLayout reach the host as plain numbers; scrollEventThrottle only with onScroll; open_category; a host without them throws
+FAIL __tests__/reportNav.behaviour.test.tsx
+  ● P4 the category chip loop › three copies in CAT_ORDER; the left and right copies are hidden from the screen reader and not focusable; only the middle copy has the report-cat ids
+  ● P4 the category chip loop › words and counts are read by category id, never by index (shuffled server order); the drawn middle copy reads the server words in CAT_ORDER
+  ● P4 the category chip loop › SHOW_CATEGORY_COUNTS (default false): plain words, no digit and no Lock; on: the count and the Lock on a locked chip; the hint stays either way
+  ● P4 the category chip loop › the zero rule (B1): a count of 0 or a category the server did not send is dimmed, disabled and opens nothing; a press on it changes nothing
+  ● P4 the category chip loop › no chip tree while the loading branch shows (view null); a 375 wide loop never wraps: the row has no wrap and no full width, every chip shrink-0
+  ● P4 the category chip loop › the 18 px edge mask: the page colour clear from 18 px in to 18 px from the right end; drawn once the loop is laid out
+  ● P4 the category chip loop › placed at once; the 420 ms slide takes the shorter way to the nearest copy and settles on the middle copy; Reduce Motion (0 ms) is at once
+  ● P4 the category chip loop › a hand scroll that rests 140 ms steps back into the middle copy (same view); none before 140 ms; none during a slide; the timer is cleared on unmount
+FAIL __tests__/reportScreens.golden.test.ts
+  ● task-564 T20 the category chips in every state › T20 every state draws the chips without a throw; refs resolve, icons are in ICONS, the layout rules hold, no literal text
+  ● task-564 T20 the category chips in every state › T20 planted: a chip Text with a literal string fails the no-literal rule
+FAIL __tests__/reportPage.behaviour.test.tsx (5.722 s)
+  ● task-564 the three category chips from the server counts (T3, T12-T16, T19) › T12 chips from the server counts 4, 6 locked, 2: three Buttons nb, ren, rent with the server words, no number; ren has the hint (and the Lock icon only with the counts setting), nb and rent neither; all enabled
+  ● task-564 the three category chips from the server counts (T3, T12-T16, T19) › T13 a zero chip is dimmed and disabled: rent {0, unlocked} takes the off look, onPress null, and a press changes nothing
+  ● task-564 the three category chips from the server counts (T3, T12-T16, T19) › T14 a locked chip is pressable and keeps the hint; its press opens the question when drawn, else nothing; an unlocked ren {5} with o7 hidden draws neither icon nor hint
+  ● task-564 the three category chips from the server counts (T3, T12-T16, T19) › T15 a vacant lot reads Renovate 0, locked: zero wins over locked (disabled, off look, no hint, no icon, with the counts setting too); it is never pressed
+  ● task-564 the three category chips from the server counts (T3, T12-T16, T19) › T16 no counts, no chip row: counts absent, counts [] and a parsed response with one bad item each draw no report-cats
+  ● task-564 the three category chips from the server counts (T3, T12-T16, T19) › T19 Reduce Motion: a press re-renders the selected look at once; its components are within ScrollView, View, Button, Text, Icon and SvgXml
+Tests:       17 failed, 296 passed, 313 total

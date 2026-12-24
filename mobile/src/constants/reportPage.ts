@@ -376,11 +376,13 @@ export const REPORT_PAGE_LAYOUT = {
   // task-564 (MF-152 C4; PLAN-564-v2 section 2.6; the approved phone mock v34 .v4-chip: 44 high, padding 0 18px, 600 15px/20px; .v4-chip.soon for the
   // dimmed zero chip): the three category chips beside the By-laws chip keys above. The row centres three chips that fit and scrolls from the left when
   // they do not (min-w-full in the horizontal ScrollView); the pressed chip reuses chipOn; the lock Icon sits beside the word (flex-row, gap).
-  catRow: 'min-w-full flex-row items-center justify-center gap-[8px] px-[16px] py-[8px]',
-  catChip: 'min-h-[44px] flex-row items-center justify-center gap-[6px] rounded-full border border-report-tile-border bg-report-card px-[18px]',
+  // task-578 (MF-165 P4; .v11-ccrow M:1383: gap 8, padding 0 16, as wide as its chips; .v9-chip flex:none M:1384; dated 2026-12-24, prior row centred
+  // three chips with min-w-full justify-center): the category loop's row; its chips never shrink (shrink-0), so a large text makes the row longer, never two rows.
+  catRow: 'flex-row items-center gap-[8px] px-[16px] py-[8px]',
+  catChip: 'min-h-[44px] shrink-0 flex-row items-center justify-center gap-[6px] rounded-full border border-report-tile-border bg-report-card px-[18px]',
   catText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
   catTextOn: 'text-[15px] leading-[20px] font-semibold text-report-card',
-  catChipOff: 'min-h-[44px] flex-row items-center justify-center gap-[6px] rounded-full border border-dashed border-report-tile-border bg-transparent px-[18px]',
+  catChipOff: 'min-h-[44px] shrink-0 flex-row items-center justify-center gap-[6px] rounded-full border border-dashed border-report-tile-border bg-transparent px-[18px]',
   catTextOff: 'text-[15px] leading-[20px] font-semibold text-report-soft',
   bylawGroup: 'mt-[12px] rounded-[16px] border border-report-tile-border bg-report-card px-[16px]',
   bylawGroupHead: 'flex-row items-baseline justify-between gap-[12px] pb-[10px] pt-[14px]',
@@ -637,3 +639,7 @@ export const BUILD_STAGE_LAYOUT = {
   closeOpenText: REPORT_PAGE_LAYOUT.openText,
   closeDates: REPORT_PAGE_LAYOUT.checkDates,
 } as const;
+
+/** task-578 (MF-165 P4; orchestrator decision RR-1356 item 2, E2): the category chips show the plain mock words; task-564's digit counts and Lock glyph
+ *  return only when this is true. The hint house.form_h and the zero rule do not depend on it. Undo: true. */
+export const SHOW_CATEGORY_COUNTS: boolean = false;

@@ -11,7 +11,8 @@
 // when the Reduce Motion read is settled and off (the mock's setCard, M:6559-6566).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { LayoutAnimation, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
-import { cardGradientXml, reportSizing, shellStylesOf, type CardCategory, type ReportSizing, type Size } from '@/lib/reportSizing';
+import { cardGradientXml, loopCentre, loopMaskXml, loopNearest, loopReady, loopSettle, loopShare, reportSizing, shellStylesOf, SIZING, type CardCategory, type LoopGeo, type ReportSizing, type Size } from '@/lib/reportSizing';
+import { ease } from '@/lib/buildScene';
 import type { PageView, PagePart } from '@/components/surfaces/ReportBinding';
 import { areaSplitOf, rollFrame } from '@/lib/buildFrame';
 import { REPORT_TITLE_DROP } from '@/constants/reportPage';
@@ -181,4 +182,61 @@ export function useReportShell(view: PageView | null, tracked: boolean | null = 
   const fadeMs = sizing.motion.toastFadeMs;
   const fade = useCallback(() => { if (fadeMs > 0) LayoutAnimation.configureNext({ duration: fadeMs, delete: { type: LayoutAnimation.Types.easeOut, property: LayoutAnimation.Properties.opacity } }); }, [fadeMs]);
   return { sizing, styles, data, onLayout, shownOption, category, fade, bubble, bubbleText };
+}
+
+// task-578 P4 (MF-165; syncChips M:6857-6880; Design ruling E8): the category chip loop, driven from the host. The ScrollView ref reaches the tree as derived
+// data (loop.ref); its onScroll and onLayout reach here as plain numbers (scroll, layout). On a change of the shown category the row slides to the nearest
+// instance of its chip (the shorter way) over loopMs by requestAnimationFrame and the ease of buildScene (the mock's smooth), then steps to the middle copy,
+// which looks the same; the first placing, a move under 1 px and Reduce Motion (loopMs 0) are at once. A hand scroll that rests for settleMs steps back into
+// the middle copy. The frame and the timer are cleared on a new slide and on unmount.
+/** The one method of the loop's ScrollView the hook calls. */
+type LoopView = { scrollTo: (to: { x: number; animated: boolean }) => void };
+export type ChipLoop = { ref: { current: LoopView | null }; mask: string | null; scroll: (x: number) => void; layout: (item: string, x: number, w: number) => void };
+export function useChipLoop(cat: string | null, loopMs: number, color: string): ChipLoop {
+  const ref = useRef<LoopView | null>(null);
+  const geo = useRef<LoopGeo>({ view: 0, content: 0, chips: {} });
+  const at = useRef(0);
+  const frame = useRef<number | null>(null);
+  const idle = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const placed = useRef<string | null>(null);
+  const [viewW, setViewW] = useState(0);
+  const to = (x: number): void => { at.current = x; ref.current?.scrollTo({ x, animated: false }); };
+  const stop = (): void => { if (frame.current !== null) { cancelAnimationFrame(frame.current); frame.current = null; } };
+  const sync = (c: string, instant: boolean): void => {
+    const g = geo.current;
+    if (!loopReady(g, c)) return;
+    const now = at.current, target = loopNearest(g, c, now), mid = loopCentre(g, `m:${c}`);
+    stop();
+    placed.current = c;
+    if (instant || loopMs <= 0 || Math.abs(target - now) < SIZING.loop.snap) { to(mid); return; }
+    let t0: number | null = null;
+    const step = (t: number): void => {
+      if (t0 === null) t0 = t;
+      const k = loopShare(t - t0, loopMs);
+      if (k >= 1) { frame.current = null; to(mid); return; }
+      to(now + (target - now) * ease(k));
+      frame.current = requestAnimationFrame(step);
+    };
+    frame.current = requestAnimationFrame(step);
+  };
+  useEffect(() => { if (cat !== null && placed.current !== cat) sync(cat, placed.current === null); });
+  useEffect(() => () => { stop(); if (idle.current !== null) clearTimeout(idle.current); }, []);
+  const layout = (item: string, x: number, w: number): void => {
+    const g = geo.current;
+    // a new mount or size of the loop: the row is placed again at once (at 0 until then)
+    if (item === 'view') { g.view = w; at.current = 0; placed.current = null; setViewW(w); } else if (item === 'row') g.content = w; else g.chips[item] = { x, w };
+    if (cat !== null && placed.current !== cat) sync(cat, true);
+  };
+  const scroll = (x: number): void => {
+    at.current = x;
+    if (frame.current !== null || cat === null) return;
+    if (idle.current !== null) clearTimeout(idle.current);
+    idle.current = setTimeout(() => {
+      idle.current = null;
+      if (frame.current !== null) return;
+      const w = loopSettle(geo.current, cat, at.current);
+      if (Math.abs(w - at.current) > SIZING.loop.wrap) to(w);
+    }, SIZING.loop.settleMs);
+  };
+  return { ref, mask: viewW > 0 ? loopMaskXml(viewW, SIZING.chips.h, color) : null, scroll, layout };
 }

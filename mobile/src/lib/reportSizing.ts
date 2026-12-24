@@ -46,8 +46,15 @@ export const SIZING = Object.freeze({
   /** The state screens (S56 M:9559-9570): from the chip band top to the tabs top, at least 200 high. */
   state: { minH: 200 },
   /** The motion (setCard M:6559-6566; CSS .v4-set-panel M:1048; hideSave M:7264 and the 4 s hold M:7263; v11pop M:1367-1368; the roll window M:8517). */
-  motion: { cardEaseMs: 300, sheetSlideMs: 300, toastFadeMs: 220, toastHoldMs: 4000, popMs: 300, popScale: 1.22, roll: [0, 900] as const },
+  motion: { cardEaseMs: 300, sheetSlideMs: 300, toastFadeMs: 220, toastHoldMs: 4000, popMs: 300, popScale: 1.22, roll: [0, 900] as const, loopMs: 420 },
+  /** task-578 P4 (MF-165; syncChips M:6857-6880): the category chip loop: CCT 420 is motion.loopMs; the settle 140 ms after a hand scroll rests; a move
+   *  under 1 px is drawn at once; the wrap step only over 0.5 px; the 18 px edge mask (M:1437); the scroll event spacing the renderer sets (one frame). */
+  loop: { settleMs: 140, snap: 1, wrap: 0.5, mask: 18, throttleMs: 16 },
 });
+/** task-578 P4: the scroll event spacing SurfaceRenderer gives a ScrollView that carries onScroll (Design ruling H1). */
+export const SCROLL_THROTTLE_MS = SIZING.loop.throttleMs;
+/** task-578 P4: the three copies of the category chips (catChip M:6454-6456): l and r are hidden from the screen reader; m is the middle copy. */
+export const LOOP_COPIES = ['l', 'm', 'r'] as const;
 
 export type Size = { w: number; h: number };
 /** The category keys of the card height: new build, renovation, rental build and the question screen (the mock's nb, ren, rent and CHQ). */
@@ -61,7 +68,7 @@ export type SizingInput = {
   /** The Reduce Motion read: true or false once settled; null while unresolved. Every duration is 0 unless it is settled and false. */
   reduceMotion?: boolean | null;
 };
-export type Motion = { cardEaseMs: number; sheetSlideMs: number; toastFadeMs: number; toastHoldMs: number; popMs: number; popScale: number; roll: readonly [number, number] };
+export type Motion = { cardEaseMs: number; sheetSlideMs: number; toastFadeMs: number; toastHoldMs: number; popMs: number; popScale: number; roll: readonly [number, number]; loopMs: number };
 export type ReportSizing = {
   W: number; H: number; colW: number; maxW: number;
   page: { minH: number; scroll: boolean; minSlot: number };
@@ -85,7 +92,7 @@ export const firstSlot = (window: Size): Size => ({ w: window.w, h: window.h - S
 export const motionOf = (reduceMotion: boolean | null | undefined): Motion => {
   const m = SIZING.motion;
   const on = reduceMotion === false;
-  return { cardEaseMs: on ? m.cardEaseMs : 0, sheetSlideMs: on ? m.sheetSlideMs : 0, toastFadeMs: on ? m.toastFadeMs : 0, toastHoldMs: m.toastHoldMs, popMs: on ? m.popMs : 0, popScale: m.popScale, roll: on ? m.roll : [0, 0] };
+  return { cardEaseMs: on ? m.cardEaseMs : 0, sheetSlideMs: on ? m.sheetSlideMs : 0, toastFadeMs: on ? m.toastFadeMs : 0, toastHoldMs: m.toastHoldMs, popMs: on ? m.popMs : 0, popScale: m.popScale, roll: on ? m.roll : [0, 0], loopMs: on ? m.loopMs : 0 };
 };
 
 /** The nearest captured row not above the phone (window width, height and text size each at most the phone's; the largest such), else null (RR-1365 D4). */
@@ -184,6 +191,8 @@ export function shellStylesOf(z: ReportSizing, category: CardCategory = 'new'): 
     costNote: { marginTop: z.costNote.gap, alignSelf: 'center' },
     state: { minHeight: z.state.h, maxWidth: z.maxW, width: '100%', alignSelf: 'center' },
     host: z.page.scroll ? { minHeight: z.page.minSlot } : {},
+    // task-578 P4: the category loop's edge mask over the chip band; touches pass through to the chips
+    loopMask: { position: 'absolute', top: 0, left: 0, right: 0, height: SIZING.chips.h, pointerEvents: 'none' },
   };
 }
 
@@ -192,4 +201,34 @@ export const cardGradientXml = (w: number, h: number): string => {
   const g = SIZING.card.grad;
   const stops = g.stops.map((s) => `<stop offset="${s.at}" stop-color="${s.color}"/>`).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><radialGradient id="g" cx="${g.cx}" cy="${g.cy}" r="1" gradientTransform="translate(${g.cx} ${g.cy}) scale(${g.rx} ${g.ry}) translate(${-g.cx} ${-g.cy})">${stops}</radialGradient></defs><rect width="${w}" height="${h}" fill="url(#g)"/></svg>`;
+};
+
+// task-578 P4 (MF-165; syncChips M:6857-6880, the hand-scroll settle M:6875-6880): the category loop geometry from the onLayout of the loop (view), its row
+// (content) and each chip of each copy (chips, keyed copy:category; x within the row). All the loop maths is here (trap 16), pure and total.
+export type LoopGeo = { view: number; content: number; chips: Record<string, { x: number; w: number }> };
+/** The geometry is complete for the category: the loop and its row are laid out and the category has a chip in each copy. */
+export const loopReady = (g: LoopGeo, cat: string): boolean => g.view > 0 && g.content > 0 && LOOP_COPIES.every((k) => g.chips[`${k}:${cat}`] !== undefined);
+/** The offset that puts the chip at the centre of the loop (ccCentreOf M:6860), held within the row's own ends (0 to content less view). */
+export const loopCentre = (g: LoopGeo, key: string): number => {
+  const c = g.chips[key];
+  if (c === undefined) return 0;
+  return Math.min(Math.max(0, g.content - g.view), Math.max(0, c.x + c.w / 2 - g.view / 2));
+};
+/** The instance to slide to: the copy of the category nearest the offset now, so the row takes the shorter way round (M:6866-6867). */
+export const loopNearest = (g: LoopGeo, cat: string, now: number): number =>
+  LOOP_COPIES.map((k) => loopCentre(g, `${k}:${cat}`)).reduce((best, x) => (Math.abs(x - now) < Math.abs(best - now) ? x : best));
+/** One copy's width: the middle copy's chip less the left copy's (ccPeriod M:6859). */
+export const loopPeriod = (g: LoopGeo, cat: string): number => (g.chips[`m:${cat}`]?.x ?? 0) - (g.chips[`l:${cat}`]?.x ?? 0);
+/** After a hand scroll rests: the same view stepped into the middle copy, within half a period of the middle chip's centre (M:6877-6878). */
+export const loopSettle = (g: LoopGeo, cat: string, x: number): number => {
+  const p = loopPeriod(g, cat);
+  return p > 0 ? x - p * Math.round((x - loopCentre(g, `m:${cat}`)) / p) : x;
+};
+/** The share of the slide done after t ms (0 to 1); a zero duration (Reduce Motion) is done at once. */
+export const loopShare = (t: number, ms: number): number => (ms > 0 ? Math.min(1, Math.max(0, t / ms)) : 1);
+/** The edge mask (M:1437: clear at the edges, solid from 18 px in) as the page colour fading to clear over the chips, an svg string for SvgXml. */
+export const loopMaskXml = (w: number, h: number, color: string): string => {
+  const a = r2(SIZING.loop.mask / w), b = r2(1 - SIZING.loop.mask / w);
+  const stop = (at: number, o: number): string => `<stop offset="${at}" stop-color="${color}" stop-opacity="${o}"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><linearGradient id="m" x1="0" y1="0" x2="1" y2="0">${stop(0, 1)}${stop(a, 0)}${stop(b, 0)}${stop(1, 1)}</linearGradient></defs><rect width="${w}" height="${h}" fill="url(#m)"/></svg>`;
 };

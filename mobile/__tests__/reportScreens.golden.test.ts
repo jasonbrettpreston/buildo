@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { backProps, checkedProps, houseSectionProps, HOUSE_STATES, lifecycleProps, reportProps, reportScreenState, REPORT_UI_CLOSED, UNSHOWN, type CheckedView, type HeartState, type LifecycleState, type PageView, type PropsNode, type ReportScreen, type ReportUi, type ScreenSignals } from '@/components/surfaces/ReportBinding';
 import { ICONS, resolveValue, type SurfaceActions } from '@/components/surfaces/SurfaceRenderer'; // task-564 C4: + ICONS (T20)
-import { categoryChipsProps, type PageCount } from '@/components/surfaces/ReportBinding'; // task-564 C4 (T20)
+import { categoryLoopProps, type PageCount } from '@/components/surfaces/ReportBinding'; // task-564 C4 (T20); task-578 P4: the loop
 import { REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
 
 type Json = Record<string, unknown>;
@@ -959,7 +959,10 @@ describe('task-556 report_house_details_entry mobile goldens (the house details 
 // absent, the sample (4, 6 locked, 2), a zero chip, the vacant reading (Renovate 0, locked) and the unlocked reading (Renovate 5), nothing throws, every
 // derived ref resolves to a server word, every Icon name is in the closed ICONS table, and the T3 and T4 rules hold (no literal display text, keyed
 // children, exactly one min-h token on each Button, sized and report-coloured Text).
+// task-578 P4 (dated 2026-12-24): the chips are the three-copy loop (categoryLoopProps); the word refs are by category id (cats.<id>.word, prior
+// counts.<i>.word), so each server word is read three times in CAT_ORDER; the loop's ref and mask refs resolve to the host's objects.
 describe('task-564 T20 the category chips in every state', () => {
+  const ORDER = ['nb', 'ren', 'rent'];
   const item = (category: string, word: string, count: number, locked: boolean): PageCount => ({ category, word, count, locked });
   // The press data { action, option, category } is action data, not display text: the select_chip argument category is not in bindings.json
   // non_display_keys (the By-laws chips carry it too, and no committed golden draws a pressed chip), so T3's text rule reads each tree with onPress
@@ -978,21 +981,23 @@ describe('task-564 T20 the category chips in every state', () => {
     for (const n of PAGE_STATES) for (const [label, counts] of CASES) {
       const v = { ...viewOf(n), ...(counts === undefined ? {} : { counts }) } as PageView;
       let tree: PropsNode | null = null;
-      expect(() => { tree = categoryChipsProps(v, REPORT_UI_CLOSED); }).not.toThrow();
+      expect(() => { tree = categoryLoopProps(v, 'nb', ORDER); }).not.toThrow();
       if (counts === undefined) { expect([n, label, tree]).toEqual([n, label, null]); continue; }
       const t = tree as unknown as PropsNode;
-      const ctx = { content: {}, data: { contract: {}, derived: { counts }, page: v }, actions: noActions };
-      for (const r of refs(t, 'derived')) expect([n, label, typeof resolveValue({ derived: r }, ctx)]).toEqual([n, label, 'string']);
-      expect(refs(t, 'derived').map((r) => resolveValue({ derived: r }, ctx))).toEqual(counts.map((c) => c.word));
+      const ctx = { content: {}, data: { contract: {}, derived: { cats: Object.fromEntries(counts.map((c) => [c.category, c])), loop: { ref: { current: null }, mask: null }, shell: { loopMask: {} } }, page: v }, actions: noActions };
+      const words = refs(t, 'derived').filter((r) => r.startsWith('cats.'));
+      for (const r of words) expect([n, label, typeof resolveValue({ derived: r }, ctx)]).toEqual([n, label, 'string']);
+      expect(words.map((r) => resolveValue({ derived: r }, ctx))).toEqual([0, 1, 2].flatMap(() => ORDER.map((c) => counts.find((x) => x.category === c)!.word)));
+      expect(refs(t, 'derived').filter((r) => !r.startsWith('cats.')).map((r) => typeof resolveValue({ derived: r }, ctx))).toEqual(['object', 'object', 'object']);
       for (const i of nodes(t).filter((x) => x.component === 'Icon')) expect(Object.keys(ICONS)).toContain(String(i.props.icon));
       expect([n, label, reportLayoutProblems(t), textProblems(noPress(t), label)]).toEqual([n, label, [], []]);
     }
   });
   it('T20 planted: a chip Text with a literal string fails the no-literal rule', () => {
-    const t = clone(categoryChipsProps({ ...viewOf('page_v21'), counts: CASES[1]![1] } as PageView, REPORT_UI_CLOSED)) as unknown as PropsNode;
+    const t = clone(categoryLoopProps({ ...viewOf('page_v21'), counts: CASES[1]![1] } as PageView, 'nb', ORDER)) as unknown as PropsNode;
     const text = nodes(t).find((x) => x.component === 'Text')!;
     text.children = ['New Build' as unknown as PropsNode];
-    expect(textProblems(noPress(t), 'p')).toEqual(['raw string at p/children/0/children/0/children/0/children/0']);
+    expect(textProblems(noPress(t), 'p')).toEqual(['raw string at p/children/0/children/0/children/0/children/0/children/0']); // task-578 P4: one level deeper (the loop wrapper)
   });
 });
 

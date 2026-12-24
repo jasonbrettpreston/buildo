@@ -253,6 +253,27 @@ describe('mobile render smoke (FE-33 mobile case)', () => {
     const roots = ['src', 'app'].map((r) => path.resolve(__dirname, '..', r));
     expect(roots.flatMap(walk).filter((p) => rn.test(fs.readFileSync(p, 'utf8'))).map((p) => path.relative(path.resolve(__dirname, '..'), p))).toEqual([]);
   });
+  // task-578 (MF-165 P4; Design rulings E8, H1): onScroll and onLayout carry strip_scroll and strip_layout; the host gets plain numbers; a ScrollView with
+  // onScroll gets the event spacing from reportSizing; open_category carries its category; each, named with no host function, throws; old trees unchanged.
+  it('task-578 P4: onScroll and onLayout reach the host as plain numbers; scrollEventThrottle only with onScroll; open_category; a host without them throws', () => {
+    const { SCROLL_THROTTLE_MS } = require('@/lib/reportSizing') as typeof import('@/lib/reportSizing');
+    const data = searchData(S.static as SearchSituation);
+    const a = { ...actions(), strip_scroll: jest.fn(), strip_layout: jest.fn(), open_category: jest.fn() };
+    render(<SurfaceRenderer tree={{ component: 'View', props: {}, children: [
+      { component: 'ScrollView', props: { key: 's', testID: 's', horizontal: true, onScroll: { action: 'strip_scroll', id: 'cats' }, onLayout: { action: 'strip_layout', id: 'cats', value: 'view' } }, children: [] },
+      { component: 'ScrollView', props: { key: 'p', testID: 'p' }, children: [] },
+      { component: 'Button', props: { key: 'b', testID: 'b', onPress: { action: 'open_category', value: 'rent' } }, children: [] },
+    ] } as SurfaceTree} content={SEARCH_SLICE.content} data={data} actions={a} />);
+    fireEvent.scroll(screen.getByTestId('s'), { nativeEvent: { contentOffset: { x: 42.5, y: 0 } } });
+    fireEvent(screen.getByTestId('s'), 'layout', { nativeEvent: { layout: { x: 3, y: 0, width: 360, height: 56 } } });
+    fireEvent.press(screen.getByTestId('b'));
+    expect([a.strip_scroll.mock.calls, a.strip_layout.mock.calls, a.open_category.mock.calls]).toEqual([[['cats', 42.5]], [['cats', 'view', 3, 360]], [['rent']]]);
+    expect([screen.getByTestId('s').props.scrollEventThrottle, screen.getByTestId('p').props.scrollEventThrottle]).toEqual([SCROLL_THROTTLE_MS, undefined]);
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    for (const [prop, name] of [['onScroll', 'strip_scroll'], ['onLayout', 'strip_layout'], ['onPress', 'open_category']]) {
+      expect(() => render(<SurfaceRenderer tree={{ component: 'ScrollView', props: { [prop as string]: { action: name } }, children: [] }} content={SEARCH_SLICE.content} data={data} actions={actions()} />)).toThrow(`unknown action "${name}"`);
+    }
+  });
   it('RED: an unmapped component, an unknown icon, an unknown content key, an unknown action all throw', () => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
     const data = searchData(S.static as SearchSituation);

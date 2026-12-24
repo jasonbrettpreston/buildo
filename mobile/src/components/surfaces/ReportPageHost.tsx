@@ -59,13 +59,15 @@ import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceT
 import { BuildAnimation } from '@/components/surfaces/BuildAnimation';
 import { markXmlOf, readyParts } from '@/lib/buildFrame';
 import { openMaxbldPage } from '@/lib/maxbldHelp';
-import { backProps, bubbleProps, settingsProps, categoryChipsProps, CATEGORY_CHIP, REPORT_SLICE, toastProps, type ToastKind, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, HOUSE_UI_EMPTY, type HouseBasementChoice, type HouseUi, storyAddressOf, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type PageSide, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
-import { categoryOfShown, openTargetOf, shortAddressOf, useReportShell, type RailList } from '@/hooks/useReportShell';
+import { backProps, bubbleProps, settingsProps, categoryLoopProps, REPORT_SLICE, toastProps, type ToastKind, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, HOUSE_UI_EMPTY, type HouseBasementChoice, type HouseUi, storyAddressOf, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type PageSide, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
+import { categoryOfShown, openTargetOf, shortAddressOf, useChipLoop, useReportShell, type RailList } from '@/hooks/useReportShell';
 import { REPORT_DETAIL as DETAIL, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_SHEET as SHEET } from '@/constants/reportPage';
 import type { WallView } from '@/hooks/useWallState';
 
 /** task-578 (MF-165 P3): the rail list of the slice (report-page.json rail, the mock's own map as data; RS-17 checks it). */
 const RAIL = (REPORT_SLICE as unknown as { rail: RailList }).rail;
+/** task-578 P4: the category order of the loop, the rail list's open order (CAT_ORDER M:6454). */
+const CAT_ORDER = RAIL.open.map((o) => o.category);
 const COMPONENTS = { View, SurfaceRenderer, BottomSheet, BottomSheetView, BottomSheetScrollView, BottomSheetBackdrop, BuildAnimation };
 import type { HouseForm, HouseOutcome } from '@/hooks/useHouseDetails';
 const NO_DATA = { contract: {}, derived: {} };
@@ -227,6 +229,9 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   // task-578 P3 (Design ruling L1; choose M:6951-6972): the one press path of the chips and the rail. A target that is not drawn, or the one already shown
   // (the re-sync, M:7031-7032), changes nothing. Marked place: task-576 (the hint and the hold) and task-585 (the panel to rest, the page cross-fade) add
   // their effects here.
+  // task-578 P4 (syncChips M:6861): the pressed category chip is the shown option's category; the loop slides it to the centre.
+  const shownCat = categoryOfShown(shown, RAIL, shell.shownOption);
+  const loop = useChipLoop(shownCat, shell.sizing.motion.loopMs, H.inner);
   const chooseOption = (id: string | null): void => {
     if (id === null || id === shell.shownOption) return;
     setChosen({ lot: lotKey, id });
@@ -246,8 +251,11 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
     skip: () => story?.skip?.(), // task-572 C6: Skip ends the story at once
     toggle_panel: (option, panel) => setUi((u) => REPORT_UI.togglePanel(u, option, panel)),
     toggle_how: (option) => setUi((u) => REPORT_UI.toggleHow(u, option)),
-    // task-578 P3: the category chip press opens its category (chooseOption) and never writes ui.chip; a By-laws chip still selects its group
-    select_chip: (option, category) => (option === CATEGORY_CHIP ? chooseOption(openTargetOf(shown, RAIL, category)) : setUi((u) => REPORT_UI.selectChip(u, option, category))),
+    select_chip: (option, category) => setUi((u) => REPORT_UI.selectChip(u, option, category)),
+    // task-578 P3, P4: the category chip press opens its category (chooseOption) and never writes ui.chip; the loop reports its scroll and layout
+    open_category: (category) => chooseOption(openTargetOf(shown, RAIL, category)),
+    strip_scroll: (strip, x) => { if (strip === 'cats') loop.scroll(x); },
+    strip_layout: (strip, part, x, w) => { if (strip === 'cats') loop.layout(part, x, w); },
     open_sheet: () => setSheetOpen(true),
     close_sheet: () => setSheetOpen(false),
     close_detail: () => setUi((u) => REPORT_UI.closeDetail(u)),
@@ -400,14 +408,14 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   const data = { ...NO_DATA, derived: { shell: shell.data, bubble: shell.bubbleText, mark: markXmlOf(), house: shown?.house ?? null, images: withSources(shown?.images ?? {}), concepts: conceptSources(shown?.concepts), sides: withSources(Object.fromEntries(Object.entries(shown?.sides ?? {}).flatMap(([o, p]) => (p.src !== undefined && p.asset_id !== undefined ? [[o, { ...p, src: p.src, asset_id: p.asset_id, labels: labelStyles(p.labels) }]] : [])))) }, page: shown ?? undefined };
   // task-564 (MF-152 C4; PLAN-564-v2 section 2.5): the three category chips, a third Renderer between the bar and the page, drawn only here in the view
   // branch (the loading branch has returned above, so no chip tree mounts while it shows); the words are the server's counts, passed as derived data.
-  // task-578 P3 (syncChips M:6861): the pressed chip is the category of the shown option, handed to the binding as the chip choice (derived, never stored)
-  const shownCat = categoryOfShown(shown, RAIL, shell.shownOption);
-  const cats = shown === null ? null : categoryChipsProps(shown, shownCat === null ? ui : { ...ui, chip: { ...ui.chip, [CATEGORY_CHIP]: shownCat } });
+  // task-578 P4: the loop of the three category chips (categoryLoopProps), its server items by category id, its ref and mask and the shell styles
+  const cats = shown === null ? null : categoryLoopProps(shown, shownCat, CAT_ORDER);
+  const catsData = { contract: {}, derived: { cats: Object.fromEntries((shown?.counts ?? []).map((c) => [c.category, c])), loop: { ref: loop.ref, mask: loop.mask }, shell: shell.styles } };
   return (
     <Box className={L.host} style={shell.styles.host} testID="report-host" onLayout={onSlot}>
       {top}
       <Box testID="report-chip-band" className={L.chipBand} style={shell.styles.chipBand}>
-        {cats ? <Renderer tree={cats as SurfaceTree} content={content} data={{ contract: {}, derived: { counts: shown?.counts ?? [] } }} actions={actions} /> : null}
+        {cats ? <Renderer tree={cats as SurfaceTree} content={content} data={catsData} actions={actions} /> : null}
       </Box>
       {/* task-565 C5 (plan 5.5, 5.6): the card and the bubble over its top in one box; with the cost note open, a layer under the box closes it on a tap. */}
       {costNoteOpen ? <Box testID="report-cost-note-away" style={shell.styles.away} onTouchEnd={actions.toggle_cost_note} /> : null}

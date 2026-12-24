@@ -29,7 +29,8 @@
 // the title); the glance three across on the page (summaryItems' page form; the options sheet keeps the row form); the option title row (label, title,
 // heart) above the picture; the icon-only Back; the footer links (the closed open_page action) before change, sources and copyright; and, with
 // details_view sheet, the See details bar as its own tree (detailBar: Back to close_detail, the option title part, the panel heading part).
-import { BUILD_STAGE_LAYOUT, REPORT_BACK as BACK, REPORT_BAR_BACK as BAR_BACK, REPORT_BUBBLE as BUBBLE, REPORT_BAR_CHEVRON as CHEVRON, REPORT_CARD as CARD, REPORT_GLANCE as GLANCE, REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
+import { BUILD_STAGE_LAYOUT, REPORT_BACK as BACK, REPORT_BAR_BACK as BAR_BACK, REPORT_BUBBLE as BUBBLE, REPORT_BAR_CHEVRON as CHEVRON, REPORT_CARD as CARD, REPORT_GLANCE as GLANCE, REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING, SHOW_CATEGORY_COUNTS } from '@/constants/reportPage';
+import { LOOP_COPIES } from '@/lib/reportSizing';
 import slice from '@/generated/surfaces/mobile_parcel_detail.json';
 // task-499 W: types only from the phone's frame library (erased at build), so the root tests that load this binding need no further mobile mock
 import { areaSplitOf, type ListWords, type StoryRow } from '@/lib/buildFrame';
@@ -1447,42 +1448,46 @@ const SHELL_CONTENT_KEYS = ['footer.terms', 'footer.privacy', 'footer.help', 'de
 const NAV_CONTENT_KEYS = ['report.flat_roof', 'report.6_units', 'report.secondary_suite', 'report.garden_suite', 'report.laneway_suite', 'report.add', 'report.inside', 'report.back_up', 'report.envelope', 'report.gut_job', 'row.basement', 'report.underpinning', 'report.flat_rear_not_offered', 'report.rear_pitched_only', 'shell.options', 'shell.categories', 'soon.h'];
 export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded', 'options.hint', 'house.form_h', ...NOTE_MARKER_KEYS, ...STORY_CONTENT_KEYS, ...SHELL_CONTENT_KEYS, ...NAV_CONTENT_KEYS]; // task-578 P2: + NAV_CONTENT_KEYS; task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106); task-499 W: + the story's words (STORY_CONTENT_KEYS); task-522 round 1 fix: + the six note markers (NOTE_MARKER_KEYS); task-564 C4: + house.form_h (the locked chip's hint)
 
-/** task-564 (MF-152 C4; PLAN-564-v2 section 2.4; FE-45 device state): the select_chip option key of the category chip row (not an option id). */
-export const CATEGORY_CHIP = 'report';
-/** task-564 (MF-152 C4; D1, interim until task-565): the one place the pressed category chip is decided. The stored choice (ui.chip.report) counts only when
- *  that category's chip is there with a count above 0; otherwise the first chip in the server's order with a count above 0, so one chip is always pressed
- *  (at first view New Build, as the mock presses the shown Option 1's category). Comparisons only (FE-05); null only when every count is 0 or there is none. */
-export function chipSelected(counts: readonly PageCount[] | undefined, ui: ReportUi): string | null {
-  const live = (counts ?? []).filter((c) => c.count > 0);
-  const stored = ui.chip?.[CATEGORY_CHIP];
-  return live.find((c) => c.category === stored)?.category ?? live[0]?.category ?? null;
-}
-/** task-564 (MF-152 C4; PLAN-564-v2 sections 2.4 and 13; RR-1254 "6 with a lock like the mock", RR-1326, RR-1327, RR-1329): the three category chips as
- *  their own tree, from the server's counts only (no counts, or an empty list: no row, null). The row is the By-laws chip row's form (a horizontal
- *  ScrollView and a View row); each chip a Button in the server's order holding the word (counts.<i>.word, never the number). A zero chip (count 0, whatever
- *  its lock: zero wins over locked, D3) is dimmed and disabled with no hint and no icon (the trackButton disabled form); a locked chip with a count draws the
- *  Lock icon beside the word (the closed Icon kind, the Back chevron's node form) and the hint house.form_h (the options button's hint form). A press is the
- *  select_chip action under CATEGORY_CHIP: it selects, it opens nothing (task-565 owns the opening). */
-export function categoryChipsProps(view: PageView, ui: ReportUi): PropsNode | null {
+/** task-578 (MF-165 P4; catChip and the three-copy row M:6454-6456, syncChips M:6857-6880; Design rulings B1, E2, E8, H1; RR-1356 item 2): the three
+ *  category chips as the mock's loop, replacing task-564's row (chipSelected, CATEGORY_CHIP and the stored ui.chip.report are retired: the pressed chip
+ *  is the shown option's category, pressed, from the host). The chips run in order (the rail list's open order, CAT_ORDER M:6454) three times in one
+ *  row; the left and right copies are hidden from the screen reader and never focused, and only the middle copy carries the report-cat-<category> ids.
+ *  Each chip reads its server item by category id (derived cats.<id>, never an index); a category with no item or a count of 0 is dimmed, disabled and
+ *  opens nothing (B1, zero over locked); a locked chip keeps the hint house.form_h. The Lock glyph and the digit count are drawn only with
+ *  SHOW_CATEGORY_COUNTS (E2). A press is open_category (the host's chooseOption). The ScrollView carries its ref (derived loop.ref), its name
+ *  (shell.categories), onScroll and onLayout; every chip and the row report their layout; the edge mask is an SvgXml over the loop (derived loop.mask).
+ *  No numbers and no text in the tree (traps 16 and 18). No counts, or an empty list: no loop, null. */
+export function categoryLoopProps(view: PageView, pressed: string | null, order: readonly string[], showCounts: boolean = SHOW_CATEGORY_COUNTS): PropsNode | null {
   const counts = view.counts ?? [];
   if (counts.length === 0) return null;
-  const selected = chipSelected(counts, ui);
-  const chips = counts.map((c, i) => {
-    const zero = c.count === 0;
-    const on = !zero && c.category === selected;
-    const lock = c.locked && !zero;
+  const chip = (copy: string, cat: string): PropsNode => {
+    const c = counts.find((x) => x.category === cat);
+    const zero = c === undefined || c.count === 0;
+    const on = !zero && cat === pressed;
+    const lock = c !== undefined && c.locked && !zero;
+    const mid = copy === LOOP_COPIES[1];
+    const id = mid ? `report-cat-${cat}` : `report-cat-${copy}-${cat}`;
     return node('Button', {
-      key: `report-cat-${c.category}`, testID: `report-cat-${c.category}`, className: zero ? L.catChipOff : on ? `${L.catChip} ${L.chipOn}` : L.catChip,
+      key: id, ...(mid ? { testID: id } : { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', focusable: false }),
+      className: zero ? L.catChipOff : on ? `${L.catChip} ${L.chipOn}` : L.catChip,
       accessibilityRole: 'button', accessibilityState: { selected: on, disabled: zero }, disabled: zero,
       ...(lock ? { accessibilityHint: { content: 'house.form_h' } } : {}),
-      onPress: zero ? null : { action: 'select_chip', option: CATEGORY_CHIP, category: c.category },
+      onPress: zero ? null : { action: 'open_category', value: cat },
+      onLayout: { action: 'strip_layout', id: 'cats', value: `${copy}:${cat}` },
     }, [
-      node('Text', { key: `report-cat-${c.category}-word`, className: zero ? L.catTextOff : on ? L.catTextOn : L.catText }, [{ derived: `counts.${i}.word` }]),
-      ...(lock ? [node('Icon', { key: `report-cat-${c.category}-lock`, icon: 'Lock', size: BACK.size, color: on ? H.card : H.ink, 'aria-hidden': true })] : []),
+      node('Text', { key: `${id}-word`, className: zero ? L.catTextOff : on ? L.catTextOn : L.catText }, [{ derived: `cats.${cat}.word` }]),
+      ...(showCounts && !zero ? [node('Text', { key: `${id}-count`, className: on ? L.catTextOn : L.catText }, [{ derived: `cats.${cat}.count` }])] : []),
+      ...(showCounts && lock ? [node('Icon', { key: `${id}-lock`, icon: 'Lock', size: BACK.size, color: on ? H.card : H.ink, 'aria-hidden': true })] : []),
     ]);
-  });
-  return node('ScrollView', { key: 'report-cats', testID: 'report-cats', horizontal: true, showsHorizontalScrollIndicator: false, className: L.strip }, [
-    node('View', { key: 'report-cats-row', className: L.catRow }, chips),
+  };
+  const chips = LOOP_COPIES.flatMap((copy) => order.map((cat) => chip(copy, cat)));
+  return node('View', { key: 'report-cats-loop' }, [
+    node('ScrollView', {
+      key: 'report-cats', testID: 'report-cats', horizontal: true, showsHorizontalScrollIndicator: false, className: L.strip,
+      accessibilityLabel: { content: 'shell.categories' }, ref: { derived: 'loop.ref' },
+      onScroll: { action: 'strip_scroll', id: 'cats' }, onLayout: { action: 'strip_layout', id: 'cats', value: 'view' },
+    }, [node('View', { key: 'report-cats-row', className: L.catRow, onLayout: { action: 'strip_layout', id: 'cats', value: 'row' } }, chips)]),
+    node('SvgXml', { key: 'report-cats-mask', testID: 'report-cats-mask', xml: { derived: 'loop.mask' }, style: { derived: 'shell.loopMask' } }),
   ]);
 }
 

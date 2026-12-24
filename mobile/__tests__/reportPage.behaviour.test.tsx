@@ -18,7 +18,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useHeart, useTrackedLotWrites } from '@/hooks/useTrackedLots';
 import { ReportPageHost, REPORT_UI } from '@/components/surfaces/ReportPageHost';
 import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
-import { CATEGORY_CHIP, LIFECYCLE_CONTENT_KEYS, REPORT_SLICE, REPORT_UI_CLOSED, SCREEN_CONTENT_KEYS, categoryChipsProps, chipSelected, reportProps, type HeartState, type LifecycleState, type PageCount, type PageView, type PropsNode } from '@/components/surfaces/ReportBinding'; // task-564 C4: + CATEGORY_CHIP, categoryChipsProps, chipSelected, PageCount
+import { LIFECYCLE_CONTENT_KEYS, REPORT_SLICE, REPORT_UI_CLOSED, SCREEN_CONTENT_KEYS, categoryLoopProps, reportProps, type HeartState, type LifecycleState, type PageCount, type PageView, type PropsNode } from '@/components/surfaces/ReportBinding'; // task-564 C4: + CATEGORY_CHIP, categoryChipsProps, chipSelected, PageCount
 import { REPORT_PAGE_LAYOUT as LAYOUT } from '@/constants/reportPage'; // task-564 C4 (T13, T15: the zero chip classes)
 import { ReportPageViewSchema } from '@/lib/schemas';
 import { REPORT_HEX } from '@/constants/reportPage';
@@ -1507,12 +1507,17 @@ describe('task-572 loaderOf refuses a bad loader row (T21)', () => {
 // disabled (zero wins over locked, D3); a locked chip with options draws Icon Lock and the hint house.form_h; with no counts there is no row. The selection
 // half (ui.chip.report, chipSelected's default) is interim until task-565; the Button props, the counts reading, the zero look, the hint and the icon are
 // durable. Inline views: the v21 props view plus a counts value (the server's own form, schemas.ts PageCountSchema).
-describe('task-564 the three category chips from the server counts (T3, T12-T17, T19)', () => {
+// task-578 P4 guard table (dated 2026-12-24; MF-165 Design rulings B1, E2): categoryChipsProps is now categoryLoopProps (three copies; the tests read the
+// middle copy, the one with the ids); words by category id (cats.<id>.word, prior counts.<i>.word); the Lock glyph only with SHOW_CATEGORY_COUNTS (prior:
+// always on a locked chip); the press is open_category (prior: select_chip under CATEGORY_CHIP). chipSelected, CATEGORY_CHIP and ui.chip.report are retired
+// with T17 (the shown option's category is pressed, reportNav P3 and P4); T13, T15 and the hint half of T14 are kept and retargeted; T16 stays.
+describe('task-564 the three category chips from the server counts (T3, T12-T16, T19)', () => {
+  const ORDER = ['nb', 'ren', 'rent'];
   const item = (category: string, word: string, count: number, locked: boolean): PageCount => ({ category, word, count, locked });
   const SAMPLE = [item('nb', 'New Build', 4, false), item('ren', 'Renovate Existing', 6, true), item('rent', 'Rental Build', 2, false)];
   const withCounts = (counts: PageCount[] | undefined): PageView => ({ ...view('page_v21'), ...(counts === undefined ? {} : { counts }) });
   const flat = (n: PropsNode | null): PropsNode[] => (n === null ? [] : [n, ...n.children.flatMap((c) => ('component' in (c as object) ? flat(c as PropsNode) : []))]);
-  const chips = (counts: PageCount[] | undefined, ui = REPORT_UI_CLOSED): PropsNode[] => flat(categoryChipsProps(withCounts(counts), ui)).filter((n) => /^report-cat-[a-z]+$/.test(String(n.props.testID ?? '')));
+  const chips = (counts: PageCount[] | undefined, pressed: string | null = 'nb', show = false): PropsNode[] => flat(categoryLoopProps(withCounts(counts), pressed, ORDER, show)).filter((n) => /^report-cat-[a-z]+$/.test(String(n.props.testID ?? '')));
   const chip = (cs: PropsNode[], cat: string): PropsNode => cs.find((n) => n.props.testID === `report-cat-${cat}`) as PropsNode;
   const icons = (n: PropsNode): PropsNode[] => flat(n).filter((x) => x.component === 'Icon');
   const pageText = (k: string): string => (((rj('scripts/surfaces/_schema/report-presentation.json').page as Json)[k]) as string);
@@ -1523,22 +1528,24 @@ describe('task-564 the three category chips from the server counts (T3, T12-T17,
     expect(REPORT_SLICE.content['house.form_h' as keyof typeof REPORT_SLICE.content]).toBe(pageText('house.form_h'));
     expect(CONTENT['house.form_h']).toBe('Add house details to unlock');
   });
-  it('T12 chips from the server counts 4, 6 locked, 2: three Buttons nb, ren, rent with the server words, no number; ren has the hint and the Lock icon, nb and rent neither; all enabled', () => {
+  it('T12 chips from the server counts 4, 6 locked, 2: three Buttons nb, ren, rent with the server words, no number; ren has the hint (and the Lock icon only with the counts setting), nb and rent neither; all enabled', () => {
     const cs = chips(SAMPLE);
     expect(cs.map((n) => [n.component, n.props.testID])).toEqual([['Button', 'report-cat-nb'], ['Button', 'report-cat-ren'], ['Button', 'report-cat-rent']]);
-    expect(cs.map((n) => flat(n).filter((x) => x.component === 'Text').map((t) => t.children))).toEqual([0, 1, 2].map((i) => [[{ derived: `counts.${i}.word` }]]));
+    expect(cs.map((n) => flat(n).filter((x) => x.component === 'Text').map((t) => t.children))).toEqual(ORDER.map((c) => [[{ derived: `cats.${c}.word` }]]));
     expect(JSON.stringify(cs)).not.toMatch(/\.count"/);
     expect(cs.map((n) => n.props.disabled)).toEqual([false, false, false]);
     expect(chip(cs, 'ren').props.accessibilityHint).toEqual({ content: 'house.form_h' });
     expect([chip(cs, 'nb').props.accessibilityHint, chip(cs, 'rent').props.accessibilityHint]).toEqual([undefined, undefined]);
-    expect(icons(chip(cs, 'ren')).map((i) => [i.props.icon, i.props['aria-hidden']])).toEqual([['Lock', true]]);
-    expect([icons(chip(cs, 'nb')), icons(chip(cs, 'rent'))]).toEqual([[], []]);
+    expect(icons(chip(cs, 'ren'))).toEqual([]);
+    const shown = chips(SAMPLE, 'nb', true);
+    expect(icons(chip(shown, 'ren')).map((i) => [i.props.icon, i.props['aria-hidden']])).toEqual([['Lock', true]]);
+    expect([icons(chip(shown, 'nb')), icons(chip(shown, 'rent'))]).toEqual([[], []]);
     // drawn: the words from counts, no number in the row, the hint read from the content
     mount(SAMPLE);
-    expect(label('report-cats')).toBe('New Build|Renovate Existing|Rental Build');
+    expect(label('report-cats')).toBe('New Build|Renovate Existing|Rental Build'); // the copies are hidden from the screen reader, so only the middle reads
     expect(label('report-cats')).not.toMatch(/\d/);
     expect(screen.getByTestId('report-cat-ren').props.accessibilityHint).toBe('Add house details to unlock');
-    // interim (task-565 moves it to the shown option): New Build pressed at first view
+    // the shown option's category (o1, New Build) pressed at first view
     expect(cs.map((n) => (n.props.accessibilityState as Json).selected)).toEqual([true, false, false]);
   });
   it('T13 a zero chip is dimmed and disabled: rent {0, unlocked} takes the off look, onPress null, and a press changes nothing', () => {
@@ -1555,10 +1562,10 @@ describe('task-564 the three category chips from the server counts (T3, T12-T17,
   // task-578 P3 (dated 2026-12-24; RR-1350, chipOpen M:6260): the press opens its category (chooseOption) and the pressed chip is the shown option's category;
   // prior pin: the press selected ren (ui.chip.report). On the v21 page no renovation section and no question is drawn, so the locked press is inert; with the
   // question drawn it shows the question with Renovate pressed.
-  it('T14 a locked chip is pressable and draws the lock; its press opens the question when drawn, else nothing; an unlocked ren {5} with o7 hidden draws neither icon nor hint', () => {
+  it('T14 a locked chip is pressable and keeps the hint; its press opens the question when drawn, else nothing; an unlocked ren {5} with o7 hidden draws neither icon nor hint', () => {
     const cs = chips(SAMPLE);
     const r = chip(cs, 'ren');
-    expect([r.props.disabled, r.props.onPress]).toEqual([false, { action: 'select_chip', option: CATEGORY_CHIP, category: 'ren' }]);
+    expect([r.props.disabled, r.props.onPress, r.props.accessibilityHint]).toEqual([false, { action: 'open_category', value: 'ren' }, { content: 'house.form_h' }]);
     const m = mount(SAMPLE);
     fireEvent.press(screen.getByTestId('report-cat-ren'));
     expect(screen.getByTestId('report-cat-nb').props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
@@ -1569,39 +1576,28 @@ describe('task-564 the three category chips from the server counts (T3, T12-T17,
     const open = chip(chips([SAMPLE[0]!, item('ren', 'Renovate Existing', 5, false), SAMPLE[2]!]), 'ren');
     expect([icons(open), open.props.accessibilityHint, open.props.disabled]).toEqual([[], undefined, false]);
   });
-  it('T15 a vacant lot reads Renovate 0, locked: zero wins over locked (disabled, off look, no hint, no icon); the default pressed chip skips it', () => {
+  it('T15 a vacant lot reads Renovate 0, locked: zero wins over locked (disabled, off look, no hint, no icon, with the counts setting too); it is never pressed', () => {
     const vacant = [SAMPLE[0]!, item('ren', 'Renovate Existing', 0, true), SAMPLE[2]!];
     const z = chip(chips(vacant), 'ren');
     expect([z.props.disabled, z.props.onPress, z.props.accessibilityHint, icons(z)]).toEqual([true, null, undefined, []]);
     expect(String(z.props.className)).toContain(LAYOUT.catChipOff);
-    expect(chipSelected([item('nb', 'New Build', 0, false), item('ren', 'Renovate Existing', 0, true), SAMPLE[2]!], REPORT_UI_CLOSED)).toBe('rent');
+    expect(icons(chip(chips(vacant, 'ren', true), 'ren'))).toEqual([]);
+    expect((chip(chips(vacant, 'ren'), 'ren').props.accessibilityState as Json).selected).toBe(false);
   });
   it('T16 no counts, no chip row: counts absent, counts [] and a parsed response with one bad item each draw no report-cats', () => {
-    expect(categoryChipsProps(withCounts(undefined), REPORT_UI_CLOSED)).toBeNull();
-    expect(categoryChipsProps(withCounts([]), REPORT_UI_CLOSED)).toBeNull();
+    expect(categoryLoopProps(withCounts(undefined), 'nb', ORDER)).toBeNull();
+    expect(categoryLoopProps(withCounts([]), 'nb', ORDER)).toBeNull();
     const parsed = ReportPageViewSchema.parse({ ...view('page_v21'), counts: [SAMPLE[0], { ...SAMPLE[1], count: 'six' }, SAMPLE[2]] }) as unknown as PageView;
-    expect(categoryChipsProps(parsed, REPORT_UI_CLOSED)).toBeNull();
+    expect(categoryLoopProps(parsed, 'nb', ORDER)).toBeNull();
     mount(undefined);
     expect(screen.queryByTestId('report-cats')).toBeNull();
     mount(SAMPLE);
     expect(screen.getByTestId('report-cats')).toBeTruthy();
   });
-  it('T17 interim, the press selects only: chipSelected defaults to the first chip with a count, a stored zero or absent category falls back, all zero is null; selectChip stores the category; no sheet or scroll opens', () => {
-    expect(chipSelected(SAMPLE, REPORT_UI_CLOSED)).toBe('nb');
-    expect(chipSelected(SAMPLE, { ...REPORT_UI_CLOSED, chip: { [CATEGORY_CHIP]: 'rent' } })).toBe('rent');
-    expect(chipSelected([SAMPLE[0]!, SAMPLE[1]!, item('rent', 'Rental Build', 0, false)], { ...REPORT_UI_CLOSED, chip: { [CATEGORY_CHIP]: 'rent' } })).toBe('nb');
-    expect(chipSelected(SAMPLE, { ...REPORT_UI_CLOSED, chip: { [CATEGORY_CHIP]: 'garden' } })).toBe('nb');
-    expect(chipSelected(SAMPLE.map((c) => ({ ...c, count: 0 })), REPORT_UI_CLOSED)).toBeNull();
-    expect(chipSelected(undefined, REPORT_UI_CLOSED)).toBeNull();
-    expect(REPORT_UI.selectChip(REPORT_UI_CLOSED, CATEGORY_CHIP, 'ren').chip?.[CATEGORY_CHIP]).toBe('ren');
-    mount(SAMPLE);
-    fireEvent.press(screen.getByTestId('report-cat-rent'));
-    expect(sheetIndex()).toBe(-1);
-    expect(screen.queryByTestId('report-options-sheet')).toBeNull();
-  });
-  it('T19 Reduce Motion: the row has no motion; its components are within ScrollView, View, Button, Text and Icon, and a press re-renders the selected look at once', () => {
-    const tree = categoryChipsProps(withCounts(SAMPLE), REPORT_UI_CLOSED);
-    expect([...new Set(flat(tree).map((n) => n.component))].filter((c) => !['ScrollView', 'View', 'Button', 'Text', 'Icon'].includes(c))).toEqual([]);
+  // task-578 P4 (dated 2026-12-24): + SvgXml, the loop's edge mask; the loop's own motion is pinned in reportNav P4 (instant with a zero loopMs)
+  it('T19 Reduce Motion: a press re-renders the selected look at once; its components are within ScrollView, View, Button, Text, Icon and SvgXml', () => {
+    const tree = categoryLoopProps(withCounts(SAMPLE), 'nb', ORDER, true);
+    expect([...new Set(flat(tree).map((n) => n.component))].filter((c) => !['ScrollView', 'View', 'Button', 'Text', 'Icon', 'SvgXml'].includes(c))).toEqual([]);
     for (const reduce of [true, false]) {
       const spy = jest.spyOn((require('react-native') as typeof import('react-native')).AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(reduce);
       const r = mount(SAMPLE);

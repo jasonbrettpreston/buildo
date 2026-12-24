@@ -31,6 +31,7 @@ import { Button } from '@/vendor/rnr/components/ui/button';
 import { Icon } from '@/vendor/rnr/components/ui/icon';
 import { Input } from '@/vendor/rnr/components/ui/input';
 import { Text } from '@/vendor/rnr/components/ui/text';
+import { SCROLL_THROTTLE_MS } from '@/lib/reportSizing';
 
 cssInterop(Image, { className: 'style' });
 export const COMPONENTS = { SafeAreaView, ScrollView, View, Text, Input, Button, Alert, AlertDescription, Icon, ActivityIndicator, MapView, Polygon, Marker, Svg, SvgPolygon, SvgLine, SvgXml, Image };
@@ -113,7 +114,14 @@ export type ReportActions = {
   house_more?: () => void;
   house_basement?: (value: 'none' | 'unfinished' | 'finished') => void;
   house_submit?: () => void;
+  /** task-578 (MF-165 P4; Design ruling E8): the category chip press, by category id (the host opens it, chooseOption); the scroll offset of a strip and the
+   *  layout of a strip part (id the strip, value the part), each a plain number. Optional like heart: a tree naming one the host did not pass throws. */
+  open_category?: (category: string) => void;
+  strip_scroll?: (strip: string, x: number) => void;
+  strip_layout?: (strip: string, part: string, x: number, w: number) => void;
 };
+type ScrollEvt = { nativeEvent: { contentOffset: { x: number } } };
+type LayoutEvt = { nativeEvent: { layout: { x: number; width: number } } };
 export type SurfaceTree = { component: string; props: Json; children: unknown[] };
 /** MF-48: the page view a `part` ref is looked up in (MF-57 pageViewOf; only what the lookup reads). */
 type PageData = { sections: { id: string; ad?: Json; parts: { role: string; text: string }[] }[] };
@@ -255,6 +263,13 @@ const action = (a: Json, ctx: Ctx): ((arg?: unknown) => void) => {
       return () => act.house_basement?.(a.value as 'none' | 'unfinished' | 'finished');
     case 'house_submit':
       return () => act.house_submit?.();
+    // task-578 P4: the event is read here and only plain values reach the host
+    case 'open_category':
+      return () => act.open_category?.(String(a.value));
+    case 'strip_scroll':
+      return (e) => act.strip_scroll?.(String(a.id), (e as ScrollEvt).nativeEvent.contentOffset.x);
+    case 'strip_layout':
+      return (e) => act.strip_layout?.(String(a.id), String(a.value), (e as LayoutEvt).nativeEvent.layout.x, (e as LayoutEvt).nativeEvent.layout.width);
     default: {
       const unhandled: never = name;
       throw new Error(`SurfaceRenderer: no case for action "${String(unhandled)}"`);
@@ -264,7 +279,8 @@ const action = (a: Json, ctx: Ctx): ((arg?: unknown) => void) => {
 
 // task-465: onSubmitEditing (the Enter key of the search field) carries the submit action; any other prop name is not an action prop.
 // task-485 (MF-130): + onError, the Image's failed load, which carries the picture_failed action.
-const ACTION_PROPS = new Set(['onPress', 'onChangeText', 'onSubmitEditing', 'onError']);
+// task-578 (MF-165 P4): + onScroll and onLayout, which carry strip_scroll and strip_layout.
+const ACTION_PROPS = new Set(['onPress', 'onChangeText', 'onSubmitEditing', 'onError', 'onScroll', 'onLayout']);
 // task-512 (RR-0785 item 1): accentTail is data (the class of a two-tone tail), read below and never passed to the component.
 const DATA_PROPS = new Set(['key', 'navigate', 'accentTail']);
 
@@ -305,6 +321,8 @@ function renderNode(n: SurfaceTree, ctx: Ctx): React.ReactNode {
     }
     props[k] = resolveValue(v, ctx);
   }
+  // task-578 P4 (Design ruling H1): a ScrollView that reports its scroll gets the event spacing from reportSizing, never from the tree
+  if (n.component === 'ScrollView' && isObj(n.props.onScroll)) props.scrollEventThrottle = SCROLL_THROTTLE_MS;
   const accentTail = typeof n.props.accentTail === 'string' ? n.props.accentTail : null;
   const kids = n.children.flatMap((c): React.ReactNode[] => {
     if (isObj(c) && 'component' in c) return [renderNode(c as SurfaceTree, ctx)];

@@ -514,18 +514,17 @@ describe('T-U the gear and the settings sheet (red: no gear before C4)', () => {
       r.unmount();
     }
   });
-  it('T-U2 Android Back closes the settings sheet first, ahead of the options sheet; closed, Back is not held by it', () => {
+  // task-578 P4 guard table (dated 2026-12-24; MF-165): the options sheet leaves in P7, so T-U2 no longer opens it: the settings sheet alone: Back closes it
+  // and nothing else (the page stays). The lot-size sheet's order (the detail closes first, the settings sheet stays) is T-U2b below. Prior pin: the settings
+  // sheet ahead of the options sheet opened from the bar address.
+  it('T-U2 Android Back closes the settings sheet and leaves the page', () => {
     const handlers: Array<() => boolean> = [];
     const spy = jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_e, h) => { handlers.push(h as () => boolean); return { remove: jest.fn() } as never; });
     render(at());
-    fireEvent.press(screen.getByTestId('report-options-open'));
     fireEvent.press(screen.getByTestId('report-gear'));
-    expect(screen.getByTestId('report-options')).toBeTruthy();
     let held = false;
     act(() => { held = handlers[handlers.length - 1]!(); });
-    expect([held, screen.queryByTestId('report-settings'), screen.queryByTestId('report-options') !== null]).toEqual([true, null, true]);
-    act(() => { handlers[handlers.length - 1]!(); });
-    expect(screen.queryByTestId('report-options')).toBeNull();
+    expect([held, screen.queryByTestId('report-settings') !== null, screen.queryByTestId('report-host') !== null]).toEqual([true, false, true]);
     spy.mockRestore();
   });
   // T-U2b output review round 1 review#7 (RR-1373 item 2: Escape is the web's key and not built on the phone; Android Back runs the chain): with a detail

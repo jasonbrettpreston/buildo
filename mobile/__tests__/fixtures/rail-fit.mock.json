@@ -1,0 +1,18 @@
+{
+ "$comment": "task-578 (MF-165 P4; E7, RR-1381 item 3; grounder Sonnet-RailFit-G578): the rail text-fit capture, read from the approved phone mock v34 in a browser by the scratch capture /Users/brettpreston_macmini/Buildo-scratch/lanes-20261224/mcnav578/capture/rail-fit-capture.mjs (FE-48: the capture stays in scratch; the planned path under mcfrontend/card578 never existed). Grid: widths 360, 390, 768 x text 100, 130, 160, 200 at height 844, ?report&hint=0&ld=0&hd=1&at=<option>. Per option: step, the Renovate two-row rail tightening (fitRows: 0 none, 1 t1, 2 t2); over, a row still wider than the rail; max, the rail scroll room (scrollWidth less clientWidth); catRows, the rows the middle copy of the category chips takes. Read only by mobile/__tests__/reportSizing.logic.test.ts; production never reads a fixture.",
+ "sha256": "156fcf3517666d6508df220551318c90dbbc7712daa0a19fbe8effa6f875d076",
+ "rows": [
+  {"w":360,"h":844,"text":100,"option-1":{"step":0,"over":false,"max":33,"catRows":1},"option-3":{"step":0,"over":false,"max":0,"catRows":1},"option-r1":{"step":0,"over":false,"max":0,"catRows":1}},
+  {"w":360,"h":844,"text":130,"option-1":{"step":0,"over":false,"max":99,"catRows":1},"option-3":{"step":0,"over":false,"max":0,"catRows":1},"option-r1":{"step":2,"over":false,"max":0,"catRows":1}},
+  {"w":360,"h":844,"text":160,"option-1":{"step":0,"over":false,"max":165,"catRows":1},"option-3":{"step":0,"over":false,"max":0,"catRows":1},"option-r1":{"step":2,"over":true,"max":41,"catRows":1}},
+  {"w":360,"h":844,"text":200,"option-1":{"step":0,"over":false,"max":263,"catRows":1},"option-3":{"step":0,"over":false,"max":0,"catRows":1},"option-r1":{"step":2,"over":true,"max":118,"catRows":1}},
+  {"w":390,"h":844,"text":100,"option-1":{"step":0,"over":false,"max":3,"catRows":1},"option-3":{"step":0,"over":false,"max":0,"catRows":1},"option-r1":{"step":0,"over":false,"max":0,"catRows":1}},
+  {"w":390,"h":844,"text":130,"option-1":{"step":0,"over":false,"max":69,"catRows":1},"option-3":{"step":0,"over":false,"max":0,"catRows":1},"option-r1":{"step":1,"over":false,"max":0,"catRows":1}},
+  {"w":390,"h":844,"text":160,"option-1":{"step":0,"over":false,"max":135,"catRows":1},"option-3":{"step":0,"over":false,"max":0,"catRows":1},"option-r1":{"step":2,"over":true,"max":11,"catRows":1}},
+  {"w":390,"h":844,"text":200,"option-1":{"step":0,"over":false,"max":233,"catRows":1},"option-3":{"step":0,"over":false,"max":0,"catRows":1},"option-r1":{"step":2,"over":true,"max":88,"catRows":1}},
+  {"w":768,"h":844,"text":100,"option-1":{"step":0,"over":false,"max":0,"catRows":1},"option-3":{"step":0,"over":false,"max":0,"catRows":1},"option-r1":{"step":0,"over":false,"max":0,"catRows":1}},
+  {"w":768,"h":844,"text":130,"option-1":{"step":0,"over":false,"max":0,"catRows":1},"option-3":{"step":0,"over":false,"max":0,"catRows":1},"option-r1":{"step":0,"over":false,"max":0,"catRows":1}},
+  {"w":768,"h":844,"text":160,"option-1":{"step":0,"over":false,"max":0,"catRows":1},"option-3":{"step":0,"over":false,"max":0,"catRows":1},"option-r1":{"step":0,"over":false,"max":0,"catRows":1}},
+  {"w":768,"h":844,"text":200,"option-1":{"step":0,"over":false,"max":0,"catRows":1},"option-3":{"step":0,"over":false,"max":0,"catRows":1},"option-r1":{"step":0,"over":false,"max":0,"catRows":1}}
+ ]
+}
