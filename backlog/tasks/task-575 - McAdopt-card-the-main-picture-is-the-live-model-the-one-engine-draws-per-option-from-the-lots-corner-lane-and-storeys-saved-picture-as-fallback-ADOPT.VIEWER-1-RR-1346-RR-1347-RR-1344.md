@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-23T14:50:00Z'
-updated_date: '2026-12-24T07:00:00Z'
+updated_date: '2026-12-24T11:16:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -83,6 +83,7 @@ Known failure points: the plan goes stale after the previous fold, so every cite
 - [ ] #24 The loader rows card 574 holds as data (LOADER_ROWS in mobile/src/constants/buildAnimation.ts) equal the scene rows this card builds for options 1, 2 and 4 at 2 storeys; a test fails when they differ.
 - [ ] #25 reportSizing.ts's model-bottom table is replaced by the live model's extents; the bubble's bottom (bubbleTops M:6632-6637) comes from task-565's bubble.
 - [ ] #26 The set shell comparison rows at width 360 that task-565 left ruled open (shellModelBottom captures window heights 667, 740, 844 and 932 only) read green with the live model's extents (owed row from task-565, RR-1018)
+- [ ] #27 The set shell comparison rows at width 430 (the l-height phone) that task-565 left ruled open (shellModelBottom captures widths 360, 390 and 768 only) read green with the live model's extents (owed row from task-565 output review, RR-1373, RR-1018)
 <!-- AC:END -->
 
 ## Definition of Done
