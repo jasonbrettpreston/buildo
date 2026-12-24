@@ -1,0 +1,14 @@
+# c7 red (tool, plain node): the HEAD tool at 97e072b8b
+FAIL T-H5b costnote ruled difference (RR-1367)
+FAIL T-H5b cost-open hit ruled open to task-579
+FAIL T-H5b the card pairs (ELEMENT_MAP.card)
+3 failed of 3
+# c7 green: the C7 tool
+PASS T-H5b costnote ruled difference (RR-1367)
+PASS T-H5b cost-open hit ruled open to task-579
+PASS T-H5b the card pairs (ELEMENT_MAP.card)
+0 failed of 3
+# c7 red (phone): T-B6b with reportPage.ts, reportSizing.ts and ReportBinding.tsx at HEAD
+2:  ● T-B the bar and the lot heart on the route (red: Track this lot was a worded button) › T-B6b the i is a 48 hit box whose vertical margin follows the label line (k 1 and k below 1); Retry is 48; the BLD tail is 13/16
+29:Tests:       1 failed, 53 skipped, 54 total
+# phone suite after the fix: 91 suites, 1787 tests passed; phone and root typechecks clean; the report-no-maths scan [].

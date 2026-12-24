@@ -1353,7 +1353,7 @@ Stops tracking one lot for the signed-in MaxBLD user: the Remove action of the T
 
 **3. Which contracts, and who calls them?**
 
-Called by 1: `mobile_tracked_lots`
+Called by 2: `mobile_tracked_lots` · `mobile_parcel_detail`
 
 **4. What gate, role or entitlement stands in front of it?**
 

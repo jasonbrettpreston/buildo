@@ -25,7 +25,8 @@ type Hook = { data: unknown; isError: boolean; isFetching: boolean; refetch: jes
 let mockHook: Hook = { data: undefined, isError: false, isFetching: false, refetch: jest.fn() };
 // task-452: the route also reads the entitlement read through useWallState (no refusal here, so no wall).
 let mockExtra: Record<string, unknown> = {};
-jest.mock('@/hooks/useParcelLookup', () => ({ useReportScreen: () => ({ ...{ checked: null, elapsedMs: 0, lineElapsedMs: 0, gaveUp: false, answeredThisVisit: true, opened: false, linesFull: false, open: jest.fn(), retry: jest.fn(), address: null, isError: false, isFetching: false, error: null }, ...mockHook, ...mockExtra }), useParcelEntitlement: () => ({ data: undefined, isFetching: false, isError: false }) }));
+// task-565 (MF-153 C2, dated 2026-12-23; grounder ruling G-C2-reduce-motion, option B): + useReduceMotionRead (settled, off), the read the host frame (useReportShell) gates the card ease on.
+jest.mock('@/hooks/useParcelLookup', () => ({ useReportScreen: () => ({ ...{ checked: null, elapsedMs: 0, lineElapsedMs: 0, gaveUp: false, answeredThisVisit: true, opened: false, linesFull: false, open: jest.fn(), retry: jest.fn(), address: null, isError: false, isFetching: false, error: null }, ...mockHook, ...mockExtra }), useReduceMotionRead: () => ({ on: false, settled: true }), useParcelEntitlement: () => ({ data: undefined, isFetching: false, isError: false }) }));
 jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => ({ data: undefined }), useTrackedLotWrites: () => ({ track: jest.fn(), remove: jest.fn() }), useHeart: () => null })); // task-269 M6 (D-90): the route's Track this lot
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports

@@ -1,0 +1,86 @@
+MF-153 output review round 1 fold B, red evidence for the comparison tool tests (task-565; GROUNDER.md review#1, #2, #5, #6, #11, #12, #16; G-R1-FOLD items 1-4, 7, 8; RR-1373 item 4, an orchestrator decision), 2026-12-24
+1. Red commit attempt with only the test file and the card staged (rule 18): refused at the typecheck before the related run:
+   src/tests/surfaces/report-compare.logic.test.ts(27,77): error TS2305: Module '"../../../scripts/analysis/report-compare.mjs"' has no exported member 'failedMeasuresOf'.
+2. The new assertions evaluated with node against the tool at a9184f7f3 (tools/r1-tool-red.mjs in the lane folder; the same values as the tests):
+   RED  T-R1 unpaired topbar row at nf stays open
+        expected null
+        received "plan 5.10 and T-N1; G-C7-shell-rows item 7a"
+   RED  T-R2 bubble x shift at 130 stays open
+        expected null
+        received "G-M2-SHELL-REMAINDER item 2 (open question for the operator)"
+   RED  T-R2 bubble width change at 130 stays open
+        expected null
+        received "G-M2-SHELL-REMAINDER item 2 (open question for the operator)"
+   RED  T-R2 failedMeasuresOf exported
+        expected "function"
+        received "undefined"
+   RED  T-R2 button label moved down at 100 stays open
+        expected null
+        received "RR-1191 (9) precedent (M:1903, M:1905); G-M2-SHELL-REMAINDER item 3; G-C9-NF-REMAINDER item 1"
+   RED  T-R3 loader: report-back hit judged
+        expected null
+        received "task-576"
+   RED  T-R4 unpressable cost-note control is an unpaired row
+        expected [["costnote","app control not pressable (report-cost-info)"]]
+        received "THROWS Cannot read properties of null (reading 'find')"
+   RED  T-R5 not-found title cut row ruled (RR-1373 item 4)
+        expected true
+        received false
+   RED  T-H3 shell set length
+        expected 58
+        received 42
+   RED  RULED_DIFF length
+        expected 10
+        received 9
+3. After the change: the same script reads pass on all 10; the related run in this commit's hook is the green.
+
+Addendum 2026-12-24 (review#11, #12 fold; RR-1373 is an orchestrator decision): T-R5 pins that every RULED_DIFF row citing RR-1373 reads 'RR-1373 item 4, an orchestrator decision' and names task-575. Red: a commit attempt with only the test staged, refused by the pre-commit related run on 0ccc6b92a:
+    FAIL  src/tests/surfaces/report-compare.logic.test.ts > task-565 the shell rows (T-H1 to T-H5) > T-R5 the text-growth rows cite RR-1373 item 4; the not-found title cut is one narrow row (lots, nf, text 130, width 390)
+   AssertionError: expected [ [ false, true ], …(2) ] to deeply equal [ Array(3) ]
+   
+   - Expected
+   + Received
+   
+     Array [
+       Array [
+   +     false,
+         true,
+   -     true,
+       ],
+       Array [
+   -     true,
+   +     false,
+         true,
+       ],
+       Array [
+   -     true,
+   +     false,
+         true,
+       ],
+     ]
+   
+    ❯ src/tests/surfaces/report-compare.logic.test.ts:616:175
+   
+   
+
+Addendum 2026-12-24 (the 58-layout shell run; grounder ruling G-R1-SHELL58 and addenda 1, 2; task-575 #27 at board 1239aea85): T-R6 (bar heart: task-578 ruled open at text 100 on a page, 360 box rows, 768 nf/err RR-1373 item 4 rows), T-R7 (text 200 at 360: the mock frame scrolls 11 px under its 512-wide cost note, lane probe), T-R8 (card and wordmark at the l height ruled open to task-575), T-R9 (the imitated text size scales a px letter-spacing), re-pins of T-R5 (4 rows) and the RULED_DIFF count (15). Red: a commit attempt with only the test staged, refused by the pre-commit related run on 992356539:
+      × task-565 the shell rows (T-H1 to T-H5) > T-R5 the text-growth rows cite RR-1373 item 4; the not-found title cut is one narrow row (lots, nf, text 130, width 390) 3ms
+      × task-565 the shell rows (T-H1 to T-H5) > T-R6 the bar heart: at text 100 on a page the options button fills the pill (ruled open to task-578); at 360 text 130 to 200 the box differs (ruled); at 768 nf and err the mock text-size mode (ruled, RR-1373 item 4) 0ms
+      × task-565 the shell rows (T-H1 to T-H5) > T-R7 at text 200 and width 360 the mock frame scrolls 11 px under its 512-wide cost note: the note, toast and settings rows there are ruled; at 390 they stay judged 0ms
+      × task-565 the shell rows (T-H1 to T-H5) > T-R8 the card and the wordmark at the l height (430 wide) are ruled open to task-575 (#27); at width 360 they stay counted 0ms
+      × task-565 the shell rows (T-H1 to T-H5) > T-R9 the imitated text size scales a letter-spacing in px with the font, as Android does (G-R1-SHELL58 addendum 1) 0ms
+      × task-565 the shell rows (T-H1 to T-H5) > T-H5b ruled differences (cost note, settings, bar heart, state screens) and other cards hit rows count apart from open; the card pairs 0ms
+   AssertionError: expected [ Array(3) ] to deeply equal [ Array(4) ]
+   AssertionError: expected [ null, null, null, null ] to deeply equal [ 'task-578', 'task-578', null, null ]
+   AssertionError: expected [ [ null, null, null ], …(1) ] to deeply equal [ [ true, true, true ], …(1) ]
+   AssertionError: expected [ null, null, null ] to deeply equal [ 'task-575', 'task-575', null ]
+   AssertionError: expected [ false, false ] to deeply equal [ true, true ]
+   AssertionError: expected [ 10, 2, [ 'report-card' ], …(1) ] to deeply equal [ 15, 2, [ 'report-card' ], …(1) ]
+    Test Files  1 failed (1)
+         Tests  6 failed | 55 passed (61)
+   Lane probe of the mock (tools/probe-b.mjs in the lane scratch, Chromium): text 200 width 360, after the cost note opens .v4-app scrollLeft 0 -> 11 (kept through settings and toast; window scrollX 0); text 160 width 360 and text 200 width 390: scrollLeft 0.
+
+Addendum 2026-12-24 (grounder ruling G-R1-HEART360, the fix check's merit note): the 360 heart row holds a centre shift of at most 4 px (measured 3), the 768 state heart row at most 160 px (measured 158, 135, 103); T-R6 gains a 5 px and a beyond-160 case that stay open and a mirrored -3 px case; its state fixture re-pinned from 169 to 157 px. Red: a commit attempt with only the test staged, refused by the pre-commit related run on a5c13fc17:
+      × task-565 the shell rows (T-H1 to T-H5) > T-R6 the bar heart: at text 100 on a page the options button fills the pill (ruled open to task-578); at 360 text 130 to 200 the box differs (ruled); at 768 nf and err the mock text-size mode (ruled, RR-1373 item 4) 4ms
+   AssertionError: expected [ { key: 'topbar#heart', …(6) }, …(2) ] to deeply equal [ null, true, null ]
+         Tests  1 failed | 60 passed (61)

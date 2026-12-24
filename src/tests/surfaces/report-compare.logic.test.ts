@@ -14,6 +14,9 @@
 // MF-148 · task-560 C1 (plan PLAN-560-v2 section 3.7): --ruled records a failed group ruled to a card with its row count; a matched row leaves open,
 // a key narrows the match, a count drift or an entry matching no row is refused with nothing written, a bad file refuses before any spawn, and with
 // no entries the table is byte-identical to the MF-147 form.
+// task-565 (MF-153 C6; PLAN-565-v3 section 8): T-H1 to T-H5, the shell rows: width 768 (768 by 1024 before the height l), state long on page_v21 with the
+// mock's address on both sides, set shell, the loader query and the groups ruled open to their closing cards (grounder ruling G-C6-ruled-open), the shell
+// pairs on viewport boxes and the cut rows accepted at text 200 (mcadopt-standard rule 2). Dated re-pins 2026-12-23 below name their prior values.
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -21,6 +24,7 @@ import path from 'node:path';
 import {
   DEFAULT_LAYOUT, OPTION_IDS, appPageOf, homeRel, lotsSet, STOREYS_MAP, testPagesOf, triplesSet, TOLERANCES, drawnSha, fullSet, judge, layoutProblems, mockQuery, notPairedReason, pair, ruledProblems, run, sha256, shaRefusal, subset,
   STATE_PAGE, tableFor, tableName, viewportOf, writeRun,
+  CAMERA_LINE, ELEMENT_MAP, HIT_RULED_OPEN, hostContainerOf, cutWithMockOf, failedMeasuresOf, LOADER_LT, RULED_DIFF, RULED_OPEN, ruledDiffOf, ruledOpenOf, SHELL_GROUPS, SHELL_MOCK, layoutsOf, parseArgs, shellPairs, shellSet,
 } from '../../../scripts/analysis/report-compare.mjs';
 
 const ROOT = process.cwd();
@@ -72,6 +76,14 @@ describe('the harness route (MF-147 C2; plan section 5): five locks on mobile/ap
   it('the route file exists and every lock holds', () => {
     expect(fs.existsSync(path.join(ROOT, ROUTE))).toBe(true);
     expect(routeProblems(real())).toEqual([]);
+  });
+  // task-565 (MF-153 C4, T-H6; plan 2 "the host owns the Units fallback when onUnits is absent, and the harness route stays stateless (lock 5 forbids hooks)"):
+  // the route spreads the captured input (so a units value reaches the host) and passes no onUnits, so the host keeps its own choice; the locks still hold.
+  it('T-H6 the route passes the input through with no onUnits (the host fallback draws the units); every lock holds', () => {
+    const t = stripComments(real());
+    expect([/\{\.\.\.f\}/.test(t), /onUnits/.test(t)]).toEqual([true, false]);
+    expect(routeProblems(real())).toEqual([]);
+    expect(routeProblems(real().replace('{...f}', '{...f} onUnits={useUnits()}'))).toContain('route: a hook is called');
   });
   it('lock 1: red when the input is read outside the __DEV__ block, the guard is not __DEV__, or the else path loses the Redirect', () => {
     const leak = real().replace('export default function', 'const early = globalThis.__REPORT_COMPARE__;\nexport default function');
@@ -130,6 +142,8 @@ describe('the tool: sha, switch map and layouts (MF-147 C3)', () => {
     expect(viewportOf({ ...DEFAULT_LAYOUT, width: '360' })).toEqual({ width: 360, height: 780 });
     expect(viewportOf({ ...DEFAULT_LAYOUT, width: '360', height: 'l' })).toEqual({ width: 430, height: 932 });
     expect(viewportOf({ ...DEFAULT_LAYOUT, height: 'm' })).toEqual({ width: 390, height: 667 });
+    // re-pin 2026-12-23 (task-565 C6, T-H1): width 768 is 768 by 1024 at every height, l included (prior: the width switch held 390 and 360 only)
+    expect(viewportOf({ ...DEFAULT_LAYOUT, width: '768', height: 'l' })).toEqual({ width: 768, height: 1024 });
     expect(mockQuery({ ...DEFAULT_LAYOUT }, 'o1')).toBe('?report&hint=0&ld=0&at=option-1');
     expect(mockQuery({ ...DEFAULT_LAYOUT, text: '130', state: 'part' }, 'o7')).toBe('?report&hint=0&ld=0&at=option-r1&hd=1&tsz=130&stt=part');
   });
@@ -137,6 +151,8 @@ describe('the tool: sha, switch map and layouts (MF-147 C3)', () => {
     expect(subset([]).length).toBe(6);
     expect(subset(['part', 'rm']).length).toBe(18);
     for (const l of fullSet()) expect(layoutProblems(l)).toEqual([]);
+    // re-pin 2026-12-23 (task-565 C6): the width 768 adds pairs (39 layouts now); the bounds 36 to 60 stand and 768 is in the cover (prior: 390 and 360 only)
+    expect(fullSet().some((l) => l.width === '768')).toBe(true);
     expect(fullSet().length).toBeGreaterThanOrEqual(36);
     expect(fullSet().length).toBeLessThanOrEqual(60);
   });
@@ -149,7 +165,8 @@ describe('the tool: sha, switch map and layouts (MF-147 C3)', () => {
     expect(appPageOf({ ...DEFAULT_LAYOUT, storeys: '3', state: 'slow' }, 'o2')).toEqual({ page: 'checking', override: { corner: false, lane: false, storeys: 3 } });
     expect(appPageOf({ ...DEFAULT_LAYOUT, storeys: '1' }, 'o9')).toEqual({ page: 'page_renovation', override: { corner: false, lane: false, storeys: 1 } });
     expect(STOREYS_MAP).toEqual({ 1: 2, 2: 2, 3: 3 });
-    expect(notPairedReason({ ...DEFAULT_LAYOUT, state: 'long' }, 'o2')).toBe('not paired: no app test page');
+    // re-pin 2026-12-23 (task-565 C6, T-H2): long pairs on page_v21 (prior: 'not paired: no app test page')
+    expect(notPairedReason({ ...DEFAULT_LAYOUT, state: 'long' }, 'o2')).toBeNull();
     for (const o of ['o5', 'o6', 'o8']) expect(notPairedReason({ ...DEFAULT_LAYOUT }, o)).toMatch(/^not paired: stub/);
     expect(OPTION_IDS.length).toBe(13);
   });
@@ -405,7 +422,8 @@ describe('the tool: --ruled, a failed group ruled to a card with its row count (
 describe('task-574 the lot sets and the harness override', () => {
   it('T26 report-compare.tsx: override is taken out before the spread and read only inside if (__DEV__)', () => {
     const src = stripComments(fs.readFileSync(path.join(ROOT, ROUTE), 'utf8'));
-    const dev = src.indexOf('if (__DEV__) {'), redirect = src.indexOf('<Redirect'), take = src.indexOf('const { override, ...f } ='), spread = src.indexOf('{...f}');
+    // re-pin 2026-12-23 (task-565 C6): the take also lifts the shell inputs out before ...f (prior: 'const { override, ...f } =')
+    const dev = src.indexOf('if (__DEV__) {'), redirect = src.indexOf('<Redirect'), take = src.search(/const \{ override,[^}]*\.\.\.f \} =/), spread = src.indexOf('{...f}');
     expect(dev).toBeGreaterThan(-1);
     expect(take).toBeGreaterThan(dev);
     expect(spread).toBeGreaterThan(take);
@@ -460,5 +478,207 @@ describe('task-574 the lot sets and the harness override', () => {
       { layout: { ...DEFAULT_LAYOUT, lot: 'c' }, pairs: [row], unpaired: [], cut: [], overlap: [], hit: [] },
     ] as never, header as never) as { rows: Array<Record<string, unknown>> };
     expect(t.rows.map((r) => r.override ?? null)).toEqual(['measured, no override applied (page carries none)', null]);
+  });
+});
+
+// task-565 (MF-153 C6; PLAN-565-v3 section 8): the shell rows of the comparison tool. Each test is red before C6 (no 768, long unpaired, no set shell,
+// ld=0 on the loader, no ruled-open field).
+describe('task-565 the shell rows (T-H1 to T-H5)', () => {
+  const header = { mockPath: '/m.html', mockSha: 'a'.repeat(64), drawnSha: 'b'.repeat(64), card: 'task-565', startedAt: 1, ruled: [] };
+  const box = (x: number, y: number, w: number, h: number) => ({ x, y, w, h });
+  const failed = (group: string, key: string) => ({ kind: 'pair', tier: 'map', key, group, testID: 'x', mock: box(0, 0, 10, 10), app: box(9, 0, 10, 10) });
+  it('T-H1 viewportOf tests width 768 before the height l and gives 768 by 1024; s, t, m and l keep their heights', () => {
+    for (const height of ['s', 't', 'm', 'l']) expect(viewportOf({ ...DEFAULT_LAYOUT, width: '768', height })).toEqual({ width: 768, height: 1024 });
+    expect([viewportOf({ ...DEFAULT_LAYOUT }), viewportOf({ ...DEFAULT_LAYOUT, height: 't' }), viewportOf({ ...DEFAULT_LAYOUT, height: 'm' }), viewportOf({ ...DEFAULT_LAYOUT, height: 'l' })])
+      .toEqual([{ width: 390, height: 844 }, { width: 390, height: 740 }, { width: 390, height: 667 }, { width: 430, height: 932 }]);
+    expect(layoutProblems({ ...DEFAULT_LAYOUT, width: '768' })).toEqual([]);
+  });
+  it('T-H2 STATE_PAGE long is page_v21 and pairs; the measure feeds the mock address to the app, so one address is on both sides', () => {
+    expect(STATE_PAGE.long).toBe('page_v21');
+    expect(appPageOf({ ...DEFAULT_LAYOUT, state: 'long' }, 'o1')).toEqual({ page: 'page_v21', override: { corner: false, lane: false, storeys: 2 } });
+    expect(mockQuery({ ...DEFAULT_LAYOUT, state: 'long' }, 'o1')).toBe('?report&hint=0&ld=0&at=option-1&stt=long');
+    const src = stripComments(fs.readFileSync(path.join(ROOT, 'tests/e2e/report-compare.measure.ts'), 'utf8'));
+    expect(src).toContain(`document.querySelector('.v4-addr b')?.textContent`);
+    expect(src).toContain('address: shell.address');
+    expect(src).not.toMatch(/Lake Shore/);
+  });
+  it('T-H3 set shell: the subset with part and rm, plus 768 by 1024 at four text sizes across six states; run sends the shell flag', () => {
+    const s = shellSet();
+    // re-pin 2026-12-24 task-565 review#16 (G-R1-FOLD item 7): + 16 phone layouts (text 160 and 200 at 390 and 360, part and rm at 160 and 200, long at
+    // every text size, heights t and l). Prior: 42.
+    expect(s.length).toBe(58);
+    const phone = s.filter((l) => l.width !== '768');
+    expect([phone.some((l) => l.text === '200' && l.width === '360'), phone.some((l) => l.state === 'long' && l.text === '200'), phone.some((l) => l.height === 't'), phone.some((l) => l.height === 'l')]).toEqual([true, true, true, true]);
+    for (const l of s) expect(layoutProblems(l)).toEqual([]);
+    expect(layoutsOf('shell', [])).toEqual(s);
+    const tab = s.filter((l) => l.width === '768');
+    expect([...new Set(tab.map((l) => l.text))].sort()).toEqual(['100', '130', '160', '200']);
+    expect([...new Set(tab.map((l) => l.state))].sort()).toEqual(['0', 'err', 'long', 'nf', 'part', 'rm']);
+    expect(parseArgs(['run', '--mock', 'm', '--sha', 'a'.repeat(64), '--out', 'o', '--set', 'shell']).args?.set).toBe('shell');
+    expect(SHELL_GROUPS.every((g) => (ELEMENT_MAP as Record<string, unknown>)[g] !== undefined && (SHELL_MOCK as Record<string, unknown>)[g] !== undefined)).toBe(true);
+    expect(ELEMENT_MAP.concepts).toEqual(['report-card']);
+    const mock = path.join(os.tmpdir(), `rc-th3-${process.pid}.html`); fs.writeFileSync(mock, 'mock');
+    let jobs: Array<Record<string, unknown>> = [];
+    run(['run', '--mock', mock, '--sha', sha256(Buffer.from('mock')), '--out', path.join(os.tmpdir(), `rc-th3-out-${process.pid}`), '--set', 'shell', '--options', 'o1'],
+      { spawn: (env) => { jobs = (JSON.parse(fs.readFileSync(env.REPORT_COMPARE_PLAN as string, 'utf8')) as { jobs: Array<Record<string, unknown>> }).jobs; return { status: 1 }; }, now: () => 7, root: ROOT, log: () => undefined });
+    fs.rmSync(mock, { force: true });
+    expect([jobs.length, jobs.every((j) => j.shell === true)]).toEqual([58, true]); // re-pin 2026-12-24 review#16. Prior: 42.
+  });
+  it('T-H3 shell pairs: drawn on both sides a pair on viewport boxes, one side only unpaired with its reason, neither no row; m2 keys the bubble', () => {
+    const app = (ids: string[]) => ids.map((id, i) => ({ testID: id, text: '', box: box(0, i * 10, 50, 10) }));
+    const r = shellPairs({ rest: { topbar: box(0, 44, 390, 64), gear: box(330, 54, 44, 44), topbubble: null, wordmark: box(16, 500, 60, 16), heart: box(200, 60, 30, 30) }, units: { topbubble: box(10, 120, 200, 80) } },
+      { rest: app(['report-bar', 'report-gear-round', 'report-track']), units: app(['report-bubble']) });
+    expect(r.pairs.map((p) => p.key)).toEqual(['topbar', 'gear', 'topbar#heart', 'topbubble@units']);
+    expect(r.unpaired).toEqual([{ tier: 'shell', key: 'wordmark', group: 'wordmark', reason: 'app testID absent (report-wordmark)' }]);
+    expect(r.pairs[0]).toMatchObject({ tier: 'shell', group: 'topbar', testID: 'report-bar', mock: box(0, 44, 390, 64) });
+  });
+  it('T-H4 the loader: ld=1 at the checking page clock; pairs other than the bar and the gear read ruled open to task-576, and the camera line names it', () => {
+    expect(LOADER_LT).toBe(Number((JSON.parse(fs.readFileSync(path.join(ROOT, 'src/tests/fixtures/report-page/props/checking.mobile.json'), 'utf8')) as { elapsed_ms: number }).elapsed_ms));
+    expect(mockQuery({ ...DEFAULT_LAYOUT, state: 'slow' }, 'o1')).toBe(`?report&hint=0&ld=1&lt=${LOADER_LT}&at=option-1&stt=slow`);
+    const t = tableFor('o1', 'shell', [{ layout: { ...DEFAULT_LAYOUT, state: 'slow' }, pairs: [failed('title', 'title'), failed('topbar', 'topbar'), failed('gear', 'gear')], unpaired: [{ tier: 'map', key: 'loader', group: 'loader', reason: 'app testID absent' }], cut: [], overlap: [], hit: [] }] as never, header as never) as { header: Record<string, unknown>; rows: Array<Record<string, unknown>> };
+    expect(t.rows.map((r) => r.ruledOpen ?? null)).toEqual(['task-576', null, null, 'task-576']);
+    expect([t.header.open, t.header.ruledOpen]).toEqual([2, { 'task-576': 2 }]);
+    expect(t.header.lines).toContain(CAMERA_LINE);
+    expect(CAMERA_LINE).toMatch(/task-576/);
+  });
+  it('T-H5 chips read ruled open to task-578; the other ruled groups name their cards; shell groups and other stay judged; cut at text 200 is accepted', () => {
+    const t = tableFor('o1', 'shell', [{ layout: { ...DEFAULT_LAYOUT }, pairs: [failed('chips', 'chips'), failed('topbubble', 'topbubble'), failed('other', 'other')], unpaired: [], cut: [], overlap: [], hit: [] },
+      { layout: { ...DEFAULT_LAYOUT, text: '200' }, pairs: [], unpaired: [], cut: [{ kind: 'cut', testID: 'x', group: null, px: 9 }], overlap: [], hit: [] }] as never, header as never) as { header: Record<string, unknown>; rows: Array<Record<string, unknown>> };
+    expect(t.rows.map((r) => r.ruledOpen ?? null)).toEqual(['task-578', null, null, null]);
+    expect([t.header.open, t.header.ruledOpen, t.header.acceptedCut]).toEqual([2, { 'task-578': 1 }, 1]);
+    expect(RULED_OPEN).toMatchObject({ chips: 'task-578', loader: 'task-576', concepts: 'task-575', title: 'task-566', size: 'task-579', bubble: 'task-567' });
+    for (const g of SHELL_GROUPS) expect(RULED_OPEN[g as keyof typeof RULED_OPEN]).toBeUndefined();
+    // outside set shell nothing is ruled open or accepted: the other sets keep their MF-147 and MF-148 form
+    const sub = tableFor('o1', 'subset', [{ layout: { ...DEFAULT_LAYOUT, state: 'slow' }, pairs: [failed('chips', 'chips')], unpaired: [], cut: [], overlap: [], hit: [] }] as never, header as never) as { header: Record<string, unknown> };
+    expect([sub.header.open, sub.header.ruledOpen, sub.header.lines]).toEqual([1, undefined, undefined]);
+  });
+  // task-565 C7 (grounder ruling G-C7-shell-rows): the ruled differences of the shell rows, the hit rows of other cards' controls, the card pair; set shell only.
+  it('T-H5d a host state pairs against the column (the mock app frame): x and width of the bar, y and height of the host; a control label is its text', () => {
+    expect(hostContainerOf({ x: 0, y: 44, w: 768, h: 897 }, { x: 24, y: 44, w: 720, h: 64 })).toEqual({ x: 24, y: 44, w: 720, h: 897 });
+    expect(hostContainerOf({ x: 0, y: 44, w: 390, h: 717 }, null)).toEqual({ x: 0, y: 44, w: 390, h: 717 });
+    expect(hostContainerOf(null, { x: 24, y: 44, w: 720, h: 64 })).toBeNull();
+    const src = stripComments(fs.readFileSync(path.join(ROOT, 'tests/e2e/report-compare.measure.ts'), 'utf8'));
+    expect(src).toContain('tool.hostContainerOf(app.container');
+    expect(src).toContain("e.matches('button, [role=");
+  });
+  it('T-H5e the state screens: the button label (the mock draws 400 through its font:inherit trap), its growth and the bar address growth are ruled, in set lots too', () => {
+    const at = (text: string, state: string) => ({ ...DEFAULT_LAYOUT, text, state });
+    // re-pin 2026-12-24 task-565 review#2 (G-R1-FOLD item 2): ruledDiffOf reads the failed measures, so the rows carry boxes (a centred growth with a text
+    // width difference). Prior: rows with a key only.
+    const r = (key: string, l: Record<string, string>, set: string) => ruledDiffOf({ kind: 'pair', tier: 'text', key, testID: 'x', mock: box(0, 0, 100, 18), app: l.text === '100' ? box(-6, 0, 112, 18) : box(-6, -4, 112, 26), mockTextWidth: 100, appTextWidth: 112 }, l, set)?.ruling ?? null; // text 100: wider only (the weight); 130 up: grown
+    expect(r('back_to_search.text', at('100', 'nf'), 'lots')).toContain('RR-1191 (9)');
+    expect(r('retry.text', at('200', 'err'), 'shell')).toContain('G-M2-SHELL-REMAINDER item 2');
+    expect(r('checked.skip', at('130', 'nf'), 'lots')).toContain('G-C9-NF-REMAINDER item 3');
+    expect([r('checked.skip', at('100', 'nf'), 'lots'), r('back_to_search.text', at('100', '0'), 'lots'), r('miss.note', at('130', 'nf'), 'lots'), r('costnote', at('100', '0'), 'lots')]).toEqual([null, null, null, null]);
+  });
+  it('T-H5f a cut row counts only where the app cuts more than the paired mock element (the mock cuts its state lines too, M:2064-2065)', () => {
+    const pairs = [{ kind: 'pair', tier: 'text', testID: 'report-miss>t1', mockCut: 11 }];
+    const c = cutWithMockOf({ kind: 'cut', testID: 'report-miss>t1', group: null, px: 11 }, pairs);
+    expect([judge(c), judge(cutWithMockOf({ kind: 'cut', testID: 'report-miss>t1', group: null, px: 20 }, pairs)), judge(cutWithMockOf({ kind: 'cut', testID: 'x', group: null, px: 11 }, pairs))]).toEqual([[], ['cut'], ['cut']]);
+    const src = stripComments(fs.readFileSync(path.join(ROOT, 'tests/e2e/report-compare.measure.ts'), 'utf8'));
+    expect(src).toContain('cut: Math.max(0, e.scrollWidth - e.clientWidth)');
+  });
+  // output review round 1 review#1, #2, #5, #6, #11, #12 (GROUNDER.md; grounder ruling G-R1-FOLD items 1 to 4 and 8; RR-1373 item 4)
+  it('T-R1 the testID-absent entry rules the page groups only: an unpaired bar row on a state screen stays open', () => {
+    const nf = { ...DEFAULT_LAYOUT, state: 'nf' };
+    const un = (key: string, id: string) => ({ tier: 'shell', key, group: key, reason: `app testID absent (${id})` });
+    expect([ruledDiffOf(un('topbar', 'report-bar'), nf, 'shell'), ruledDiffOf(un('topbar#heart', 'report-track'), nf, 'shell')?.ruling ?? null, ruledDiffOf(un('wordmark', 'report-wordmark'), nf, 'shell')?.ruling]).toEqual([null, null, 'plan 5.10 and T-N1; G-C7-shell-rows item 7a']);
+  });
+  it('T-R2 a ruled entry covers only the measures it names: the bubble growing at its foot is ruled, an x or width difference stays open', () => {
+    const at130 = { ...DEFAULT_LAYOUT, text: '130' };
+    const bub = (app: ReturnType<typeof box>) => ({ kind: 'pair', tier: 'shell', key: 'topbubble', testID: 'report-bubble', mock: box(0, 0, 100, 50), app });
+    expect([ruledDiffOf(bub(box(0, 0, 100, 60)), at130, 'shell') !== null, ruledDiffOf(bub(box(5, 0, 100, 60)), at130, 'shell'), ruledDiffOf(bub(box(0, 0, 110, 60)), at130, 'shell')]).toEqual([true, null, null]);
+    expect(failedMeasuresOf({ kind: 'pair', mock: box(0, 0, 100, 18), app: box(-6, 0, 112, 18), mockTextWidth: 100, appTextWidth: 112 })).toEqual(['left', 'right', 'text width']);
+    const btn = (app: ReturnType<typeof box>) => ({ kind: 'pair', tier: 'text', key: 'back_to_search.text', testID: 'x', mock: box(0, 0, 100, 18), app, mockTextWidth: 100, appTextWidth: app.w });
+    const nf100 = { ...DEFAULT_LAYOUT, state: 'nf' };
+    expect([ruledDiffOf(btn(box(-4, 0, 108, 18)), nf100, 'lots') !== null, ruledDiffOf(btn(box(-4, 6, 108, 18)), nf100, 'lots'), ruledDiffOf(btn(box(4, 0, 108, 18)), nf100, 'lots')]).toEqual([true, null, null]);
+    const heart = (app: ReturnType<typeof box>) => ({ kind: 'pair', tier: 'shell', key: 'topbar#heart', testID: 'report-track', mock: box(2, 2, 44, 44), app });
+    expect([ruledDiffOf(heart(box(0, 0, 48, 48)), { ...DEFAULT_LAYOUT }, 'shell') !== null, ruledDiffOf(heart(box(0, 6, 48, 48)), { ...DEFAULT_LAYOUT }, 'shell')]).toEqual([true, null]);
+  });
+  it('T-R3 on the loader layouts the bar and gear rows with no group stay judged; other rows with no group stay ruled open to the loader card', () => {
+    const slow = { ...DEFAULT_LAYOUT, state: 'slow' };
+    const hitOf = (testID: string) => ({ kind: 'hit', testID, group: null });
+    expect(['report-back', 'report-back-round', 'report-gear', 'report-track', 'report-o1-cost-open'].map((id) => ruledOpenOf(hitOf(id), slow, 'shell'))).toEqual([null, null, null, null, 'task-576']);
+  });
+  it('T-R4 a mock scene whose app control cannot be pressed is an unpaired row naming the control, ruled by no entry', () => {
+    const sp = shellPairs({ costnote: { costnote: box(0, 0, 10, 10) }, settings: { settings: box(0, 0, 10, 10) } } as never, { costnote: null, settings: null } as never);
+    expect(sp.unpaired.map((u: { key: string; reason: string }) => [u.key, u.reason])).toEqual([['costnote', 'app control not pressable (report-cost-info)'], ['settings', 'app control not pressable (report-gear)']]);
+    expect(sp.unpaired.map((u: Record<string, unknown>) => ruledDiffOf(u, { ...DEFAULT_LAYOUT }, 'shell'))).toEqual([null, null]);
+    const src = stripComments(fs.readFileSync(path.join(ROOT, 'tests/e2e/report-compare.measure.ts'), 'utf8'));
+    expect([src.includes('appShell.costnote = null'), src.includes('appShell.settings = null')]).toEqual([true, true]);
+  });
+  it('T-R5 the text-growth rows cite RR-1373 item 4; the not-found title cut is one narrow row (lots, nf, text 130, width 390)', () => {
+    const cut = { kind: 'cut', testID: 'report-title>t0', group: null, px: 12 };
+    const nf = (width: string, text = '130') => ({ ...DEFAULT_LAYOUT, state: 'nf', text, width });
+    expect([ruledDiffOf(cut, nf('390'), 'lots')?.ruling ?? null, ruledDiffOf(cut, nf('360'), 'lots'), ruledDiffOf(cut, nf('390', '100'), 'lots'), ruledDiffOf({ ...cut, testID: 'report-miss>t1' }, nf('390'), 'lots')]).toEqual([expect.stringContaining('RR-1373 item 4'), null, null, null]);
+    expect(RULED_DIFF.filter((d) => /G-C9-NF-REMAINDER item (2|3)/.test(d.ruling)).every((d) => d.ruling.includes('RR-1373 item 4'))).toBe(true);
+    // task-565 review#11, #12 fold (coordinator 2026-12-24): RR-1373 is an orchestrator decision, not an operator ruling; every row citing it says so
+    expect(RULED_DIFF.filter((d) => d.ruling.includes('RR-1373')).map((d) => [d.ruling.includes('RR-1373 item 4, an orchestrator decision'), d.ruling.includes('task-575')])).toEqual([[true, true], [true, true], [true, true], [true, true]]); // re-pin 2026-12-24 G-R1-SHELL58 addendum 2 (the nf and err heart row at 768). Prior: three rows.
+  });
+  // task-565 output review round 1, the 58-layout shell run (grounder ruling G-R1-SHELL58 and its addenda; task-575 #27 at board 1239aea85)
+  it('T-R6 the bar heart: at text 100 on a page the options button fills the pill (ruled open to task-578); at 360 text 130 to 200 the box differs (ruled); at 768 nf and err the mock text-size mode (ruled, RR-1373 item 4)', () => {
+    const heart = (app: ReturnType<typeof box>, mock = box(100, 10, 44, 44)) => ({ kind: 'pair', tier: 'shell', key: 'topbar#heart', group: 'topbar', testID: 'report-track', mock, app });
+    const shifted = heart(box(114, 8, 48, 48));
+    expect([ruledOpenOf(shifted, { ...DEFAULT_LAYOUT }, 'shell'), ruledOpenOf(shifted, { ...DEFAULT_LAYOUT, state: 'long', width: '768' }, 'shell'), ruledOpenOf(shifted, { ...DEFAULT_LAYOUT, state: 'nf', width: '768' }, 'shell'), ruledOpenOf(heart(box(114, 2, 48, 48)), { ...DEFAULT_LAYOUT }, 'shell')]).toEqual(['task-578', 'task-578', null, null]);
+    const box360 = heart(box(100, 8, 48, 48), box(108, 10, 26, 44));
+    expect([ruledDiffOf(box360, { ...DEFAULT_LAYOUT, text: '130', width: '360' }, 'shell')?.ruling ?? null, ruledDiffOf(box360, { ...DEFAULT_LAYOUT, text: '130' }, 'shell')]).toEqual([expect.stringContaining('G-R1-SHELL58'), null]);
+    // grounder ruling G-R1-HEART360 (the fix check's merit note): the 360 row holds a centre shift of at most 4 px, the 768 state row at most 160 px
+    const at360 = { ...DEFAULT_LAYOUT, text: '130', width: '360' };
+    expect([ruledDiffOf(heart(box(102, 8, 48, 48), box(108, 10, 26, 44)), at360, 'shell'), ruledDiffOf(heart(box(94, 8, 48, 48), box(108, 10, 26, 44)), at360, 'shell') !== null, ruledDiffOf(heart(box(92, 8, 48, 48), box(108, 10, 26, 44)), at360, 'shell')]).toEqual([null, true, null]);
+    expect(ruledDiffOf(heart(box(200, 8, 48, 48), box(400, 10, 26, 44)), { ...DEFAULT_LAYOUT, text: '130', state: 'nf', width: '768' }, 'shell')).toBeNull();
+    // re-pin 2026-12-24 G-R1-HEART360: the state row at 157 px, under the measured 158 (the row holds at most 160). Prior: app x 200 (169 px).
+    const nf = heart(box(212, 8, 48, 48), box(380, 10, 26, 44));
+    expect([ruledDiffOf(nf, { ...DEFAULT_LAYOUT, text: '130', state: 'nf', width: '768' }, 'shell')?.ruling ?? null, ruledDiffOf(nf, { ...DEFAULT_LAYOUT, text: '100', state: 'nf', width: '768' }, 'shell')]).toEqual([expect.stringContaining('RR-1373 item 4, an orchestrator decision'), null]);
+  });
+  it('T-R7 at text 200 and width 360 the mock frame scrolls 11 px under its 512-wide cost note: the note, toast and settings rows there are ruled; at 390 they stay judged', () => {
+    const row = (key: string, testID: string, mock: ReturnType<typeof box>, app: ReturnType<typeof box>) => ({ kind: 'pair', tier: 'shell', key, group: key, testID, mock, app });
+    const at = (width: string) => ({ ...DEFAULT_LAYOUT, text: '200', width });
+    const rows = [row('costnote', 'report-cost-note', box(-87, 300, 512, 44), box(97, 324, 166, 28)), row('toast', 'report-toast', box(59, 70, 220, 44), box(70, 70, 220, 44)), row('settings', 'report-settings', box(-11, 443, 360, 337), box(0, 598, 360, 182))];
+    expect([rows.map((r) => ruledDiffOf(r, at('360'), 'shell')?.ruling.includes('G-R1-SHELL58') ?? null), rows.map((r) => ruledDiffOf(r, at('390'), 'shell'))]).toEqual([[true, true, true], [null, null, null]]);
+  });
+  it('T-R8 the card and the wordmark at the l height (430 wide) are ruled open to task-575 (#27); at width 360 they stay counted', () => {
+    const row = (key: string, testID: string, mock: ReturnType<typeof box>, app: ReturnType<typeof box>) => ({ kind: 'pair', tier: 'shell', key, group: key, testID, mock, app });
+    const card = row('card', 'report-card', box(16, 100, 398, 422), box(16, 100, 398, 391));
+    const wmk = row('wordmark', 'report-wordmark', box(32, 492, 52, 16), box(32, 461, 52, 16));
+    expect([ruledOpenOf(card, { ...DEFAULT_LAYOUT, height: 'l' }, 'shell'), ruledOpenOf(wmk, { ...DEFAULT_LAYOUT, height: 'l' }, 'shell'), ruledOpenOf(card, { ...DEFAULT_LAYOUT, width: '360' }, 'shell')]).toEqual(['task-575', 'task-575', null]);
+  });
+  it('T-R9 the imitated text size scales a letter-spacing in px with the font, as Android does (G-R1-SHELL58 addendum 1)', () => {
+    const src = stripComments(fs.readFileSync(path.join(ROOT, 'tests/e2e/report-compare.measure.ts'), 'utf8'));
+    expect([src.includes('parseFloat(c.letterSpacing)'), src.includes('e.style.letterSpacing')]).toEqual([true, true]);
+  });
+  it('T-H5c the bubble at text 130 to 200 is a ruled difference (100 is not); the unit opener is task-579s; the override line leaves the slot alone', () => {
+    const at = (text: string) => ({ ...DEFAULT_LAYOUT, text });
+    // re-pin 2026-12-24 task-565 review#2: the rows carry boxes (the bubble grows at its foot). Prior: rows with a key only.
+    const grows = (key: string) => ({ kind: 'pair', tier: 'shell', key, testID: 'x', mock: box(0, 0, 100, 50), app: box(0, 0, 100, 60) });
+    expect(['100', '130', '160', '200'].map((x) => ruledDiffOf(grows('topbubble'), at(x), 'shell')?.ruling ?? null)).toEqual([null, ...Array(3).fill('G-M2-SHELL-REMAINDER item 2 (open question for the operator)')]);
+    expect(ruledDiffOf(grows('topbubble@units'), at('130'), 'shell')).not.toBeNull();
+    expect(ruledDiffOf(grows('wordmark'), at('130'), 'shell')).toBeNull();
+    expect(ruledOpenOf({ kind: 'hit', testID: 'report-o4-unit-open', group: null }, { ...DEFAULT_LAYOUT }, 'shell')).toBe('task-579');
+    const route = fs.readFileSync(path.join(ROOT, 'mobile/app/(auth)/report-compare.tsx'), 'utf8');
+    expect(route).toContain(`testID="report-compare-override" style={{ position: 'absolute'`);
+  });
+  it('T-H5b ruled differences (cost note, settings, bar heart, state screens) and other cards hit rows count apart from open; the card pairs', () => {
+    const t = tableFor('o1', 'shell', [
+      // re-pin 2026-12-24 task-565 review#2: the cost note and the heart rows differ as their rulings say (centred; four sides, left and right). Prior: failed().
+      { layout: { ...DEFAULT_LAYOUT }, pairs: [{ ...failed('costnote', 'costnote'), tier: 'shell', app: box(-3, -3, 16, 16) }, { ...failed('topbar', 'topbar#heart'), tier: 'shell', app: box(-3, 0, 16, 10) }, { ...failed('wordmark', 'wordmark'), tier: 'shell' }], unpaired: [], cut: [], overlap: [],
+        hit: [{ kind: 'hit', testID: 'report-o1-cost-open', group: null, w: 30, h: 30 }, { kind: 'hit', testID: 'report-options-open>c1', group: null, w: 30, h: 30 }, { kind: 'hit', testID: 'report-cost-info', group: null, w: 44, h: 44 }] },
+      { layout: { ...DEFAULT_LAYOUT, state: 'nf' }, pairs: [], unpaired: [{ tier: 'shell', key: 'wordmark', group: 'wordmark', reason: 'app testID absent (report-wordmark)' }, { tier: 'shell', key: 'gear', group: 'gear', reason: 'mock element not drawn' }], cut: [], overlap: [], hit: [] },
+    ] as never, header as never) as { header: Record<string, unknown>; rows: Array<Record<string, unknown>> };
+    expect(t.rows.map((r) => [r.key ?? r.testID, r.ruledDiff ?? r.ruledOpen ?? null])).toEqual([
+      ['costnote', 'RR-1367 item 1; G-C7-shell-rows item 1'], ['topbar#heart', 'plan T-B6; G-C7-shell-rows item 3'], ['wordmark', null],
+      ['report-o1-cost-open', 'task-579'], ['report-options-open>c1', 'task-566'], ['report-cost-info', null],
+      ['wordmark', 'plan 5.10 and T-N1; G-C7-shell-rows item 7a'], ['gear', 'plan C4 and T-B4; G-C7-shell-rows item 7b (a plan-level deviation)'],
+    ]);
+    expect(t.header.open).toBe(2);
+    expect(ruledDiffOf({ tier: 'shell', key: 'wordmark', reason: 'app testID absent (x)' }, { ...DEFAULT_LAYOUT }, 'shell')).toBeNull();
+    expect(ruledDiffOf({ tier: 'shell', key: 'costnote' }, { ...DEFAULT_LAYOUT }, 'lots')).toBeNull();
+    expect(ruledOpenOf({ kind: 'hit', testID: 'report-o1-cost-open', group: null }, { ...DEFAULT_LAYOUT }, 'lots')).toBeNull();
+    // re-pin 2026-12-23 task-565 C8 (G-M2-SHELL-REMAINDER item 2): six ruled differences (prior: 5)
+    // re-pin 2026-12-24 task-565 C10 (G-C9-NF-REMAINDER: three ruled differences). Prior: 6.
+    // re-pin 2026-12-24 task-565 review#12 (G-R1-FOLD item 8: the not-found title cut row, RR-1373 item 4). Prior: 9.
+    // re-pin 2026-12-24 G-R1-SHELL58 (two heart rows, three text-200 rows at 360). Prior: 10.
+    expect([RULED_DIFF.length, HIT_RULED_OPEN.length, ELEMENT_MAP.card, SHELL_MOCK.card]).toEqual([15, 2, ['report-card'], { scene: 'rest', state: 'v12.card' }]);
+    const src = stripComments(fs.readFileSync(path.join(ROOT, 'tests/e2e/report-compare.measure.ts'), 'utf8'));
+    expect(src).toContain("hostState ? document.querySelector('.v4-app')");
   });
 });

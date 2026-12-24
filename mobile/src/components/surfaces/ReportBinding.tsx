@@ -29,10 +29,10 @@
 // the title); the glance three across on the page (summaryItems' page form; the options sheet keeps the row form); the option title row (label, title,
 // heart) above the picture; the icon-only Back; the footer links (the closed open_page action) before change, sources and copyright; and, with
 // details_view sheet, the See details bar as its own tree (detailBar: Back to close_detail, the option title part, the panel heading part).
-import { BUILD_STAGE_LAYOUT, REPORT_BACK as BACK, REPORT_BAR_CHEVRON as CHEVRON, REPORT_CARD as CARD, REPORT_GLANCE as GLANCE, REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
+import { BUILD_STAGE_LAYOUT, REPORT_BACK as BACK, REPORT_BAR_BACK as BAR_BACK, REPORT_BUBBLE as BUBBLE, REPORT_BAR_CHEVRON as CHEVRON, REPORT_CARD as CARD, REPORT_GLANCE as GLANCE, REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
 import slice from '@/generated/surfaces/mobile_parcel_detail.json';
 // task-499 W: types only from the phone's frame library (erased at build), so the root tests that load this binding need no further mobile mock
-import type { ListWords, StoryRow } from '@/lib/buildFrame';
+import { areaSplitOf, type ListWords, type StoryRow } from '@/lib/buildFrame';
 
 /** MF-48 Stage B: the generated content slice of S-001 (emit-mobile-surfaces.mjs: the approved lifecycle texts and Retry, Back), the MF-35 form. */
 export const REPORT_SLICE = slice;
@@ -41,7 +41,7 @@ export type PagePart = { role: string; brief: string; kind: 'value' | 'content' 
 /** MF-83 group 2 (FE-42): the server-built lot view (a 0..1000 frame, already validated by the core); drawn as sent, never computed. */
 export type LotDrawing = { state: string; outline: number[][]; edges: { class: string; line: number[][] }[]; envelope?: number[][]; footprint?: number[][] };
 export type PageAd = { field: string; slot: string; value: string; disclosure: string };
-export type PageSection = { kind: string; id: string; scenario?: string; ad?: PageAd; parts: PagePart[] };
+export type PageSection = { kind: string; id: string; scenario?: string; category?: string; ad?: PageAd; parts: PagePart[] }; // task-565 C2: + category (nb, rent, ren: the card height key)
 /** task-485 (MF-130; RR-0923 (a)): one option's main picture as the server signed it (core ViewImage): the phone frame's link, its words and expiry. The
  *  binding reads only whether an option has one; every shown value is a {"derived": "images.<option id>.<field>"} ref the host feeds (data.derived.images). */
 export type PageImage = { asset_id: string; alt: string; caption: string; src: string; expires_at?: string };
@@ -88,7 +88,7 @@ export type CheckedView = {
 };
 /** task-267: what the report screen shows. `view` is the page; the other five are the loading screen and its endings. */
 export type ReportScreen = 'view' | 'checking' | 'ready' | 'holding' | 'error' | 'miss';
-export type Ref = { part: string } | { content: string } | { derived: string }; // task-267: + derived (the checked view and the address the host passes as data.derived)
+export type Ref = { part: string } | { content: string } | { derived: string } | { text: Ref; vars: Record<string, Ref> }; // task-565 C3: + the template ref as a child (the renderer resolves it; the untrack failure line with its address) // task-267: + derived (the checked view and the address the host passes as data.derived)
 export type PropsNode = { component: string; props: Record<string, unknown>; children: (PropsNode | Ref)[] };
 
 export const REPORT_UI_CLOSED: ReportUi = { panel: {}, how: {}, chip: {}, slide: {} };
@@ -535,7 +535,7 @@ function gallery(s: PageSection, P: ReturnType<typeof picker>, ui: ReportUi, cs:
   return { first, nodes, sheet, region };
 }
 
-function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, heart: HeartState | null, pictured: boolean, cs?: PageConcept[], side?: PageSide): { node: PropsNode; detail: PropsNode | null; detailBar: PropsNode | null } {
+function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, heart: HeartState | null, pictured: boolean, cs?: PageConcept[], side?: PageSide, inCard = false): { node: PropsNode; detail: PropsNode | null; detailBar: PropsNode | null; picture: PropsNode | null } {
   const P = picker(s);
   const id = s.id;
   const openPanel = ui.panel[id] ?? null;
@@ -666,6 +666,16 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
   const badge = ni === undefined ? [] : [node('View', { key: `${id}-badge`, testID: `report-${id}-badge`, className: L.badge28, accessible: true, ...(li === undefined ? {} : { accessibilityLabel: P.ref(li) }) }, [
     node('Text', { key: `${id}-number`, className: L.badgeNumber, 'aria-hidden': true }, [P.ref(ni)]),
   ])];
+  // task-565 (MF-153 C2; plan 5.4): the picture box is built once; for the option the host shows (inCard) it moves whole, with its caption and gallery
+  // controls, into the picture card (report-card, cardProps) until task-575 draws the model there; every other option keeps it in its section.
+  const picture = node('View', { key: `${id}-picture`, testID: `report-${id}-picture`, className: L.picture, ...(gal ? { accessibilityLabel: P.ref(gal.region) } : {}) }, [
+    ...(gal === null || gal.first ? [
+      ...(pictured ? [pictureNode(id, `${id}-image`, `report-${id}-image`, L.pictureImage)] : []),
+      ...P.text('tag', `${id}-tag`, L.tag),
+      ...(pictured ? [node('Text', { key: `${id}-caption`, testID: `report-${id}-caption`, className: L.caption }, [{ derived: `images.${id}.caption` }])] : []),
+    ] : []),
+    ...(gal ? gal.nodes : []),
+  ]);
   const out = node('View', { key: id, testID: `report-${id}`, className: L.option }, [
     node('View', { key: `${id}-title-row`, testID: `report-${id}-title-row`, className: L.optionHead }, [
       ...badge,
@@ -676,14 +686,7 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
       ...heartButton(s, P, heart),
     ]),
     ...heartNotes(id, heart),
-    node('View', { key: `${id}-picture`, testID: `report-${id}-picture`, className: L.picture, ...(gal ? { accessibilityLabel: P.ref(gal.region) } : {}) }, [
-      ...(gal === null || gal.first ? [
-        ...(pictured ? [pictureNode(id, `${id}-image`, `report-${id}-image`, L.pictureImage)] : []),
-        ...P.text('tag', `${id}-tag`, L.tag),
-        ...(pictured ? [node('Text', { key: `${id}-caption`, testID: `report-${id}-caption`, className: L.caption }, [{ derived: `images.${id}.caption` }])] : []),
-      ] : []),
-      ...(gal ? gal.nodes : []),
-    ]),
+    ...(inCard ? [] : [picture]),
     node('View', { key: `${id}-body`, className: L.optionBody }, [
       ...lotView(s, P),
       ...faces(s, P, side),
@@ -708,7 +711,7 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
     ]),
   ]);
   P.done();
-  return { node: out, detail, detailBar };
+  return { node: out, detail, detailBar, picture: inCard ? picture : null };
 }
 
 /** A See details tree and its bar (task-532: the bar is the host's fixed header of the full-height page). */
@@ -773,13 +776,14 @@ function houseDetails(s: PageSection, P: ReturnType<typeof picker>, house: PageH
   ]);
 }
 
-function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, details: Detail[], heart: HeartState | null, pictured: Set<string>, concepts?: PageView['concepts'], sides?: PageView['sides'], house?: PageView['house']): PropsNode {
+function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, details: Detail[], heart: HeartState | null, pictured: Set<string>, concepts?: PageView['concepts'], sides?: PageView['sides'], house?: PageView['house'], card?: PropsNode[], shownId?: string | null): PropsNode {
   const P = picker(s);
   let out: PropsNode;
   switch (s.kind) {
     case 'option': {
-      const o = option(s, ui, expanded, sheetMode, heart, pictured.has(s.id), concepts?.[s.id], sides?.[s.id]);
+      const o = option(s, ui, expanded, sheetMode, heart, pictured.has(s.id), concepts?.[s.id], sides?.[s.id], card !== undefined && s.id === shownId);
       if (o.detail) details.push({ detail: o.detail, bar: o.detailBar });
+      if (o.picture && card) card.push(o.picture); // task-565 C2: the shown option's picture, for the picture card
       return o.node;
     }
     case 'title': {
@@ -965,8 +969,82 @@ function sheetBody(s: PageSection): PropsNode {
   return out;
 }
 
-/** The page tree and the sheet body tree of one view, for the given UI state. */
-export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, heart: HeartState | null = null): { page: PropsNode; sheet: PropsNode | null; detail: PropsNode | null; detailBar: PropsNode | null; options: PropsNode | null } {
+/** task-565 (MF-153 C5; plan 2 U1, U2, U4, 5.5, 5.6): the top bubble of the shown option, overlaid at the card top (its place and sizes the derived styles
+ *  shell.bubbleBox and shell.bubble*, k from the window). The texts are derived refs the host feeds (bubble.title, bubble.size, bubble.cost: the server's
+ *  strings, or the roll's frames while it rolls); the binding only picks the structure: the question screen reads report.existing_house with no figures
+ *  and no heart; a missing figure (pending or the page's null mark) draws the null mark with no unit and one build.not_evaluated line; the unit word is
+ *  build.unit or shell.unit_m2 (Units). The option heart sits beside the title where heartButton draws (the lot's saved option, host state), with its own
+ *  testID, no press (the press rules are task-581) and spoken shell.heart.save_named or saved_named with the title. The (i) after the cost label toggles
+ *  the one-line note shell.cost_estimate_from_sample, 6 under the bubble. */
+export type BubbleShape = { option: string; none: boolean; sizeDash: boolean; costDash: boolean; metric: boolean; noteOpen: boolean };
+export function bubbleProps(b: BubbleShape, heart: HeartState | null): PropsNode {
+  const nye = !b.none && (b.sizeDash || b.costDash);
+  const on = heart !== null && heart.favourite === b.option;
+  const heartNode = b.none || heart === null || heart.unloaded ? [] : [node('Button', {
+    key: 'bubble-heart', testID: 'report-bubble-heart', className: L.bubbleHeart, accessibilityRole: 'button',
+    accessibilityLabel: { text: { content: on ? 'shell.heart.saved_named' : 'shell.heart.save_named' }, vars: { name: { derived: 'bubble.title' } } },
+    accessibilityState: { selected: on, disabled: true }, disabled: true, onPress: null,
+  }, [node('Icon', { key: 'bubble-heart-icon', icon: 'Heart', size: BUBBLE.heart, color: on ? HEART.on : HEART.off, fill: on ? HEART.on : HEART.none })])];
+  const dash = (key: string): PropsNode => node('Text', { key, testID: `report-${key}`, className: L.bubbleDash, style: { derived: 'shell.bubbleFig' }, accessibilityLabel: { content: 'build.not_evaluated' } }, [{ content: 'states.null_value' }]);
+  const figs = b.none ? [] : [node('View', { key: 'bubble-figs', testID: 'report-bubble-figs', className: L.bubbleFigs, style: { derived: 'shell.bubbleFigs' } }, [
+    node('View', { key: 'bubble-size', className: L.bubbleFig }, [
+      b.sizeDash ? dash('bubble-size-dash') : node('View', { key: 'bubble-size-num', className: L.bubbleNum }, [
+        node('Text', { key: 'bubble-size-value', testID: 'report-bubble-size', className: L.bubbleFigText, style: { derived: 'shell.bubbleFig' } }, [{ derived: 'bubble.size' }]),
+        node('Text', { key: 'bubble-size-unit', testID: 'report-bubble-size-unit', className: L.bubbleUnit, style: { derived: 'shell.bubbleUnit' } }, [{ content: b.metric ? 'shell.unit_m2' : 'build.unit' }]),
+      ]),
+      node('Text', { key: 'bubble-size-label', testID: 'report-bubble-size-label', className: L.bubbleLabel, style: { derived: 'shell.bubbleLabel' } }, [{ content: 'tile.size.label' }]),
+    ]),
+    node('View', { key: 'bubble-cost', className: L.bubbleFig }, [
+      b.costDash ? dash('bubble-cost-dash') : node('Text', { key: 'bubble-cost-value', testID: 'report-bubble-cost', className: L.bubbleFigText, style: { derived: 'shell.bubbleFig' } }, [{ derived: 'bubble.cost' }]),
+      node('View', { key: 'bubble-cost-label-row', className: L.bubbleLabelRow }, [
+        node('Text', { key: 'bubble-cost-label', testID: 'report-bubble-cost-label', className: L.bubbleLabel, style: { derived: 'shell.bubbleLabel' } }, [{ content: 'tile.cost.label' }]),
+        node('Button', { key: 'bubble-cost-info', testID: 'report-cost-info', className: L.bubbleInfo, style: { derived: 'shell.bubbleInfo' }, accessibilityRole: 'button', accessibilityLabel: { content: 'shell.about_total_build_cost' }, accessibilityState: { expanded: b.noteOpen }, onPress: { action: 'toggle_cost_note' } }, [
+          node('Icon', { key: 'bubble-cost-info-icon', icon: 'Info', size: BUBBLE.info, color: BUBBLE.infoColor, 'aria-hidden': true }),
+        ]),
+      ]),
+    ]),
+  ])];
+  const nyeLine = nye ? [node('Text', { key: 'bubble-nye', testID: 'report-bubble-nye', className: L.bubbleNye, style: { derived: 'shell.bubbleNyeLine' } }, [{ content: 'build.not_evaluated' }])] : [];
+  const note = b.noteOpen && !b.none ? [node('View', { key: 'cost-note', testID: 'report-cost-note', className: L.costNote, style: { derived: 'shell.costNote' }, role: 'alert' }, [
+    node('Text', { key: 'cost-note-text', className: L.costNoteText }, [{ content: 'shell.cost_estimate_from_sample' }]),
+  ])] : [];
+  return node('View', { key: `bubble-${b.option}`, testID: 'report-bubble-box', className: L.bubbleBox, style: { derived: 'shell.bubbleBox' } }, [
+    node('View', { key: 'bubble', testID: 'report-bubble', className: L.bubble, style: { derived: nye ? 'shell.bubbleWithNye' : 'shell.bubble' } }, [
+      node('View', { key: 'bubble-title-row', className: L.bubbleTitleRow, style: { derived: 'shell.bubbleTitleRow' } }, [
+        node('Text', { key: 'bubble-title', testID: 'report-bubble-title', className: L.bubbleTitle, style: { derived: 'shell.bubbleTitle' }, numberOfLines: 1 }, [b.none ? { content: 'report.existing_house' } : { derived: 'bubble.title' }]),
+        ...heartNode,
+      ]),
+      ...figs,
+      ...nyeLine,
+    ]),
+    ...note,
+  ]);
+}
+
+/** task-565 (MF-153 C2; plan 5.7; the mock's .v10-wmk M:1324-1325): the wordmark in the picture card, the screen content build.wordmark with BLD in the
+ *  wordmark amber (accentTail), its sizes the derived style shell.wordmark (reportSizing.ts); never pressable (pointerEvents none) and hidden from assistive
+ *  tech (the cover's wordmark is the spoken one). The mock's dead .up class (M:1501) is not ported. */
+export function wordmarkProps(): PropsNode {
+  return node('Text', { key: 'card-wordmark', testID: 'report-wordmark', className: L.cardWordmark, style: { derived: 'shell.wordmark' }, accentTail: L.cardWordmarkTail, pointerEvents: 'none', 'aria-hidden': true }, [{ content: 'build.wordmark' }]);
+}
+
+/** task-565 (MF-153 C2; plan 5.4; the mock's picture card M:1266-1267, M:6528-6549): the picture card between the chip band and the page: a constant key, its
+ *  sizes the derived style shell.card (width W - 32, the height by category), the mock's radial gradient as an SvgXml from shell.gradient, the shown option's
+ *  picture box filling it (null: the gradient alone) and the wordmark. */
+export function cardProps(picture: PropsNode | null): PropsNode {
+  return node('View', { key: 'report-card', testID: 'report-card', className: L.shellCard, style: { derived: 'shell.card' } }, [
+    node('View', { key: 'report-card-fill', className: L.cardFill, pointerEvents: 'none', 'aria-hidden': true }, [
+      node('SvgXml', { key: 'report-card-gradient', xml: { derived: 'shell.gradient' }, width: '100%', height: '100%' }),
+    ]),
+    ...(picture === null ? [] : [{ ...picture, props: { ...picture.props, className: L.cardPicture } }]),
+    wordmarkProps(),
+  ]);
+}
+
+/** The page tree and the sheet body tree of one view, for the given UI state. task-565 (MF-153 C2): with shown (the option the host shows; null: none) the
+ *  picture card tree (card) is built and that option's picture moves into it; with shown undefined (the goldens, the default) card is null and every
+ *  picture stays in its section. */
+export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, heart: HeartState | null = null, shown?: string | null): { page: PropsNode; sheet: PropsNode | null; detail: PropsNode | null; detailBar: PropsNode | null; options: PropsNode | null; card: PropsNode | null } {
   if (!DETAILS.includes(view.layout.details)) throw new Error(`ReportBinding: unknown layout details ${String(view.layout.details)}`); // OUTPUT fold CR LOW-1
   if (view.layout.details_view !== undefined && !DETAIL_VIEWS.includes(view.layout.details_view)) throw new Error(`ReportBinding: unknown layout details_view ${String(view.layout.details_view)}`);
   const expanded = view.layout.details === EXPANDED;
@@ -983,18 +1061,19 @@ export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, hea
   const heartOf = (s: PageSection): HeartState | null => (heart !== null && heart.unloaded && s.id !== firstOption ? null : heart);
   // task-532 (MF-131; B5 :366-383, :1088): the title, address and summary sections are drawn inside one cover card at the head of the column, under the
   // wordmark (the screen content build.wordmark, BLD in the wordmark amber through accentTail); the other sections follow in table order.
-  const drawn = view.sections.filter((s) => s.kind !== 'sheet').map((s) => ({ kind: s.kind, n: section(s, ui, expanded, sheetMode, details, heartOf(s), pictured, view.concepts, view.sides, view.house) }));
+  const cardPics: PropsNode[] | undefined = shown === undefined ? undefined : [];
+  const drawn = view.sections.filter((s) => s.kind !== 'sheet').map((s) => ({ kind: s.kind, n: section(s, ui, expanded, sheetMode, details, heartOf(s), pictured, view.concepts, view.sides, view.house, cardPics, shown) }));
   const inCover = drawn.filter((d) => COVER_KINDS.includes(d.kind)).map((d) => d.n);
   const cover = inCover.length === 0 ? [] : [node('View', { key: 'cover', testID: 'report-cover', className: L.cover }, [
     node('Text', { key: 'cover-wordmark', className: L.coverWordmark, accentTail: L.coverWordmarkTail, 'aria-hidden': true }, [{ content: 'build.wordmark' }]),
     ...inCover,
   ])];
   const page = node('ScrollView', { key: 'report', testID: 'report-page', className: L.scroll }, [
-    node('View', { key: 'report-column', className: L.column }, [...cover, ...drawn.filter((d) => !COVER_KINDS.includes(d.kind)).map((d) => d.n)]),
+    node('View', { key: 'report-column', className: L.column, ...(shown === undefined ? {} : { style: { derived: 'shell.column' } }) }, [...cover, ...drawn.filter((d) => !COVER_KINDS.includes(d.kind)).map((d) => d.n)]),
   ]);
   // task-521 (MF-126): the options sheet body, from the summary (none with no summary: no drawn option).
   const summary = view.sections.find((s) => s.kind === 'summary');
-  return { page, sheet: sheets[0] ? sheetBody(sheets[0]) : null, detail: details[0]?.detail ?? null, detailBar: details[0]?.bar ?? null, options: summary ? optionsBody(summary, pictured) : null };
+  return { page, sheet: sheets[0] ? sheetBody(sheets[0]) : null, detail: details[0]?.detail ?? null, detailBar: details[0]?.bar ?? null, options: summary ? optionsBody(summary, pictured) : null, card: cardPics === undefined ? null : cardProps(cardPics[0] ?? null) };
 }
 
 /** A lifecycle state (no page view): the approved text, never a blank or the dash; loading adds a spinner. No new copy (D-6).
@@ -1002,10 +1081,10 @@ export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, hea
  * text, so no accessibilityLabel of its own). */
 export function lifecycleProps(state: LifecycleState): PropsNode {
   if (state === 'miss') return missProps();
+  if (state === 'error') return errorProps();
   return node('View', { key: 'report-lifecycle', testID: `report-${state}`, className: L.lifecycle }, [
     ...(state === 'loading' ? [node('ActivityIndicator', { key: 'spinner', testID: 'report-spinner', size: 'small', color: H.amber })] : []),
     node('Text', { key: 'message', className: L.lifecycleText, accessibilityRole: 'text' }, [{ content: `states.lifecycle.${state}` }]),
-    ...(state === 'error' ? [retryButton()] : []),
   ]);
 }
 
@@ -1019,17 +1098,34 @@ export function lifecycleProps(state: LifecycleState): PropsNode {
 const missProps = (): PropsNode => node('View', { key: 'report-lifecycle', testID: 'report-miss', className: L.missScreen }, [
   node('View', { key: 'miss-centre', className: L.missCentre }, [
     node('View', { key: 'miss-tile', className: L.missTile }, [
-      node('Svg', { key: 'miss-glyph', viewBox: '0 0 24 24', width: '26', height: '26' }, [
-        node('SvgPolygon', { key: 'miss-page', points: '7,3.5 14,3.5 18,7.5 18,20.5 7,20.5', fill: 'none', stroke: H.field, strokeWidth: '1.8' }),
-        node('SvgLine', { key: 'miss-line-a', x1: '9.5', y1: '13', x2: '14.5', y2: '13', stroke: H.field, strokeWidth: '1.8' }),
-        node('SvgLine', { key: 'miss-line-b', x1: '9.5', y1: '16.5', x2: '12.5', y2: '16.5', stroke: H.field, strokeWidth: '1.8' }),
+      node('Svg', { key: 'miss-glyph', viewBox: '0 0 24 24', width: '48', height: '48' }, [
+        node('SvgPolygon', { key: 'miss-page', points: '7,3.5 14,3.5 18,7.5 18,20.5 7,20.5', fill: 'none', stroke: H.field, strokeWidth: '1.2' }),
+        node('SvgLine', { key: 'miss-line-a', x1: '9.5', y1: '13', x2: '14.5', y2: '13', stroke: H.field, strokeWidth: '1.2' }),
+        node('SvgLine', { key: 'miss-line-b', x1: '9.5', y1: '16.5', x2: '12.5', y2: '16.5', stroke: H.field, strokeWidth: '1.2' }),
       ]),
     ]),
-    node('Text', { key: 'message', className: L.missTitle, accessibilityRole: 'text', role: 'heading' }, [{ content: 'states.lifecycle.miss' }]),
-    node('Text', { key: 'miss-note', className: L.missNote, accessibilityRole: 'text' }, [{ content: 'miss.note' }]),
+    // task-565 C9 (mock .v23-state h2 and p M:2064-2065: one line, cut with an ellipsis): the heading and the note keep one line (the bar title's numberOfLines path)
+    node('Text', { key: 'message', className: L.missTitle, accessibilityRole: 'text', role: 'heading', numberOfLines: 1 }, [{ content: 'states.lifecycle.miss' }]),
+    node('Text', { key: 'miss-note', className: L.missNote, accessibilityRole: 'text', numberOfLines: 1 }, [{ content: 'miss.note' }]),
+    node('Button', { key: 'back-to-search', testID: 'report-back-to-search', className: L.missBack, accessibilityRole: 'button', onPress: { action: 'back' } }, [
+      node('Text', { key: 'back-to-search-label', className: L.missBackText }, [{ content: 'back_to_search.text' }]),
+    ]),
   ]),
-  node('Button', { key: 'back-to-search', testID: 'report-back-to-search', className: L.missBack, accessibilityRole: 'button', onPress: { action: 'back' } }, [
-    node('Text', { key: 'back-to-search-label', className: L.missBackText }, [{ content: 'back_to_search.text' }]),
+]);
+
+/** task-565 C8 (grounder ruling G-M2-SHELL-REMAINDER item 3; mock screen('err') M:9568-9570): the error screen is the miss screen's column: the 48 alert glyph
+ *  (a ring with a mark), the heading, Try again under it. Prior: the lifecycle View with the message 16/24 and Retry, no glyph. */
+const errorProps = (): PropsNode => node('View', { key: 'report-lifecycle', testID: 'report-error', className: L.missScreen }, [
+  node('View', { key: 'error-centre', className: L.missCentre }, [
+    node('View', { key: 'error-tile', className: L.missTile }, [
+      node('Svg', { key: 'error-glyph', viewBox: '0 0 24 24', width: '48', height: '48' }, [
+        node('SvgPolygon', { key: 'error-ring', points: '12,2.5 18.7,5.3 21.5,12 18.7,18.7 12,21.5 5.3,18.7 2.5,12 5.3,5.3', fill: 'none', stroke: H.field, strokeWidth: '1.2' }),
+        node('SvgLine', { key: 'error-mark', x1: '12', y1: '7', x2: '12', y2: '13.5', stroke: H.field, strokeWidth: '1.5' }),
+        node('SvgLine', { key: 'error-dot', x1: '12', y1: '16.3', x2: '12', y2: '17.2', stroke: H.field, strokeWidth: '2' }),
+      ]),
+    ]),
+    node('Text', { key: 'message', className: L.missTitle, accessibilityRole: 'text', role: 'heading', numberOfLines: 1 }, [{ content: 'states.lifecycle.error' }]),
+    retryButton(),
   ]),
 ]);
 
@@ -1132,45 +1228,112 @@ export function checkedProps(checked: CheckedView, lineElapsedMs: number, screen
 
 /** MF-48 Stage B (nav-by-route audit #3, review F-11): the screen's one Back control, above the page and every lifecycle state, inside the top safe
  * area. The screen decides where it goes (router.back() with history, else the Lookup route: the MF-53 rule). */
-/** task-269 (PLAN-269-v6 M6; RR-0535 Q2 A, MORNING-DECISIONS.md:2760): the top bar's Track this lot, drawn only once the page is drawn: track (not tracked,
- *  enabled until the POST answers 200), tracked ("Tracked", disabled: removal is in Manage only), failed (Track this lot again, with the RR-0536 sentence). */
-export type TrackState = 'track' | 'tracked' | 'failed';
-const trackButton = (state: TrackState): PropsNode[] => {
-  const done = state === 'tracked';
-  return [node('Button', {
-    key: 'track', testID: 'report-track', className: done ? L.tracked : L.track, accessibilityRole: 'button',
-    accessibilityState: { disabled: done }, disabled: done, onPress: done ? null : { action: 'save_lot' },
-  }, [node('Text', { key: 'track-label', className: done ? L.trackedText : L.trackText }, [{ content: done ? 'tracked.text' : 'track.text' }])])];
-};
+/** task-565 (MF-153 C3; PLAN-565-v3 section 5.2; the mock's #trk M:6494, syncTrack M:6919, M:7014, M:7017): the lot heart's state on a drawn page: tracked
+ *  (true, false, or null while the tracked list is not loaded: the heart is drawn neutral and disabled, and nothing toasts) and busy (a write in flight for this
+ *  lot). Prior: task-269's 'track' | 'tracked' | 'failed' Track this lot button (removal was in Manage only); the failure lines now sit in the toast's place. */
+export type TrackState = { tracked: boolean | null; busy: boolean };
+/** task-565 C3: the toast of a drawn page (the host draws it at shell.toast): Tracked with Undo after a track (D3: never after an untrack), or one failure line. */
+export type ToastKind = 'tracked' | 'track_failed' | 'untrack_failed';
+
+/** task-565 C3: the top bar's Back, a 44 round card holding the ChevronLeft at 20 (REPORT_BAR_BACK) in a 48 hit Button, spoken back.text; the screen decides
+ *  where it goes (history back, else the Lookup route). backButton (22) stays for the See details back. */
+const topBackProps = (): PropsNode => node('Button', { key: 'back', testID: 'report-back', className: L.barHit, accessibilityRole: 'button', accessibilityLabel: { content: 'back.text' }, onPress: { action: 'back' } }, [
+  node('View', { key: 'back-round', testID: 'report-back-round', className: L.barRound }, [
+    node('Icon', { key: 'back-icon', icon: 'ChevronLeft', size: BAR_BACK.size, color: BAR_BACK.color, 'aria-hidden': true }),
+  ]),
+]);
+
+/** task-565 C3: the lot heart inside the address pill (22 pt, the existing Heart icon and REPORT_HEART colours, a 48 hit Button with margin -14 on its right),
+ *  filled and selected when tracked; spoken shell.track.track_named or tracked_named with the full address (data.derived.address), or track.text with no
+ *  address. Off: save_lot (POST); on: undo_track (DELETE); neutral (the list not loaded) or busy: disabled, no action. */
+export function lotHeart(track: TrackState, address: boolean): PropsNode {
+  const on = track.tracked === true;
+  const off = track.busy || track.tracked === null;
+  const label = !address ? { content: 'track.text' } : { text: { content: on ? 'shell.track.tracked_named' : 'shell.track.track_named' }, vars: { addr: { derived: 'address' } } };
+  return node('Button', {
+    key: 'track', testID: 'report-track', className: L.lotHeart, accessibilityRole: 'button', accessibilityLabel: label,
+    accessibilityState: { selected: on, busy: track.busy, disabled: off }, disabled: off, onPress: off ? null : { action: on ? 'undo_track' : 'save_lot' },
+  }, [node('Icon', { key: on ? 'track-icon-on' : 'track-icon', icon: 'Heart', size: HEART.size, color: on ? HEART.on : HEART.off, fill: on ? HEART.on : HEART.none, 'aria-hidden': true })]);
+}
+
+/** task-565 C3 (plan 5.2; showSave M:7263, the failure lines in the RR-0536 words with their testIDs): the toast tree. Tracked: tracked.text and Undo (shell.undo,
+ *  undo_track). A failed track: track.failed; a failed untrack: untrack.failed with the full address, or untrack.address_not_published with none (the F17
+ *  form, grounder ruling G-C3-already-and-wording 2). Both failures are role alert, drawn where the toast sits; the bar never moves. */
+export function toastProps(kind: ToastKind, address: boolean): PropsNode {
+  if (kind === 'tracked') return node('View', { key: 'toast', testID: 'report-toast', className: L.toast, style: { derived: 'shell.toast' }, accessibilityLiveRegion: 'polite' }, [
+    node('Text', { key: 'toast-text', className: L.toastText }, [{ content: 'tracked.text' }]),
+    node('Button', { key: 'undo', testID: 'report-undo', className: L.undo, accessibilityRole: 'button', accessibilityLabel: { content: 'shell.undo' }, onPress: { action: 'undo_track' } }, [
+      node('Text', { key: 'undo-text', className: L.undoText }, [{ content: 'shell.undo' }]),
+    ]),
+  ]);
+  const failed = kind === 'track_failed'
+    ? node('Text', { key: 'track-failed', testID: 'report-track-failed', className: L.trackFailed, role: 'alert' }, [{ content: 'track.failed' }])
+    : node('Text', { key: 'untrack-failed', testID: 'report-untrack-failed', className: L.trackFailed, role: 'alert' }, [{ text: { content: 'untrack.failed' }, vars: { address: address ? { derived: 'address' } : { content: 'untrack.address_not_published' } } }]);
+  return node('View', { key: 'toast', testID: 'report-toast-alert', className: L.toastAlert, style: { derived: 'shell.toast' } }, [failed]);
+}
+
+/** task-565 (MF-153 C4; plan 5.3; the mock's #gear M:6495): the gear, a 44 round card holding the Settings icon at 20 in a 48 hit Button, spoken
+ *  shell.preferences, opening the settings sheet. */
+const gearButton = (): PropsNode => node('Button', { key: 'gear', testID: 'report-gear', className: L.barHit, accessibilityRole: 'button', accessibilityLabel: { content: 'shell.preferences' }, onPress: { action: 'open_settings' } }, [
+  node('View', { key: 'gear-round', testID: 'report-gear-round', className: L.barRound }, [
+    node('Icon', { key: 'gear-icon', icon: 'Settings', size: BAR_BACK.size, color: BAR_BACK.color, 'aria-hidden': true }),
+  ]),
+]);
+
+/** task-565 (MF-153 C4; plan 5.3; the mock's settings sheet M:6503-6506): the sheet body the host draws in the existing BottomSheet: the title
+ *  shell.preferences (a header), the close X (Icon X, spoken summary.close), the label bylaw.cat.units and the two-button segment (build.unit and
+ *  shell.unit_m2, the chosen one selected). The mock's line under the segment (shell.more_preferences_go_here) is not drawn (RR-1367 item 1, a ruled
+ *  difference from the mock). */
+export function settingsProps(units: 'imperial' | 'metric'): PropsNode {
+  // output review round 1 review#21 (grounder ruling G-R1-FOLD item 10): the two segment buttons are radios with checked (the radiogroup's options). Prior: role button, selected.
+  const seg = (u: 'imperial' | 'metric', key: string, label: string): PropsNode => {
+    const on = units === u;
+    return node('Button', { key: `units-${u}`, testID: `report-units-${u}`, className: on ? L.segOn : L.segOff, accessibilityRole: 'radio', accessibilityState: { checked: on }, onPress: { action: 'set_units', units: u } }, [
+      node('Text', { key: `units-${u}-label`, className: on ? L.segOnText : L.segOffText }, [{ content: label }]),
+    ]);
+  };
+  return node('View', { key: 'settings', testID: 'report-settings', className: L.settings }, [
+    node('View', { key: 'settings-head', className: L.settingsHead }, [
+      node('Text', { key: 'settings-title', className: L.settingsTitle, role: 'header' }, [{ content: 'shell.preferences' }]),
+      node('Button', { key: 'settings-close', testID: 'report-settings-close', className: L.settingsX, accessibilityRole: 'button', accessibilityLabel: { content: 'summary.close' }, onPress: { action: 'close_settings' } }, [
+        node('View', { key: 'settings-close-round', className: L.settingsXRound }, [node('Icon', { key: 'settings-close-icon', icon: 'X', size: BAR_BACK.size, color: BAR_BACK.color, 'aria-hidden': true })]),
+      ]),
+    ]),
+    node('Text', { key: 'settings-units-label', className: L.settingsLabel }, [{ content: 'bylaw.cat.units' }]),
+    node('View', { key: 'settings-units', className: L.seg, accessibilityRole: 'radiogroup', accessibilityLabel: { content: 'bylaw.cat.units' } }, [seg('imperial', 'imperial', 'build.unit'), seg('metric', 'metric', 'shell.unit_m2')]),
+  ]);
+}
 
 /** task-521 (MF-126; v3 B-current.html:1079): with options (a drawn page whose summary holds the list heading) the bar's address Text sits, unchanged, in a
- *  Button that opens the options sheet (spoken hint options.hint, the plan's capitalisation of v3's "show all options"), with the down chevron (Question 1
- *  PENDING: the recommended default; a no removes the Icon node). Without it, or with no address, the bar is today's. */
-/** task-572 C6 (MF-159; PLAN-572-v2 2.4; RR-1163, RR-1166): skip true adds the loading story's Skip pill at the bar's end: the server's checked.skip.text,
- *  spoken as shell.skip_loading_animation, pressing the closed skip action. The default false gives the same tree as before (T30). */
-export function backProps(title = false, track: TrackState | null = null, options = false, skip = false): PropsNode {
-  const titleText = node('Text', { key: 'title', testID: 'report-title', className: L.barTitle, numberOfLines: 1, role: 'heading' }, [{ derived: 'address' }]);
+ *  Button that opens the options sheet (spoken hint options.hint), with the down chevron. Without it, or with no address, the address is the plain Text.
+ *  task-572 C6 (MF-159; PLAN-572-v2 2.4; RR-1163, RR-1166): skip adds the loading story's Skip pill at the bar's end (the server's checked.skip.text, spoken
+ *  as shell.skip_loading_animation, the closed skip action).
+ *  task-565 (MF-153 C3, dated 2026-12-23; plan 5.1; the mock's header M:6493-6497): the bar is the mock's: Back (topBackProps), the address pill (the address
+ *  without the city part, data.derived.address_short, 800 16/20 on one line cut with an ellipsis; the lot heart inside it on a drawn page), then the gear
+ *  (C4) or, while the story plays, Skip in its place (never both, ldUi M:7991-7994). With no address and no heart the pill is an empty spacer. */
+export function barProps({ title = false, track = null, options = false, skip = false, gear = false }: { title?: boolean; track?: TrackState | null; options?: boolean; skip?: boolean; gear?: boolean }): PropsNode {
+  const titleText = node('Text', { key: 'title', testID: 'report-title', className: L.barTitle, numberOfLines: 1, role: 'heading', accessibilityLabel: { derived: 'address' } }, [{ derived: 'address_short' }]);
   const titleNodes = !title ? [] : options
     ? [node('Button', { key: 'options-open', testID: 'report-options-open', className: L.barOptions, accessibilityRole: 'button', accessibilityHint: { content: 'options.hint' }, onPress: { action: 'open_options' } }, [
       titleText,
       node('Icon', { key: 'options-chevron', icon: 'ChevronDown', size: CHEVRON.size, color: CHEVRON.color, 'aria-hidden': true }),
     ])]
     : [titleText];
+  const inPill = [...titleNodes, ...(track === null ? [] : [lotHeart(track, title)])];
   return node('SafeAreaView', { key: 'report-top', className: L.top, edges: { top: 'additive' } }, [
-    node('View', { key: 'report-bar', className: L.bar }, [
-      // task-532 (MF-131; B5 :57, :1080 and the approved loading mock (RR-0491) draw an icon-only chevron; prior: the word Back in the button): the round
-      // 44 px chevron, spoken as back.text. The miss screen keeps its worded Back to search.
-      backButton('back', 'report-back', 'back', 'back.text'),
-      // task-267 (PLAN-267-v2 section 3, O6; RR-0486 "it may not be the users lot"): the bar names the lot (data.derived.address, the stored display
-      // address of the answer); with no address there is no title node at all.
-      ...titleNodes,
-      ...(track === null ? [] : trackButton(track)),
+    node('View', { key: 'report-bar', testID: 'report-bar', className: L.bar }, [
+      topBackProps(),
+      inPill.length === 0 ? node('View', { key: 'pill-space', className: L.barSpace }) : node('View', { key: 'pill', testID: 'report-pill', className: L.barPill }, inPill),
       ...(skip ? [node('Button', { key: 'skip', testID: 'report-skip', className: L.skip, accessibilityRole: 'button', accessibilityLabel: { content: 'shell.skip_loading_animation' }, onPress: { action: 'skip' } }, [
         node('View', { key: 'skip-pill', className: L.skipPill }, [node('Text', { key: 'skip-label', className: L.skipText }, [{ derived: 'checked.skip.text' }])]),
-      ])] : []),
+      ])] : gear ? [gearButton()] : []),
     ]),
-    ...(track === 'failed' ? [node('Text', { key: 'track-failed', testID: 'report-track-failed', className: L.trackFailed, role: 'alert' }, [{ content: 'track.failed' }])] : []),
   ]);
+}
+
+/** The bar in its earlier call form, kept as a thin call for its readers (the host and the goldens). */
+export function backProps(title = false, track: TrackState | null = null, options = false, skip = false, gear = false): PropsNode {
+  return barProps({ title, track, options, skip, gear });
 }
 
 /** task-499 W (MF-114; PLAN-499-v4 sections 4 W and 5): the story's words, all content of this screen (mobile_parcel_detail.content.json): the eight
@@ -1241,13 +1404,21 @@ export function storyWordsOf(content: Readonly<Record<string, string>>): StoryWo
  *  so no other option's row takes its place; the page's options with no loader model (o9 to o13) have no slot. Each row: the value part's text (null when it is
  *  pending), the unit part's text and the pending mark. No page or no summary: null (the cover reads Loading…). Prior text kept: "the page's per-option rows in
  *  the summary's order". */
-export function storyRowsOf(page: PageView | null | undefined): StoryRow[] | null {
+// task-565 (MF-153 C5; plan 2 U5; acceptance #12, fmtSz M:8049): with metric (the m² word passed in, the screen content shell.unit_m2), each row reads its option
+// section's size.m2 through areaSplitOf with that word; the summary row's pending is read first; a missing section, a pending part or a string that does not
+// split (the null mark) is pending. The closing counts do not change. With no metric word (the default) the rows are as before.
+export function storyRowsOf(page: PageView | null | undefined, m2Word?: string): StoryRow[] | null {
   const s = page?.sections.find((x) => x.kind === 'summary');
   if (!s) return null;
   return LOADER.map(({ option: o }): StoryRow => {
     const v = s.parts.find((p) => p.option === o && p.role === 'item.value');
     const u = s.parts.find((p) => p.option === o && p.role === 'item.unit');
     const pending = v === undefined || isPending(v);
+    if (m2Word !== undefined) {
+      const m2 = page?.sections.find((x) => x.kind === 'option' && x.id === o)?.parts.find((p) => p.role === 'size.m2');
+      const split = pending || m2 === undefined || isPending(m2) ? null : areaSplitOf(m2.text);
+      return split === null ? { value: null, unit: null, pending: true } : { value: split.num, unit: m2Word, pending: false };
+    }
     return { value: pending ? null : v.text, unit: u === undefined || isPending(u) ? null : u.text, pending };
   });
 }
@@ -1269,7 +1440,8 @@ export const LIFECYCLE_CONTENT_KEYS = ['states.lifecycle.loading', 'states.lifec
  *  visible label Checks for this lot (RR-0493). task-269 (PLAN-269-v6 M6): + Track this lot, Tracked and the failed-save sentence (RR-0535, RR-0536). */
 /** task-532 (MF-131): the footer links' words and the See details bar's spoken Back (B5 :1599, :1811; the account surface's three link words). */
 // task-572 (MF-159; scope ruling Q4): + the Skip pill's spoken label (shell.skip_loading_animation, the mock's key).
-const SHELL_CONTENT_KEYS = ['footer.terms', 'footer.privacy', 'footer.help', 'detail.back', 'shell.skip_loading_animation'];
+// task-565 (MF-153 C3): + the bar and toast keys (the mock label table M:3284; untrack.failed and untrack.address_not_published copied from F17, grounder ruling G-C3-already-and-wording 2).
+const SHELL_CONTENT_KEYS = ['footer.terms', 'footer.privacy', 'footer.help', 'detail.back', 'shell.skip_loading_animation', 'shell.undo', 'shell.track.track_named', 'shell.track.tracked_named', 'untrack.failed', 'untrack.address_not_published', 'shell.preferences', 'summary.close', 'bylaw.cat.units', 'shell.unit_m2', 'states.null_value', 'report.existing_house', 'shell.heart.save_named', 'shell.heart.saved_named', 'shell.about_total_build_cost', 'tile.size.label', 'tile.cost.label', 'shell.cost_estimate_from_sample'];
 export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded', 'options.hint', 'house.form_h', ...NOTE_MARKER_KEYS, ...STORY_CONTENT_KEYS, ...SHELL_CONTENT_KEYS]; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106); task-499 W: + the story's words (STORY_CONTENT_KEYS); task-522 round 1 fix: + the six note markers (NOTE_MARKER_KEYS); task-564 C4: + house.form_h (the locked chip's hint)
 
 /** task-564 (MF-152 C4; PLAN-564-v2 section 2.4; FE-45 device state): the select_chip option key of the category chip row (not an option id). */

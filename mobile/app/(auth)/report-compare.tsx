@@ -9,8 +9,15 @@
 // (src/tests/fixtures/report-lots/six-lots.json). It is taken out before the host's props and read only inside __DEV__: corner and lane go to the checked
 // view's lot (the loader), the three values to the page view's scenes where scenes exist (card 575 reads them); the applied values are shown on screen.
 // Nothing carrying it (no checked view and no page) throws. The text rows keep the captured page's values (choice d).
+//
+// task-565 (MF-153 C6; PLAN-565-v3 section 8): dev-only shell inputs, each read only inside __DEV__ and taken out before the host's props where the host has
+// no prop of that name. address and units pass through as host props (the address the measure reads from the mock, so one address is fed to both sides;
+// units through the host fallback, T-H6). track {tracked, toast?} becomes the host's track prop with no-op presses (the route stays stateless, lock 5, so a
+// shown toast is an input, not a press). story is the host's loading story with a no-op onFailed; frozenAt (the measure's frozen clock) is its startAt.
+// inset draws the host between the mock's status strip and bottom tabs (44 and 83, SIZING.frame, M:1604), the room the mock's app frame leaves.
+// openSettings is taken out here and acted on by the measure spec, which presses the gear (the host owns the sheet's open state).
 import * as React from 'react';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 import { Redirect } from 'expo-router';
 
 declare global {
@@ -28,7 +35,12 @@ export default function ReportCompare(): React.ReactElement {
     type Props = React.ComponentProps<typeof ReportPageHost>;
     type Override = { corner: boolean; lane: boolean; storeys: number };
     type Scene = { corner: boolean; lane: boolean; storeys: number | null; roof: string | null };
-    const { override, ...f } = (globalThis.__REPORT_COMPARE__ ?? {}) as Partial<Props> & { override?: Override };
+    type ShellIn = { track?: { tracked: boolean | null; toast?: { kind: 'tracked' | 'track_failed' | 'untrack_failed'; key: string } | null }; story?: Omit<NonNullable<Props['story']>, 'onFailed' | 'startAt'>; frozenAt?: number; inset?: boolean; openSettings?: boolean };
+    const { SIZING } = require('@/lib/reportSizing') as typeof import('@/lib/reportSizing');
+    const { override, track: trackIn, story: storyIn, frozenAt, inset, openSettings: _openSettings, ...f } = (globalThis.__REPORT_COMPARE__ ?? {}) as Omit<Partial<Props>, 'track' | 'story'> & { override?: Override } & ShellIn;
+    const track: Props['track'] = trackIn === undefined ? undefined : { state: { tracked: trackIn.tracked, busy: false }, onTrack: NOOP, onUntrack: NOOP, toast: trackIn.toast ?? null, onToastDone: NOOP };
+    const story: Props['story'] = storyIn === undefined ? undefined : { ...storyIn, startAt: frozenAt ?? 0, onFailed: NOOP };
+    const frame = inset === true ? { flex: 1, paddingTop: SIZING.frame.statusH, paddingBottom: SIZING.frame.tabsH } : { flex: 1 };
     let view = f.view ?? null, checked = f.checked, shown: string | null = null;
     if (override !== undefined) {
       const page = view as (NonNullable<Props['view']> & { scenes?: Record<string, Scene> }) | null;   // the page view (the server page, ReportPageViewSchema)
@@ -41,9 +53,11 @@ export default function ReportCompare(): React.ReactElement {
       shown = `override: corner ${String(override.corner)}, lane ${String(override.lane)}, storeys ${override.storeys} (storeys read by card 575)${page !== null && page.scenes === undefined ? '; scenes: none in this page (read by card 575)' : ''}`;
     }
     return (
-      <>
+      <View style={frame}>
       <ReportPageHost
         {...f}
+        {...(track === undefined ? {} : { track })}
+        {...(story === undefined ? {} : { story })}
         checked={checked}
         view={view}
         lifecycle={f.lifecycle ?? 'loading'}
@@ -52,8 +66,10 @@ export default function ReportCompare(): React.ReactElement {
         onBack={NOOP}
         onOpen={NOOP}
       />
-      {shown !== null ? <Text testID="report-compare-override">{shown}</Text> : null}
-      </>
+      {/* task-565 C8 (grounder ruling G-M2-SHELL-REMAINDER item 1): the override line sits out of flow in the tab strip, so the host slot stays the
+          mock's 717 (in flow it took 34 px and the card measured 355 against 389). */}
+      {shown !== null ? <Text testID="report-compare-override" style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>{shown}</Text> : null}
+      </View>
     );
   }
   return <Redirect href="/(auth)/sign-in" />;

@@ -1,0 +1,55 @@
+MF-153 output review round 1 fold, red evidence for the phone tests (task-565; GROUNDER.md review#3, #4, #7, #8, #9, #10, #18, #21; G-R1-FOLD; RR-1373, orchestrator decisions, not operator rulings), 2026-12-24
+1. New tests on the dc71322ce code (TMPDIR=... npx jest <files> --ci -t <names>): Tests: 4 failed, 92 skipped, 5 passed, 101 total
+  FAILED   ● T8 the lot heart on the route (task-269, re-pinned by task-565 C3) › a failed Tracked Lots read leaves the heart live (untracked) and a press posts; a pending read keeps it neutral
+  FAILED   ● T-N1 the miss and error screens fill from under the bar to the tabs, at least 200 high (red) › T-N2b miss: the tracked toast draws on the state screen
+  FAILED   ● T-N1 the miss and error screens fill from under the bar to the tabs, at least 200 high (red) › T-N2b error: the track_failed toast draws on the state screen
+  FAILED   ● T-U the gear and the settings sheet (red: no gear before C4) › T-U1b the Units segment buttons are radios: role radio, checked on the chosen unit
+        - Expected  - 6
+        + Received  + 2
+        -   false,
+        -   Array [
+        -     Array [
+        -       "PIN-777",
+        -     ],
+        -   ],
+        +   true,
+        +   Array [],
+        Unable to find an element with testID: report-toast
+        Unable to find an element with testID: report-track-failed
+        - Expected  - 4
+        + Received  + 4
+        -     "radio",
+        -     true,
+        +     "button",
+        +     undefined,
+        -     "radio",
+        -     false,
+        +     "button",
+        +     undefined,
+2. Tests that cover behaviour already built pass on dc71322ce; each was shown red by one planted break on the source (applied, run, then git restore of that file; the plant text in the lane's plants/ folder):
+  p1 (T-U2b; ReportPageHost Back chain: settings closes even with a detail sheet open): Tests: 1 failed, 64 skipped, 65 total
+        - Expected  - 2
+        + Received  + 2
+        -   true,
+        -   true,
+        +   false,
+        +   false,
+  p2 (T-W2c; useReportShell bubbleOf: cost forced null): Tests: 1 failed, 64 skipped, 65 total
+        Unable to find an element with testID: report-bubble-cost
+  p3 (T-W1c; bubbleOf: metric reads size.value): Tests: 1 failed, 64 skipped, 65 total
+        Unable to find an element with testID: report-bubble-size
+  p4 (T-W5b; useReportShell: the pop runs with no popMs gate at 300): Tests: 1 failed, 64 skipped, 65 total
+        - Expected  - 2
+        + Received  + 2
+        -     0,
+        +     1,
+        -     0,
+        +     1,
+  p5 (two lots; the route: units forced imperial): Tests: 1 failed, 35 skipped, 36 total
+        - Expected  - 2
+        + Received  + 2
+        -   "248",
+        -   "311",
+        +   "2,670",
+        +   "2,670",
+3. After the fix: phone suite 91 suites, 1800 tests (two Units pins re-pinned to checked, dated); phone typecheck clean.

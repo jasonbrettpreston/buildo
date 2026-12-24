@@ -1,0 +1,42 @@
+# c4 red (phone): npx jest reportShell.behaviour, reportChecked.behaviour, surfaceRenderer.smoke, unitsStore --ci -t "T-U|T-H6|task-565|unitsStore" in mobile/ with the new cases on disk and ReportBinding.tsx, ReportPageHost.tsx, SurfaceRenderer.tsx, reportPage.ts, the slice and the lot route at HEAD 2898dc39c, unitsStore.ts absent: 14 failed, 1 passed (the smoke RED guard: an action with no host function throws at HEAD too). Exit 1.
+  ● mobile render smoke (FE-33 mobile case) › task-565: undo_track, open_settings, close_settings and set_units call their host functions; the Settings icon renders; an unknown unit throws
+  ● T-U the gear and the settings sheet (red: no gear before C4) › T-H6 (host half) with no onUnits the host keeps its own choice: the units prop is the start, a press switches it, nothing is written
+  ● T-U the gear and the settings sheet (red: no gear before C4) › T-U1 the gear (a 44 round in a 48 hit box, spoken Preferences) opens the sheet with its grab bar, title, close X, Units label and segment; the X closes it
+  ● T-U the gear and the settings sheet (red: no gear before C4) › T-U1 the gear shows on loading, error and miss too (the bar is on every state), and the sheet opens there
+  ● T-U the gear and the settings sheet (red: no gear before C4) › T-U1 the scrim tap (the sheet onClose) closes it; a Units press calls onUnits once with lightImpact, the same unit does nothing
+  ● T-U the gear and the settings sheet (red: no gear before C4) › T-U2 Android Back closes the settings sheet first, ahead of the options sheet; closed, Back is not held by it
+  ● T-U the gear and the settings sheet (red: no gear before C4) › T-U4 the slide is sheetSlideMs (300) with motion, and none (0, no mount animation) under Reduce Motion or while the read is unresolved
+  ● task-499 W the story on the report screen › T-U3 the gear is hidden while Skip shows and is back once Skip is pressed
+  ● unitsStore (task-565 C4) › a stored metric value is read back on open (the first render draws metric)
+  ● unitsStore (task-565 C4) › an unknown or corrupt stored value reads imperial
+  ● unitsStore (task-565 C4) › reset twice: back to imperial once, the second notifies nobody, no error
+  ● unitsStore (task-565 C4) › setUnits with the same value notifies nobody and writes nothing; an unknown value is read as imperial
+  ● unitsStore (task-565 C4) › starts at imperial; setUnits switches it and writes it
+  ● unitsStore (task-565 C4) › the module imports and works in memory with no native MMKV (authStore imports it at load)
+# c4 green: the same run on the C4 sources: all pass; the whole phone suite 91 suites, 1766 tests passed; phone typecheck clean.
+# the web locks (src/tests/surfaces/report-units.logic.test.ts, the T-H6 route case in report-compare.logic.test.ts) run in the pre-commit related run of this commit; each carries a planted failure.
+# generators: G1 emit --write (the slice only), check surfaces ok; G6 --write (the FE-44 row in the handbook and rule map), check current; G7 system map (Spec 99 gains the lock); G8 --check clean; the report-no-maths scan [].
+# Added 2026-12-24 (output review round 1 review#14 and #19): the phone reds above failed at import: mobile/src/store/unitsStore.ts does not exist at
+# 3ca8fdc93^ (git show finds no such path), so every unitsStore case fails with Cannot find module '@/store/unitsStore'. The web locks' red was not kept
+# at the time; it is re-created here on the pre-C4 sources with the tests' own checks (lane tools/r1-recreate.cjs, node, read-only git show):
+#   == sources at 3ca8fdc93^
+#   RED  report-units (3) the units store exists with the default imperial
+#        expected [true,true]
+#        received [false,false]
+#   RED  report-units (4) clearLocalSessionState resets the units store
+#        expected true
+#        received false
+#   pass T-H6 the route spreads the input ({...f}) and passes no onUnits
+#        expected [true,false]
+#        received [true,false]
+#   == sources at 3ca8fdc93
+#   pass report-units (3) the units store exists with the default imperial
+#        expected [true,true]
+#        received [true,true]
+#   pass report-units (4) clearLocalSessionState resets the units store
+#        expected true
+#        received true
+#   pass T-H6 the route spreads the input ({...f}) and passes no onUnits
+#        expected [true,false]
+#        received [true,false]
+# T-H6 passes on the pre-C4 route (the route already spread its input); its red is its planted case (a hook call in the route is refused), not a pre-C4 run.

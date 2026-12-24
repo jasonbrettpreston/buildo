@@ -214,6 +214,31 @@ describe('mobile render smoke (FE-33 mobile case)', () => {
     expect(() => render(<SurfaceRenderer tree={{ component: 'View', props: {}, children: [] }} content={SEARCH_SLICE.content} data={data} actions={actions()} />)).not.toThrow();
     expect(() => render(<SurfaceRenderer tree={{ component: 'Button', props: { onPress: { action: 'skip' } }, children: [] }} content={SEARCH_SLICE.content} data={data} actions={actions()} />)).toThrow('unknown action "skip"');
   });
+  // task-565 (MF-153 C3, C4; plan 7 C4): undo_track, open_settings, close_settings and set_units join the closed action switch, optional like skip; set_units
+  // passes the unit and refuses one outside the pair; the Settings icon renders; each, named with no host function, throws (the in guard).
+  it('task-565: undo_track, open_settings, close_settings and set_units call their host functions; the Settings icon renders; an unknown unit throws', () => {
+    const data = searchData(S.static as SearchSituation);
+    const a = { ...actions(), undo_track: jest.fn(), open_settings: jest.fn(), close_settings: jest.fn(), set_units: jest.fn(), toggle_cost_note: jest.fn() };
+    render(<SurfaceRenderer tree={{ component: 'View', props: {}, children: [
+      { component: 'Button', props: { key: 'u', testID: 'u', onPress: { action: 'undo_track' } }, children: [] },
+      { component: 'Button', props: { key: 'o', testID: 'o', onPress: { action: 'open_settings' } }, children: [] },
+      { component: 'Button', props: { key: 'c', testID: 'c', onPress: { action: 'close_settings' } }, children: [] },
+      { component: 'Button', props: { key: 'm', testID: 'm', onPress: { action: 'set_units', units: 'metric' } }, children: [] },
+      { component: 'Button', props: { key: 'n', testID: 'n', onPress: { action: 'toggle_cost_note' } }, children: [] },
+      { component: 'Icon', props: { key: 'g', testID: 'g', icon: 'Settings' }, children: [] },
+    ] } as SurfaceTree} content={SEARCH_SLICE.content} data={data} actions={a} />);
+    for (const id of ['u', 'o', 'c', 'm', 'n']) fireEvent.press(screen.getByTestId(id));
+    expect([a.undo_track.mock.calls.length, a.open_settings.mock.calls.length, a.close_settings.mock.calls.length, a.set_units.mock.calls, a.toggle_cost_note.mock.calls.length]).toEqual([1, 1, 1, [['metric']], 1]); // task-565 C5: + toggle_cost_note
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(() => render(<SurfaceRenderer tree={{ component: 'Button', props: { onPress: { action: 'set_units', units: 'feet' } }, children: [] }} content={SEARCH_SLICE.content} data={data} actions={a} />)).toThrow('unknown units "feet"');
+  });
+  it('task-565 RED: a tree naming undo_track, open_settings, close_settings or set_units with no host function throws', () => {
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const data = searchData(S.static as SearchSituation);
+    for (const name of ['undo_track', 'open_settings', 'close_settings', 'set_units', 'toggle_cost_note']) {
+      expect(() => render(<SurfaceRenderer tree={{ component: 'Button', props: { onPress: { action: name, units: 'metric' } }, children: [] }} content={SEARCH_SLICE.content} data={data} actions={actions()} />)).toThrow(`unknown action "${name}"`);
+    }
+  });
   it('task-492 SR1: an SvgXml node renders through COMPONENTS (the REPORT list gains react-native-svg\'s xml part, RR-0708 reading)', () => {
     const data = searchData(S.static as SearchSituation);
     render(<SurfaceRenderer tree={{ component: 'SvgXml', props: { key: 'x', testID: 'sr1-xml', xml: '<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"/></svg>', width: '100%', height: '100%' }, children: [] } as SurfaceTree} content={SEARCH_SLICE.content} data={data} actions={actions()} />);

@@ -66,7 +66,8 @@ describe('MF-106 the heart row lock (task-484 commit 5)', () => {
 
   it('(c) phone binding: the heart is drawn only from the host argument and its press is the closed heart action with the option id', () => {
     const src = read('mobile/src/components/surfaces/ReportBinding.tsx');
-    expect(src).toMatch(/export function reportProps\(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, heart: HeartState \| null = null\)/);
+    // re-pin 2026-12-23 task-565 C2 (8f695e574; G-STATION-1): 4th parameter shown (prior: the signature ended at heart = null)
+    expect(src).toMatch(/export function reportProps\(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, heart: HeartState \| null = null(, shown\?: string \| null)?\)/);
     expect(src).toMatch(/onPress: heart\.busy \? null : \{ action: 'heart', option: id \}/);
     expect(src.includes('favourite_scenario_key')).toBe(false);
     for (const k of ['heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded']) expect([k, typeof CONTENT[k]]).toEqual([k, 'string']);
@@ -88,7 +89,8 @@ describe('MF-106 the heart row lock (task-484 commit 5)', () => {
     expect(hook.indexOf('export function useHeart')).toBeGreaterThanOrEqual(0); // task-484 round 2 (out-code-review-p8#4): the marker is found, so the slice below is not vacuous
     expect(/offline|mutationQueue|persistMutation/i.test(hook.slice(hook.indexOf('export function useHeart')))).toBe(false);
     const screen = read('mobile/app/(app)/parcel-tool/[parcelId].tsx');
-    expect(screen).toMatch(/useHeart\(parcelId, trackedList, tracked\)/);
+    // re-pin 2026-12-23 task-565 C3 (2898dc39c; G-STATION-1): tracked is boolean or null until the list loads ([parcelId].tsx:90) (prior: useHeart(parcelId, trackedList, tracked))
+    expect(screen).toMatch(/useHeart\(parcelId, trackedList, tracked === true\)/);
   });
 });
 

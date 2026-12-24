@@ -1,0 +1,16 @@
+# c6 red (tool, plain node, the T-H assertions as checks): the HEAD tool (git show HEAD:scripts/analysis/report-compare.mjs, at 18b840396)
+FAIL T-H1 viewportOf 768 before l gives 768x1024
+FAIL T-H2 STATE_PAGE long is page_v21 and pairs
+FAIL T-H3 set shell 42 layouts, parseArgs accepts shell, shellPairs exists
+FAIL T-H4 loader query ld=1&lt= and ruled open task-576
+FAIL T-H5 chips ruled open task-578
+5 failed of 5
+# c6 green: the same checks on the C6 tool
+PASS T-H1 viewportOf 768 before l gives 768x1024
+PASS T-H2 STATE_PAGE long is page_v21 and pairs
+PASS T-H3 set shell 42 layouts, parseArgs accepts shell, shellPairs exists
+PASS T-H4 loader query ld=1&lt= and ruled open task-576
+PASS T-H5 chips ruled open task-578
+0 failed of 5
+# the web tests (src/tests/surfaces/report-compare.logic.test.ts T-H1 to T-H5 and the dated re-pins; src/tests/property/report-compare.property.test.ts) run in the pre-commit related run of this commit; each T-H case asserts a value the HEAD tool does not have (above).
+# typechecks: root and phone clean with the C6 route, tool and measure spec.

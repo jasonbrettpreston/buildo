@@ -47,6 +47,8 @@ const CONTENT: Record<string, string> = {
   ...Object.fromEntries(LIFECYCLE_CONTENT_KEYS.map((k) => [k, lifecycle[k.split('.')[2] as string] as string])),
   // MF-48 Stage B: the screen's own content file (Retry, Back), the source the generated slice copies.
   ...(rj('scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json') as Record<string, string>),
+  // task-565 C5 (grounder ruling G-C5-null-mark): the page's null mark, emitted into the slice from its one home (report-presentation.json states.null_value)
+  'states.null_value': (rj('scripts/surfaces/_schema/report-presentation.json').states as Json).null_value as string,
 };
 const NOOP = (): void => undefined;
 // 2026-11-11 MF-62 follow-up: the legal line is the operator-ruled short disclaimer (open-questions.md; pre-approved decision D-45), read from the
@@ -295,29 +297,34 @@ describe('task-452 the wall prop', () => {
   });
 });
 
-describe('T8 Track this lot in the bar (task-269, PLAN-269-v6 M6; RR-0535 Q2 A, RR-0536)', () => {
-  const host = (track: { state: 'track' | 'tracked' | 'failed'; onTrack: () => void } | null, withView = true) =>
-    render(<ReportPageHost view={withView ? view('page_v21') : null} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} track={track} />);
-  it('on a drawn page the bar carries Track this lot, and a press calls onTrack once; with no page there is no button', () => {
+// task-565 (MF-153 C3, dated 2026-12-23; plan 5.2, re-pin of reportPage.behaviour :299-320): Track this lot is the lot heart in the address pill. Prior: a
+// worded button reading Track this lot, Tracked (disabled) or failed with the RR-0536 sentence under the bar; the sentence now sits in the toast's place
+// (report-track-failed, same words) and a press while tracked removes (undo_track).
+describe('T8 the lot heart in the bar (task-269, re-pinned by task-565 C3)', () => {
+  type T = { state: { tracked: boolean | null; busy: boolean }; onTrack: () => void; onUntrack?: () => void; toast?: { kind: 'tracked' | 'track_failed' | 'untrack_failed'; key: string } | null };
+  const host = (track: T | null, withView = true) =>
+    render(<ReportPageHost view={withView ? view('page_v21') : null} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} track={track} address="26 Hurlingham Cres, Toronto" />);
+  // re-title 2026-12-23 task-565 C9 (G-C9-HEART): the case is the loading screen (the miss and error screens keep the heart, T-N2). Prior: '...; with no page there is no heart'.
+  it('on a drawn page the pill carries the heart, and a press calls onTrack once; on the loading screen there is no heart', () => {
     const onTrack = jest.fn();
-    host({ state: 'track', onTrack });
+    host({ state: { tracked: false, busy: false }, onTrack });
     fireEvent.press(screen.getByTestId('report-track'));
     expect(onTrack).toHaveBeenCalledTimes(1);
     expect(screen.queryByTestId('report-track-failed')).toBeNull();
     screen.unmount();
-    host({ state: 'track', onTrack }, false);
+    host({ state: { tracked: false, busy: false }, onTrack }, false);
     expect(screen.queryByTestId('report-track')).toBeNull();
   });
-  it('tracked: reads Tracked and is disabled (a press does nothing); failed: Track this lot again with the RR-0536 sentence', () => {
+  it('tracked: selected, a press calls onUntrack; failed: the RR-0536 sentence in the toast place, the heart off', () => {
     const onTrack = jest.fn();
-    host({ state: 'tracked', onTrack });
-    expect(label('report-track')).toBe('Tracked');
-    expect(screen.getByTestId('report-track').props.accessibilityState?.disabled).toBe(true);
+    const onUntrack = jest.fn();
+    host({ state: { tracked: true, busy: false }, onTrack, onUntrack });
+    expect(screen.getByTestId('report-track').props.accessibilityState).toEqual(expect.objectContaining({ selected: true, disabled: false }));
     fireEvent.press(screen.getByTestId('report-track'));
-    expect(onTrack).not.toHaveBeenCalled();
+    expect([onTrack.mock.calls.length, onUntrack.mock.calls.length]).toEqual([0, 1]);
     screen.unmount();
-    host({ state: 'failed', onTrack });
-    expect(label('report-track')).toBe('Track this lot');
+    host({ state: { tracked: false, busy: false }, onTrack, toast: { kind: 'track_failed', key: 'k' } });
+    expect(screen.getByTestId('report-track').props.accessibilityState).toEqual(expect.objectContaining({ selected: false }));
     expect(screen.getByText("We couldn't track this lot. Try again.")).toBeTruthy();
   });
   it('useTrackedLotWrites.track posts { parcel_id } once and a 200 refreshes [\'parcel-tracked\']; a failure throws and refreshes nothing', async () => {
@@ -911,6 +918,9 @@ describe('task-485 the main pictures on the phone (MF-130)', () => {
     expect([img.props.accessibilityLabel, img.props.contentFit]).toEqual([IMG.alt, 'contain']);
     expect(within(screen.getByTestId('report-o1-picture')).getByText(IMG.caption)).toBeTruthy();
     expect([screen.queryByTestId('report-o2-image'), screen.queryByTestId('report-o2-caption')]).toEqual([null, null]);
+    // task-565 (MF-153 C2, dated 2026-12-23; plan 5.4): the shown option's picture (o1, the first in summary order) is drawn in the picture card, not in its section.
+    expect(within(screen.getByTestId('report-card')).getByTestId('report-o1-image')).toBeTruthy();
+    expect(within(screen.getByTestId('report-o1')).queryByTestId('report-o1-picture')).toBeNull();
   });
   it('a failed load removes the Image, its caption chip and its glance tile picture; the others stay', () => {
     render(<ReportPageHost view={{ ...withImg(), images: { o1: IMG, o2: { ...IMG, asset_id: '00000000-0000-4000-8000-000000000002', alt: 'Option 2' } } }} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
@@ -918,6 +928,9 @@ describe('task-485 the main pictures on the phone (MF-130)', () => {
     expect([screen.queryByTestId('report-o1-image'), screen.queryByTestId('report-o1-caption'), screen.queryByTestId('report-summary-o1-thumb-image')]).toEqual([null, null, null]);
     expect(screen.getByTestId('report-o2-image')).toBeTruthy();
     expect(screen.getByTestId('report-summary-o1-thumb')).toBeTruthy(); // the empty tile stays
+    // task-565 (MF-153 C2, dated 2026-12-23): the card keeps the picture box and the wordmark when its Image fails; o2's picture stays in its section.
+    expect([within(screen.getByTestId('report-card')).getByTestId('report-o1-picture'), within(screen.getByTestId('report-card')).getByTestId('report-wordmark', { includeHiddenElements: true })].every(Boolean)).toBe(true);
+    expect(within(screen.getByTestId('report-o2')).getByTestId('report-o2-image')).toBeTruthy();
   });
   it('every glance item has a 56 px tile (the loading cover class) and every options sheet row a 72 x 52 tile; only a pictured option holds an Image', () => {
     const t = reportProps(withImg());
@@ -959,6 +972,7 @@ describe('task-485 the main pictures on the phone (MF-130)', () => {
   it('P10 the same page re-rendered with its pictures shows them and keeps the shown section', () => {
     const page = (v: PageView) => <ReportPageHost view={v} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />;
     const r = render(page(view('page_v21')));
+    const cardH = StyleSheet.flatten(screen.getByTestId('report-card').props.style).height;
     fireEvent.press(screen.getByTestId('report-o1-size-open'));
     expect(screen.getByTestId('report-o1-size-panel')).toBeTruthy();
     expect(screen.queryByTestId('report-o1-image')).toBeNull();
@@ -967,6 +981,10 @@ describe('task-485 the main pictures on the phone (MF-130)', () => {
     expect(within(screen.getByTestId('report-o1-picture')).getByText(IMG.caption)).toBeTruthy();
     expect(screen.getByTestId('report-o1-size-panel')).toBeTruthy();
     expect(screen.queryByTestId('build-animation')).toBeNull();
+    // task-565 (MF-153 C2, dated 2026-12-23; plan C2 re-pin, K6): the shown option and the card height persist across the re-render: the picture is in the card and
+    // the card's height is the one of the first draw (o1, a new build).
+    expect(within(screen.getByTestId('report-card')).getByTestId('report-o1-image')).toBeTruthy();
+    expect(StyleSheet.flatten(screen.getByTestId('report-card').props.style).height).toBe(cardH);
   });
 });
 
@@ -1107,6 +1125,8 @@ describe('task-525 the concept gallery on the phone (MF-135)', () => {
     act(() => { fireEvent(screen.getByTestId('report-o1-gal-image'), 'error', { nativeEvent: { error: 'load failed' } }); });
     expect(count()).toBe('1 / 4'); // the slide is gone; the kept id is stale, so slide 1 shows
     expect(screen.getByTestId('report-o1-image')).toBeTruthy(); // the main picture stays
+    // task-565 (MF-153 C2, dated 2026-12-23; plan C2 re-pin): o1 is the shown option, so its gallery and main picture are drawn in the picture card.
+    expect([within(screen.getByTestId('report-card')).getByTestId('report-o1-image'), within(screen.getByTestId('report-card')).getByTestId('report-o1-gal-count')].every(Boolean)).toBe(true);
     fireEvent.press(screen.getByTestId('report-o1-gal-next'));
     fireEvent.press(screen.getByTestId('report-o1-gal-next'));
     expect(count()).toBe('4 / 4'); // slide 3 is skipped

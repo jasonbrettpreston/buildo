@@ -1,0 +1,30 @@
+# c2 red (phone): npx jest __tests__/reportShell.behaviour.test.tsx --ci in mobile/ with the new test on disk and reportPage.ts, ReportBinding.tsx and ReportPageHost.tsx at HEAD 8ee72ee72 (no report-card, no state box, the 430 class): 12 failed, 4 passed (the 4: T-F3 unresolved and on, vacuous at HEAD; T-F5 guard; T-N1 guard part). Exit 1.
+  ● T-F1 the frame equals reportSizing (red: no report-card before C2) › at 390x844: the card (x 16, width W - 32, height by category, radius 22) and the wordmark
+    Unable to find an element with testID: report-card
+  ● T-F1 the frame equals reportSizing (red: no report-card before C2) › at 768x1024: the card (x 16, width W - 32, height by category, radius 22) and the wordmark
+    Unable to find an element with testID: report-card
+  ● T-F1 the frame equals reportSizing (red: no report-card before C2) › at 375x812: the card (x 16, width W - 32, height by category, radius 22) and the wordmark
+    Unable to find an element with testID: report-card
+  ● T-F1 the frame equals reportSizing (red: no report-card before C2) › the card holds the gradient, the shown option picture and the wordmark; the wordmark is never pressable and a press on it changes nothing
+    Unable to find an element with testID: report-card
+  ● T-F2 a window change re-derives the frame with no remount (red) › the card follows the new window and the open panel stays open
+    Unable to find an element with testID: report-card
+  ● T-F3 no card ease unless the Reduce Motion read is settled and off (red) › settled and off: one LayoutAnimation over cardEaseMs, and the card takes the rental height
+    - Expected  - 3
+    + Received  + 1
+  ● T-F4 with no layout event the first frame is the window slot (red) › the card is sized from the window less the status strip and the tabs, then from the measured slot
+    Unable to find an element with testID: report-card
+  ● T-N1 the miss and error screens fill from under the bar to the tabs, at least 200 high (red) › miss: the state box holds the lifecycle tree; its height is max(200, slot height - bar)
+    Unable to find an element with testID: report-state
+  ● T-N1 the miss and error screens fill from under the bar to the tabs, at least 200 high (red) › error: the state box holds the lifecycle tree; its height is max(200, slot height - bar)
+    Unable to find an element with testID: report-state
+  ● T-N1 the miss and error screens fill from under the bar to the tabs, at least 200 high (red) › a short window keeps the 667 floor: the host is at least 540 high and the state box at least 476
+    TypeError: Cannot read properties of undefined (reading 'minHeight')
+  ● T-F6 the column cap is colW (red: the 430 class) › at 440 wide: the column, the chip band and the card cap at 430
+    - Expected  - 3
+    + Received  + 1
+  ● T-F6 the column cap is colW (red: the 430 class) › at 768 wide: the column, the chip band and the card cap at 720
+    - Expected  - 3
+    + Received  + 1
+# c2 green: the same run on the C2 sources: Tests: 16 passed, 16 total; the re-pinned readers reportPage.behaviour, reportChecked (P4b new), reportScreen.mount, reportScreen.gateStability, semiQuestionPage, reportScreens.golden: 251 + 56 passed.
+# generators: G2 REPORT_PROPS_WRITE=1 (8 page goldens: card null, the column class without max-w-[430px]); G3 page goldens current; G4 house details goldens ok; G1 check surfaces ok; G5 report-schema current; the report-no-maths scan (scanModules, run from the test's own code in scratch) [].

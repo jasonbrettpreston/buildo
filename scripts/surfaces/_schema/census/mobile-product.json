@@ -6382,7 +6382,7 @@
     },
     "outputs": {
       "answer": "none",
-      "why": "REPORT: read-only by construction. The screen has no mutation, no store write and no device write — the SponsorSlot it reserves returns null rather than recording an impression. [dated 2026-11-12, M-246, prior text kept; MF-48 Stage B with MF-74, operator \"Ball y\" B-6: SponsorSlot.tsx is deleted with the old lot screen; no slot component remains in the Expo tree, and the report's ads are the v21 page ad sections (MF-20)] [dated 2026-11-28, M-246, prior text kept; task-269 McApp card 3, PLAN-269-v6 M6; RR-0535 Q2 A, MORNING-DECISIONS.md:2760: the top bar of a drawn page carries Track this lot, which posts POST /api/parcels/tracked (contract_parcels_tracked_add, the Tracked Lots write) through useTrackedLotWrites in the route file; the report itself still writes nothing of its own, so the REPORT answer stays none]",
+      "why": "REPORT: read-only by construction. The screen has no mutation, no store write and no device write — the SponsorSlot it reserves returns null rather than recording an impression. [dated 2026-11-12, M-246, prior text kept; MF-48 Stage B with MF-74, operator \"Ball y\" B-6: SponsorSlot.tsx is deleted with the old lot screen; no slot component remains in the Expo tree, and the report's ads are the v21 page ad sections (MF-20)] [dated 2026-11-28, M-246, prior text kept; task-269 McApp card 3, PLAN-269-v6 M6; RR-0535 Q2 A, MORNING-DECISIONS.md:2760: the top bar of a drawn page carries Track this lot, which posts POST /api/parcels/tracked (contract_parcels_tracked_add, the Tracked Lots write) through useTrackedLotWrites in the route file; the report itself still writes nothing of its own, so the REPORT answer stays none] [dated 2026-12-23, M-246, prior text kept; task-565 (MF-153 C3), PLAN-565-v3 section 5.2, D3: Track this lot is the lot heart in the bar's address pill; off it posts POST /api/parcels/tracked (contract_parcels_tracked_add); on, and the Tracked toast's Undo, it removes with DELETE /api/parcels/tracked (contract_parcels_tracked_remove), through useTrackedLotWrites in the route file, one write in flight per lot; both writes are online-only (Spec 90 dated exception); the report still writes nothing of its own, so the REPORT answer stays none]",
       "evidence": [
         "mobile/app/(app)/parcel-tool/[parcelId].tsx:72-231 [dated 2026-11-12, M-246, prior text kept; MF-48 Stage B with MF-74, operator \"Ball y\" and \"S1 a\": a line of the retired hand-built screen; the route is now the REPORT mount (ReportPageHost over the server page view, MF-57 core), S-001 retired from report-fields.decl.json]",
         "mobile/src/components/parcel/SponsorSlot.tsx:16-20 [dated 2026-11-12, M-246, prior text kept; MF-48 Stage B with MF-74, operator \"Ball y\" B-6: SponsorSlot.tsx is deleted with the old lot screen; no slot component remains in the Expo tree, and the report's ads are the v21 page ad sections (MF-20)]"
@@ -6653,6 +6653,18 @@
         "why": "Declared parcel_tool, but the report page is still reached through the transitional lead_gen path: the lookup route admits the lead_gen status (src/app/api/parcels/lookup/route.ts:66-69) and the App A shelf passes the Buildo app gate (mobile/app/(app)/_layout.tsx, MF-49). A lead_gen-only user is served unmetered. Removed by MF-50 (and the app gate by MF-49).",
         "adjudicated_by": "operator 2026-11-11, MF-45 D-4 (a) (\"all five a\"; record ~/Buildo-scratch/mcfrontend/MF-45/DECISIONS.md); queue row MF-45 (the transitional OR, removed by MF-50)",
         "date": "2026-11-11"
+      },
+      {
+        "from": "Spec 135 FE-45 / Spec 128 Rule 16: the phone draws the server strings as sent, with no client parse or format of a report figure",
+        "why": "O1 (task-565, MF-153 C5; PLAN-565-v3 section 2 U3): the report bubble draws an area as number and unit from one server string by areaSplitOf (mobile/src/lib/buildFrame.ts), a split at the last space with no arithmetic (248 m² gives 248 and m²); the dash, an empty and a non-string part are never split and the whole string stays the spoken label. The roll (rollFrame, costParse, costFormat) moves through numbers for the motion only and lands on the server text; the server cost format is UNVERIFIED until task-277.",
+        "adjudicated_by": "Plan-Grounder-H4 (GROUNDER-PLAN.md, the plan fold of task-565; RR-1365)",
+        "date": "2026-12-23"
+      },
+      {
+        "from": "Spec 135 FE-45 / Spec 128 Rule 16: the option name is drawn as the server sends it",
+        "why": "O2 (task-565, MF-153 C5; PLAN-565-v3 section 5.5; the approved mock titleOf with rt=d, M:6284, M:6289): the report bubble title drops the roof word where a roof chip shows the roof: a suffix rule over the title with the closed roof-word pair as data (REPORT_TITLE_DROP in mobile/src/constants/reportPage.ts), anchored at the end after the separator; any other title as sent. Options 1 and 2 read the same until the task-578 roof chip.",
+        "adjudicated_by": "Plan-Grounder-H4 (GROUNDER-PLAN.md, the plan fold of task-565; RR-1365)",
+        "date": "2026-12-23"
       }
     ],
     "limitations": [

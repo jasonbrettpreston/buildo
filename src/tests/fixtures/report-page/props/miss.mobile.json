@@ -10,21 +10,21 @@
     "props": {
       "key": "report-lifecycle",
       "testID": "report-miss",
-      "className": "flex-1 bg-report-page px-[20px] pb-[16px]"
+      "className": "flex-1 items-center justify-center bg-report-page px-[24px]"
     },
     "children": [
       {
         "component": "View",
         "props": {
           "key": "miss-centre",
-          "className": "flex-1 items-center justify-center gap-[10px] px-[8px]"
+          "className": "w-full max-w-[340px] items-center gap-[10px]"
         },
         "children": [
           {
             "component": "View",
             "props": {
               "key": "miss-tile",
-              "className": "h-[56px] w-[56px] items-center justify-center rounded-full bg-report-card"
+              "className": "h-[48px] w-[48px] items-center justify-center"
             },
             "children": [
               {
@@ -32,8 +32,8 @@
                 "props": {
                   "key": "miss-glyph",
                   "viewBox": "0 0 24 24",
-                  "width": "26",
-                  "height": "26"
+                  "width": "48",
+                  "height": "48"
                 },
                 "children": [
                   {
@@ -43,7 +43,7 @@
                       "points": "7,3.5 14,3.5 18,7.5 18,20.5 7,20.5",
                       "fill": "none",
                       "stroke": "#8a8172",
-                      "strokeWidth": "1.8"
+                      "strokeWidth": "1.2"
                     },
                     "children": []
                   },
@@ -56,7 +56,7 @@
                       "x2": "14.5",
                       "y2": "13",
                       "stroke": "#8a8172",
-                      "strokeWidth": "1.8"
+                      "strokeWidth": "1.2"
                     },
                     "children": []
                   },
@@ -69,7 +69,7 @@
                       "x2": "12.5",
                       "y2": "16.5",
                       "stroke": "#8a8172",
-                      "strokeWidth": "1.8"
+                      "strokeWidth": "1.2"
                     },
                     "children": []
                   }
@@ -81,9 +81,10 @@
             "component": "Text",
             "props": {
               "key": "message",
-              "className": "mt-[6px] text-center text-[20px] leading-[26px] font-bold tracking-[-0.01em] text-report-ink",
+              "className": "mt-[4px] text-center text-[18px] leading-[24px] font-bold text-report-ink",
               "accessibilityRole": "text",
-              "role": "heading"
+              "role": "heading",
+              "numberOfLines": 1
             },
             "children": [
               {
@@ -95,38 +96,39 @@
             "component": "Text",
             "props": {
               "key": "miss-note",
-              "className": "max-w-[260px] text-center text-[14px] leading-[20px] font-normal text-report-soft",
-              "accessibilityRole": "text"
+              "className": "text-center text-[14px] leading-[20px] font-normal text-report-soft",
+              "accessibilityRole": "text",
+              "numberOfLines": 1
             },
             "children": [
               {
                 "content": "miss.note"
               }
             ]
-          }
-        ]
-      },
-      {
-        "component": "Button",
-        "props": {
-          "key": "back-to-search",
-          "testID": "report-back-to-search",
-          "className": "min-h-[48px] w-full items-center justify-center rounded-[14px] border border-report-field bg-transparent h-auto shadow-none opacity-100 active:bg-report-line",
-          "accessibilityRole": "button",
-          "onPress": {
-            "action": "back"
-          }
-        },
-        "children": [
+          },
           {
-            "component": "Text",
+            "component": "Button",
             "props": {
-              "key": "back-to-search-label",
-              "className": "text-[15px] leading-[20px] font-semibold text-report-ink"
+              "key": "back-to-search",
+              "testID": "report-back-to-search",
+              "className": "mt-[8px] min-h-[48px] min-w-[200px] items-center justify-center rounded-[14px] border-[1.5px] border-report-ink bg-report-card px-[20px] h-auto shadow-none opacity-100 active:bg-report-line",
+              "accessibilityRole": "button",
+              "onPress": {
+                "action": "back"
+              }
             },
             "children": [
               {
-                "content": "back_to_search.text"
+                "component": "Text",
+                "props": {
+                  "key": "back-to-search-label",
+                  "className": "text-[16px] leading-[20px] font-bold text-report-ink"
+                },
+                "children": [
+                  {
+                    "content": "back_to_search.text"
+                  }
+                ]
               }
             ]
           }

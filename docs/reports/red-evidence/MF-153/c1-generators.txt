@@ -1,0 +1,15 @@
+# C1 generators: node scripts/surfaces/generate-surface-handbook.mjs --write (the FE-76 row: 76 rules), --check current; npm run system-map (no change); node scripts/analysis/report-schema.mjs --check and --dry-report:
+report-schema current; RS-0 PASS · RS-1 PASS · RS-2 PASS · RS-3 PASS · RS-4 PASS · RS-5 PASS · RS-6 PASS · RS-7 PASS · RS-8 PASS · RS-9 PASS · RS-11 PASS · RS-13 WARN (12) · RS-14 PASS · RS-15 PASS · RS-16 PASS
+o1 · ready yes · accepted no · RS-13 empty: none · waiting values: bigger.answer, cost.value, nbr.answer · RS-15 stale
+o2 · ready yes · accepted no · RS-13 empty: none · waiting values: bigger.answer, cost.value, nbr.answer · RS-15 stale
+o3 · ready yes · accepted no · RS-13 empty: none · waiting values: bigger.answer, cost.value, nbr.answer · RS-15 stale
+o4 · ready yes · accepted no · RS-13 empty: none · waiting values: bigger.answer, cost.value, nbr.answer · RS-15 stale
+o5 · ready no · accepted no · RS-13 empty: bylaw_specs, above, side · waiting values: bigger.answer, cost.value, nbr.answer, size.value · RS-15 stub
+o6 · ready no · accepted no · RS-13 empty: concepts, bylaw_specs, above, side · waiting values: bigger.answer, cost.value, nbr.answer, size.value · RS-15 stub
+o7 · ready yes · accepted no · RS-13 empty: bylaw_specs, bigger · waiting values: cost.value, nbr.answer · RS-15 stale
+o9 · ready yes · accepted no · RS-13 empty: bylaw_specs, bigger · waiting values: cost.value, nbr.answer · RS-15 stale
+o10 · ready yes · accepted no · RS-13 empty: bylaw_specs, bigger · waiting values: cost.value, nbr.answer · RS-15 stale
+o11 · ready yes · accepted no · RS-13 empty: bylaw_specs, bigger · waiting values: cost.value, nbr.answer · RS-15 stale
+o12 · ready yes · accepted no · RS-13 empty: bylaw_specs, bigger · waiting values: cost.value, nbr.answer · RS-15 stale
+o13 · ready yes · accepted no · RS-13 empty: bylaw_specs, bigger · waiting values: cost.value, nbr.answer · RS-15 stale
+o8 · ready no · accepted no · RS-13 empty: bylaw_specs, above, side · waiting values: bigger.answer, cost.value, nbr.answer, size.value · RS-15 stub

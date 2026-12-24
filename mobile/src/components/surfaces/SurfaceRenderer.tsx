@@ -25,7 +25,7 @@ import Svg, { Line as SvgLine, Polygon as SvgPolygon, SvgXml } from 'react-nativ
 // option's main picture and its tiles; cssInterop gives it the className the other parts take (the vendored Icon's form, icon.tsx). Prior table ended at SvgXml.
 import { Image } from 'expo-image';
 import { cssInterop } from 'nativewind';
-import { AlertTriangle, ArrowRight, Ban, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Heart, Info, Lock, MapPin, Minus, Plus, RefreshCw, Search, Trash2, User, X } from 'lucide-react-native';
+import { AlertTriangle, ArrowRight, Ban, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Heart, Info, Lock, MapPin, Minus, Plus, RefreshCw, Search, Settings, Trash2, User, X } from 'lucide-react-native';
 import { Alert, AlertDescription } from '@/vendor/rnr/components/ui/alert';
 import { Button } from '@/vendor/rnr/components/ui/button';
 import { Icon } from '@/vendor/rnr/components/ui/icon';
@@ -39,7 +39,8 @@ export const COMPONENTS = { SafeAreaView, ScrollView, View, Text, Input, Button,
 /** MF-106 (task-484 commit 5, fold 10; RR-0641, RR-0652, RR-0661 A1): + Heart (the favourite heart on the report's option frame). */
 // task-521 (MF-126; Question 1 PENDING, RR-0575 form): + ChevronDown, the report bar's chevron beside the address (v3 :1079); a no removes it.
 /** task-556 (MF-144; the phone report mock v24 question form, its − and + stepper buttons): + Minus and Plus (Fewer storeys and More storeys). */
-export const ICONS = { Search, MapPin, AlertTriangle, RefreshCw, Lock, Ban, User, Check, ArrowRight, X, ChevronLeft, Info, ChevronRight, Trash2, Clock, Heart, ChevronDown, Minus, Plus };
+// task-565 (MF-153 C4; plan M5: the one added icon): + Settings after Info, the report bar's gear.
+export const ICONS = { Search, MapPin, AlertTriangle, RefreshCw, Lock, Ban, User, Check, ArrowRight, X, ChevronLeft, Info, Settings, ChevronRight, Trash2, Clock, Heart, ChevronDown, Minus, Plus };
 
 type Json = Record<string, unknown>;
 export type SurfaceActions = {
@@ -68,6 +69,14 @@ export type SurfaceActions = {
   remove_lot?: (parcelId: string) => void;
   dismiss_notice?: () => void;
   save_lot?: () => void;
+  /** task-565 (MF-153 C3; plan 5.2, D3): the lot heart while tracked and the toast's Undo: stop tracking this lot (DELETE). Optional like save_lot. */
+  undo_track?: () => void;
+  /** task-565 (MF-153 C4; plan 5.3): the bar's gear opens the settings sheet; its X, the scrim and Back close it; the Units segment sets the unit. */
+  open_settings?: () => void;
+  close_settings?: () => void;
+  set_units?: (units: 'imperial' | 'metric') => void;
+  /** task-565 (MF-153 C5; plan 5.6): the (i) after the bubble's cost label opens or closes the one-line cost note. */
+  toggle_cost_note?: () => void;
   /** MF-106 (task-484 commit 5, fold 10): the report's favourite heart, with the option section id. Optional like save_lot: a host that draws no heart need not
    *  pass it; a tree naming it there throws (the `in` guard). */
   heart?: (option: string) => void;
@@ -197,6 +206,18 @@ const action = (a: Json, ctx: Ctx): ((arg?: unknown) => void) => {
       return () => act.dismiss_notice?.();
     case 'save_lot':
       return () => act.save_lot?.();
+    case 'undo_track':
+      return () => act.undo_track?.();
+    case 'open_settings':
+      return () => act.open_settings?.();
+    case 'close_settings':
+      return () => act.close_settings?.();
+    case 'set_units':
+      // the unit is one of the closed pair; anything else throws (fail closed)
+      if (a.units !== 'imperial' && a.units !== 'metric') throw new Error(`SurfaceRenderer: unknown units "${String(a.units)}"`);
+      return () => act.set_units?.(a.units as 'imperial' | 'metric');
+    case 'toggle_cost_note':
+      return () => act.toggle_cost_note?.();
     case 'heart':
       return () => act.heart?.(String(a.option));
     case 'skip':

@@ -19,17 +19,30 @@
 // passes the story's signals into reportScreenState (always: storyDone and stageFailed, absent read as no story) and the stage to the host.
 // task-510 (MF-133; PLAN-510-v3b section B, RULING 3): the story carries the stored match address (r.address), the loading cover's address until the page
 // is in; the bar keeps the address as typed (addrParam).
-import React, { useCallback, useRef, useState } from 'react';
+// task-565 (MF-153 C3; PLAN-565-v3 sections 4 and 5.2; the mock's #trk M:6494, M:7014, M:7017, showSave M:7263): Track this lot becomes the lot heart in
+// the bar's address pill. K1: the screen's own answers are kept per lot (the sets savedFor and removedFor, the toast's lot), each compared with parcelId; tracked is
+// true, false, or null while the list is not loaded (the heart neutral, no toast). Off, a press posts (POST); on, or the toast's Undo, it removes (DELETE,
+// D3: Undo only after a track, never after an untrack). K3: one write in flight per lot (a Set by parcelId). K4: the toast is keyed by the lot; a toast of
+// another lot is never drawn, and the host clears its timer on a new toast, a parcel change and unmount. Haptics: light on the press, success on a track
+// 200, error on a failure. The writes are online-only (Spec 90 dated exception). An already tracked lot answers the same body (grounder ruling
+// G-C3-already-and-wording 1): a lot the list holds opens with the heart on and never posts.
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { errorNotification, lightImpact, successNotification } from '@/lib/haptics';
+import type { ToastKind } from '@/components/surfaces/ReportBinding';
 import { useLocalSearchParams } from 'expo-router';
 import { ReportPageHost } from '@/components/surfaces/ReportPageHost';
 import { REPORT_SLICE, reportScreenState } from '@/components/surfaces/ReportBinding';
-import { useReportScreen } from '@/hooks/useParcelLookup';
+import { useReduceMotionRead, useReportScreen } from '@/hooks/useParcelLookup';
+import { useUnitsStore } from '@/store/unitsStore';
 import { useGoBack, useSettledRedirect } from '@/hooks/useParcelPageHooks';
 import { useWallState } from '@/hooks/useWallState';
 import { useHeart, useTrackedLots, useTrackedLotWrites } from '@/hooks/useTrackedLots';
 import { useHouseDetails } from '@/hooks/useHouseDetails';
 import { ADDR_PARAM, needsSemiQuestion, semiFromRouteOrStore, semiQuestionRoute, SEMI_PARAM } from '@/lib/lotForm';
 import { useSemiAnswersStore } from '@/store/semiAnswersStore';
+
+/** task-565 K1: a set of lot ids less one (the same set when it is absent). */
+const without = (s: ReadonlySet<string>, id: string): ReadonlySet<string> => (s.has(id) ? new Set([...s].filter((x) => x !== id)) : s);
 
 export default function ParcelReportScreen() {
   const { parcelId, [SEMI_PARAM]: semi, [ADDR_PARAM]: addr } = useLocalSearchParams<{ parcelId: string; semi?: string; addr?: string }>();
@@ -59,21 +72,53 @@ export default function ParcelReportScreen() {
     storyDone: r.storyDone ?? true, stageFailed: r.stageFailed ?? false,
   });
   const onBack = useGoBack();
+  const motionRead = useReduceMotionRead();
+  // task-565 C4 (plan 2 U6): the phone's Units choice, one store for every lot (K7), reset at sign-out
+  const units = useUnitsStore((s) => s.units);
+  const setUnits = useUnitsStore((s) => s.setUnits); // task-565 C2: the frame's Reduce Motion read, passed to the host
   const trackedList = useTrackedLots();
-  const { track: postTrack } = useTrackedLotWrites();
-  const [saved, setSaved] = useState(false);
-  const [saveFailed, setSaveFailed] = useState(false);
-  const saving = useRef(false);
+  const { track: postTrack, remove: deleteTrack } = useTrackedLotWrites();
+  // K1 (prior: saved and saveFailed booleans of the screen, not keyed by the lot)
+  const [savedFor, setSavedFor] = useState<ReadonlySet<string>>(() => new Set());
+  const [removedFor, setRemovedFor] = useState<ReadonlySet<string>>(() => new Set());
+  const [toast, setToast] = useState<{ kind: ToastKind; parcelId: string; key: string } | null>(null);
+  // K3 (prior: one saving ref for the screen)
+  const inFlight = useRef(new Set<string>());
+  const [busyFor, setBusyFor] = useState<string | null>(null);
+  const seq = useRef(0);
+  // output review round 1 review#4 (grounder ruling G-R1-FOLD item 6): null only while the list read is pending; a failed read is untracked, so the heart
+  // stays live and a press POSTs. Prior: null whenever data was undefined, a failed read included (the heart stayed neutral and dead).
+  const listed = trackedList.data !== undefined ? trackedList.data.lots.some((l) => l.parcelId === parcelId) : trackedList.isError ? false : null;
+  const tracked: boolean | null = !parcelId ? null : removedFor.has(parcelId) ? false : savedFor.has(parcelId) ? true : listed;
+  const show = useCallback((kind: ToastKind, id: string) => { seq.current += 1; setToast({ kind, parcelId: id, key: `${id}:${seq.current}` }); }, []);
   const onTrack = useCallback(() => {
-    if (saving.current || !parcelId) return;
-    saving.current = true;
-    postTrack(parcelId)
-      .then(() => { setSaved(true); setSaveFailed(false); })
-      .catch(() => setSaveFailed(true))
-      .finally(() => { saving.current = false; });
-  }, [parcelId, postTrack]);
-  const tracked = saved || (trackedList.data?.lots.some((l) => l.parcelId === parcelId) ?? false);
-  const heart = useHeart(parcelId, trackedList, tracked);
+    if (!parcelId || inFlight.current.has(parcelId) || tracked !== false) return;
+    const id = parcelId;
+    inFlight.current.add(id);
+    setBusyFor(id);
+    lightImpact();
+    postTrack(id)
+      .then(() => { setSavedFor((s) => new Set([...s, id])); setRemovedFor((s) => without(s, id)); show('tracked', id); successNotification(); })
+      .catch(() => { show('track_failed', id); errorNotification(); })
+      .finally(() => { inFlight.current.delete(id); setBusyFor((b) => (b === id ? null : b)); });
+  }, [parcelId, postTrack, show, tracked]);
+  const onUntrack = useCallback(() => {
+    if (!parcelId || inFlight.current.has(parcelId) || tracked !== true) return;
+    const id = parcelId;
+    inFlight.current.add(id);
+    setBusyFor(id);
+    lightImpact();
+    setToast((x) => (x?.parcelId === id && x.kind === 'tracked' ? null : x));
+    deleteTrack(id)
+      .then(() => { setRemovedFor((s) => new Set([...s, id])); setSavedFor((s) => without(s, id)); setToast((x) => (x?.parcelId === id ? null : x)); })
+      .catch(() => { show('untrack_failed', id); errorNotification(); })
+      .finally(() => { inFlight.current.delete(id); setBusyFor((b) => (b === id ? null : b)); });
+  }, [parcelId, deleteTrack, show, tracked]);
+  const onToastDone = useCallback((key: string) => setToast((x) => (x?.key === key ? null : x)), []);
+  // K4: a parcel change drops the toast of the lot left behind (the host's timer goes with it)
+  useEffect(() => { setToast((x) => (x !== null && x.parcelId !== parcelId ? null : x)); }, [parcelId]);
+  const shownToast = toast !== null && toast.parcelId === parcelId ? { kind: toast.kind, key: toast.key } : null;
+  const heart = useHeart(parcelId, trackedList, tracked === true);
   // task-556 (MF-144, PLAN-556-v5 section 3.7): the house details submit of this lot; the host draws the form only while the server sends house_details_open.
   const houseSubmit = useHouseDetails(parcelId);
   const waiting = view === null && wallKind === 'wait';
@@ -81,7 +126,7 @@ export default function ParcelReportScreen() {
     <ReportPageHost
       view={view} lifecycle={waiting ? 'loading' : lifecycle} content={REPORT_SLICE.content} onRetry={r.retry} onBack={onBack} wall={view === null ? wall : null}
       screen={waiting ? 'holding' : screen} checked={ask ? null : r.checked} lineElapsedMs={r.lineElapsedMs} address={addrParam ?? r.address} onOpen={r.open}
-      track={{ state: tracked ? 'tracked' : saveFailed ? 'failed' : 'track', onTrack }} heart={heart} house={{ submit: houseSubmit }}
+      track={{ state: { tracked, busy: busyFor !== null && busyFor === parcelId }, onTrack, onUntrack, toast: shownToast, onToastDone }} heart={heart} house={{ submit: houseSubmit }} motion={motionRead} units={units} onUnits={setUnits}
       story={r.plays && !ask && parcelId ? {
         key: `${parcelId}:${r.startAt}`, startAt: r.startAt, reduceMotion: r.reduceMotion || !r.story, stage: r.stage, stageFailed: r.stageFailed,
         page: data?.page ?? null, address: r.address, onFailed: r.markStageFailed,

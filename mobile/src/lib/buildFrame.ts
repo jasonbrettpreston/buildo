@@ -649,3 +649,38 @@ export const closeTimeOf = (now: number, start: number): number => Math.max(0, n
  *  from the press (0 at the press, 1 after). */
 export const skippedAt = (t: number, skipped: boolean): number => (skipped ? CLOSE_AT : t);
 export const skipFadeOf = (ms: number): number => cl(ms / TM.close.fade, 0, 1);
+
+/* ---------- task-565 (MF-153 C5): the report bubble's figures (PLAN-565-v3 section 2 U3, U9; section 5.5) ---------- */
+/** U3: the server's area string split at its last space into the number and the unit ("248 m²" gives 248 and m²; "1,234 m²" gives 1,234 and m²), with no
+ *  arithmetic. A non-string, an empty string, a string with no space and the dash (or any text whose number part is not a figure) give null: never split. */
+export function areaSplitOf(text: unknown): { num: string; unit: string } | null {
+  if (typeof text !== 'string') return null;
+  const t = text.trim();
+  const i = t.lastIndexOf(' ');
+  if (i <= 0 || i === t.length - 1) return null;
+  const num = t.slice(0, i).trim();
+  return figureOf(num) === null ? null : { num, unit: t.slice(i + 1) };
+}
+/** U9: the mock's costNum (M:6325), for the roll only: "$1.78M", "$741K", "$1,234,000" as a number of dollars; anything else null (the dash, a pending text). */
+export function costParse(c: string | null | undefined): number | null {
+  const m = /^\$([\d.,]+)\s*([KM])?/.exec(c ?? '');
+  if (m === null) return null;
+  const v = Number((m[1] ?? '').replace(/,/g, ''));
+  if (!Number.isFinite(v)) return null;
+  return m[2] === 'M' ? v * 1e6 : m[2] === 'K' ? v * 1e3 : v;
+}
+/** U9: the mock's costFmt (M:6326), for the roll's middle frames only: $x.xxM from 999,500 up, else $xK (the last frame is the server's text). */
+export const costFormat = (v: number): string => (v >= 999500 ? `$${(v / 1e6).toFixed(2)}M` : `$${Math.round(v / 1e3)}K`);
+/** The roll's frame text at progress x of the roll window (setBubble M:6655-6674): a quartic ease-out from the previous option's figure to this one's;
+ *  from nothing (no previous figure) it rolls up from 0. x at or past 1, and any target the motion cannot read, give the server's text itself. The size
+ *  frame is whole and grouped by thousands (groupDigits); the cost frame is costFormat. */
+export function rollFrame(kind: 'size' | 'cost', from: string | null, to: string, x: number): string {
+  if (x >= 1) return to;
+  const read = kind === 'size' ? figureOf : costParse;
+  const tg = read(to);
+  if (tg === null) return to;
+  const fr = from === null ? null : read(from);
+  const e = eOut(cl(x));
+  const v = fr === null ? tg * e : fr + (tg - fr) * e;
+  return kind === 'size' ? groupDigits(Math.round(v)) : costFormat(v);
+}
