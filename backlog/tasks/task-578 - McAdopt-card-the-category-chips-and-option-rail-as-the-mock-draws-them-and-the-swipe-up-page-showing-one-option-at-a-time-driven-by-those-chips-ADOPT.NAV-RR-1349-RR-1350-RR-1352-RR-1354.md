@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-23T15:43:00Z'
-updated_date: '2026-12-24T19:39:00Z'
+updated_date: '2026-12-24T19:45:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -414,7 +414,7 @@ P7, one-option page (46,300 bytes)
   - lot_size and lot_size_entered draw on every option page after the ad run until task-579 #13 moves them, tested at o1, o4 and a renovation option; house_details draws only as the question page; legal, lot, footer and sheet trail the page, as task-565 drew them;
   - the summary section is not drawn on the phone: it is skipped at the section loop; its data stays for storyRowsOf and shownOptionOf, and the loader closing counts are unchanged;
   - heartOf is keyed to the shown option: with heart.unloaded and o4 shown the line is drawn once and no other option draws it;
-  - the press paths walked from option 1, Rental and Renovate at lane 0 and 1 reach every drawn section this card's presses reach on the v21 and renovation fixtures (the renovation rows' reach is walked on task-585);
+  - the press paths walked from option 1, Rental and Renovate at lane 0 and 1 reach every drawn section this card's presses reach on the v21 and renovation fixtures (task-585 #19 carries the press-path walk: from Renovate at lane 0 and 1, with house details entered, pressing the rows reaches option-r2 to option-r6 and every drawn renovation section on the renovation fixtures, so with this card walk every drawn option is reachable once the sheet and list go (regression#4));
   - backProps without the options parameter: skip and gear land on their own props;
   - the state screens' pill keeps its C9 form; T-N2 and T-H5d are re-pinned only where #27 changes the page pill;
   - the glance and the options sheet are absent; the heart is centred; the page changes at once on a page-key change; option 1 and option 2 are separate pages.
@@ -423,7 +423,7 @@ P7, one-option page (46,300 bytes)
   - ReportBinding.tsx: the run helper (template literal, no option literal, no maths); the summary skip; delete summaryItems, optionsBody and the options branch of barProps; remove the backProps options parameter and re-point its positional callers (ReportPageHost.tsx:313, goldens 309 to 324 and 656).
   - ReportPageHost.tsx: delete the options sheet, its state, the Back branch and effect (ReportPageHost.tsx:283-286) and the open_options and close_options actions.
   - SurfaceRenderer.tsx: delete the action cases.
-  - reportPage.ts: delete barOptions, optionsCap, the glance classes, the thumb helper and the sheet-row classes.
+  - reportPage.ts: delete the class barOptions (reportPage.ts:159), optionsCap, the glance classes (glanceList, glanceItem, glanceLabel, glanceTitle, glanceMax, glanceValueRow, glanceValue), summaryItem and the summary tile and sheet-row classes (sheetRow, sheetThumb, sheetText and the summary item classes used only by summaryItems and optionsBody). Keep thumbImage (the gallery dock image draws with it, ReportBinding.tsx:515), BUILD_STAGE_LAYOUT.cellThumb (buildAnimation.behaviour T26 pins it) and the loader text key barOptions (ReportBinding.tsx:1366, BuildAnimation.tsx:216); the thumb function in ReportBinding.tsx goes with summaryItems. Test: the gallery dock still draws its image and the loader band word options still reads build.bar.options.
   - Delete the content key options.hint; re-pin UNSHOWN.summary and golden:547; regenerate the props goldens.
 - BottomSheetScrollView stays in use by the detail sheet, so the conformance count of 6 host parts does not move.
 - Compare: the page against each option at 390. 375px and tablet: as task-565.
@@ -506,7 +506,7 @@ Phone card: the phone-install modules are linked at lane launch.
 
 Not built (each owed line names its existing card and acceptance number, RR-1018)
 - task-585 (MF-170): #9 is this card's #19 whole; #10 the panel part of #21; #11 the handle and panel-stop rows of #22; #12 the panel return to rest at an option change (the panel part of #20).
-- task-585 #14 (new): the Renovate Existing rows with their full-title aria-label (a content ref), the already-on press that only recentres and opens nothing, no sideways scroll, and fit at 360 (this card's #13 and the renovation part of #16).
+- task-585 #14 (new): the Renovate Existing rows with their full-title aria-label (a content ref), the already-on press that only recentres and opens nothing, no sideways scroll, and fit at 360 (this card's #13 and the renovation part of #16). Task-585 #19 carries the press-path walk: from Renovate at lane 0 and 1, with house details entered, pressing the rows reaches option-r2 to option-r6 and every drawn renovation section on the renovation fixtures, so with this card walk every drawn option is reachable once the sheet and list go (regression#4).
 - task-585 #15 (new): the 260/300/120 page cross-fade with its single animation owner and the rapid double-press test (the fade part of #20).
 - task-585 #16 (new): the animated 0.3 s rail top move (the move part of this card's #11).
 - task-585 #17 (new): the page-change announcement, heading and focus retention.
@@ -531,8 +531,8 @@ Readers not on the Files line, not changed
 - mobile/app/(app)/parcel-tool/tracked.tsx: not changed, it renders Tracked Lots through SurfaceRenderer and uses none of the removed actions or the new scroll props
 - mobile/scripts/check-spec99-matrix.mjs: not changed, it compares the Spec 99 section 3.1 field table with the profile schema; the Spec 99 note adds no field row
 - mobile/src/components/parcel/MaxbldAppGate.tsx: not changed, it renders the gate screens through SurfaceRenderer and touches no report action or scroll prop
-- mobile/src/components/surfaces/BuildAnimation.tsx: not changed, it reads the loader and bar members of reportPage.ts, and this card adds rail and soon classes beside them without renaming any
-- mobile/src/components/surfaces/SearchBinding.tsx: not changed, it reads the shared layout members of reportPage.ts, which this card leaves with their names and values
+- mobile/src/components/surfaces/BuildAnimation.tsx: not changed, it reads only BUILD_STAGE_LAYOUT of reportPage.ts, none of whose members P7 deletes; cellThumb stays because buildAnimation.behaviour pins it, and the loader text key barOptions stays
+- mobile/src/components/surfaces/SearchBinding.tsx: not changed, it reads only REPORT_HEX of reportPage.ts, which this card does not rename or remove
 - mobile/src/hooks/useTrackedLots.ts: not changed, it imports binding types and helpers from ReportBinding.tsx that this card neither renames nor removes
 - mobile/src/hooks/useWallState.ts: not changed, it renders the wall through SurfaceRenderer and uses none of the removed actions or the new scroll props
 - scripts/analysis/gates/mobile-never-do.mjs: not changed, it cites Spec 90 lines 55 to 60, and the Spec 90 note is appended after line 60 so no cited line moves; it also scans ReportBinding, ReportPageHost, SurfaceRenderer, useReportShell and railFit.ts, the new code uses no DOM name, and C2 runs the gate
