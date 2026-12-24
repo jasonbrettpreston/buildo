@@ -285,14 +285,16 @@
     "retired": []
   },
   "sharing": {
-    "answer": "sole",
-    "why": "The Tracked Lots page's Remove action (mobile_tracked_lots, PLAN-269-v6 M2).",
+    "answer": "shared",
+    "why": "Called by the Tracked Lots page's Remove action (mobile_tracked_lots, PLAN-269-v6 M2) and the lot page's Tracked heart and its toast (mobile_parcel_detail; task-565 MF-153 C3; output review round 1 review#17, grounder ruling G-R1-FOLD item 11).",
     "evidence": [
       "PLAN-269-v6 M1, M6"
     ],
     "surfaces": [
-      "mobile_tracked_lots"
-    ]
+      "mobile_tracked_lots",
+      "mobile_parcel_detail"
+    ],
+    "varies_by_surface": "The same DELETE of the one stored row; the Tracked Lots page removes a lot from its list, the lot heart untracks the shown lot (no Undo after an untrack, RR-1367 item 3)."
   },
   "a11y": {
     "touch_target_min_px": "UNRESEARCHED",
@@ -331,7 +333,8 @@
       "DELETE"
     ],
     "consumers": [
-      "mobile_tracked_lots"
+      "mobile_tracked_lots",
+      "mobile_parcel_detail"
     ],
     "writes_audit_row": false,
     "consumers_verified": [],

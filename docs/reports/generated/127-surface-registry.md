@@ -2432,7 +2432,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **Gate.** auth class **authenticated** (classifyRoute covers /api/parcels (authenticated) and each handler calls getCurrentUserContext (the trade-less context) first; null -> 401. Then the parcel-tool gate (403) and the rate limit, on every verb.)
 
-**Called by.** `mobile_tracked_lots`
+**Called by.** `mobile_tracked_lots` · `mobile_parcel_detail`
 
 **Emits.** —
 
@@ -2474,7 +2474,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 | 14 | `offers` | `none` | A data route renders no sponsored content. — `src/app/api/parcels/tracked/route.ts — read in full` |
 | 15 | `metering` | `none` | Tracking or untracking a lot is not a report and is never counted (parcel-routes.security.test.ts: two POSTs and two DELETEs leave usage_events unchanged). — `src/tests/parcel-routes.security.test.ts (task-269 T3)` |
 | 16 | `config` | `logic_variables` | One setting: the read limit of the bucket parcels-tracked:{uid} is the existing logic variable parcel_entitlement_read_per_min, read through readSearchSettings after the parcel-tool gate and before the rate limit (PLAN-269-v6 S2: no new setting); a missing or out-of-bounds row is the generic 500. — `src/app/api/parcels/tracked/route.ts:43`, `scripts/seeds/logic_variables.json parcel_entitlement_read_per_min` |
-| 17 | `sharing` | `sole` | The Tracked Lots page's Remove action (mobile_tracked_lots, PLAN-269-v6 M2). — `PLAN-269-v6 M1, M6` |
+| 17 | `sharing` | `shared` | Called by the Tracked Lots page's Remove action (mobile_tracked_lots, PLAN-269-v6 M2) and the lot page's Tracked heart and its toast (mobile_parcel_detail; task-565 MF-153 C3; output review round 1 review#17, grounder ruling G-R1-FOLD item 11). — `PLAN-269-v6 M1, M6` |
 | 18 | `a11y` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 19 | `deviations` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 20 | `limitations` | `UNRESEARCHED` | **UNRESEARCHED** |

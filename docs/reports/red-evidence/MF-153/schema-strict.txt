@@ -1,0 +1,21 @@
+MF-153 the schema check, strict for the options the frame touches (output review round 1 review#13; acceptance #3), 2026-12-24
+Run now (node scripts/analysis/report-schema.mjs --check, then --dry-report) at 6dc6a220b:
+  report-schema current; RS-0 PASS · RS-1 PASS · RS-2 PASS · RS-3 PASS · RS-4 PASS · RS-5 PASS · RS-6 PASS · RS-7 PASS · RS-8 PASS · RS-9 PASS · RS-11 PASS · RS-13 WARN (12) · RS-14 PASS · RS-15 PASS · RS-16 PASS
+  exit 0
+  o1 · ready yes · accepted no · RS-13 empty: none · waiting values: bigger.answer, cost.value, nbr.answer · RS-15 stale
+  o2 · ready yes · accepted no · RS-13 empty: none · waiting values: bigger.answer, cost.value, nbr.answer · RS-15 stale
+  o3 · ready yes · accepted no · RS-13 empty: none · waiting values: bigger.answer, cost.value, nbr.answer · RS-15 stale
+  o4 · ready yes · accepted no · RS-13 empty: none · waiting values: bigger.answer, cost.value, nbr.answer · RS-15 stale
+  o5 · ready no · accepted no · RS-13 empty: bylaw_specs, above, side · waiting values: bigger.answer, cost.value, nbr.answer, size.value · RS-15 stub
+  o6 · ready no · accepted no · RS-13 empty: concepts, bylaw_specs, above, side · waiting values: bigger.answer, cost.value, nbr.answer, size.value · RS-15 stub
+  o7 · ready yes · accepted no · RS-13 empty: bylaw_specs, bigger · waiting values: cost.value, nbr.answer · RS-15 stale
+  o9 · ready yes · accepted no · RS-13 empty: bylaw_specs, bigger · waiting values: cost.value, nbr.answer · RS-15 stale
+  o10 · ready yes · accepted no · RS-13 empty: bylaw_specs, bigger · waiting values: cost.value, nbr.answer · RS-15 stale
+  o11 · ready yes · accepted no · RS-13 empty: bylaw_specs, bigger · waiting values: cost.value, nbr.answer · RS-15 stale
+  o12 · ready yes · accepted no · RS-13 empty: bylaw_specs, bigger · waiting values: cost.value, nbr.answer · RS-15 stale
+  o13 · ready yes · accepted no · RS-13 empty: bylaw_specs, bigger · waiting values: cost.value, nbr.answer · RS-15 stale
+  o8 · ready no · accepted no · RS-13 empty: bylaw_specs, above, side · waiting values: bigger.answer, cost.value, nbr.answer, size.value · RS-15 stub
+Strict reading: the frame (bar, chip band, card, wordmark, bubble, state screens) touches the shell set's options o1, o2, o3, o4 and o7. o1 to o4 read RS-13 empty: none.
+o7's empty cells are bylaw_specs and bigger, report groups task-579 draws (bylaw_specs and bigger_projects, RULED_OPEN in report-compare.mjs), not frame elements; the 12 RS-13 warnings are all such cells of o5 to o13, none a frame element.
+The close run is repeated at the closing tip and recorded in REPORT.
+review#18: the no-factor scan (report-units.logic check 2) widened by two files: the two added files today: [] (clean); reportSizing.ts with a planted line const sqm = sqft * 0.0929: found (red)

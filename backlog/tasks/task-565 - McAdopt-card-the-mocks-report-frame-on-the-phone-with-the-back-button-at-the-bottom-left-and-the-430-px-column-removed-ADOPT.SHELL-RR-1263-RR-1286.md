@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcshell565'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-24T10:02:00Z'
+updated_date: '2026-12-24T10:04:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -760,4 +760,6 @@ Dated note 2026-12-23 (size overrun; RR-1369, the orchestrator decision on Size-
 2026-12-24 fold C (records and tests): review#13 the schema check run strict now (o1-o4 RS-13 empty none; the 12 warnings are other cards' cells), repeated at close; review#14 and #19 the reds re-created and pasted (c4, c5, c11 evidence, dated; T-H6's red is its planted case); review#17 the remove contract is shared by the Tracked Lots page and the lot page (surfaces, consumers, varies_by_surface); review#18 the no-factor scan covers reportSizing.ts and shellModelBottom.ts (buildFrame.ts stays out, G-R1-FOLD item 9); review#20 FE-76 reads every animation duration (handbook and system map regenerated).
 
 2026-12-24 Files line widened by docs/reports/generated/127-surface-review-queue.md (grounder ruling G-R1-FILES, RR-0570): the review#17 fix edits the census source of the remove contract, and the registry generator rewrites the queue with it (the pre-commit --check refuses a stale queue). Undo: remove the path and restore the queue, descriptor and census together.
+
+2026-12-24 fold C carries the remove contract edit in its census source (scripts/surfaces/_schema/census/contracts.json), the emitted descriptor and the two registry reports (G-R1-FILES).
 <!-- SECTION:NOTES:END -->

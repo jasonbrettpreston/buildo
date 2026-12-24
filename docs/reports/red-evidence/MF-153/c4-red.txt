@@ -16,3 +16,27 @@
 # c4 green: the same run on the C4 sources: all pass; the whole phone suite 91 suites, 1766 tests passed; phone typecheck clean.
 # the web locks (src/tests/surfaces/report-units.logic.test.ts, the T-H6 route case in report-compare.logic.test.ts) run in the pre-commit related run of this commit; each carries a planted failure.
 # generators: G1 emit --write (the slice only), check surfaces ok; G6 --write (the FE-44 row in the handbook and rule map), check current; G7 system map (Spec 99 gains the lock); G8 --check clean; the report-no-maths scan [].
+# Added 2026-12-24 (output review round 1 review#14 and #19): the phone reds above failed at import: mobile/src/store/unitsStore.ts does not exist at
+# 3ca8fdc93^ (git show finds no such path), so every unitsStore case fails with Cannot find module '@/store/unitsStore'. The web locks' red was not kept
+# at the time; it is re-created here on the pre-C4 sources with the tests' own checks (lane tools/r1-recreate.cjs, node, read-only git show):
+#   == sources at 3ca8fdc93^
+#   RED  report-units (3) the units store exists with the default imperial
+#        expected [true,true]
+#        received [false,false]
+#   RED  report-units (4) clearLocalSessionState resets the units store
+#        expected true
+#        received false
+#   pass T-H6 the route spreads the input ({...f}) and passes no onUnits
+#        expected [true,false]
+#        received [true,false]
+#   == sources at 3ca8fdc93
+#   pass report-units (3) the units store exists with the default imperial
+#        expected [true,true]
+#        received [true,true]
+#   pass report-units (4) clearLocalSessionState resets the units store
+#        expected true
+#        received true
+#   pass T-H6 the route spreads the input ({...f}) and passes no onUnits
+#        expected [true,false]
+#        received [true,false]
+# T-H6 passes on the pre-C4 route (the route already spread its input); its red is its planted case (a hook call in the route is refused), not a pre-C4 run.
