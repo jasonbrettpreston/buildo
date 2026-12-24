@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcdata571'
 created_date: '2026-12-23T01:43:00Z'
-updated_date: '2026-12-24T05:26:00Z'
+updated_date: '2026-12-24T05:40:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -607,4 +607,6 @@ Dated note 2026-12-23 (RR-1370, operator, verbatim: "1. yes 2, keep teh default 
 Dated note 2026-12-24 (lane mcdata571; RR-1292 grounder rulings saved unchanged in the lane folder: GROUNDER-BUILD-1.md sha256 89d19428, GROUNDER-BUILD-2.md 7064aeb3, GROUNDER-HOLD-1.md bab4aa4e): build decisions D1 to D10 (D1 the rehearsal restores after c4 with undo.zsh, r-restore has no live drill; D3 the not-read class narrowed to resolved_at, INPUTS_FP efefdfcf; D2, D4 to D10 accepted, with dry tests d25 to d27 and notes in predictions.md); chk5-reader: the data check reads report records by their full row stamp; the first rehearsal's HOLD: the undo.zsh suite-owner fix (dry test d29), HOLD.txt kept renamed, commit 0b for the new undo digest, no driver change for an r-restore drill. Undo: each ruling's Undo line.
 
 Dated note 2026-12-24 (lane mcdata571): rehearsal PASS on the test stack (second attempt 23:05 to 00:22; REHEARSAL.pass blocks da2cc51b, hooks rc 0, datacheck PASS, restore and home PASS); c3 equal to the predictions except storage 1,870.76 MiB against about 1,809 to 1,813 (OVER-LINE, passes); docs/reports/red-evidence/MB-123/rehearsal.md. The first attempt held at the restore step (undo.zsh suite owner), fixed under GROUNDER-HOLD-1.
+
+Dated note 2026-12-24 (lane mcdata571): STATION PASS on 20d80acbf (push-station/pass/20d80acbf40b.pass, 2026-12-24T05:40Z); the output review round 1 inputs are committed: in-out-single.txt (check-lane-close.mjs --review-diff task-571, 44,533 bytes) and the TASK file, docs/reports/lanes/2026-12-24/mcdata571/.
 <!-- SECTION:NOTES:END -->
