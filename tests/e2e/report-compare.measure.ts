@@ -235,10 +235,11 @@ for (const job of plan.jobs) {
       line = { option: job.option, layout: job.layout, pairs: strip(r.pairs), unpaired: r.unpaired, cut: app.cut, overlap: app.overlap, hit, mockCounts: mock.counts };
       if (job.shell) {
         // task-565: the app's shell scenes, in the mock's order; the toast and m2 scenes are a fresh page with the input changed (the route is stateless)
-        const appShell: Record<string, unknown[]> = { rest: await ap.evaluate(collectAppShell) };
+        // review#6 (G-R1-FOLD item 4): a scene whose app control could not be pressed is null, an unpaired row in shellPairs. Prior: left out, no row.
+        const appShell: Record<string, unknown[] | null> = { rest: await ap.evaluate(collectAppShell) };
         const tap = async (id: string): Promise<boolean> => ap.locator(`[data-testid="${id}"]`).first().click({ timeout: 3000 }).then(() => true, () => false);
-        if (mockShell.costnote && (await tap('report-cost-info'))) { await ap.waitForTimeout(600); appShell.costnote = await ap.evaluate(collectAppShell); await tap('report-cost-info'); await ap.waitForTimeout(300); }
-        if (mockShell.settings && (await tap('report-gear'))) { await ap.waitForTimeout(1500); appShell.settings = await ap.evaluate(collectAppShell); await tap('report-settings-close'); }
+        if (mockShell.costnote) { if (await tap('report-cost-info')) { await ap.waitForTimeout(600); appShell.costnote = await ap.evaluate(collectAppShell); await tap('report-cost-info'); await ap.waitForTimeout(300); } else appShell.costnote = null; }
+        if (mockShell.settings) { if (await tap('report-gear')) { await ap.waitForTimeout(1500); appShell.settings = await ap.evaluate(collectAppShell); await tap('report-settings-close'); } else appShell.settings = null; }
         const fresh = async (shell: ShellInput): Promise<Page> => {
           const ctx = await browser.newContext({ viewport: job.viewport, reducedMotion: reduce });
           const pg = await ctx.newPage();

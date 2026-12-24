@@ -1,0 +1,35 @@
+MF-153 output review round 1 fold B, red evidence for the comparison tool tests (task-565; GROUNDER.md review#1, #2, #5, #6, #11, #12, #16; G-R1-FOLD items 1-4, 7, 8; RR-1373 item 4), 2026-12-24
+1. Red commit attempt with only the test file and the card staged (rule 18): refused at the typecheck before the related run:
+   src/tests/surfaces/report-compare.logic.test.ts(27,77): error TS2305: Module '"../../../scripts/analysis/report-compare.mjs"' has no exported member 'failedMeasuresOf'.
+2. The new assertions evaluated with node against the tool at a9184f7f3 (tools/r1-tool-red.mjs in the lane folder; the same values as the tests):
+   RED  T-R1 unpaired topbar row at nf stays open
+        expected null
+        received "plan 5.10 and T-N1; G-C7-shell-rows item 7a"
+   RED  T-R2 bubble x shift at 130 stays open
+        expected null
+        received "G-M2-SHELL-REMAINDER item 2 (open question for the operator)"
+   RED  T-R2 bubble width change at 130 stays open
+        expected null
+        received "G-M2-SHELL-REMAINDER item 2 (open question for the operator)"
+   RED  T-R2 failedMeasuresOf exported
+        expected "function"
+        received "undefined"
+   RED  T-R2 button label moved down at 100 stays open
+        expected null
+        received "RR-1191 (9) precedent (M:1903, M:1905); G-M2-SHELL-REMAINDER item 3; G-C9-NF-REMAINDER item 1"
+   RED  T-R3 loader: report-back hit judged
+        expected null
+        received "task-576"
+   RED  T-R4 unpressable cost-note control is an unpaired row
+        expected [["costnote","app control not pressable (report-cost-info)"]]
+        received "THROWS Cannot read properties of null (reading 'find')"
+   RED  T-R5 not-found title cut row ruled (RR-1373 item 4)
+        expected true
+        received false
+   RED  T-H3 shell set length
+        expected 58
+        received 42
+   RED  RULED_DIFF length
+        expected 10
+        received 9
+3. After the change: the same script reads pass on all 10; the related run in this commit's hook is the green.

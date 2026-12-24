@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcshell565'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-24T09:50:00Z'
+updated_date: '2026-12-24T09:52:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -754,4 +754,6 @@ Dated note 2026-12-23 (size overrun; RR-1369, the orchestrator decision on Size-
 2026-12-24 acceptance #27 MET at 57bdd578f (station run 5 PASS): set lots group other 0 open at nf for every drawn option (18 ruled rows per option, each citing its rule in the tool, G-C9-NF-REMAINDER); set shell nf and err 0 open. Newly visible, outside #27: report-title cut 12 px at text 130 on nf at 390 (the address ellipsizes in the pill with the heart drawn; mock M:1936 wraps it), the checked.skip ruling's class, no tool row yet. Evidence: docs/reports/red-evidence/MF-153/m2-compare-shell.txt.
 
 2026-12-24 output review round 1 (GROUNDER.md, Reviewer-M7, 21 findings) folded on this card (RR-1373, orchestrator decisions; lane grounder ruling G-R1-FOLD, text at the lane's grounders/). Fold A (app): review#3 the miss and error screens draw the toast and the failure line too (the heart kept as the mock, RR-1347; a not-found lot POSTs and the refusal shows the failure line; undo: gate the heart on a drawn page); review#4 a failed Tracked Lots read is untracked, null only while pending (undo: the one-armed ternary); review#21 the Units segment buttons are radios with checked (undo: role button, selected); tests T-N2b, T-U1b, the route error read; coverage tests T-U2b (review#7, RR-1373 item 2), T-W2c (review#8), T-W1c (review#18), T-W5b (review#9), two lots with the real units store (review#10), red by planted breaks.
+
+2026-12-24 fold B (comparison tool, review#1, #2, #5, #6, #11, #12, #16; G-R1-FOLD items 1-4, 7, 8; RR-1373 item 4): the testID-absent entry names the page groups; every entry names the measures it covers (sides, text width) and centred where the ruling says the same centre; loader bar and gear rows stay judged; an unpressable app control is an unpaired row; the text-growth rows cite RR-1373 item 4 and the not-found title cut is one narrow row; set shell gains 16 phone layouts. Undo: G-R1-FOLD's per-item undo.
 <!-- SECTION:NOTES:END -->

@@ -136,12 +136,16 @@ export const SHELL_SCENES = Object.freeze(['rest', 'costnote', 'settings', 'toas
  * pair() takes them). A group drawn on both sides is a pair (tier shell, key group, or group@units in the units scene) on viewport boxes; drawn on one side
  * only it is unpaired with its reason; drawn on neither it is no row. The heart in the bar pairs as topbar#heart (state().track).
  */
+/** The app control each pressed shell scene opens with (review#6). */
+export const SHELL_PRESS = Object.freeze({ costnote: 'report-cost-info', settings: 'report-gear' });
 export const shellPairs = (mock, app) => {
   const pairs = []; const unpaired = [];
   const groupsOf = (scene) => (scene === 'units' ? ['topbubble'] : SHELL_GROUPS.filter((g) => SHELL_MOCK[g].scene === scene));
   const appBox = (els, ids) => union(ids.map((id) => els.find((e) => e.testID === id)).filter((e) => e !== undefined).map((e) => e.box));
   for (const scene of SHELL_SCENES) {
     const m = mock[scene]; const a = app[scene];
+    // review#6 (G-R1-FOLD item 4): the mock draws the scene but the app control could not be pressed (the measure sets the scene null)
+    if (m !== undefined && a === null) { for (const g of groupsOf(scene)) unpaired.push({ tier: 'shell', key: g, group: g, reason: `app control not pressable (${SHELL_PRESS[scene]})` }); continue; }
     if (m === undefined || a === undefined) continue;
     const rows = groupsOf(scene).map((g) => ({ g, key: scene === 'units' ? `${g}@units` : g, ids: ELEMENT_MAP[g], mBox: m[g] ?? null }));
     if (scene === 'rest') rows.push({ g: 'topbar', key: 'topbar#heart', ids: ['report-track'], mBox: m.heart ?? null });
@@ -172,13 +176,15 @@ export const RULED_OPEN = Object.freeze({
 export const HIT_RULED_OPEN = Object.freeze([[/^report-o\d+-(size-open|cost-open|unit-open|how)(>|$)/, 'task-579'], [/^report-options-open(>|$)/, 'task-566']]);
 export const LOADER_PAIRED = Object.freeze(['topbar', 'gear']);
 export const LOADER_CARD = 'task-576';
+export const LOADER_JUDGED_ID = /^report-(back|track|gear|title|bar)(-|>|$)/;
 export const CAMERA_LINE = 'the opening camera (mock M:7836-7856) is not measured: ruled open, closes with task-576';
 /** The card a row is ruled open to on its layout, or null (the row is judged). Applied in set shell only, so every other set's table keeps its MF-147 and
  *  MF-148 form (a lot set rules its groups by --ruled, as task-574 did). */
 export const ruledOpenOf = (row, layout, set = 'shell') => {
   if (set !== 'shell') return null;
   const g = row.group ?? null;
-  if (layout.state === 'slow') return g !== null && LOADER_PAIRED.includes(g) ? null : LOADER_CARD;
+  // review#5 (G-R1-FOLD item 3): a hit, cut or overlap row of the bar or the gear (no group) stays judged on a loader layout. Prior: ruled open to the loader card.
+  if (layout.state === 'slow') return (g !== null && LOADER_PAIRED.includes(g)) || (g === null && ['hit', 'cut', 'overlap'].includes(row.kind) && LOADER_JUDGED_ID.test(String(row.testID ?? ''))) ? null : LOADER_CARD;
   if (row.kind === 'hit') { const hit = HIT_RULED_OPEN.find(([re]) => re.test(String(row.testID ?? ''))); return hit ? hit[1] : null; }
   if (g === null || SHELL_GROUPS.includes(g)) return null;
   return RULED_OPEN[g] ?? null;
@@ -190,20 +196,41 @@ export const ruledOpenOf = (row, layout, set = 'shell') => {
  *  and centred at 768): the bar's x and width (the bar spans the column cap) with the host's y and height; with no bar, the host. Prior: the host (768 wide). */
 export const hostContainerOf = (host, bar) => (host === null || host === undefined ? null : bar ? { x: bar.x, y: host.y, w: bar.w, h: host.h } : host);
 export const RULED_DIFF = Object.freeze([
-  { key: 'costnote', ruling: 'RR-1367 item 1; G-C7-shell-rows item 1', why: 'the note reads "The cost is an estimate." (shorter than the mock text); the mock draws it 44 px lower than its code intends (bubble bottom + 6 set in viewport px inside the frame that starts at 44, M:7267), the app 6 under the bubble (plan T-W4)' },
-  { key: 'settings', ruling: 'RR-1367 item 2; G-C7-shell-rows item 2', why: 'title and Units only (no more-preferences line); the header holds the close X in a 48 hit box; the grab bar is the sheet handle outside the box; both bottoms meet' },
-  { key: 'topbar#heart', ruling: 'plan T-B6; G-C7-shell-rows item 3', why: 'the bar heart is a 48 hit box (each hit box 48) around the same centre as the mock 44 box' },
+  { key: 'costnote', fails: ['left', 'top', 'right', 'bottom'], centred: true, ruling: 'RR-1367 item 1; G-C7-shell-rows item 1', why: 'the note reads "The cost is an estimate." (shorter than the mock text); the mock draws it 44 px lower than its code intends (bubble bottom + 6 set in viewport px inside the frame that starts at 44, M:7267), the app 6 under the bubble (plan T-W4)' },
+  { key: 'settings', fails: ['left', 'top', 'right'], centred: true, ruling: 'RR-1367 item 2; G-C7-shell-rows item 2', why: 'title and Units only (no more-preferences line); the header holds the close X in a 48 hit box; the grab bar is the sheet handle outside the box; both bottoms meet' },
+  { key: 'topbar#heart', fails: ['left', 'right'], centred: true, ruling: 'plan T-B6; G-C7-shell-rows item 3', why: 'the bar heart is a 48 hit box (each hit box 48) around the same centre as the mock 44 box' },
   { key: 'gear', states: ['nf', 'err', 'off'], reason: 'mock element not drawn', ruling: 'plan C4 and T-B4; G-C7-shell-rows item 7b (a plan-level deviation)', why: 'the app draws the gear on every state; the mock hides it on its state screens (M:2067)' },
-  { states: ['nf', 'err', 'off'], reason: 'app testID absent', ruling: 'plan 5.10 and T-N1; G-C7-shell-rows item 7a', why: 'the state screen replaces the page; the mock keeps the page rects behind its state screen' },
-  { keys: ['topbubble', 'topbubble@units'], texts: ['130', '160', '200'], ruling: 'G-M2-SHELL-REMAINDER item 2 (open question for the operator)', why: 'OS text scaling at k=1 grows the bubble; the mock tsz holds it' },
+  // review#1 (G-R1-FOLD item 1): the page groups only, so a missing bar or heart on a state screen stays open
+  { keys: ['card', 'toast', 'topbubble', 'topbubble@units', 'wordmark'], states: ['nf', 'err', 'off'], reason: 'app testID absent', ruling: 'plan 5.10 and T-N1; G-C7-shell-rows item 7a', why: 'the state screen replaces the page; the mock keeps the page rects behind its state screen' },
+  { keys: ['topbubble', 'topbubble@units'], texts: ['130', '160', '200'], fails: ['bottom'], centred: true, ruling: 'G-M2-SHELL-REMAINDER item 2 (open question for the operator)', why: 'OS text scaling at k=1 grows the bubble; the mock tsz holds it' },
   // task-565 C10 (acceptance #27; grounder ruling G-C9-NF-REMAINDER): the state screens' rows where the mock and the rulings differ; sets: lots and shell
-  { keys: ['back_to_search.text', 'retry.text'], texts: ['100'], states: ['nf', 'err'], sets: ['lots', 'shell'], ruling: 'RR-1191 (9) precedent (M:1903, M:1905); G-M2-SHELL-REMAINDER item 3; G-C9-NF-REMAINDER item 1', why: 'the mock button draws 400: .v4-app button{font:inherit} (M:915) beats .v23-sb font:700 16px/20px (M:2066), the trap RR-1191 (9) fixed for .v4-adddet; the app draws the declared 700' },
-  { keys: ['back_to_search.text', 'retry.text'], texts: ['130', '160', '200'], states: ['nf', 'err'], sets: ['lots', 'shell'], ruling: 'G-M2-SHELL-REMAINDER item 2 (open question for the operator); G-C9-NF-REMAINDER item 2', why: 'OS text scaling grows the button label; the mock .v23-sb has no text-size rule and holds it' },
-  { keys: ['checked.skip'], texts: ['130', '160', '200'], states: ['nf', 'err'], sets: ['lots', 'shell'], ruling: 'G-M2-SHELL-REMAINDER item 2 (open question for the operator); G-C9-NF-REMAINDER item 3', why: 'the mock labels its bar address with this key and caps it at x1.15 as a wrapping block, heart 26 wide (M:1936, M:1979); the app follows OS scaling and ellipsizes in the pill' },
+  { keys: ['back_to_search.text', 'retry.text'], texts: ['100'], states: ['nf', 'err'], sets: ['lots', 'shell'], fails: ['left', 'right', 'text width'], centred: true, ruling: 'RR-1191 (9) precedent (M:1903, M:1905); G-M2-SHELL-REMAINDER item 3; G-C9-NF-REMAINDER item 1', why: 'the mock button draws 400: .v4-app button{font:inherit} (M:915) beats .v23-sb font:700 16px/20px (M:2066), the trap RR-1191 (9) fixed for .v4-adddet; the app draws the declared 700' },
+  { keys: ['back_to_search.text', 'retry.text'], texts: ['130', '160', '200'], states: ['nf', 'err'], sets: ['lots', 'shell'], fails: ['left', 'top', 'right', 'bottom', 'text width'], centred: true, ruling: 'G-M2-SHELL-REMAINDER item 2 (open question for the operator); G-C9-NF-REMAINDER item 2; RR-1373 item 4 (stays as built pending the operator; task-575 takes a cap)', why: 'OS text scaling grows the button label; the mock .v23-sb has no text-size rule and holds it' },
+  { keys: ['checked.skip'], texts: ['130', '160', '200'], states: ['nf', 'err'], sets: ['lots', 'shell'], fails: ['left', 'top', 'right', 'bottom', 'text width'], ruling: 'G-M2-SHELL-REMAINDER item 2 (open question for the operator); G-C9-NF-REMAINDER item 3; RR-1373 item 4 (stays as built pending the operator; task-575 takes a cap)', why: 'the mock labels its bar address with this key and caps it at x1.15 as a wrapping block, heart 26 wide (M:1936, M:1979); the app follows OS scaling and ellipsizes in the pill' },
+  // review#12 (G-R1-FOLD item 8; RR-1373 item 4): the bar address cut in the pill on the not-found screen at text 130 (the heart drawn there); the mock wraps it in two lines capped at x1.15 (M:1936)
+  { kinds: ['cut'], testIDs: ['report-title>t0'], texts: ['130'], states: ['nf'], widths: ['390'], sets: ['lots'], fails: ['cut'], ruling: 'RR-1373 item 4 (stays as built pending the operator; task-575 takes a cap); G-R1-FOLD item 8', why: 'the app address follows the phone text size and ellipsizes in the pill beside the heart; the mock caps it at x1.15 and wraps it in two lines (M:1936)' },
 ]);
-export const ruledDiffOf = (row, layout, set = 'shell') => {
-  // task-565 C10: an entry naming sets applies in those sets at any tier; the others stay the shell set's shell rows
-  return RULED_DIFF.find((d) => (d.sets ? d.sets.includes(set) : set === 'shell' && row.tier === 'shell') && (d.keys ? d.keys.includes(row.key) : d.key === undefined || d.key === row.key) && (d.texts === undefined || d.texts.includes(layout.text)) && (d.states === undefined || d.states.includes(layout.state)) && (d.reason === undefined || String(row.reason ?? '').startsWith(d.reason))) ?? null;
+/** task-565 output review round 1 review#2 (grounder ruling G-R1-FOLD item 2): the measures a row fails: a pair's sides over edgePx and its text width;
+ *  any other row, judge's list. */
+export const failedMeasuresOf = (row, tol = TOLERANCES) => {
+  if (row.kind !== 'pair') return judge(row, tol);
+  const d = edgeDeltas(row);
+  return [...['left', 'top', 'right', 'bottom'].filter((s) => d[s] > tol.edgePx), ...(judge(row, tol).includes('text width') ? ['text width'] : [])];
+};
+const centredOf = (row, tol) => Math.abs(row.app.x + row.app.w / 2 - (row.mock.x + row.mock.w / 2)) <= tol.edgePx;
+/** The ruled difference a row matches, or null. An entry naming sets applies in those sets at any tier (task-565 C10), the others to the shell set's
+ *  shell rows; keys, testIDs, kinds, texts, states and widths narrow it. A reason entry rules unpaired rows whose reason starts with it; any other entry
+ *  rules a failed row only when every failed measure is in its fails and, with centred, the centre still holds (review#2). Prior: key, state, text and
+ *  reason only, so an entry hid every failure of its row. */
+export const ruledDiffOf = (row, layout, set = 'shell', tol = TOLERANCES) => {
+  const unpaired = row.reason !== undefined;
+  return RULED_DIFF.find((d) => (d.sets ? d.sets.includes(set) : set === 'shell' && row.tier === 'shell')
+    && (d.keys ? d.keys.includes(row.key) : d.key === undefined || d.key === row.key)
+    && (d.testIDs === undefined || d.testIDs.includes(row.testID)) && (d.kinds === undefined || d.kinds.includes(row.kind))
+    && (d.texts === undefined || d.texts.includes(layout.text)) && (d.states === undefined || d.states.includes(layout.state)) && (d.widths === undefined || d.widths.includes(layout.width))
+    && (d.reason !== undefined
+      ? unpaired && String(row.reason).startsWith(d.reason)
+      : !unpaired && d.fails !== undefined && failedMeasuresOf(row, tol).every((f) => d.fails.includes(f)) && (d.centred !== true || centredOf(row, tol)))) ?? null;
 };
 
 /** mcadopt-standard rule 2 (RR-1263 item 2, RR-1198; grounder ruling G-C6-ruled-open item 6): at text 200 cut text is accepted; such a cut row counts in
@@ -279,10 +306,15 @@ export const triplesSet = () => {
 };
 
 /** task-565 (plan 8, learning 7): set shell, the subset with states part and rm (18), plus 768 by 1024 at text 100, 130, 160 and 200 across states 0, long,
- *  part, nf, err and rm (24): 42 layouts. */
+ *  part, nf, err and rm (24), plus 16 phone layouts (review#16): 58 layouts. */
 export const shellSet = () => {
   const out = subset(['part', 'rm']);
   for (const text of ['100', '130', '160', '200']) for (const state of ['0', 'long', 'part', 'nf', 'err', 'rm']) out.push({ ...DEFAULT_LAYOUT, text, width: '768', state });
+  // review#16 (G-R1-FOLD item 7): the phone at text 160 and 200, the long state, heights t and l (16 layouts). Prior: 42 layouts.
+  for (const text of ['160', '200']) for (const width of ['390', '360']) out.push({ ...DEFAULT_LAYOUT, text, width });
+  for (const text of ['160', '200']) for (const state of ['part', 'rm']) out.push({ ...DEFAULT_LAYOUT, text, state });
+  for (const text of ['100', '130', '160', '200']) out.push({ ...DEFAULT_LAYOUT, text, state: 'long' });
+  for (const text of ['100', '130']) for (const height of ['t', 'l']) out.push({ ...DEFAULT_LAYOUT, text, height });
   return out;
 };
 
