@@ -1,8 +1,6 @@
 # MB-123 rehearsal (task-571): the one recompute, rehearsed on the test stack
 
 Test stack only (127.0.0.1:55322); nothing was written to dev and no block connected to dev. Job folder ~/Buildo-scratch/dbjobs/MB123-GO at PIN be99f371b; driver blocks/rehearse.zsh, started by blocks/start.zsh. Pre-registration: predictions.md (commit 0, 6417f7687; commit 0b, 935904146).
-Size (restated from the card, PLAN-571-v2 section 2): records only; expected about 45,000 to 50,000 bytes of review diff, high about 70,000, stop 80,000. The review range at C1 (in-out-single.txt, 3 files) is 44,533 bytes; the dev-run records (dev-run.md, data-check-dev.md) follow.
-The passing attempt's files are kept in teststack/attempt2-pass-20261224t002258/ (moved aside, nothing deleted, before the r-restore drill below); teststack/job.log holds every block line of all three runs.
 
 ## Result: PASS (second attempt, 2026-12-23 23:05 to 2026-12-24 00:22)
 REHEARSAL.pass (written last by the driver):
@@ -64,3 +62,10 @@ The rehearsed restore is undo.zsh after C4-DONE: the same restore file (run/undo
 
 ## Not run here
 The dev run (the operator's typed GO, RUN.md) and its data check: dev-run.md and data-check-dev.md.
+
+## Size and the kept files
+Size (restated from the card, PLAN-571-v2 section 2): records only; expected about 45,000 to 50,000 bytes of review diff, high about 70,000, stop 80,000. The review range at C1 (in-out-single.txt, 3 files) is 44,533 bytes; the dev-run records (dev-run.md, data-check-dev.md) follow.
+The passing attempt's files are kept in teststack/attempt2-pass-20261224t002258/ (moved aside, nothing deleted, before the r-restore drill below); teststack/job.log holds every block line of all three runs.
+
+## The GO sheet
+RUN.md (the job folder, outside the repo) now tells the operator the test stack's storage figure, about 1,871 MiB (1,870.17 and 1,870.76 in the two attempts), and that dev's figure is measured by c3 and passes over the line whatever it is (RR-1327 item 3); it states that r-restore has run live once only, by hand on the test stack from c1-done, and never on dev; and it tells the operator to close the GO terminal after d1, since the GO line leaves JOB_TARGET=dev and GO exported (output review round 1, review#1, review#2 and the review#8 note).
