@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-23T15:43:00Z'
-updated_date: '2026-12-24T16:42:00Z'
+updated_date: '2026-12-24T18:18:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -52,6 +52,8 @@ Source: the whole-mock inventories and the placement text in ~/Buildo-scratch/la
 The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 
 Known failure points: the plan goes stale after the previous fold, so every cite is re-read on the folded tree (trap 4). A removed pin is re-pinned with its prior value kept in a dated comment. The first step runs node scripts/analysis/report-schema.mjs --check green. Shared failure points: readers in the plan-readers form, one path per line with a reason of 30 or more characters (scripts/analysis/plan-readers.mjs:286-295); triage quotes hold no asterisk, backtick or double quote; posting the plan review moves the plan hash, so the grounder re-issues after the post; a path under src/tests/surfaces needs a prereg file, a panel record and the McFrontend-Task trailer; the output review is one separate reviewer.
+
+Files: mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/components/surfaces/SurfaceRenderer.tsx, mobile/src/hooks/useReportShell.ts, mobile/src/lib/reportSizing.ts, mobile/src/constants/reportPage.ts, mobile/src/constants/railFit.ts, mobile/app/(auth)/report-compare.tsx, mobile/tailwind.config.js, src/app/globals.css, scripts/surfaces/_schema/report-page.json, scripts/analysis/report-schema.mjs, docs/reference/maxbld-report-v2-schema.md, scripts/surfaces/emit-mobile-surfaces.mjs, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, scripts/analysis/report-compare.mjs, tests/e2e/report-compare.measure.ts, mobile/__tests__/reportNav.behaviour.test.tsx, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/reportShell.behaviour.test.tsx, mobile/__tests__/reportScreen.mount.behaviour.test.tsx, mobile/__tests__/reportChecked.behaviour.test.tsx, mobile/__tests__/reportSizing.logic.test.ts, mobile/__tests__/fixtures/report-sizing.mock.json, mobile/__tests__/buildAnimation.behaviour.test.tsx, mobile/__tests__/surfaceRenderer.smoke.test.tsx, src/tests/surfaces/report-compare.logic.test.ts, src/tests/property/report-compare.property.test.ts, src/tests/surfaces/report-units.logic.test.ts, src/tests/surfaces/report-colours.logic.test.ts, src/tests/surfaces/build-animation-content.logic.test.ts, src/tests/surfaces/report-failure.logic.test.ts, src/tests/surfaces/report-favourite.logic.test.ts, src/tests/report-schema.logic.test.ts, src/tests/report-categories.logic.test.ts, src/tests/fixtures/report-page/entered_used.admin.json, src/tests/fixtures/report-page/entered_used.mobile.json, src/tests/fixtures/report-page/entered_used.pdf.json, src/tests/fixtures/report-page/entered_used.web.json, src/tests/fixtures/report-page/entered.admin.json, src/tests/fixtures/report-page/entered.mobile.json, src/tests/fixtures/report-page/entered.pdf.json, src/tests/fixtures/report-page/entered.web.json, src/tests/fixtures/report-page/entry_off.admin.json, src/tests/fixtures/report-page/entry_off.mobile.json, src/tests/fixtures/report-page/entry_off.pdf.json, src/tests/fixtures/report-page/entry_off.web.json, src/tests/fixtures/report-page/gallery.admin.json, src/tests/fixtures/report-page/gallery.mobile.json, src/tests/fixtures/report-page/gallery.pdf.json, src/tests/fixtures/report-page/gallery.web.json, src/tests/fixtures/report-page/lot_view_drawn.admin.json, src/tests/fixtures/report-page/lot_view_drawn.mobile.json, src/tests/fixtures/report-page/lot_view_drawn.pdf.json, src/tests/fixtures/report-page/lot_view_drawn.web.json, src/tests/fixtures/report-page/lot_view_edges.admin.json, src/tests/fixtures/report-page/lot_view_edges.mobile.json, src/tests/fixtures/report-page/lot_view_edges.pdf.json, src/tests/fixtures/report-page/lot_view_edges.web.json, src/tests/fixtures/report-page/lot_view_shape.admin.json, src/tests/fixtures/report-page/lot_view_shape.mobile.json, src/tests/fixtures/report-page/lot_view_shape.pdf.json, src/tests/fixtures/report-page/lot_view_shape.web.json, src/tests/fixtures/report-page/lot_view_unevaluated.admin.json, src/tests/fixtures/report-page/lot_view_unevaluated.mobile.json, src/tests/fixtures/report-page/lot_view_unevaluated.pdf.json, src/tests/fixtures/report-page/lot_view_unevaluated.web.json, src/tests/fixtures/report-page/renovation.admin.json, src/tests/fixtures/report-page/renovation.mobile.json, src/tests/fixtures/report-page/renovation.pdf.json, src/tests/fixtures/report-page/renovation.web.json, src/tests/fixtures/report-page/v21.admin.json, src/tests/fixtures/report-page/v21.mobile.json, src/tests/fixtures/report-page/v21.pdf.json, src/tests/fixtures/report-page/v21.web.json, src/tests/fixtures/report-page/props/page_all_null.mobile.json, src/tests/fixtures/report-page/props/page_gallery.mobile.json, src/tests/fixtures/report-page/props/page_house_details_open.mobile.json, src/tests/fixtures/report-page/props/page_no_ad.mobile.json, src/tests/fixtures/report-page/props/page_not_evaluated.mobile.json, src/tests/fixtures/report-page/props/page_option_hidden.mobile.json, src/tests/fixtures/report-page/props/page_renovation.mobile.json, src/tests/fixtures/report-page/props/page_v21.mobile.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, docs/specs/00-architecture/00_system_map.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/03-mobile/90_mobile_engineering_protocol.md, docs/specs/03-mobile/98_mobile_testing_protocol.md, docs/specs/03-mobile/99_mobile_state_architecture.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-165-1.json, docs/reports/panels/MF-165.json, docs/reports/red-evidence/MF-165/p1-red.txt, docs/reports/red-evidence/MF-165/p1-generators.txt, docs/reports/red-evidence/MF-165/p4-red.txt, docs/reports/red-evidence/MF-165/p5-red.txt, docs/reports/red-evidence/MF-165/p7-red.txt, docs/reports/red-evidence/MF-165/m2-compare.txt, docs/reports/red-evidence/MF-165/schema-strict.txt, docs/reports/lanes/2026-12-24/mcnav578/TASK, docs/reports/lanes/2026-12-24/mcnav578/NEXT.md, docs/reports/lanes/2026-12-24/mcnav578/REPORT.md, docs/reports/lanes/2026-12-24/mcnav578/TRIAGE.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -98,6 +100,380 @@ Known failure points: the plan goes stale after the previous fold, so every cite
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Planned at board head 1c5644b91. Mock sha256 156fcf3517666d6508df220551318c90dbbc7712daa0a19fbe8effa6f875d076.
+
+Known traps: Spec 137 §7.6 sha256:a3e9643dc17f
+
+Known traps block
+1: applies, P5 adds three colour tokens. The golden colour count in reportScreens.golden.test.ts moves from 43 to 46 in the same commit as the report-colours MAP test. P1 moves the page-table pins in report-schema.logic and report-categories.logic. Each pin is re-pinned in the commit that moves it.
+2: applies, P1 lists each generated output with its generator. Slice: emit-mobile-surfaces. The 40 report-page goldens and web_landing.sample.json: report-page-capture. The 8 page props goldens: the props write. docs/reference/maxbld-report-v2-schema.md: report-schema --write. Registry and review queue: the registry generator. System map: system-map.
+3: applies, C4 checks every commit message for these tokens before each commit.
+4: applies, every cite was re-read at head 1c5644b91, and C0 re-reads them at lane launch. No cite names a file that a running lane is changing. The lane checks the list of running lanes at launch.
+5: applies, P1 adds the `rail` key to the page table and regenerates all 40 report-page goldens, web_landing.sample.json and the page props goldens. The fingerprint is PAGE_FP_FILES in scripts/surfaces/report-page-capture.ts:28.
+6: applies, P4 adds the new file mobile/src/constants/railFit.ts and adds its row to the PHONE list in report-units.logic.test.ts. The new test file reportNav.behaviour.test.tsx needs no ledger row because no chk3 glob covers mobile/__tests__.
+7: applies, every red test and count pin is on the Files line or is named under readers with its reason. C2 runs the whole property folder and every reader before the station.
+8: applies, the data sources for the flags:
+- P5 reads the stored roof arm and the lane from view.scenes (mobile/src/lib/schemas.ts:458). scenes holds a value once the report read has returned, and it holds one roof form per option.
+- A chip whose target roof form is not the stored one is drawn Coming soon (E3).
+- P3's shown option reads view.sections, which hold a value only after the read.
+9: applies, the 32 report-page goldens for admin, pdf and web change only in the page-table fingerprint line. Their named writer is report-page-capture --write, run in P1.
+10: applies, the Files line is written once, in the Description. This plan refers to it and never repeats it.
+11: applies, the panel MF-165.json and the lane REPORT.md are each written once, last, at C5.
+12: applies, every build part states its 375px and tablet (768) layout. P8 compares at 360, 390 and 768.
+13: applies, every placeholder text is a mock text quoted below. The Coming soon text is the mock key soon.h (M:3284), used under RR-1382 and RR-1385 item 1.
+14: applies, F19 and F13 of the earlier fold are on the not-built list. F19 goes to task-585 (panel) and F13 to task-579 (option page contents).
+15: applies, the McAdopt standard is applied whole, with M1 to M8 answered below.
+16 (named trap, report-no-maths): applies in P3, P4, P5 and P7. src/tests/surfaces/report-no-maths.logic.test.ts scans SurfaceRenderer.tsx, ReportBinding.tsx, ReportPageHost.tsx and BuildAnimation.tsx. In those files it bans arithmetic, compound operators, Math, Number, parseInt, .reduce, .toFixed, string + joins and any numeric literal except 0 and 1. All rail and loop numbers and all centring, slide and fade maths therefore go in useReportShell.ts, reportSizing.ts, railFit.ts or reportPage.ts, never in the four scanned files.
+17 (named trap, option-literal-scan): applies in P3, P5 and P7. src/tests/surfaces/option-literal-scan.logic.test.ts fails on any quoted 'o1' to 'o13' or 'ad_o1' to 'ad_o13' in a non-test .ts or .tsx file under mobile/src, src/lib, src/components or src/app. Every option id must come from the page table, the slice or the view. The baseline does not move.
+18 (named trap, report-mobile props rule): applies in P4 and P5. The props judge is scripts/surfaces/screen-checks.mjs propsProblems, mirrored in reportScreens.golden textProblems and in src/tests/surfaces/report-mobile.logic.test.ts:30.
+- The new loop ScrollView and rail nodes carry no numeric or string prop, only booleans and `{action}` objects.
+- The SurfaceRenderer action wrapper (SurfaceRenderer.tsx:238-241) throws the event away. onScroll therefore needs a new action signature that carries the scroll offset to the host.
+- If any numeric or string prop proves needed, scripts/surfaces/_schema/bindings.json (non_display_keys) joins the Files line.
+
+Failure paths
+null: applies, P5 and P6 draw a chip whose target roof form has no stored data in the Coming soon form, never as a false on or off. P7 draws the task-565 null mark for a null option value.
+link expired: not applicable, the rail and the chips read only the report already loaded, so no link or token is followed here.
+request fails: applies, P7 keeps the task-565 error screen. P5 hides the rail while a request is loading or has failed, as the mock's .v13-hide does during loaders.
+row absent: applies, P3 falls back to the first option in summary order when the shown option's section is absent. A two-lots test covers it.
+user not entitled: not applicable, the entitlement gate sits before the report page; this card draws nothing for a user who has no report.
+Reduce Motion: applies, P4 and P5 make the 420 ms and 380 ms scrolls, the fades and the rail slide instant through motionOf. P7 makes the 260/300 ms cross-fade instant.
+read error: applies, P3 and P7 reuse the task-565 read-error screen unchanged, and the chips are not drawn on it.
+
+Database: adds no table, the card changes phone drawing, one page-table list and the comparison tool only
+
+Ids claimed: MF-165
+
+(round-308 is owned in the ids ledger but is not a token the tool reads. The register entry is a dated note on FE-45 under RR-1385 item 2, so no FE id is claimed.)
+
+Mock and Ruling quotes (each checked with the quote tool)
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "var CAT_ORDER = ['nb', 'ren', 'rent'];"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "ccAnim = 0, CCT = 420;"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "if (Math.abs(x - chips.scrollLeft) > 0.5) chips.scrollLeft = x; }, 140);"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "if (cat === 'nb') return 'option-1'; if (cat === 'rent') return 'option-3';"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "var RAIL_H = 44, RAIL_H2 = 96, GAP = 6"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "var a = rail.scrollLeft, ts = performance.now(), T = 380;"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "}, 260); }, 2600); }"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ".oc.on .oc-in { background:#FCEBD0; box-shadow:inset 0 0 0 1.5px #C9821E }"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ".oc.lk .oc-in { color:rgba(29,27,24,.4); cursor:default }"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "id="chips" aria-label="Categories""
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "' comes with a pitched roof only.'"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "function baseId(id) { return id === 'ren-0' ? 'ren-0' : id.replace(/(F|P)$/, ''); }"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "function panelKey(id) { return id === 'ren-0' ? 'question' : baseId(id); }"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' });"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "{ duration: 300, delay: 120, easing: 'linear', fill: 'backwards' }"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "var REAR = LANE ? 'option-6' : 'option-5'"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "if (curId === want && !P) { syncChips(); return; }"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "@media (max-width:370px) { .v11-rail.two .v11-rin { padding:0 12px }"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ".v4-app .oc { flex:none; height:44px;"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ""soon.h":{"mock":"Coming soon""
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ".v4-chip.soon { color:var(--t3); background:transparent; border-style:dashed"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ""report.6_units":{"mock":"6 units""
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ""report.flat_rear_not_offered":{"mock":"Flat roof is not offered with the {rear}"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ".v11-chips.ctr { -webkit-mask-image:linear-gradient(90deg, transparent, #000 18px"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ".v11-rail.fr { -webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 24px)"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ".v11-rail { transition:opacity .25s ease-out, top .3s cubic-bezier(.2,.8,.2,1) }"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ".v4-app .v11-chips.ctr .v9-chip { flex:none; padding:0 18px; font:600 15px/20px var(--sans) }"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "if (b.dataset.why) { lockNote(b.dataset.why); return; }"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "renderRail(id, prevId && catOf(prevId) === catOf(id) ? 'smooth' : 'instant');"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "if (catOf(id) === 'ren' && id !== 'ren-0' && !st.hd) id = 'ren-0';"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "if (id === 'ren-0') return null;"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ".v11-rail.two .v11-rin { display:grid; grid-template-rows:44px 44px; row-gap:8px;"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ".v13-hide { opacity:0 !important; visibility:hidden !important; pointer-events:none !important }"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "rail.classList.toggle('off', !m);"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "now inside each option at its end"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ".col > aside.spon:not(.ph-spon) { display:none }"
+- Ruling: RR-1382 "task-578 draws both Rental Build chips as the mock draws them"
+- Ruling: RR-1382 "each becomes pressable on the card that switches its data on"
+- Ruling: RR-1385 "A roof chip whose roof form has no stored data"
+- Ruling: RR-1385 "is drawn in the RR-1382 Coming soon form, not pressable"
+- Ruling: RR-1350 "When you press rental build, two chips appear 6 Units and Flat roof and we you press them the animation changes depending on the option."
+- Ruling: RR-1347 "the app should mirror the mock 100%"
+- Ruling: RR-1329 "yes re-use existing components and never build any component from scratch unless no alternatives exist"
+- Ruling: RR-1349 "also ensure the settings button is capture and the chips for Rental Build, New Build and Renovate Existing"
+- Ruling: RR-1238 "seperating a card after the plan"
+- Ruling: RR-1018 "When you say not in this card you ned to find an existing card and add"
+- Ruling: RR-1354 "its an incredibly easy guide to getting this right the first time"
+
+Re-use map (RR-1329)
+- Category chip loop: the existing categoryChipsProps (ReportBinding.tsx:1463), its ScrollView key report-cats, and the catChip, catText and chipOn classes (reportPage.ts:367-385). The three copies are drawn in the same ScrollView. No new component.
+- Scroll motion (420 ms slide, 380 ms rail centring): the requestAnimationFrame pattern of the useReportShell bubble roll, and the `ease` (smootherstep) export at mobile/src/lib/buildScene.ts:972, which is the mock's one easing curve. The maths lives in useReportShell.ts (trap 16).
+- Scroll, layout and ref hooks: SurfaceRenderer ACTION_PROPS (SurfaceRenderer.tsx:267) gains onScroll and onLayout, with a new action signature that carries the offset. The ref is passed through derived data. No new component name (E8). Reason: no existing renderer path offers scroll or a ref. No test pins ACTION_PROPS.
+- Rail chips: the SurfaceRenderer Button and Text nodes, using the Check and Lock icons already in ICONS. The classes go in reportPage.ts beside catChip.
+- Lock note pill: the cost-note toast pattern already in ReportPageHost.tsx (costNoteOpen state, role status). The hold and fade numbers go in the reportSizing.ts motion block.
+- Pressed amber look: three tokens added to the existing report-* family in tailwind.config.js and globals.css.
+- Coming soon form: catChipOff and catTextOff (reportPage.ts:383-384, from the mock's .v4-chip.soon), plus one tag Text with the .soon-t values (M:935).
+- Shown option state: useReportShell shownOptionOf as the start value, held as host state. The REPORT_UI.selectChip reducer (ReportPageHost.tsx:78) is the one press path.
+- Rail data: a new `rail` list in the existing page table, carried into the slice by the loader precedent (emit-mobile-surfaces.mjs:129-139). The table already holds the rear-by-lane rule data. The viewer card (rule B10, SCOPE-GROUNDER-V7 :275, :387) reads it from this list, not from a second list.
+- Ads of an option: one pure helper in ReportBinding.tsx that uses the page table's ad id naming (`ad_` followed by the option id, as a template literal). No server change (RR-1385 item 3).
+- Text-fit table: one new constants file, mobile/src/constants/railFit.ts. Reason: no existing table holds the mock's measured rail widths at 360 and at each text size. The capture follows the reportSizing fixture pattern.
+- Page cross-fade: the RN Animated opacity already used by the task-565 host fades.
+- Comparison: ELEMENT_MAP, SHELL_PRESS and the RULED_* lists in report-compare.mjs, and the probes in measure.ts, are extended.
+- New test file mobile/__tests__/reportNav.behaviour.test.tsx. Reason: reportPage.behaviour is about 1,500 lines and navigation is a new area. It reuses the reportShell.behaviour render helpers.
+
+Rental Build rail as its own build part (RR-1350, RR-1382): this is P6.
+- Ruled form: both chips, "6 units" and "Flat roof", are drawn in the .v4-chip.soon look with the .soon-t tag "Coming soon". They are aria-disabled, not pressable, and never drawn on or off. Each becomes pressable on the card that switches its data on.
+- The mock itself draws no soon chip. Only the CSS (M:934-935) and the key soon.h (M:3284) exist, so the phone copies a CSS definition, not a drawn state. REPORT.md says this too.
+- If the answer were "hide": only P6 changes. The Rental row draws nothing (rail off, as rail.classList.toggle('off', !m)), two P6 tests flip, and P8 drops its Rental soon entry.
+
+Chips under E3 (RR-1385 item 1) at head, read from the page table (only o3, o4 and o8 have roof_forms 2, at report-page.json:3063, :4163 and :8723) and from scenes (one stored roof form each).
+
+Coming soon today:
+- every roof toggle at o3, o4 and o8, for both roof forms;
+- at o4 (the detached house pair, 4/4F), the Flat roof toggle;
+- at o3 (2-to-4-unit rental, 3/3F), the Flat roof toggle;
+- at o8 (sixplex), both chips;
+- 6 units, everywhere it appears (RR-1382; o8 is hidden);
+- at o1 and o2, the Secondary suite chip whenever its target is o4's form that is not stored.
+
+Live today:
+- at New Build o1, the Flat roof chip (it goes to o2);
+- at o2, the Flat roof chip (it goes back to o1);
+- the Secondary suite chip when its target is o4's stored form, and from o4 back to o1 or o2;
+- all six Renovate chips in the two groups Add on and Inside (o7, o9 to o13).
+
+Not offered (RR-1356, o5 and o6 hidden): the rear chip. So the flatRear and rearFlat locks do not show today. They are built and tested on planted o5 fixtures.
+
+Open choices E1 to E16 as ruled (each with its undo)
+- E1: the shown option is host state in ReportPageHost. Undo: a zustand store.
+- E2: the category chips use the plain mock words (RR-1356, RR-1357 item 4). The task-564 counts and lock stay behind one setting. Undo: turn the setting on.
+- E3: a roof chip whose roof form has no stored data is drawn in the RR-1382 Coming soon form, not pressable (RR-1385 item 1, an orchestrator decision under RR-1292 and RR-1311, on the operator's morning list). Undo: hide the chip (the RR-1356 reading), which is one condition in P5 plus its tests.
+- E4: the rear chip is not offered while o5 and o6 are hidden (RR-1356). The rear target by lane is data in the rail list, and viewer rule B10 reads the same list. Undo: draw it locked with the rearFlat sentence.
+- E5: 6 units at o8 is Coming soon (RR-1382), which overrides the card's #17 mention of o8. Undo: hide it.
+- E6: the lock note uses the toast pattern, with a 2,600 ms hold and a 260 ms fade. Undo: a sheet.
+- E7: rail text fit uses the captured table railFit.ts. Undo: measure with onLayout at run time.
+- E8: SurfaceRenderer gains onScroll and onLayout (the offset-carrying action) and a derived ref, with no new component. Undo: a ChipLoop component listed in bindings.json.
+- E9: the three-copy loop marks copies 1 and 3 aria-hidden. Undo: one copy, with no loop.
+- E10: the text is 6 units with a lowercase u, as the mock has it (RR-1350 writes 6 Units). Undo: one content value.
+- E11: Escape and Back step back through the cost note, then settings. The panel step goes to task-585. Undo: none needed.
+- E12: the twins 3/3F, 4/4F and 8/8P only retitle. Option 1 and option 2 are separate pages (#18 corrected, RR-1381). Undo: cross-fade the twins too.
+- E13: the options sheet and the summary glance are deleted. Undo: revert the P7 commit.
+- E14: the heart is centred in the top bar (#27). Undo: restore the RULED_OPEN_ROW.
+- E15: a dated note on FE-45, appended at the end of the last cell. The leading word OWED is kept. Test names are written in plain text with no backticks, so cite-parse locksOf and the 136 handbook do not move (RR-1385 item 2). Undo: a new row FE-77.
+- E16: the rail is hidden at ren-0 and while loaders run. Undo: none, this is the mock's behaviour.
+
+M1 to M8 (McAdopt standard)
+- M1, the mock area: the category chips (M:6454-6495), the rail (M:6759-6861), page change (M:6883-6954), clicks (M:7022-7041), the test hooks __v12 (M:10213) and the ads inside each option (M:874-876).
+- M2, comparison: per part, then the whole, at widths 360, 390 and 768, text 100 to 200, lane 0 and 1. Evidence goes in docs/reports/red-evidence/MF-165/m2-compare.txt.
+- M3, words: every text uses the mock keys (P2).
+- M4, states: pressed, disabled (lock and soon), Reduce Motion, text 200, 375px and tablet, each tested in P4 to P7.
+- M5, re-use: see the map above.
+- M6, rulings: quoted above.
+- M7, not built: see the list below.
+- M8, behaviour table, as (behaviour, mock line, mock setting, reportNav test that fails without it):
+
+| Behaviour | Mock line | Mock setting | Test |
+|---|---|---|---|
+| Category press | M:7029 | cat | "category press" |
+| 420 ms loop slide, shorter way | M:6858-6861 | CCT | "loop shorter way" |
+| 140 ms hand settle | M:6875-6880 | none | "hand settle" |
+| Rail model nb, ren, rent | M:6766-6783 | railModel | "rail model" |
+| 380 ms centring | M:6836 | T | "rail centre" |
+| Edge fades fl and fr | M:6847 | none | "rail fade" |
+| Lock press shows the note | M:7022-7028 | why | "lock note" |
+| Note 2,600 ms hold, 260 ms fade | M:6855 | none | "note timing" |
+| Two rows at 96 | M:6520, M:1457 | RAIL_H2 | "two rows" |
+| 360 padding | M:1462 | none | "narrow" |
+| Rail hidden at ren-0 | M:6767, M:6954 | hd | "ren-0 hide" |
+| Instant across categories, smooth within | M:6951 area | none | "smooth same cat" |
+| Cross-fade 260/300/120 | M:6884 | panelKey | "page fade" |
+| Twins only retitle | M:6255 | baseId | "twin retitle" |
+| Reduce Motion instant | M:1433, M:6559 | REDUCE | "reduce instant" |
+| Rental soon | M:934-935 CSS only, M:3284; RR-1382 | none | "rent soon" |
+| Roof soon | RR-1385 item 1 | none | "roof soon" |
+| Ad inside the option at its end | M:874-876 | none | "ad run" |
+| OPEN_REN deep link | chip=ren&details=entered | OPEN_REN | "open ren" |
+
+Build parts in generator order. Each part has tests first, then the build, then a comparison step, and reports its size against the 350,000-byte stop.
+
+P0, commit 0 (about 8,000 bytes)
+- Write prereg-MF-165-1.json, docs/reports/panels/MF-165.json, and the lane TASK and NEXT.md.
+- Link mobile/node_modules.
+- Run `node scripts/analysis/report-schema.mjs --check`, which must be green.
+- Ruled differences go in as narrow fails-list entries from this first commit (L3).
+
+P1, rail data in the page table (about 40,000 bytes with goldens)
+- Tests first:
+  - In report-schema.logic, gate RS-17 refuses a rail target that does not name an existing option section, a roof form outside the section's roof_forms, or a category outside `categories`.
+  - In build-animation-content, the slice carries `rail` exactly as the table declares it.
+- Build: add the `rail` list to report-page.json. Add gate RS-17 to report-schema.mjs. Emit the list into the slice in emit-mobile-surfaces.mjs. report-page.schema.json is not edited: it describes the built page tree, not top-level table keys.
+- Generator order:
+  1. emit-mobile-surfaces --write
+  2. report-page-capture --write (40 goldens and web_landing.sample.json)
+  3. the props write: REPORT_PROPS_WRITE=1 on a mobile jest run of reportScreens.golden.test.ts, from mobile/. It writes only the props member of the 8 page_* files.
+  4. `node scripts/analysis/report-schema.mjs --write` (adds the RS-17 row to docs/reference/maxbld-report-v2-schema.md)
+  5. the registry generator
+  6. system-map
+  7. `node scripts/analysis/report-schema.mjs --check`
+- Record this order in p1-generators.txt, with the reason emit runs first: P2's content keys are read from the slice.
+- Compare: the rail data against the mock's railModel and REN_GROUPS (M:6763-6783), row by row.
+- 375px and tablet: data only.
+
+P2, words (about 12,000 bytes)
+- Tests first: reportScreens.golden SCREEN_CONTENT_KEYS holds each new key with its mock value, and options.hint is gone.
+- Build: content.json, the descriptor and the slice. The new keys are report.flat_roof, report.6_units, report.secondary_suite, report.garden_suite, report.laneway_suite, report.add, report.inside, report.back_up, report.envelope, report.gut_job, row.basement, report.underpinning, report.flat_rear_not_offered, report.rear_pitched_only, shell.options, shell.categories and soon.h.
+- Compare: each value against its mock LABELS line (M:3284).
+
+P3, shown option as host state (about 25,000 bytes)
+- Traps 16 and 17 bind here.
+- Tests first, in reportNav: the start value is the first option in summary order; it resets on a lot change (two lots); a press follows chipOpen with the #9 correction; and the o3 and o7 rows (#26), with ids taken from the view and not from literals.
+- Build: ReportPageHost.tsx, useReportShell.ts and ReportBinding.tsx.
+- Compare: probe the __v12 panelKey and choose hooks.
+- 375px and tablet: unchanged.
+
+P4, category chip loop (about 40,000 bytes)
+- Traps 16 and 18 bind here.
+- Tests first: three copies, two of them aria-hidden; pressed follows the shown option's category; the 420 ms slide takes the shorter way; the 140 ms settle, driven by the onScroll action carrying the offset; instant under Reduce Motion; the 18px mask; text 200 stays on one row; no numeric or string prop on the loop node (textProblems).
+- Build: SurfaceRenderer.tsx (ACTION_PROPS, the offset-carrying signature), ReportBinding.tsx categoryChipsProps, and the slide maths and numbers in useReportShell.ts and reportSizing.ts.
+- Compare: __v12 state().cats {cat, dup, on, rect, text}.
+- 375px and tablet: centred at 375; centred with no scroll at 768.
+
+P5, New Build and Renovate rail (about 70,000 bytes)
+- Traps 16, 17 and 18 bind here.
+- Tests first:
+  - toggles and targets per railModel;
+  - the stored roof form comes from scenes;
+  - E3 roof soon for every toggle whose target form is not stored (o3, o4 and o8 today);
+  - the live chips listed above;
+  - the lock note (role status, 2,600 ms and 260 ms) on planted o5 fixtures;
+  - the amber colours;
+  - 380 ms centring;
+  - the edge fades;
+  - two rows at 96;
+  - padding 12 at 360;
+  - hidden at ren-0 and during loaders;
+  - Reduce Motion instant;
+  - text 200 follows the fit table;
+  - no numeric or string prop on the rail nodes.
+- Build: ReportBinding.tsx, ReportPageHost.tsx, reportPage.ts, reportSizing.ts, useReportShell.ts, railFit.ts, tailwind.config.js, globals.css and the report-colours test. Re-pin the golden colour count from 43 to 46.
+- Compare: __v12 rail {rect, scroll, shift, max, fl, fr, chips, words}.
+- 375px and tablet: one row at 375, or two where the fit table says so; one centred row at 768.
+
+P6, Rental Build rail (about 15,000 bytes)
+- Tests first: two chips with the mock words; the soon tag reads "Coming soon"; aria-disabled; a press does nothing; never drawn on.
+- Build: ReportBinding.tsx and reportPage.ts (catChipOff and catTextOff plus the .soon-t tag).
+- Compare: against the CSS at M:934-935. The mock draws no soon chip; the narrow ruled entry cites RR-1382.
+
+P7, one-option page (about 45,000 bytes)
+- Traps 16 and 17 bind here.
+- Tests first:
+  - The page draws only the shown option's run: the option section, plus the following sections of kind ad whose id is `ad_` followed by that option's id.
+  - A naming test fails if any ad row in the page table that has an option key has an id other than `ad_` plus that option.
+  - ad_reno is drawn on no one-option page. The mock puts each ad inside its option (M:874), hides separate ad blocks (M:875), and the ren-0 question has no option entry. This is the one point for the plan grounder.
+  - lot_size, lot_size_entered and house_details keep their own rules. legal, lot, footer and sheet trail the page, as task-565 drew them.
+  - The glance and the options sheet are absent.
+  - The heart is centred.
+  - The 260/300/120 cross-fade runs on a page-key change.
+  - The twins only retitle.
+  - Option 1 and option 2 are separate pages.
+- Build:
+  - ReportBinding.tsx: the run helper (template literal, no option literal, no maths); delete summaryItems, optionsBody and the options branch of barProps.
+  - ReportPageHost.tsx: delete the options sheet, its state, the Back branch and the open_options and close_options actions.
+  - SurfaceRenderer.tsx: delete the action cases.
+  - reportPage.ts: delete barOptions, optionsCap and the glance classes.
+  - Delete the content key options.hint.
+  - Regenerate the props goldens.
+- BottomSheetScrollView stays in use by the detail sheet, so the conformance count of 6 host parts does not move.
+- Compare: the page against each option at 390.
+- 375px and tablet: as task-565.
+
+P8, comparison (about 50,000 bytes)
+- Tests first: report-compare.logic and the property tests, for the new ELEMENT_MAP rows cats and rail and for the removed open entries.
+- Build: report-compare.mjs, measure.ts, and the harness input `<id>` in report-compare.tsx.
+- Remove the RULED_OPEN chips entry for task-578, the HIT_RULED_OPEN report-options-open entry and the topbar#heart RULED_OPEN_ROW.
+- Add narrow entries:
+  - the handle and panel stop, to task-585;
+  - the cover title, address, legal and footer rows, to task-579;
+  - Rental soon (RR-1382);
+  - roof soon (RR-1385 item 1).
+- Run 360, 390 and 768, text 100 to 200, lane 0 and 1, into m2-compare.txt.
+
+Close
+- C0: re-read the cites at head.
+- C1: spec notes in 126, 90, 98 and 99, and the dated FE-45 note in 135. Run generate-surface-handbook --check (136 and the rule map must stay unchanged), the registry generator --check and system-map --check.
+- C2: run report-capture --check (src/tests/fixtures/surfaces/report/ must stay unchanged; its fingerprint list is scripts/surfaces/report-checks.mjs:22-28). Then run the whole property folder, every reader, mobile jest and the src tests, all before the station.
+- C3: the lane self-checks below.
+- C4: review seats, then one fold of all findings, then the fix check. Check commit messages for the trap 3 tokens.
+- C5: the station, aiming for two runs. Write the panel and REPORT.md last.
+
+L1 to L6 as plan steps
+- L1: the station runs only when the card is finished (C5).
+- L2: comparison per part (P1 to P8), then the whole (P8), before the station.
+- L3: ruled differences are narrow fails-list entries from P0.
+- L4: one fold of all review findings, with the fix check before the station (C4).
+- L5: aim for two station runs.
+- L6: size is reported at each part against the 350,000-byte stop (expected about 300,000).
+
+Outcome forms
+- A MED bug closes by `fixed:<sha> <path>`, or by `ruling:` with a decision record.
+- `task:` is only for DEFER.
+- wontfix or pile is only for LOW and NIT.
+- Quotes are 20 or more characters from one cited line, with no double quote, backtick or asterisk.
+
+Lane self-checks before review
+1. A value that differs from the mock.
+2. A reader or pin left red or unlisted, including report-no-maths, option-literal-scan and report-mobile.
+3. A state the mock has and the build lacks: pressed, disabled, Reduce Motion, text 200, 375px, tablet.
+4. A part built new where an existing part fits.
+5. An acceptance line settled for less than its words.
+
+Checklist A to F
+- A1 size: about 300,000 bytes, under the 350,000 stop. The split to task-585 is done under RR-1381.
+- A2 files and readers: the Files line, plus the readers list below.
+- A3 ids: MF-165 and round-308 are owned by ADOPT.NAV. No FE id is claimed (FE-45 note).
+- A4 open choices: E1 to E16 as ruled above, each with its undo.
+- B: tests are written first and quote mock values.
+- C: comparison per part.
+- D: failure paths, above.
+- E: traps 1 to 18, above.
+- F: phone card, below.
+
+Phone card: the phone-install modules are linked at lane launch.
+- What the operator newly sees:
+  - three category chips in a loop;
+  - the rail under them with the amber pressed look;
+  - the lock note, on planted fixtures only, since the rear chip is not offered today;
+  - the Rental chips and every roof toggle at o3, o4 and o8 in the Coming soon form;
+  - one option per page, each with its ad at its end, with a cross-fade between pages;
+  - no "Show all options" button and no glance list;
+  - the heart centred.
+- Mock settings to compare: ?chip=nb|ren|rent, &details=entered, lane=1, Reduce Motion on and off, text 100 and 200, widths 360, 390 and 768.
+
+Not built (each owed row names its existing card, RR-1018)
+- To task-585 (MF-170): F19, the panel part of #20 and #21, the Escape and Back panel step, the handle and panel stop, and #12.
+- To task-579: F13 and the per-option page contents.
+- To task-566: the mock_only words and the ads' contents.
+- To task-576: the hint, hold and landing (#10).
+- To task-575: the live model and the RR-1374 text cap.
+- The rear chip's live use goes to the card that switches on o5 and o6. The rule data stays in the rail list for viewer rule B10.
+- Nothing else is cut (RR-1221).
+
+Readers not on the Files line, not changed
+- mobile/app/(app)/parcel-tool/[parcelId].tsx: not changed, it mounts the report host, whose props do not change in this card.
+- mobile/app/(app)/parcel-tool/account.tsx, delete-account.tsx, disambiguate.tsx, index.tsx, semi-question.tsx, tracked.tsx: not changed, they use the renderer only for their own screens and no removed action.
+- mobile/src/components/parcel/MaxbldAppGate.tsx and mobile/src/hooks/useWallState.ts: not changed, they use the renderer for gate screens and touch no report action.
+- mobile/src/components/surfaces/BuildAnimation.tsx and SearchBinding.tsx: not changed, they read reportPage constants this card leaves as they are; the build.bar.options text is a different key.
+- mobile/src/hooks/useTrackedLots.ts and scripts/surfaces/house-details-golden-capture.ts: not changed, they import binding exports this card leaves as they are.
+- src/lib/parcels/lot-view-rule.ts, src/lib/report-projection/pictures.ts, project.ts and src/lib/surfaces/report/data.ts: not changed, they read page-table keys other than the new rail list.
+- src/lib/surfaces/report/core.ts and src/app/api/parcels/lookup/types.ts: not changed, ads are matched by id naming on the phone and the server sends no new key.
+- scripts/surfaces/_schema/report-page.schema.json: not changed, it describes the built page tree, and the rail list is not put into that tree.
+- docs/specs/02-web-admin/136_mcfrontend_handbook.md and scripts/surfaces/_schema/surface-rule-map.json: not changed, the FE-45 note adds no register row, so the handbook generator writes the same output.
+- scripts/analysis/gates/rule-map.mjs: not changed, it reads surface-rule-map.json, which stays as it is.
+- scripts/surfaces/_schema/bindings.json: not changed, the new nodes carry only booleans and action objects; it joins the Files line only if a numeric prop proves needed.
+- src/tests/surfaces/report-no-maths.logic.test.ts: not changed, all new numbers and maths sit outside the four scanned binding modules.
+- src/tests/surfaces/option-literal-scan.logic.test.ts: not changed, no new option literal is written under the scanned trees and the baseline holds.
+- src/tests/surfaces/report-mobile.logic.test.ts: not changed, its props rule passes because the new nodes carry no numeric or string prop.
+- These tests are unaffected, because each reads members whose values this card leaves as they are, and C2 runs every one:
+  - mobile tests: lotMapPage, lotMapScreens.golden, semiQuestionPage, trackedLotRowLegacyHide, trackedScreens.golden, schemas.test;
+  - src/tests/backlog/*;
+  - src/tests root: admin-report-preview-live, customer-report-read, fix-tune, media-contract, non-null-assertion-comment, parcel-cost-scenario, parcel-lot-view, parcel-tool-meter, parcels-tracked.infra, report-fields.infra, report-lotset-mirror, report-mock-manifest, report-roof-pair, semi-question-design, increment5-fitted-family;
+  - src/tests/property: report-counts.property;
+  - src/tests/surfaces: contract-binding, handbook-rule-map, nav-by-route, render-smoke, report-footer-date, report-honest-k2, report-honest-k2b, report-neighbourhood-source, report-page.ui, surface-conformance, surface-validate (logic and infra), user-input-provenance, web-landing.
+- src/tests/fixtures/surfaces/report/: not changed, its capture fingerprint list (scripts/surfaces/report-checks.mjs:22-28) holds no page-table file, and C2 confirms it with report-capture --check.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
