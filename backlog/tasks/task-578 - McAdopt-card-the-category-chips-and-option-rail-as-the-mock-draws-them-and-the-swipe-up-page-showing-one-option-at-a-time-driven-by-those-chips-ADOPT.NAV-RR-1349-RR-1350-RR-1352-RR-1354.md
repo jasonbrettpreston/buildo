@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-23T15:43:00Z'
-updated_date: '2026-12-24T07:00:00Z'
+updated_date: '2026-12-24T11:24:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -82,6 +82,7 @@ Known failure points: the plan goes stale after the previous fold, so every cite
 - [ ] #24 The checklist stages A to F are in the plan (RR-1242).
 - [ ] #25 The category nav carries the page-text key for its accessible name 'Categories' (M:6495); the shown option is host state shownOption added by task-565, driven here.
 - [ ] #26 The set shell comparison rows for o3 and o7 that task-565 left ruled open (the shown option is the first in summary order, mobile useReportShell) read green once the chips drive shownOption (owed row from task-565, RR-1018)
+- [ ] #27 The bar pill holds the address and the lot heart only, centred together as the mock (M:924, M:1609, M:1692), once this card removes the options button from the pill; the set shell topbar#heart rows at 390, 360 and 768 that task-565 left ruled open read green (owed row from task-565 output review, RR-1373, RR-1018)
 <!-- AC:END -->
 
 ## Definition of Done
