@@ -3,11 +3,11 @@ id: TASK-407
 title: >-
   V2.LAYOUT The brief states where review files go and the close check reads
   that place
-status: RUNNING
+status: OPERATOR
 assignee:
   - '@lane-BL-V2LAYOUT'
 created_date: '2026-11-20T17:12:00Z'
-updated_date: '2026-11-24T18:41:00Z'
+updated_date: '2026-12-24T22:42:00Z'
 labels:
   - dead
 milestone: m-1
@@ -22,6 +22,9 @@ ordinal: 107012
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Operator, 2026-11-20, verbatim: "That works. Let;s this - the 10th plan today on the same thing.  Let's review the McFix tasks realted to compliance and either substitue. This is the McFixV2 Plan. Hwo will I know it is actually working on a daily basis and no one has swtiched it off.  I still think you need to create the definitive complianc list McFront-end and all the tasks in the Increments.  Add to the board - review all teh currentMCfix tasks and ensure they are still relevant" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, entry "Operator APPROVES McFix V2"). McFix V2 step 2. Found 2026-11-20: the close check reads lens outputs only at one folder depth (docs/reports/lanes/<date>/<lane>/plan-*.txt and out-*.txt with their in- files); lanes BL-PAGETABLE and BL-GATES filed theirs in subfolders (lens-plan/, lens-out/, stage2/), BL-FIXSPECS shows none at that depth, so the check sees no review at all; fix-round outputs named fix-*.txt are never read. Nothing told the lanes. Scope: one sentence in the brief text the launch script writes (the exact folder, the plan-/out-/in- names, a fix round filed as out-<lens>-r2 or the form the check can read: decide the smallest), and a planted-defect test that a lane directory with outputs in a subfolder is refused with a message that names the layout. No change to what the check requires. Acceptance: the brief of the next launched lane carries the sentence (open BRIEF.md and paste it); the test. Files: scripts/analysis/backlog-lane.mjs, scripts/hooks/check-lane-close.mjs, src/tests/backlog/check-lane-close.logic.test.ts, src/tests/backlog/backlog-lane.logic.test.ts
+
+Grounded: landed in part on origin at f0c3ad833, 29e8e537b, bbb0b31f2, e8dbffb0f, 7148c8c8c; refusing leg: leg 4, not traced (legs 2 and 3 pass); carries dead (RR-0488: dead only for absorbed cards), label unchanged; the open part is in the dated note of 2026-12-24 (task-583).
+Recommendation: leave at OPERATOR until task-583 operator point 1 is ruled (UNVERIFIED route, a grounder rules it under RR-0672).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Definition of Done
@@ -68,4 +71,6 @@ PRIORITY, operator 2026-11-20 verbatim: "I also need certainty within the tasks 
 2026-11-20 GROUNDER.md copied into docs/reports/lanes/2026-11-20/BL-V2LAYOUT (sha256 3a6f90348d75...).
 
 Step 4 audit by a separate grounder 2026-11-20 (file ~/Buildo-scratch/lanes-20261119/inc1b/retro/STEP4-LEDGER.md, sha256 d88e7548d70f…): of this task CONFIRMED and CONFLICT findings, 17: 11 fixed, 6 UNADDRESSED: the real BRIEF.md sentence never pasted into the task (plan-agents-s5-1to3#3, plan-eng-s5#5, plan-inc-S#1, plan-queue-137#5); the BL-FIXSPECS census claim not corrected (plan-agents-s7-s11#4); whether the BL-PAGETABLE, BL-GATES, BL-FIXSPECS files move to the read depth was never ruled (plan-review-deepseek#8). Not complete until each has an outcome.
+
+Dated note 2026-12-24 (M-246, prior text kept; task-407 · Backlog card · task-583 · lane mctrue583; RR-1377 authorising this card, operator, verbatim: '1 yes 2 yes 3 after.'): the landed part is f0c3ad833, 29e8e537b, bbb0b31f2, e8dbffb0f, 7148c8c8c, on origin; open: the 6 UNADDRESSED step 4 findings. The card read RUNNING. It reads OPERATOR because the close check refuses a finished word here: legs 2 and 3 pass (launch commit fcfad8551 on the board first-parent chain; docs/reports/lanes/2026-11-20/BL-V2LAYOUT/TASK names task-407), so the refusing leg is not traced (leg 4). The route is the operator's point 1 on task-583.
 <!-- SECTION:NOTES:END -->

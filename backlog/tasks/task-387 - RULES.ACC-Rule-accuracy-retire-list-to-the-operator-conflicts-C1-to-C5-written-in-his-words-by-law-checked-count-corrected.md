@@ -3,11 +3,11 @@ id: TASK-387
 title: >-
   RULES.ACC Rule accuracy: retire list to the operator, conflicts C1 to C5
   written in his words, by-law checked count corrected
-status: RUNNING
+status: OPERATOR
 assignee:
   - '@lane-BL-RULESACC'
 created_date: '2026-11-20T15:08:00Z'
-updated_date: '2026-11-24T18:41:00Z'
+updated_date: '2026-12-24T22:42:00Z'
 labels:
   - dead
 milestone: m-1
@@ -23,6 +23,9 @@ ordinal: 87012
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Plan section E2. Retire candidates (grounder-verified stale): Spec 90 :46 and :71, 08_agents :343 and :19/:28: retiring is the operator's ruling. C1 to C5 (docs/reports/lanes/2026-11-20/BL-VERIFYC/VERIFY.md; BL-GROUND/VERDICTS-SUMMARY-2.md) written as dated notes only after his words; Spec 126:810 against Spec 100:123 resolved by his C2 answer. By-law handbook count: report-only is not counted as enforced. Operator 2026-11-20 (verbatim): "1. yes. add the tasks to incr 1b and remove the ones we dont need 2. fold ... d. just add the review enforcement not the others. e. fine". Plan: ~/Buildo-scratch/lanes-20261119/inc1b/enforce/PLAN-3-ONE-PLAN.md; reviewer evidence in ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md entries of 2026-11-20 (plan grounder; page-runner measurement; page-by-page schema check). Each gate or scan: a committed planted-defect test, red first through the real hooks; a separate agent attacks it, results reported as refused or STILL OPEN. Lens set with the rule lists whole and the rulings pasted; grounder launched by the orchestrator, never the lane. Files: docs/specs/03-mobile/90_mobile_engineering_protocol.md, docs/specs/03-mobile/100_mobile_parcel_cost_tool.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/00-architecture/08_agents.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, scripts/surfaces/_schema/bindings.json, src/tests/surfaces/rules-acc-notes.logic.test.ts, backlog/decisions/**, backlog/tasks/task-370*, backlog/tasks/task-348*, docs/specs/02-web-admin/136_mcfrontend_handbook.md, scripts/surfaces/_schema/surface-rule-map.json
+
+Grounded: landed in part on origin at 3a78798da, 7f9b941ae, e2b2523e3; refusing leg: leg 4, not traced (legs 2 and 3 pass); carries dead (RR-0488: dead only for absorbed cards), label unchanged; the open part is in the dated note of 2026-12-24 (task-583).
+Recommendation: leave at OPERATOR until task-583 operator point 1 is ruled (UNVERIFIED route, a grounder rules it under RR-0672).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Definition of Done
@@ -107,4 +110,6 @@ Dated note 2026-11-20 (M-246, prior text kept; RR-0332 · task-387 · Backlog; o
 Operator 2026-11-20, verbatim: "Let the grounder resolve them all as long as the result is compliant" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1476). Resolved by the separate grounder, 2026-11-20 (the lane verifies each cited fact before building): follow-ups: (a) delete the C1 sentence at Spec 100:125 (the card allows dated notes only after his words; C1 stays in BL-VERIFYC VERIFY.md and the lock stays owed on task-377). (b) task-370 stays DROPPED (the row he answered at MD:1426 says "dropping it from this increment"; Spec 137:84). (c) decisions 110, 111, 114, 115 get source: reading in their headers (RR-0190), UNVERIFIED whether a status check rejects that value: check first; backlog-decision.mjs:69 hard-codes source: operator and needs a reading kind.
 
 Step 4 audit by a separate grounder 2026-11-20 (file ~/Buildo-scratch/lanes-20261119/inc1b/retro/STEP4-LEDGER.md, sha256 d88e7548d70f…): of this task CONFIRMED and CONFLICT findings, 79: 24 fixed, 32 not fixed with a written reason (mostly holds for the operator that no task or decision tracks), 6 resolved by the operator, 17 UNADDRESSED (vacuous test guards deleted, not replaced; Spec 126/100 cited by line number; RETIRE-DRAFT row 1; no Spec 96 rows; the C1 lock names task-377 as owner but task-377 has no lock text; no OPERATOR task created; four CONFLICTs open). The ledger lists every id. Not complete until each has an outcome.
+
+Dated note 2026-12-24 (M-246, prior text kept; task-387 · Backlog card · task-583 · lane mctrue583; RR-1377 authorising this card, operator, verbatim: '1 yes 2 yes 3 after.'): the landed part is 3a78798da, 7f9b941ae, e2b2523e3, on origin; open: the step 4 ledger findings (79: 32 not fixed with a written reason, 17 UNADDRESSED), the retire list and conflicts C1 to C5. The card read RUNNING. It reads OPERATOR because the close check refuses a finished word here: legs 2 and 3 pass (launch commit a6ac901ea on the board first-parent chain; docs/reports/lanes/2026-11-20/BL-RULESACC/TASK names task-387), so the refusing leg is not traced (leg 4). The route is the operator's point 1 on task-583.
 <!-- SECTION:NOTES:END -->

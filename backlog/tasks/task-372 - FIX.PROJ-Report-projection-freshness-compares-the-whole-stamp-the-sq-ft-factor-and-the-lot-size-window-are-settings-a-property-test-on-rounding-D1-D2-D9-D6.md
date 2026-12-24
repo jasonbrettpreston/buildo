@@ -4,11 +4,11 @@ title: >-
   FIX.PROJ Report projection: freshness compares the whole stamp; the sq ft
   factor and the lot-size window are settings; a property test on rounding (D1,
   D2, D9, D6)
-status: RUNNING
+status: OPERATOR
 assignee:
   - '@lane-BL-FIXPROJ'
 created_date: '2026-11-20T13:33:00Z'
-updated_date: '2026-12-22T15:04:00Z'
+updated_date: '2026-12-24T22:42:00Z'
 labels:
   - dead
 milestone: m-1
@@ -25,6 +25,9 @@ ordinal: 72012
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Source: grounder verdicts docs/reports/lanes/2026-11-20/BL-GROUND/VERDICTS-SUMMARY.md and GROUNDER.md (task-368), on the handbook pass of the pushed 1·B change. Operator 2026-11-20 (verbatim): "essential we have a non compliance build again - the entire reason for this approach". Scope now: D1 src/lib/report-projection/project.ts:180-182 compares table_version, catalogue_sha, switchboard_sha only; settings_sha is stored (:38) and never compared; the evaluator version is not compared (McStorage P3; ruling MORNING-DECISIONS.md:704): add both to the freshness compare with a red-first test that injects an older-stamp record; where the CURRENT settings sha and evaluator version come from is a design point: if no existing source is found, stop on D1 and bring it as an operator draft. D2 src/lib/report-projection/format.ts:14 SQFT_PER_M2 = 10.7639 typed in code against the operator ruling MORNING-DECISIONS.md:241 and Spec 136 fe.44: register the factor as a pinned setting and read it. D9 project.ts:76 the lot-size window 50 and 5000 typed (Spec 132 core.8): two registered variables. D6 format.ts:35 rounding has only example tests (engineering standards 12.12): one property test. Files: src/lib/report-projection/project.ts, src/lib/report-projection/format.ts, scripts/seeds/logic_variables.json
+
+Grounded: on origin at ba0892689, 83f7dc9e3; marked built rather than dropped by RR-1270 item 2 (operator, verbatim: "1-4 yes"); the bddcb8257 notes of 2026-12-22 stand; refusing leg: leg 3, no TASK file names the card; carries dead (RR-0488: dead only for absorbed cards), label unchanged.
+Recommendation: the route bddcb8257 left for a grounder to rule is ruled here by a grounder as OPERATOR (Plan-Grounder-K7, design ruling A4, task-583); leave at OPERATOR until task-583 operator point 1 is ruled.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

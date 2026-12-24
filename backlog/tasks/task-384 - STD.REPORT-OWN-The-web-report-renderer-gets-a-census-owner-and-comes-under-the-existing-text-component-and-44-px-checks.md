@@ -3,11 +3,11 @@ id: TASK-384
 title: >-
   STD.REPORT-OWN The web report renderer gets a census owner and comes under the
   existing text, component and 44 px checks
-status: RUNNING
+status: OPERATOR
 assignee:
   - '@lane-BL-REPORTOWN2'
 created_date: '2026-11-20T15:08:00Z'
-updated_date: '2026-12-22T15:04:00Z'
+updated_date: '2026-12-24T22:42:00Z'
 labels:
   - dead
 milestone: m-1
@@ -25,6 +25,9 @@ ordinal: 84012
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Plan section B4. Page-by-page check: src/components/report/ReportPage.tsx, ReportView.tsx, ReportPageToggles.tsx are owned by no surface (docs/reports/generated/127-surface-registry.md section 5; src/tests/surface-registry.infra.test.ts:198 it.fails) and are in no bindings.json list, so C-2b, C-8 and C-9 never run on them (defect D8 sat there). Census owner entry plus listing; findings the checks then raise are fixed or brought to the operator. The landing embed exception (C-8 SHARED_REPORT_RENDERERS) is put to the operator as its own decision. Operator 2026-11-20 (verbatim): "1. yes. add the tasks to incr 1b and remove the ones we dont need 2. fold ... d. just add the review enforcement not the others. e. fine". Plan: ~/Buildo-scratch/lanes-20261119/inc1b/enforce/PLAN-3-ONE-PLAN.md; reviewer evidence in ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md entries of 2026-11-20 (plan grounder; page-runner measurement; page-by-page schema check). Each gate or scan: a committed planted-defect test, red first through the real hooks; a separate agent attacks it, results reported as refused or STILL OPEN. Lens set with the rule lists whole and the rulings pasted; grounder launched by the orchestrator, never the lane. Files: src/components/report/ReportPage.tsx, src/components/report/ReportView.tsx, src/components/report/ReportPageToggles.tsx, scripts/surfaces/_schema/bindings.json, src/tests/surfaces/surface-conformance.logic.test.ts, scripts/surfaces/_schema/census/web-product.json, scripts/surfaces/platform_shared/F14/surfaces/binding_web_report.descriptor.json, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, src/tests/surface-registry.infra.test.ts, mcbylaws/protected-paths.json, src/tests/backlog/rule-lists-table.logic.test.ts, scripts/surfaces/_schema/seed-report-v2.mjs, scripts/surfaces/_schema/report-presentation.json, docs/reports/generated/rule-lists-by-kind.md, src/tests/fixtures/surfaces/report/**, src/tests/fixtures/report-page/**, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+
+Grounded: on origin at c8121a5e3 and the commits before it; marked built rather than dropped by RR-1270 item 2 (operator, verbatim: "1-4 yes"); the bddcb8257 notes of 2026-12-22 stand; refusing leg: leg 4, not traced (legs 2 and 3 pass); carries dead (RR-0488: dead only for absorbed cards), label unchanged.
+Recommendation: the route bddcb8257 left for a grounder to rule is ruled here by a grounder as OPERATOR (Plan-Grounder-K7, design ruling A4, task-583); leave at OPERATOR until task-583 operator point 1 is ruled.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
