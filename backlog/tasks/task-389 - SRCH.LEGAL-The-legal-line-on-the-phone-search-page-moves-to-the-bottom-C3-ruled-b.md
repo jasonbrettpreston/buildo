@@ -3,11 +3,11 @@ id: TASK-389
 title: >-
   SRCH.LEGAL The legal line on the phone search page moves to the bottom (C3
   ruled b)
-status: RUNNING
+status: OPERATOR
 assignee:
   - '@lane-BL-LEGAL'
 created_date: '2026-11-20T15:16:00Z'
-updated_date: '2026-11-24T18:41:00Z'
+updated_date: '2026-12-24T22:41:00Z'
 labels:
   - dead
 milestone: m-1
@@ -22,6 +22,9 @@ ordinal: 89012
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Operator rulings 2026-11-20, verbatim: "1 a 2 b 3 a 4 a 5 c 6 accept" (C3 b: the legal line on the phone search page goes at the bottom as in the later mock, ~/Buildo-scratch/mcfrontend/small-pages-v8/search.html:267-269; it sits under the search box today) and "Phone retires yes and web search yes" (the web search page legal line also goes at the bottom, the same as the phone, if the web page shows that line: confirm in the plan). Record: ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md entries of 2026-11-20. Evidence: docs/reports/lanes/2026-11-20/BL-VERIFYC/VERIFY.md (C3). Smallest change in the existing bindings and their goldens; text unchanged (content key); on the web the shared footer builder already carries a legal line: do not show the line twice, say what the web shows before and after. Timing: orchestrator recommendation item 5 ("Do the legal-line move (389) now as a small code change", MORNING-DECISIONS.md:1421), approved by the operator with "approved [the five items pasted] - remember the app is not beign used - we are in development" (:1422). [Corrected 2026-11-20: an earlier version of this description quoted item 5 as the operator own words; it was the orchestrator text.] Files: mobile/src/components/surfaces/SearchBinding.tsx, src/components/surfaces/web/SearchBinding.tsx, mobile/__tests__/parcelScreens.golden.test.ts, docs/specs/03-mobile/100_mobile_parcel_cost_tool.md, src/tests/fixtures/surfaces/mobile_parcel_search/, mobile/__tests__/fixtures/surfaces/mobile_parcel_search.goldens.json
+
+Grounded: the work is on origin at c32217704, cd3ba3a50 (origin/wf1/mb-rulings 53cee2dbf); the close check refuses BUILT or DONE here: legs 2 and 3 pass (launch commit 8cb1512e4 on the board first-parent chain; docs/reports/lanes/2026-11-20/BL-LEGAL/TASK names task-389), so the refusing leg is not traced (leg 4); carries the label dead, though finished and pushed (RR-0488: a card that finished and was pushed is not labelled dead); no label changed; see the dated note of 2026-12-24 (task-583).
+Recommendation: leave at OPERATOR until task-583 operator point 1 is ruled (UNVERIFIED route, a grounder rules it under RR-0672).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -68,4 +71,6 @@ Checks: every --check the hooks run for these files before and after (search-gol
 BL-LEGAL: legal() moved last in mobile searchProps; 10 mobile goldens + mobile copy regenerated (position only); web unchanged (already once in footer, MF-91); Spec 100 dated note added. Red not obtained through hooks (commit b9575315f landed: related run skips mobile/__tests__). Phone-test green UNPROVEN until Mobile CI. Lens outputs, FINDINGS.md untriaged, REPORT.md in docs/reports/lanes/2026-11-20/BL-LEGAL/. Grounder owed.
 
 Retro review by a separate grounder 2026-11-20 (task-405); GROUNDER.md at ~/Buildo-scratch/lanes-20261119/inc1b/retro/BL-LEGAL/GROUNDER.md (sha256 4c815811ba5b…, 195 findings: 37 CONFIRMED, 158 REJECTED). The move is correct: the legal line is present once and last in all 11 phone states; goldens differ only by the moved node; web already had it last. DEFECTS before a push: (1) red never proven (commit 669de1246 skipped the related run). (2) Spec 100: the 2026-11-11 note at :150 still says the line is under the address input; the new note quotes 'Phone retires yes', which answers the retries question, not the legal line; no file:line for the operator words (MORNING-DECISIONS.md:1399, :1409). (3) stale prose saying 'under the input': src/components/surfaces/web/SearchBinding.tsx:132, mobile/src/constants/parcelSearch.ts:160, mobile/__tests__/parcelScreens.golden.test.ts:110, src/tests/surfaces/site-footer.logic.test.ts:8 and :76; src/tests/surfaces/search-parity.golden.test.ts:105 asserts only 'after the input': assert legal is the last key. (4) four compliance outputs stale (surface-126, 135, 136, mobile-100) and inc-S never run. (5) the grounder file is not committed. For task-392: notices, list, tail and a bottom legal row are not named as kinds on its card.
+
+Dated note 2026-12-24 (M-246, prior text kept; task-389 · Backlog card · task-583 · lane mctrue583; RR-1377 authorising this card, operator, verbatim: '1 yes 2 yes 3 after.'): the work landed at c32217704, cd3ba3a50, on origin. The card read RUNNING. It reads OPERATOR because the close check refuses BUILT or DONE here: legs 2 and 3 pass (launch commit 8cb1512e4 on the board first-parent chain; docs/reports/lanes/2026-11-20/BL-LEGAL/TASK names task-389), so the refusing leg is not traced (leg 4). Separate grounder owed (no GROUNDER.md in the lane folder). The route is the operator's point 1 on task-583.
 <!-- SECTION:NOTES:END -->

@@ -1,11 +1,11 @@
 ---
 id: TASK-99
 title: 6c.8 MB-96 Switch state fails closed
-status: LATER
+status: OPERATOR
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-24T18:01:00Z'
+updated_date: '2026-12-24T22:41:00Z'
 due_date: '2026-11-24'
 labels:
   - 6c
@@ -53,6 +53,9 @@ Plan text at the snapshot: WAITING on 6.43 (the staged tree is not the ruled opt
 planNote: 6: status WAITING on 6.43 (the staged tree is not the ruled option; it is recut in the build pass) (optimize-6c/decisions-6c-final.json 6c.8)
 who (plan text): lane
 queue row: MB-96 (row status LATER · since 2026-11-17 · expires 2026-11-24 · next: Build red-first; the wait (inc 5 C2b Layer 3 landing) is met, D-78 landed 2026-11-16); the row stays the record (Spec 137 rule 2) and the lane edits the row and this task in the same commit (rule 3)
+
+Grounded: the work is on origin at ccc6d122d (origin/wf1/mb-rulings 53cee2dbf); the close check refuses BUILT or DONE here: leg 1, a build card closes only with an @lane-<name> assignee and this card holds a bare @lane (check-lane-close.mjs:805-808); no dead label; see the dated note of 2026-12-24 (task-583).
+Recommendation: leave at OPERATOR until task-583 operator point 1 is ruled (UNVERIFIED route, a grounder rules it under RR-0672).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -89,4 +92,6 @@ Dated note 2026-12-24 (worktree audit, operator asked): the unfinished MB-96 wor
 Dated note 2026-12-24 (RR-1376 item 1, orchestrator decision): place in the order: built on this card, small (about 10 lines, no database night), after the adoption cards and before the first switch-on card task-278, not during a by-law night or recapture.
 
 Dated note 2026-12-24 (RR-1383, orchestrator decision under RR-1292): the row's Done when is already met at the board head by scripts/lib/compute/maxbld/catalogue.js:269 (commit ccc6d122d) and its test switch-state-closed.logic.test.ts. No build lane. The records card task-583 moves this card and the row MB-96 to BUILT. The saved November patch is a run-time variant no ruling names and is not built; it is kept.
+
+Dated note 2026-12-24 (M-246, prior text kept; task-99 · Backlog card · task-583 · lane mctrue583; RR-1377 authorising this card, operator, verbatim: '1 yes 2 yes 3 after.'): the work landed at ccc6d122d, on origin. The card read LATER. It reads OPERATOR because the close check refuses BUILT or DONE here: leg 1, a build card closes only with an @lane-<name> assignee and this card holds a bare @lane (check-lane-close.mjs:805-808). The orchestrator decision RR-1383 (not an operator ruling) reads: "Decision: the row MB-96 and task-99 are trued up to BUILT by the records card task-583"; the evidence is scripts/lib/compute/maxbld/catalogue.js:269-272 (a switch state other than on or off is refused at load, commit ccc6d122d) and src/tests/steps/compute_maxbld_scenarios/switch-state-closed.logic.test.ts. The card cannot read BUILT, so it reads OPERATOR and the MB-96 row reads BUILT (expected DRIFT, design ruling D4). Run-time fail-closed is not built; the saved patch ~/Buildo-scratch/worktree-saves-20261224/mb96.tracked.patch is kept (RR-1383). The route is the operator's point 1 on task-583.
 <!-- SECTION:NOTES:END -->

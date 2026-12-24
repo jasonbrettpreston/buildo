@@ -3,11 +3,11 @@ id: TASK-377
 title: >-
   VERIFY.C Verify the four conflict recommendations C1 to C4 before the operator
   decides
-status: RUNNING
+status: OPERATOR
 assignee:
   - '@lane-BL-VERIFYC'
 created_date: '2026-11-20T13:38:00Z'
-updated_date: '2026-11-24T18:41:00Z'
+updated_date: '2026-12-24T22:42:00Z'
 labels:
   - dead
 milestone: m-1
@@ -24,6 +24,9 @@ ordinal: 77012
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Operator 2026-11-20 (verbatim): "Please verify" on the orchestrator recommendations for conflicts C1 to C4 (docs/reports/lanes/2026-11-20/BL-GROUND/VERDICTS-SUMMARY.md, CONFLICT list). Record: ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, entry "Operator: doubts the enforcement approach". Scope now: test each recommendation against the rule lists whole, the operator rulings, the code and the approved designs; the lens set, then a separate grounder. Nothing built, no spec note written. Files: docs/reports/lanes/2026-11-20/BL-VERIFYC/VERIFY.md
+
+Grounded: landed in part on origin at 9dc3f9ee9 (evidence only); refusing leg: leg 3, no TASK file names the card; carries dead (RR-0488: dead only for absorbed cards), label unchanged; the open part is in the dated note of 2026-12-24 (task-583).
+Recommendation: leave at OPERATOR until task-583 operator point 1 is ruled (UNVERIFIED route, a grounder rules it under RR-0672).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -62,4 +65,6 @@ Operator 2026-11-20 (verbatim): "Please verify" on the orchestrator recommendati
 2026-11-20 lane BL-VERIFYC: evidence delivered, no verdict. VERIFY.md (C1 to C4 sources, assumed facts checked, alternatives, experience), FINDINGS.md (F-001 to F-102 by lens, untriaged), REPORT.md (four plain lines, C1 field list, UNVERIFIED). Task left RUNNING: grounder owed (AC3 not met by this lane; AC1 and AC2 evidence is in the files, to be checked by the grounder).
 
 2026-11-20 operator ruling (M-246, prior text kept), ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1610, verbatim: "approved", to the list he pasted back; the item for this task as put to him: "Record 385, 397, 400 and 404 as dropped, and 371 and 377 as closed superseded. Recommended yes.". The decision record tool holds one record per quote and cite (decision-126, RR-0341, carries the same approval), so this note is the record on this task. No status is moved by hand.
+
+Dated note 2026-12-24 (M-246, prior text kept; task-377 · Backlog card · task-583 · lane mctrue583; RR-1377 authorising this card, operator, verbatim: '1 yes 2 yes 3 after.'): the landed part is 9dc3f9ee9 (evidence only), on origin; open: AC3, a separate grounder verdict per recommendation; the operator's "approved" of 2026-11-20 (MORNING-DECISIONS.md:1610) to the pasted item "Record 385, 397, 400 and 404 as dropped, and 371 and 377 as closed superseded" is on this card and its status move is owed through the close path. The card read RUNNING. It reads OPERATOR because the close check refuses a finished word here: leg 3, no lane report folder holds a TASK file naming task-377 (check-lane-close.mjs:841; docs/reports/lanes/2026-11-20/BL-VERIFYC exists without one); leg 2 passes (launch commit 39f358286 on the board first-parent chain). Separate grounder owed (no GROUNDER.md in the lane folder). The route is the operator's point 1 on task-583.
 <!-- SECTION:NOTES:END -->

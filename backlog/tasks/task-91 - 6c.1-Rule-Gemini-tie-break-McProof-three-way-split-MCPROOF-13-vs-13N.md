@@ -1,10 +1,11 @@
 ---
 id: TASK-91
 title: '6c.1 Rule: Gemini tie-break, McProof three-way split (MCPROOF-13 vs 13N)'
-status: LATER
+status: DONE
 assignee:
   - '@operator'
 created_date: '2026-11-19T04:57:00Z'
+updated_date: '2026-12-24T22:38:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -68,3 +69,9 @@ plan source tags: ROW:RULE-CONFLICTS:1
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-24 (M-246, prior text kept; task-91 · Backlog card · task-583 · lane mctrue583; RR-1377 authorising this card, operator, verbatim: '1 yes 2 yes 3 after.'): status trued up from LATER to DONE. The decision this card asked for is made: Spec 08 dated note 2026-11-13 (docs/specs/00-architecture/08_agents.md:521), operator, verbatim: "Q4 b": the Gemini tie-break is not run; McProof runs Claude and DeepSeek only, so the three-way split becomes a two-way split and every disagreement goes to the operator. Nothing is left to rule on this card.
+<!-- SECTION:NOTES:END -->

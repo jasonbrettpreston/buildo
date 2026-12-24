@@ -3,11 +3,11 @@ id: TASK-374
 title: >-
   FIX.FOOTER Web report footer links use the router and meet the 44 px target
   (D7, D8)
-status: RUNNING
+status: OPERATOR
 assignee:
   - '@lane-BL-FIXFOOT'
 created_date: '2026-11-20T13:33:00Z'
-updated_date: '2026-12-22T15:04:00Z'
+updated_date: '2026-12-24T22:42:00Z'
 labels:
   - dead
 milestone: m-1
@@ -20,6 +20,9 @@ ordinal: 74012
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Source: grounder verdicts docs/reports/lanes/2026-11-20/BL-GROUND/VERDICTS-SUMMARY.md and GROUNDER.md (task-368), on the handbook pass of the pushed 1·B change. Operator 2026-11-20 (verbatim): "essential we have a non compliance build again - the entire reason for this approach". Scope now: D7 src/components/report/ReportPage.tsx:251 the footer links are plain anchors (Spec 136 fe.36 navigation is a route: web Link): render through next/link. D8 :240 the links are under 44 px (engineering standards 1.1): add min-h and padding, UNLESS the approved v8 design draws them small: check the mock first; if it does, stop on D8 and bring it as an operator draft. Files: src/components/report/ReportPage.tsx
+
+Grounded: on origin at 49fb1bd92; marked built rather than dropped by RR-1270 item 2 (operator, verbatim: "1-4 yes"); the bddcb8257 notes of 2026-12-22 stand; refusing leg: leg 3, no TASK file names the card; carries dead (RR-0488: dead only for absorbed cards), label unchanged.
+Recommendation: the route bddcb8257 left for a grounder to rule is ruled here by a grounder as OPERATOR (Plan-Grounder-K7, design ruling A4, task-583); leave at OPERATOR until task-583 operator point 1 is ruled.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

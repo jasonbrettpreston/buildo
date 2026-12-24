@@ -3,11 +3,11 @@ id: TASK-90
 title: >-
   ST.N1 Land the McStorage policy v2 amendments in one M-246 batch after push 6
   and...
-status: RUNNING
+status: OPERATOR
 assignee:
   - '@lane-BL-STN1'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-24T18:41:00Z'
+updated_date: '2026-12-24T22:42:00Z'
 due_date: '2026-11-26'
 labels:
   - dead
@@ -40,6 +40,9 @@ Plan text at the snapshot: WAITING operator reads the policy; push 6
 landingPush: after push 6 (6.43)
 slicePart: records
 who (plan text): McBylaws lane R (rulings text), operator reads first
+
+Grounded: landed in part on origin at b44c739d7, d5b7ca8f4, bc48872bf, aa8b5a7b0, e397aae12; refusing leg: leg 3, no TASK file names the card; carries dead (RR-0488: dead only for absorbed cards), label unchanged; the open part is in the dated note of 2026-12-24 (task-583).
+Recommendation: leave at OPERATOR until task-583 operator point 1 is ruled (UNVERIFIED route, a grounder rules it under RR-0672).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -97,4 +100,6 @@ Commit 4: grounder-round fixes (status cells separate operator words from doc-16
 Correction (2026-11-20): the earlier notes and the doc-16 header named commits by sha (587c98a50, 905741d7f); a rebase renumbered them, so shas are not used. The commits are: 'docs(69a_mcbylaw_register): ST.N1 pre-registration of the expected moves for the McStorage policy v2 landing, committed alone (task-90)' and 'docs(69a_mcbylaw_register): McStorage policy v2 amendments landed, prior text kept (ST.N1)', both 2026-11-20 on wf1/inc1b-stn1.
 
 Operator 2026-11-20, verbatim: "Task 370 yes . approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1427; the table put to him is quoted in that entry). Closes after task-387 corrects Spec 126:810 ("failed compute shows a closed reason"), overturned by the operator ruling C2 (a) of 2026-11-20.
+
+Dated note 2026-12-24 (M-246, prior text kept; task-90 · Backlog card · task-583 · lane mctrue583; RR-1377 authorising this card, operator, verbatim: '1 yes 2 yes 3 after.'): the landed part is b44c739d7, d5b7ca8f4, bc48872bf, aa8b5a7b0, e397aae12, on origin; open: acceptance lines 2, 4 (in part), 5 (the separate grounder), 6, 7 and 8 are unticked (its notes call 2, 6 and 8 not applicable and 5 owed), and the amendments waiting on open points ST-OP1, ST-OP3 and ST-OP4 still wait on the operator. The card read RUNNING. It reads OPERATOR because the close check refuses a finished word here: leg 3, no lane report folder holds a TASK file naming task-90 (check-lane-close.mjs:841; docs/reports/lanes/2026-11-20/BL-STN1 exists without one); leg 2 passes (launch commit c4496e915 on the board first-parent chain). Separate grounder owed (no GROUNDER.md in the lane folder). The route is the operator's point 1 on task-583.
 <!-- SECTION:NOTES:END -->
