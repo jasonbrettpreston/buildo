@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-23T15:43:00Z'
-updated_date: '2026-12-23T23:09:00Z'
+updated_date: '2026-12-24T07:00:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -81,6 +81,7 @@ Known failure points: the plan goes stale after the previous fold, so every cite
 - [ ] #23 M8: the plan lists every behaviour of this card's area that the mock performs (cite the mock function and lines, the mock setting or query key that drives it, and the test that fails if the app does not do it); a behaviour in the mock's area that no row and no test names fails the card (RR-1352, RR-1354).
 - [ ] #24 The checklist stages A to F are in the plan (RR-1242).
 - [ ] #25 The category nav carries the page-text key for its accessible name 'Categories' (M:6495); the shown option is host state shownOption added by task-565, driven here.
+- [ ] #26 The set shell comparison rows for o3 and o7 that task-565 left ruled open (the shown option is the first in summary order, mobile useReportShell) read green once the chips drive shownOption (owed row from task-565, RR-1018)
 <!-- AC:END -->
 
 ## Definition of Done
