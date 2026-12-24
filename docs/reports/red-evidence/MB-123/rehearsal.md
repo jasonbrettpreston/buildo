@@ -1,13 +1,15 @@
 # MB-123 rehearsal (task-571): the one recompute, rehearsed on the test stack
 
 Test stack only (127.0.0.1:55322); nothing was written to dev and no block connected to dev. Job folder ~/Buildo-scratch/dbjobs/MB123-GO at PIN be99f371b; driver blocks/rehearse.zsh, started by blocks/start.zsh. Pre-registration: predictions.md (commit 0, 6417f7687; commit 0b, 935904146).
+Size (restated from the card, PLAN-571-v2 section 2): records only; expected about 45,000 to 50,000 bytes of review diff, high about 70,000, stop 80,000. The review range at C1 (in-out-single.txt, 3 files) is 44,533 bytes; the dev-run records (dev-run.md, data-check-dev.md) follow.
+The passing attempt's files are kept in teststack/attempt2-pass-20261224t002258/ (moved aside, nothing deleted, before the r-restore drill below); teststack/job.log holds every block line of all three runs.
 
 ## Result: PASS (second attempt, 2026-12-23 23:05 to 2026-12-24 00:22)
 REHEARSAL.pass (written last by the driver):
 - blocks_sha256=da2cc51b64b4e7e3252387c0a4044d3b501d88d9d6642aff2f03d84f82ea57bb (= predictions.md line 7); undo digest e374fbf7 (= commit 0b)
 - target=127.0.0.1:55322/postgres; hooks_rc=0; hooks_head=origin_tip=be99f371b; table_version=6d15523b...
 - datacheck=PASS; restore=PASS by undo.zsh after C4-DONE; home=PASS (fingerprint fdf978e5, 851,003 rows)
-- migs_teststack 326|347; migs_dev 327|350 (dev's 348 to 350 touch no step input: recorded, not blocking)
+- migs_teststack 326|347; migs_dev 327|350, recorded, not blocking (plan G8). Dev's three extra migrations: 348 (348_house_details_lot_ratio.sql) adds one logic_variables key, house_details_footprint_lot_ratio_max, and rewrites two logic_variables descriptions; logic_variables is a table the step reads, but the 37 settings the step reads are equal on both targets (SETTINGS b11a9d1a, G8 q8 SAME, teststack/G8-pfcmp.txt) and c1 checks all 37 present and equal, so no step input moves. 349 adds a column on user_tracked_lots and 350 inserts four placements rows; neither table is in the step's 57-file load set. The same basis goes into dev-run.md.
 The rehearsal gate (rarms/night-tools/rehearsal-gate.zsh) reads it as PASS: "blocks da2cc51b64b4, rehearsed on 127.0.0.1:55322/postgres at be99f371b table_version 6d15523be87c, hooks rc 0".
 
 ## Blocks, in order (teststack/job.log)
@@ -58,7 +60,7 @@ c3's audit also recorded warn rows (not asserted): fitted storeys above three, 2
 Every block passed through the data check and the hooks (c2 4,294 s; storage 1,870.17 MiB; DATA-CHECK VERDICT PASS). Then undo.zsh refused, rc 2, nothing written: "REFUSED: SUITE.lock is held (owner-mb123go-teststack ): a suite runs or waits". It took the suite under its own owner name while the driver held it. The driver's hold() loaded the test stack's own rows back (home PASS), released the lock and wrote HOLD.txt. The grounder ruled the fix (undo adopts the driver's hold under MB123_DRIVER=1, as its resume branch did; no other block had the gap), the rename of HOLD.txt (kept as teststack/HOLD.txt.20261223t225046; the first attempt's files kept in teststack/attempt1-aborted-20261223t225046/), and commit 0b for the new undo digest. Dry test d29 is red on the old line and green on the fix (dry/run-dry.out 63/63).
 
 ## The restore drill
-The rehearsed restore is undo.zsh after C4-DONE: the same restore file (run/undo.sql, one transaction, the pipeline_runs delete filtered to compute_maxbld_scenarios) and the same checks as r-restore (dry test d25). r-restore itself was not drilled live on this card: it is covered by the driver's hold() paths and dry tests d09, d21 and d25 (grounder ruling D1). Dev's restore before C4-DONE rests on that.
+The rehearsed restore is undo.zsh after C4-DONE: the same restore file (run/undo.sql, one transaction, the pipeline_runs delete filtered to compute_maxbld_scenarios) and the same checks as r-restore (dry test d25). r-restore was not drilled in the driver (grounder ruling D1). It was then run once by hand on the test stack, at the orchestrator's ask (2026-12-24 00:47 to 00:50; teststack/job.log; lane folder rr-drill/): p0 SRC=dev PASS (804,899 rows, 228fcf9d); c1 PASS to step c1-done; r-restore PASS ("restore check PASS: 804899 rows, fingerprint = c1, table byte-equal to c1, the job's compute runs removed, 339 and 340 at 1|1, schema_migrations unchanged"; attempt moved aside to teststack/aborted-20261224t004902; both locks released); p0 SRC=home PASS (851,003 rows, fdf978e5). A first home call passed SRC as an argument, not in the environment, and loaded the dev start once more; the kept home copy was untouched (fp fdf978e5, 851,003 rows) and the next call restored home. The drill restored a c1-done state; the state after the step ran was restored by undo.zsh in the rehearsal with the same restore file and checks (dry test d25). REHEARSAL.pass and every pin stayed valid (blocks, undo and keys verify; the rehearsal gate reads PASS). r-release has not run live.
 
 ## Not run here
 The dev run (the operator's typed GO, RUN.md) and its data check: dev-run.md and data-check-dev.md.
