@@ -7,10 +7,10 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-24T13:43:00Z'
+updated_date: '2026-12-24T14:15:00Z'
 labels:
   - McQueue
   - tooling
-  - McAdopt
 milestone: m-3
 dependencies: []
 priority: high
