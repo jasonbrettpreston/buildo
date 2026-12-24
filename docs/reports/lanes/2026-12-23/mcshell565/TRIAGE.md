@@ -23,8 +23,12 @@ review#18 fixed:15b096cf6 src/tests/surfaces/report-units.logic.test.ts
 review#19 fixed:15b096cf6 docs/reports/red-evidence/MF-153/c11-red.txt
 review#20 fixed:15b096cf6 docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
 review#21 fixed:a9184f7f3 mobile/src/components/surfaces/ReportBinding.tsx
+review#2 fixed:2e1106c40 scripts/analysis/report-compare.mjs
+review#16 fixed:47c4132d6 scripts/analysis/report-compare.mjs
+review#12 fixed:992356539 scripts/analysis/report-compare.mjs
 
 Notes (not outcome lines):
+- The last three outcome lines are each finding's last line (the close reads the last): review#2 refined by 2e1106c40 (G-R1-HEART360, the two heart rulings bound the centre shift); review#16 and review#12 at the newest commit holding their part of report-compare.mjs.
 - On review#7: Escape is built where key events arrive (web), the mock's chain M:7042: the cost note, else the settings sheet; an open detail sheet ignores it; the panel step is task-578's (G-R1-ESC; T-W4c first at 4157dfa63; the Back test with a detail sheet open, T-U2b, a9184f7f3).
 - On review#11 and #12: the M2 record names task-575 as the card that closes the text-growth rows and the not-found title cut, RR-1373 item 4 named as an orchestrator decision pending the operator (796321b55); the narrow tool rows cite it (6dc6a220b, wording 992356539); the task-575 note (1ba3f6340).
 - On review#15 (LOW): wontfix with the reason on its line; no decision record is made (coordinator 2026-12-24).
