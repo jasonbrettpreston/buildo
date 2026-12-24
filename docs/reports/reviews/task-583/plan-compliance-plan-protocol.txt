@@ -1,0 +1,43 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-24T21:54:56.403Z file_sha256=7b1b780292142e97a290c0f774822bc804bfbfe0b422963de1648f17bbe21792 prompt_sha256=ba2feaa0da4d24d0b92e5f71b420c4cd69bf361d60870f6900314d760321072c
+🔍 Lens review of docs/reports/reviews/task-583/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card Description "The patch replaces only Status: lines and adds dated-note lines. It never changes a heading, a table row, a header paragraph or a next-free line." — plan McBylaws row MB-26a "LATER; parked, rides INC8-NIGHT (task-197, task-186); in a new status subsection \"MB-26 held sub-items\"" — the plan adds a new subsection heading to the queue file, which the approved patch invariant forbids and which the plan's own C4 grep ("changes no line starting with **MF-, **MB-, | or ##") would fail — fix: put the MB-26a to MB-26d status lines in the existing MB-26 status section and drop the new subsection heading, or take the heading addition to the operator and amend the invariant and the grep together
+
+BUG severity=HIGH — AC #5 "Rows and cards already ended by a ruling are closed with that ruling quoted: task-91 (Gemini tie-break, Spec 08 section 11.7 note 2026-11-13), MF-73 (waits on the dropped task-217), MB-86 cost capture (RR-0943), AV3-F-SPEC08-28" — plan MF-73 row "no landing found under src/app/admin/report-preview/; RR-0852 names task-217, not MF-73 | no proof: listed for the operator (AC #6) | TO VERIFY" — the plan lists MF-73 and AV3-F-SPEC08-28 ("no ruling found | no proof: listed for the operator") for the operator instead of closing them with the quoted ruling AC #5 names — fix: close MF-73 with the task-217 drop ruling quoted in its dated note, and record the ruling AC #5 relies on for AV3-F-SPEC08-28, or raise the AC #5 conflict as an operator point before plan-lock
+
+DEFER severity=MED — RR-1018 "When you say not in this card you ned to find an existing card and add" — plan "Recommended: an owed line on the existing tooling card task-584 for a one-time listed close of cards launched before the close check (RR-1018: an existing card, no new card)." — the not-in-this-card item (the close route for the 24 P1 cards) is only recommended on task-584, no owed line is added, and task-584 is not on the Files line — fix: add the owed line to task-584 from the P1 list, or put task-584 on the Files line and add it in this lane
+
+DEFER severity=MED — AC #7 "The queue's own checks are green: arm Q on both queue files with the patch applied in a scratch index, and the card checks." — plan C4 "run statusWordErrors, doneWithoutCommitErrors, readyDerivedErrors and missingCommitErrors (mcbylaws-queue-check.mjs) on both patched texts. All must be []" — the lane's scratch-index gate runs four named error functions, not arm Q (which the plan itself cites as Q1, Q3, Q6) over both files, arm Q being left to the orchestrator at the fold — fix: run the full arm Q on both patched queue texts in the lane's scratch index at C4 and put the PASS output in TRUEUP.md
+
+DEFER severity=MED — AC #2 "The table names the active increment, and MB-27 is brought current." — plan "Increments table | — | RR-1377 | one dated note under the increments status lines: the active stage is McAdopt (milestone m-3), then McAdopt-SwitchOn" — the increments table's own Status: line never changes, so the table itself does not name the active increment, only a note below it does — fix: replace the increments table row's Status: line with the active increment (McAdopt) and keep the dated note, inside the patch invariant
+
+DEFER severity=LOW — AC #2 "the INC6 and INC8 recapture rows against job MB119-GO2 (PASS 2026-12-07)" — plan "INC6-RECAP | WAITS | the row's own ST-3 note of 2026-11-18 (the D7 test-stack job closed); a8ce7ad79 | DONE | TO VERIFY ~/Buildo-scratch/mcbylaws/inc6/recap/teststack/job.log" — the INC6 recapture row is closed against a test-stack log outside the repo, not the MB119-GO2 PASS file AC #2 names — fix: cite the MB119-GO2 PASS file, or state in TRUEUP.md why the test-stack log is the correct evidence, before setting DONE
+
+DEFER severity=LOW — AC #4 "MB-88, MB-90, MB-95 (loader part dropped by Q-H2 a) and MB-96 read as ruled" — plan "MB-95 | LATER | Q-H2 a (decision-70) dropped the loader part | LATER with a dated note naming the dropped part; DROPPED only if the whole row was the ruled item | TO VERIFY" — the plan leaves the MB-95 status open on a condition, so it does not settle a row AC #4 says must read as ruled — fix: fix the MB-95 status in the plan (LATER with the dropped loader part named, per Q-H2 a) and drop the conditional DROPPED branch
+
+DEFER severity=LOW — AC #5 "MB-86 cost capture (RR-0943)" under "already ended by a ruling are closed with that ruling quoted" — plan "MB-86 | RUNNING | RR-0943 \"We don't need this test or testing right now - validate later?\" | FROZEN; ruling quoted" — MB-86 is set to FROZEN (Open choice 5), a held state, not closed as AC #5 words it — fix: either close MB-86 per AC #5 or put the FROZEN versus closed reading to the operator before plan-lock and record his word
+
+MET — RR-0690 decision 4 "the orchestrator writes queue rows on the board at launch and at fold so lanes stop holding the queue files" — plan Description — "The orchestrator applies the patch on the board at the fold, because the queue rows are written by the orchestrator on the board (Spec 137 §7.1; RR-0690 decision 4)" and the lane "never edits a queue file"
+
+MET — RR-1377 "1 yes 2 yes 3 after" — plan McBylaws row — "MB-26b, MB-26c, MB-26d (MB-54, 55, 56) ... DROPPED; ruling quoted; dated note"
+
+MET — RR-1383 "Decision: the row MB-96 and task-99 are trued up to BUILT by the records card task-583" — plan McBylaws row — "MB-96 | LATER | ccc6d122d (2026-11-09, on origin); catalogue.js:269-272; switch-state-closed test; RR-1383 | BUILT" (task-99 set WAITS under the AC #3 close-check rule)
+
+MET — RR-1242 "are A thru F in the plan - if not - you will forget or move forward to quickly - needs to actually happen" — plan — "#### Checklist A to F" with A1 to F1 result lines
+
+MET — plan-protocol section 5 "every task carries an estimate (MEASURED with source, or GUESS labelled)" — plan — "Size: measured, not guessed. - Precedent 3facda6eb: 20 cards in 33,326 bytes, about 1,670 a card."
+
+MET — plan-protocol dated note 2026-11-20 "a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce ... plus its separate grounder" — plan Checklist C — "seats (Integration, Reality-Check, Regression; the Files line names tracked paths), grounder before any fold, one fold"
+
+MET — AC #3 "task-496 is not touched by this lane, because it has a live worktree (Buildo-wt-mcdb496)" — plan — "task-496 | build, @lane-mcdb496 | RUNNING, live worktree | MB119-GO2 PASS 2026-12-07 | EXCLUDED: not touched (P2)"
+
+MET — AC #6 "Every open row past its expiry that this card cannot prove built or dropped is listed once for the operator in the card's final summary with what it waits on" — plan Operator list — names MF-65, 66, 69, 70, 50, 75, 77, 59, MB-109, MB-100, MB-101, MB-74, INC5-A0553, INC5-ADDON-LABELS, MB-104, MB-80, ST-7, the increment 9 walk, MF-08, MF-22, the permits state audit, the frame-rate walk for task-574 and MB-112, each with what it waits on
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 6
+Rules met: none
+
+---
+⏱  65380ms (65.4s)
+📊 Tokens — total: 39029, input: 19015, output: 20014, reasoning: 17965
