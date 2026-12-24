@@ -28,3 +28,8 @@ Tests:       2 failed, 41 skipped, 1 passed, 44 total
   ● P8 the chip strip and the rail pill as the mock measures them › catRow: 56 high, 2 px above the chips, no 8 px band; the strip spans the column (no negative margin)
   ● P8 the chip strip and the rail pill as the mock measures them › the rail pills give back their border in the padding: 1 px rings 13, the 1.5 px pressed ring 12.5
 Tests:       2 failed, 45 skipped, 47 total
+
+# P8 fourth red (2026-12-24, the rows at ec2bbcf12, text 130: the app's pressed category chip 82 px off the mock's centred place; the text grows after the row is placed and nothing places it again): cd mobile && npx jest __tests__/reportNav.behaviour.test.tsx -t 'P8 a chip size change'
+  ● P4 the category chip loop › P8 a chip size change after placing (the text grew) centres the pressed chip again at once
+  ● P5 the New Build rail › P8 a chip size change after placing centres the rail again at once
+Tests:       2 failed, 47 skipped, 49 total

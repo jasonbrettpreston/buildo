@@ -224,7 +224,10 @@ export function useChipLoop(cat: string | null, loopMs: number, color: string): 
   const layout = (item: string, x: number, w: number): void => {
     const g = geo.current;
     // a new mount or size of the loop: the row is placed again at once (at 0 until then)
+    const was = item === 'row' ? g.content : g.chips[item]?.w;
     if (item === 'view') { g.view = w; at.current = 0; placed.current = null; setViewW(w); } else if (item === 'row') g.content = w; else g.chips[item] = { x, w };
+    // task-578 P8: a chip or row that changes size after placing (the text grew) places the row again at once; not during a slide
+    if (item !== 'view' && was !== undefined && was !== w && frame.current === null) placed.current = null;
     if (cat !== null && placed.current !== cat) sync(cat, true);
   };
   const scroll = (x: number): void => {
@@ -336,7 +339,10 @@ export function useRail(model: RailModel | null, shown: string | null, railMs: n
   useEffect(() => () => stop(), []);
   const layout = (item: string, x: number, w: number): void => {
     const g = geo.current;
+    const was = item === 'view' ? g.view : item === 'row' ? g.content : g.chips[item]?.w;
     if (item === 'view') g.view = w; else if (item === 'row') g.content = w; else g.chips[item] = { x, w };
+    // task-578 P8: a size change after placing (the text grew) centres the rail again at once (placed cleared, so centre is instant); not during a slide
+    if (placed.current !== null && was !== undefined && was !== w && frame.current === null) placed.current = null;
     if (placed.current === null || placed.current.shown !== shown) centre(); else fade(at.current);
   };
   return {

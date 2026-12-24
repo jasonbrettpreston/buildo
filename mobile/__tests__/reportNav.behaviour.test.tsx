@@ -259,6 +259,18 @@ describe('P4 the category chip loop', () => {
     expect(go).not.toHaveBeenCalled();
     jest.useRealTimers();
   });
+  // task-578 P8 (the comparison at text 130: the pressed chip 82 px off the centre after the text grew): a chip or row size change after the row is placed
+  // places it again at once on the pressed chip's middle copy (the mock draws at its text size from the start); not during a slide
+  it('P8 a chip size change after placing (the text grew) centres the pressed chip again at once', () => {
+    const go = jest.fn();
+    const h = renderHook(() => useChipLoop('nb', 420, '#f4f1eb'));
+    h.result.current.ref.current = { scrollTo: go };
+    act(() => laid(h.result.current));
+    go.mockClear();
+    act(() => { h.result.current.layout('row', 0, 1266); LOOP_COPIES.forEach((k, ki) => ORDER.forEach((c, ci) => h.result.current.layout(`${k}:${c}`, 16 + (ki * 3 + ci) * 138, 130))); });
+    expect(go.mock.calls.at(-1)![0]).toEqual({ x: 315, animated: false });
+    h.unmount();
+  });
   it('the host hands the chips layout and the offset as plain numbers: a press on a copy chip opens the category; a chip without testID still reports its layout', async () => {
     render(host(pictured(fixture('page_v21'))));
     await settle();
@@ -417,6 +429,18 @@ describe('P5 the New Build rail', () => {
     act(() => geoOf(fit, false));
     expect(fit.result.current.mask).toBeNull();
     jest.useRealTimers();
+  });
+  // task-578 P8 (as the loop above): the rail is placed again at once when its chips change size after placing
+  it('P8 a chip size change after placing centres the rail again at once', () => {
+    const go = jest.fn();
+    const both = railModelOf(lot({ o4: F }), RAIL, 'o4')!;
+    const h = renderHook(() => useRail(both, 'o4', 380, '#f4f1eb'));
+    h.result.current.ref.current = { scrollTo: go };
+    act(() => geoOf(h, false));
+    go.mockClear();
+    act(() => geoOf(h, true));
+    expect(go.mock.calls.at(-1)![0]).toEqual({ x: 344, animated: false });
+    h.unmount();
   });
   it('the rail fades in over 250 ms when it appears with motion on, and not under Reduce Motion', async () => {
     for (const [on, want] of [[false, [SIZING.motion.railFadeMs]], [true, []]] as const) {

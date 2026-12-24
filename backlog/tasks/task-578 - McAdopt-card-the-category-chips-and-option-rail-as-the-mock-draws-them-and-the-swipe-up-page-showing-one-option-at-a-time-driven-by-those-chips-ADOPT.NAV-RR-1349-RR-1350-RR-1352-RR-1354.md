@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcnav578'
 created_date: '2026-12-23T15:43:00Z'
-updated_date: '2026-12-24T22:58:00Z'
+updated_date: '2026-12-24T23:10:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -832,4 +832,6 @@ P8a f824a13b6: compare rows cats and rail, SHELL_PROBES, harness option input, R
 P8b: Harness-Fidelity-Grounder (sonnet, read-only): Q1 the harness view carries response_fixture.counts as lookup-flow.ts:194-196 does on the server; Q2 scenes planted with the job override and the mock's own roof read at run time (dev-only input, M7 clean); Q3 rail top/bottom at 360 from the card above: narrow RULED_OPEN_ROWS entry owned by task-575 #26 after the rerun. The first rows also showed the rail chip keeping the shared Button defaults (gaps 40 against the mock's 8): railChip clears them as REPORT_PAGE_LAYOUT.back does; the measure reads the rest scene before the hit pass. Red appended to p8-red.txt.
 
 P8c: the comparison at bdee532a3 showed the chip strip 60 high (chips 4 px low, x -2, 394 wide) and each rail pill 2 px wider than the mock; catRow now 56 high with 2 px above, the strip without the negative margin, the pill padding gives back its border. Size-Grounder-P8 (sonnet, read-only): continue; re-priced for the 135 row-line artefact (53,153 bytes of the C1 notes): stop 486,000, close 482,000, P8 cumulative 482,000, before-close check 470,000 (after the narrow entries, m2-compare and NEXT.md), P8 part 135,000; nothing cut; undo: restore RR-1399 numbers.
+
+P8d: the comparison at text 130 found the pressed category chip 82 px off centre: the text grew after the row was placed and nothing placed it again. useChipLoop and useRail now place again at once when a chip or row changes size after placing (not during a slide). Red appended.
 <!-- SECTION:NOTES:END -->
