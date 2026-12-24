@@ -5,7 +5,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-24T13:15:00Z'
+updated_date: '2026-12-24T13:29:00Z'
 due_date: '2026-11-24'
 labels:
   - 6c
@@ -84,4 +84,6 @@ queue row: MB-96 (row status LATER · since 2026-11-17 · expires 2026-11-24 · 
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-24 (worktree audit, operator asked): the unfinished MB-96 work from the removed worktree Buildo-wt-mb96 (stateOf fails closed in maxbld/rows.js, one reader in the scenario step, test switch-state-fail-closed; staged 2026-11-17, never committed) is saved at ~/Buildo-scratch/worktree-saves-20261224/mb96.tracked.patch; small and probably still usable.
+
+Dated note 2026-12-24 (RR-1376 item 1, orchestrator decision): place in the order: built on this card, small (about 10 lines, no database night), after the adoption cards and before the first switch-on card task-278, not during a by-law night or recapture.
 <!-- SECTION:NOTES:END -->
