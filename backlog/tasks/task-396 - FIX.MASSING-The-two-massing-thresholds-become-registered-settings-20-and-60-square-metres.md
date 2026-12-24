@@ -3,11 +3,11 @@ id: TASK-396
 title: >-
   FIX.MASSING The two massing thresholds become registered settings (20 and 60
   square metres)
-status: RUNNING
+status: OPERATOR
 assignee:
   - '@lane-BL-MASSING'
 created_date: '2026-11-20T15:54:00Z'
-updated_date: '2026-11-24T18:41:00Z'
+updated_date: '2026-12-24T22:41:00Z'
 labels:
   - dead
 milestone: m-1
@@ -23,6 +23,9 @@ ordinal: 96012
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Found by the lens set and confirmed by the separate grounder on task-378 (2026-11-20): src/lib/massing/geometry.ts:27 SHED_THRESHOLD_SQM = 20 and :30 GARAGE_MAX_SQM = 60 are typed in code (used at :64-65) against Spec 126 P4 (:189 'All tunables are data; zero thresholds in src/'). Operator, 2026-11-20, verbatim: 'you need to resolve these?' (orchestrator reading: resolve both). This code predates Increment 1·B. Scope: the two values become registered pinned settings read the way task-372 registered the lot-size window (src/lib/report-projection/pinned-settings.ts), values unchanged; the existing locks src/tests/massing.logic.test.ts:88-89 and src/tests/link-massing.infra.test.ts:84-85 are updated only to follow the new source, never weakened; the settings file must NOT reach a browser bundle (src/components/permits/BuildingMassing.tsx is a client component: follow whatever task-378 lands for the length factor). Owed with it: the DB mirror migration for the new settings (number from the ID ledger; the operator's typed GO), together with the one owed from task-372. The settings seed file has no rule-list row today: the lane reports that, it does not skip the list. After task-378 folds. Files: src/lib/massing/geometry.ts, src/tests/massing.logic.test.ts, src/tests/link-massing.infra.test.ts
+
+Grounded: the work is on origin at 1a0fcfa96, 49ed6b7bb (origin/wf1/mb-rulings 53cee2dbf); the close check refuses BUILT or DONE here: legs 2 and 3 pass (launch commit 492cd11f2 on the board first-parent chain; docs/reports/lanes/2026-11-20/BL-MASSING/TASK names task-396), so the refusing leg is not traced (leg 4); carries the label dead, though finished and pushed (RR-0488: a card that finished and was pushed is not labelled dead); no label changed; see the dated note of 2026-12-24 (task-583).
+Recommendation: leave at OPERATOR until task-583 operator point 1 is ruled (UNVERIFIED route, a grounder rules it under RR-0672).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Definition of Done
@@ -57,4 +60,6 @@ Operator 2026-11-20, verbatim: "Let the grounder resolve them all as long as the
 2026-11-20 follow-up: the settings seed scripts/seeds/logic_variables.json has no rule-list row; owner task-406 (V2.LIST, which replaced task-403). B13 in src/tests/massing.logic.test.ts gained three value assertions on the compute classifyStructure (10,[10] primary; 80,[150,80] other; 100,[100,100] primary). The description's quote 'you need to resolve these?' was not found by grep in MORNING-DECISIONS.md.
 
 Step 4 audit by a separate grounder 2026-11-20 (file ~/Buildo-scratch/lanes-20261119/inc1b/retro/STEP4-LEDGER.md, sha256 d88e7548d70f…): of this task CONFIRMED and CONFLICT findings, 11: 2 fixed, 9 owned elsewhere (8 storey-height CONFLICTs by task-409, unbuilt; the seed rule-list row by task-406), 0 unaddressed.
+
+Dated note 2026-12-24 (M-246, prior text kept; task-396 · Backlog card · task-583 · lane mctrue583; RR-1377 authorising this card, operator, verbatim: '1 yes 2 yes 3 after.'): the work landed at 1a0fcfa96, 49ed6b7bb, on origin. The card read RUNNING. It reads OPERATOR because the close check refuses BUILT or DONE here: legs 2 and 3 pass (launch commit 492cd11f2 on the board first-parent chain; docs/reports/lanes/2026-11-20/BL-MASSING/TASK names task-396), so the refusing leg is not traced (leg 4). The route is the operator's point 1 on task-583.
 <!-- SECTION:NOTES:END -->

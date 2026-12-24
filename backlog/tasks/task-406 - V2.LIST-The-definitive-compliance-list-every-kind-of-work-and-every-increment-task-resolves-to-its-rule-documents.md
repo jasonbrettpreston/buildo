@@ -3,11 +3,11 @@ id: TASK-406
 title: >-
   V2.LIST The definitive compliance list: every kind of work and every increment
   task resolves to its rule documents
-status: RUNNING
+status: OPERATOR
 assignee:
   - '@lane-BL-V2LIST'
 created_date: '2026-11-20T17:12:00Z'
-updated_date: '2026-11-24T18:41:00Z'
+updated_date: '2026-12-24T22:41:00Z'
 labels:
   - dead
 milestone: m-1
@@ -22,6 +22,9 @@ ordinal: 106012
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Operator, 2026-11-20, verbatim: "That works. Let;s this - the 10th plan today on the same thing.  Let's review the McFix tasks realted to compliance and either substitue. This is the McFixV2 Plan. Hwo will I know it is actually working on a daily basis and no one has swtiched it off.  I still think you need to create the definitive complianc list McFront-end and all the tasks in the Increments.  Add to the board - review all teh currentMCfix tasks and ensure they are still relevant" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, entry "Operator APPROVES McFix V2"). McFix V2 step 1. Replaces task-403 and task-404 (their scope is here). Part 1, a read-only coverage review by a separate grounder BEFORE any row is written: the rule-list table (scripts/analysis/rule-lists.json: 41 lists, 16 rows) against the whole spec estate: which McDonald's specs or sections govern code and are attached to nothing; whether the sectioned handbooks (step handbook 132 sections 2, 3, 4, 6; McFrontend handbook 136 section 2; 124a, 122a) leave out the section that states the five principles; where the plan protocol lives; which paths touched in the last 60 commits match no row or miss an obviously governing spec. Part 2, data: rows so that every compliance review receives (i) the five principles as stated in the governing handbook for that kind of work, (ii) the plan protocol, (iii) the milestone objectives and increment requirements, (iv) every spec governing the touched paths; rows for docs/reports/generated/**, scripts/seeds/logic_variables.json, docs/reports/policy/**. Part 3, the list made visible: one generated page (by a generator with --check, in the form of the existing generated docs) that prints, per kind of work (pipeline step, McFrontend web, phone, storage, tooling, spec-only) the documents its compliance review receives; and a check over EVERY open task in EVERY increment on the board: each has a Files line that resolves, or is listed by id as not yet resolvable with the reason. Part 4: the compliance lens command is given the milestone objectives (today they go only into the ticket). Acceptance: the generated page; the all-increments check with its list; a planted task whose Files line resolves to no principles list is refused at launch. Files: scripts/analysis/rule-lists.json, scripts/analysis/rule-lists.mjs, scripts/analysis/backlog-lane.mjs, src/tests/backlog/rule-lists.logic.test.ts, docs/specs/00-architecture/plan-protocol.md, docs/reports/generated/rule-lists-by-kind.md, scripts/analysis/gates/generated-docs.mjs, scripts/hooks/check-lane-close.mjs, src/tests/backlog/check-lane-close.logic.test.ts, src/tests/backlog/backlog-lane.logic.test.ts, docs/specs/00-architecture/00_system_map.md, .husky/pre-commit, src/tests/hooks-composition.infra.test.ts, src/tests/backlog/rule-lists-table.logic.test.ts, src/tests/backlog/review-templates.logic.test.ts, .claude/review-templates/lens-code-review.md, .claude/review-templates/lens-error-paths.md, .claude/review-templates/lens-ux.md, .claude/review-templates/lens-security.md, migrations/334_precommit_budget_registry_repin.sql, scripts/seeds/logic_variables.json, docs/reference/logic-variables-registry.md, docs/reports/generated/precommit-budget.json, docs/specs/01-pipeline/124a_step_standard_policy_appendix.md, docs/reference/maxbld-report-field-inventory.md, docs/reference/maxbld-report-field-inventory.json
+
+Grounded: the work is on origin at rounds 1 to 6, ff9c4ace9 (round 6) and c8efb23f5 (origin/wf1/mb-rulings 53cee2dbf); the close check refuses BUILT or DONE here: legs 2 and 3 pass (launch commit b43a72c29 on the board first-parent chain; docs/reports/lanes/2026-11-20/BL-V2LIST/TASK names task-406), so the refusing leg is not traced (leg 4); carries the label dead, though finished and pushed (RR-0488: a card that finished and was pushed is not labelled dead); no label changed; see the dated note of 2026-12-24 (task-583).
+Recommendation: leave at OPERATOR until task-583 operator point 1 is ruled (UNVERIFIED route, a grounder rules it under RR-0672).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Definition of Done
@@ -111,4 +114,6 @@ Dated note 2026-11-21 (M-246, prior text kept; RR-0355 · task-406 · Backlog; o
 Dated note 2026-11-21 (M-246, prior text kept; RR-0362 · task-406 · Backlog; operator, verbatim: "y")
 
 2026-11-24 (task-453 SEARCHFIX.5): finding eng-back#2 (D9, docs/reports/reviews/mcfixreborn-g4/GROUNDER-D.md:117) stays with this task: migration 334 is not edited on task-453 (an applied migration; scripts/migrate.js stores its checksum and --verify fails on a change; no ruling names the edit).
+
+Dated note 2026-12-24 (M-246, prior text kept; task-406 · Backlog card · task-583 · lane mctrue583; RR-1377 authorising this card, operator, verbatim: '1 yes 2 yes 3 after.'): the work landed at rounds 1 to 6, ff9c4ace9 (round 6) and c8efb23f5, on origin. The card read RUNNING. It reads OPERATOR because the close check refuses BUILT or DONE here: legs 2 and 3 pass (launch commit b43a72c29 on the board first-parent chain; docs/reports/lanes/2026-11-20/BL-V2LIST/TASK names task-406), so the refusing leg is not traced (leg 4). The route is the operator's point 1 on task-583.
 <!-- SECTION:NOTES:END -->

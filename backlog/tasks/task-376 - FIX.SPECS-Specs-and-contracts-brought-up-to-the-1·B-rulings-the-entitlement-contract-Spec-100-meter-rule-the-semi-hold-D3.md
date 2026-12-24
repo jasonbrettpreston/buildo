@@ -3,11 +3,11 @@ id: TASK-376
 title: >-
   FIX.SPECS Specs and contracts brought up to the 1·B rulings: the entitlement
   contract, Spec 100 meter rule, the semi hold (D3)
-status: RUNNING
+status: OPERATOR
 assignee:
   - '@lane-BL-FIXSPECS'
 created_date: '2026-11-20T13:33:00Z'
-updated_date: '2026-11-24T18:41:00Z'
+updated_date: '2026-12-24T22:41:00Z'
 labels:
   - dead
 milestone: m-1
@@ -23,6 +23,9 @@ ordinal: 76012
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Source: grounder verdicts docs/reports/lanes/2026-11-20/BL-GROUND/VERDICTS-SUMMARY.md and GROUNDER.md (task-368), on the handbook pass of the pushed 1·B change. Operator 2026-11-20 (verbatim): "essential we have a non compliance build again - the entire reason for this approach". Scope now: D3 a behaviour-changing ruling updates all cited specs in the same commit (engineering standards section 14, :463): scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json:7 says six fields, the route sends seven (src/app/api/parcels/entitlement/types.ts:12-18); docs/specs/03-mobile/100_mobile_parcel_cost_tool.md:116 the meter rule does not mention the report-produced meter, the held page for an unsure lot (task-360) or the semi flag (RR-0278): dated notes in the M-246 form from the recorded decisions (decision-81 and the rulings register), prior text kept; regenerate generated files by their scripts. Do NOT write notes for the four conflicts C1 to C4: they wait on the operator. Records only; no product code. Files: docs/specs/03-mobile/100_mobile_parcel_cost_tool.md, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/specs/00-architecture/00_system_map.md, docs/reports/generated/127-surface-registry.md, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/_schema/surface-rule-map.json, src/tests/spec-notes-1b.logic.test.ts
+
+Grounded: the work is on origin at 35574d8c7, 70d85f509 (origin/wf1/mb-rulings 53cee2dbf); the close check refuses BUILT or DONE here: legs 2 and 3 pass (launch commit 408ef9bab on the board first-parent chain; docs/reports/lanes/2026-11-20/BL-FIXSPECS/TASK names task-376), so the refusing leg is not traced (leg 4); carries the label dead, though finished and pushed (RR-0488: a card that finished and was pushed is not labelled dead); no label changed; see the dated note of 2026-12-24 (task-583).
+Recommendation: leave at OPERATOR until task-583 operator point 1 is ruled (UNVERIFIED route, a grounder rules it under RR-0672).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -65,4 +68,6 @@ Plan (BL-FIXSPECS, stage 1). Confirmed on head: D3-a contract_parcels_entitlemen
 2026-11-20 grounder fold fixes (coordinator): dropped the mobile legal-line clause from the Spec 135 footer note (operator ruled C3 b; BL-LEGAL task-389 writes the new position in Spec 100); removed the vacuous or brittle test cases (19 -> 14); deleted the closing sentence of the Spec 100 note; item (1) meter wording made precise.
 
 Retro review by a separate grounder 2026-11-20 (task-405), work as on the board: file ~/Buildo-scratch/lanes-20261119/inc1b/retro/BL-FIXSPECS/RETRO-376.md. DEFECTS before a push: (1) Spec 100:127 item (1) ends 'This is the operator's words above' but describes built behaviour (count in the lookup route when page is non-null); where the count sits is ruled at MORNING-DECISIONS.md:1432 (RR-0331): add a dated note, do not edit the old one. (2) contract_parcels_lookup.descriptor.json:6 (and the generated 127 registry, census/contracts.json mirror) says candidates, a miss, a map and a dangling id are logged with the three labels; the route logs meter 'none' for those (route.ts:179-183). (3) Spec 135:53 FE-31 footer note puts orchestrator ruling text under 'operator, verbatim'; his words are only '1. once  -approved' and 'this is a shared component': dated correction. (4) lens files sit in lens/ where the close check does not read; the lane ran inc-1, the table gives inc-S and ms-S; no grounder file: the whole lens set is owed. (5) src/tests/spec-notes-1b.logic.test.ts pins the lane's own prose; nothing ties the notes to route.ts. Quotes, ids, seven entitlement keys checked and correct.
+
+Dated note 2026-12-24 (M-246, prior text kept; task-376 · Backlog card · task-583 · lane mctrue583; RR-1377 authorising this card, operator, verbatim: '1 yes 2 yes 3 after.'): the work landed at 35574d8c7, 70d85f509, on origin. The card read RUNNING. It reads OPERATOR because the close check refuses BUILT or DONE here: legs 2 and 3 pass (launch commit 408ef9bab on the board first-parent chain; docs/reports/lanes/2026-11-20/BL-FIXSPECS/TASK names task-376), so the refusing leg is not traced (leg 4). Separate grounder owed (no GROUNDER.md in the lane folder). The route is the operator's point 1 on task-583.
 <!-- SECTION:NOTES:END -->
