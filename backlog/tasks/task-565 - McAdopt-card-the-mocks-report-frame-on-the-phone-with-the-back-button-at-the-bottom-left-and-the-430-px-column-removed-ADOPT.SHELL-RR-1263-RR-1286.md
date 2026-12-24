@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcshell565'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-24T00:51:00Z'
+updated_date: '2026-12-24T01:05:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -724,4 +724,8 @@ Dated note 2026-12-23: UNVERIFIED items carried into the lane: the HTTP body of 
 2026-12-23 STOP at the size line after C5 (3ff9c12fe): the review diff (check-lane-close --review-diff) measures 390,207 bytes against the stop line 348,000 (expected 330,000, high 345,000). By group: source 131,543, tests 124,049, docs and generated 100,785, records 32,341, other 1,489. C6 (the harness) and C7 (the comparison, evidence, REPORT and TRIAGE) are not built; no station run yet; no review yet. Reported to the orchestrator; waiting for its direction (no split, RR-1238; nothing cut, RR-1221).
 
 Dated note 2026-12-23 (size overrun; RR-1369, the orchestrator decision on Size-Grounder-V7's ruling, text at ~/Buildo-scratch/lanes-20261223/mcshell565/grounders/SIZE-GROUNDER-V7.txt; RR-1238, RR-1221, mcadopt-standard E2): the review diff measured 390,207 bytes after C5 (3ff9c12fe) against the size lines of the Description (expected about 330,000, high about 345,000, stop 348,000; RR-1365). By group: source 131,543, tests 124,049, docs and generated 100,785, records 32,341, other 1,489 (net of the exempt list). Reason: the 154 review findings folded into the plan after the card was sized. New figures: expected about 450,000, stop 480,000; the lane re-measures after C6 and stops again only above 480,000. No split, nothing cut. Undo: restore the RR-1365 figures (330,000, 345,000, 348,000).
+
+2026-12-23 C6 (the harness): the tool gains width 768 (768 by 1024 before the height l), long on page_v21 with the mock's drawn address fed to the app (one address both sides, no mock text in the repo), the shell groups in ELEMENT_MAP (concepts to report-card), SHELL_MOCK and shellPairs (viewport boxes; the bar heart as topbar#heart), set shell (42 layouts), the loader query (ld=1, lt= the checking page clock) and RULED_OPEN by grounder ruling G-C6-ruled-open (text unchanged at the lane's grounders/G-C6-ruled-open.md; undo: drop RULED_OPEN and acceptedCut). Lane choice logged: RULED_OPEN, the camera line and acceptedCut apply in set shell only, so the other sets keep their MF-147 and MF-148 tables byte for byte and a lot set rules by --ruled as task-574 did (undo: drop the set guard in ruledOpenOf and acceptedCutOf). The harness route takes address, units, track (with a shown toast), story with frozenAt, inset (44 and 83 from SIZING.frame) and openSettings (taken out; the measure presses the gear, as the route stays stateless). The measure adds the shell scenes (rest, cost note, settings, toast, m2) and the bar, bubble and strip hit rows. Spec 98 dated note. T-H1 to T-H5 red on the HEAD tool (red-evidence c6-red.txt); re-pins dated (viewportOf, fullSet 39 within 36 to 60, long, the property width values). UNVERIFIED: whether a cut at 200 % adds a line is not measured; above_side to task-576 is the grounder's inference from card titles.
+
+2026-12-23 C6 re-pin not named in the plan's list (trap 7, logged): report-compare.logic T26 (task-574) found the take by its old text 'const { override, ...f } ='; it now matches the take that also lifts the shell inputs out before ...f, dated, prior text named; its asserts (take inside __DEV__, before the spread, every override read inside __DEV__) are unchanged.
 <!-- SECTION:NOTES:END -->

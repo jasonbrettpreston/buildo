@@ -14,6 +14,9 @@
 // MF-148 · task-560 C1 (plan PLAN-560-v2 section 3.7): --ruled records a failed group ruled to a card with its row count; a matched row leaves open,
 // a key narrows the match, a count drift or an entry matching no row is refused with nothing written, a bad file refuses before any spawn, and with
 // no entries the table is byte-identical to the MF-147 form.
+// task-565 (MF-153 C6; PLAN-565-v3 section 8): T-H1 to T-H5, the shell rows: width 768 (768 by 1024 before the height l), state long on page_v21 with the
+// mock's address on both sides, set shell, the loader query and the groups ruled open to their closing cards (grounder ruling G-C6-ruled-open), the shell
+// pairs on viewport boxes and the cut rows accepted at text 200 (mcadopt-standard rule 2). Dated re-pins 2026-12-23 below name their prior values.
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -21,6 +24,7 @@ import path from 'node:path';
 import {
   DEFAULT_LAYOUT, OPTION_IDS, appPageOf, homeRel, lotsSet, STOREYS_MAP, testPagesOf, triplesSet, TOLERANCES, drawnSha, fullSet, judge, layoutProblems, mockQuery, notPairedReason, pair, ruledProblems, run, sha256, shaRefusal, subset,
   STATE_PAGE, tableFor, tableName, viewportOf, writeRun,
+  CAMERA_LINE, ELEMENT_MAP, LOADER_LT, RULED_OPEN, SHELL_GROUPS, SHELL_MOCK, layoutsOf, parseArgs, shellPairs, shellSet,
 } from '../../../scripts/analysis/report-compare.mjs';
 
 const ROOT = process.cwd();
@@ -138,6 +142,8 @@ describe('the tool: sha, switch map and layouts (MF-147 C3)', () => {
     expect(viewportOf({ ...DEFAULT_LAYOUT, width: '360' })).toEqual({ width: 360, height: 780 });
     expect(viewportOf({ ...DEFAULT_LAYOUT, width: '360', height: 'l' })).toEqual({ width: 430, height: 932 });
     expect(viewportOf({ ...DEFAULT_LAYOUT, height: 'm' })).toEqual({ width: 390, height: 667 });
+    // re-pin 2026-12-23 (task-565 C6, T-H1): width 768 is 768 by 1024 at every height, l included (prior: the width switch held 390 and 360 only)
+    expect(viewportOf({ ...DEFAULT_LAYOUT, width: '768', height: 'l' })).toEqual({ width: 768, height: 1024 });
     expect(mockQuery({ ...DEFAULT_LAYOUT }, 'o1')).toBe('?report&hint=0&ld=0&at=option-1');
     expect(mockQuery({ ...DEFAULT_LAYOUT, text: '130', state: 'part' }, 'o7')).toBe('?report&hint=0&ld=0&at=option-r1&hd=1&tsz=130&stt=part');
   });
@@ -145,6 +151,8 @@ describe('the tool: sha, switch map and layouts (MF-147 C3)', () => {
     expect(subset([]).length).toBe(6);
     expect(subset(['part', 'rm']).length).toBe(18);
     for (const l of fullSet()) expect(layoutProblems(l)).toEqual([]);
+    // re-pin 2026-12-23 (task-565 C6): the width 768 adds pairs (39 layouts now); the bounds 36 to 60 stand and 768 is in the cover (prior: 390 and 360 only)
+    expect(fullSet().some((l) => l.width === '768')).toBe(true);
     expect(fullSet().length).toBeGreaterThanOrEqual(36);
     expect(fullSet().length).toBeLessThanOrEqual(60);
   });
@@ -157,7 +165,8 @@ describe('the tool: sha, switch map and layouts (MF-147 C3)', () => {
     expect(appPageOf({ ...DEFAULT_LAYOUT, storeys: '3', state: 'slow' }, 'o2')).toEqual({ page: 'checking', override: { corner: false, lane: false, storeys: 3 } });
     expect(appPageOf({ ...DEFAULT_LAYOUT, storeys: '1' }, 'o9')).toEqual({ page: 'page_renovation', override: { corner: false, lane: false, storeys: 1 } });
     expect(STOREYS_MAP).toEqual({ 1: 2, 2: 2, 3: 3 });
-    expect(notPairedReason({ ...DEFAULT_LAYOUT, state: 'long' }, 'o2')).toBe('not paired: no app test page');
+    // re-pin 2026-12-23 (task-565 C6, T-H2): long pairs on page_v21 (prior: 'not paired: no app test page')
+    expect(notPairedReason({ ...DEFAULT_LAYOUT, state: 'long' }, 'o2')).toBeNull();
     for (const o of ['o5', 'o6', 'o8']) expect(notPairedReason({ ...DEFAULT_LAYOUT }, o)).toMatch(/^not paired: stub/);
     expect(OPTION_IDS.length).toBe(13);
   });
@@ -413,7 +422,8 @@ describe('the tool: --ruled, a failed group ruled to a card with its row count (
 describe('task-574 the lot sets and the harness override', () => {
   it('T26 report-compare.tsx: override is taken out before the spread and read only inside if (__DEV__)', () => {
     const src = stripComments(fs.readFileSync(path.join(ROOT, ROUTE), 'utf8'));
-    const dev = src.indexOf('if (__DEV__) {'), redirect = src.indexOf('<Redirect'), take = src.indexOf('const { override, ...f } ='), spread = src.indexOf('{...f}');
+    // re-pin 2026-12-23 (task-565 C6): the take also lifts the shell inputs out before ...f (prior: 'const { override, ...f } =')
+    const dev = src.indexOf('if (__DEV__) {'), redirect = src.indexOf('<Redirect'), take = src.search(/const \{ override,[^}]*\.\.\.f \} =/), spread = src.indexOf('{...f}');
     expect(dev).toBeGreaterThan(-1);
     expect(take).toBeGreaterThan(dev);
     expect(spread).toBeGreaterThan(take);
@@ -468,5 +478,74 @@ describe('task-574 the lot sets and the harness override', () => {
       { layout: { ...DEFAULT_LAYOUT, lot: 'c' }, pairs: [row], unpaired: [], cut: [], overlap: [], hit: [] },
     ] as never, header as never) as { rows: Array<Record<string, unknown>> };
     expect(t.rows.map((r) => r.override ?? null)).toEqual(['measured, no override applied (page carries none)', null]);
+  });
+});
+
+// task-565 (MF-153 C6; PLAN-565-v3 section 8): the shell rows of the comparison tool. Each test is red before C6 (no 768, long unpaired, no set shell,
+// ld=0 on the loader, no ruled-open field).
+describe('task-565 the shell rows (T-H1 to T-H5)', () => {
+  const header = { mockPath: '/m.html', mockSha: 'a'.repeat(64), drawnSha: 'b'.repeat(64), card: 'task-565', startedAt: 1, ruled: [] };
+  const box = (x: number, y: number, w: number, h: number) => ({ x, y, w, h });
+  const failed = (group: string, key: string) => ({ kind: 'pair', tier: 'map', key, group, testID: 'x', mock: box(0, 0, 10, 10), app: box(9, 0, 10, 10) });
+  it('T-H1 viewportOf tests width 768 before the height l and gives 768 by 1024; s, t, m and l keep their heights', () => {
+    for (const height of ['s', 't', 'm', 'l']) expect(viewportOf({ ...DEFAULT_LAYOUT, width: '768', height })).toEqual({ width: 768, height: 1024 });
+    expect([viewportOf({ ...DEFAULT_LAYOUT }), viewportOf({ ...DEFAULT_LAYOUT, height: 't' }), viewportOf({ ...DEFAULT_LAYOUT, height: 'm' }), viewportOf({ ...DEFAULT_LAYOUT, height: 'l' })])
+      .toEqual([{ width: 390, height: 844 }, { width: 390, height: 740 }, { width: 390, height: 667 }, { width: 430, height: 932 }]);
+    expect(layoutProblems({ ...DEFAULT_LAYOUT, width: '768' })).toEqual([]);
+  });
+  it('T-H2 STATE_PAGE long is page_v21 and pairs; the measure feeds the mock address to the app, so one address is on both sides', () => {
+    expect(STATE_PAGE.long).toBe('page_v21');
+    expect(appPageOf({ ...DEFAULT_LAYOUT, state: 'long' }, 'o1')).toEqual({ page: 'page_v21', override: { corner: false, lane: false, storeys: 2 } });
+    expect(mockQuery({ ...DEFAULT_LAYOUT, state: 'long' }, 'o1')).toBe('?report&hint=0&ld=0&at=option-1&stt=long');
+    const src = stripComments(fs.readFileSync(path.join(ROOT, 'tests/e2e/report-compare.measure.ts'), 'utf8'));
+    expect(src).toContain(`document.querySelector('.v4-addr b')?.textContent`);
+    expect(src).toContain('address: shell.address');
+    expect(src).not.toMatch(/Lake Shore/);
+  });
+  it('T-H3 set shell: the subset with part and rm, plus 768 by 1024 at four text sizes across six states; run sends the shell flag', () => {
+    const s = shellSet();
+    expect(s.length).toBe(42);
+    for (const l of s) expect(layoutProblems(l)).toEqual([]);
+    expect(layoutsOf('shell', [])).toEqual(s);
+    const tab = s.filter((l) => l.width === '768');
+    expect([...new Set(tab.map((l) => l.text))].sort()).toEqual(['100', '130', '160', '200']);
+    expect([...new Set(tab.map((l) => l.state))].sort()).toEqual(['0', 'err', 'long', 'nf', 'part', 'rm']);
+    expect(parseArgs(['run', '--mock', 'm', '--sha', 'a'.repeat(64), '--out', 'o', '--set', 'shell']).args?.set).toBe('shell');
+    expect(SHELL_GROUPS.every((g) => (ELEMENT_MAP as Record<string, unknown>)[g] !== undefined && (SHELL_MOCK as Record<string, unknown>)[g] !== undefined)).toBe(true);
+    expect(ELEMENT_MAP.concepts).toEqual(['report-card']);
+    const mock = path.join(os.tmpdir(), `rc-th3-${process.pid}.html`); fs.writeFileSync(mock, 'mock');
+    let jobs: Array<Record<string, unknown>> = [];
+    run(['run', '--mock', mock, '--sha', sha256(Buffer.from('mock')), '--out', path.join(os.tmpdir(), `rc-th3-out-${process.pid}`), '--set', 'shell', '--options', 'o1'],
+      { spawn: (env) => { jobs = (JSON.parse(fs.readFileSync(env.REPORT_COMPARE_PLAN as string, 'utf8')) as { jobs: Array<Record<string, unknown>> }).jobs; return { status: 1 }; }, now: () => 7, root: ROOT, log: () => undefined });
+    fs.rmSync(mock, { force: true });
+    expect([jobs.length, jobs.every((j) => j.shell === true)]).toEqual([42, true]);
+  });
+  it('T-H3 shell pairs: drawn on both sides a pair on viewport boxes, one side only unpaired with its reason, neither no row; m2 keys the bubble', () => {
+    const app = (ids: string[]) => ids.map((id, i) => ({ testID: id, text: '', box: box(0, i * 10, 50, 10) }));
+    const r = shellPairs({ rest: { topbar: box(0, 44, 390, 64), gear: box(330, 54, 44, 44), topbubble: null, wordmark: box(16, 500, 60, 16), heart: box(200, 60, 30, 30) }, units: { topbubble: box(10, 120, 200, 80) } },
+      { rest: app(['report-bar', 'report-gear-round', 'report-track']), units: app(['report-bubble']) });
+    expect(r.pairs.map((p) => p.key)).toEqual(['topbar', 'gear', 'topbar#heart', 'topbubble@units']);
+    expect(r.unpaired).toEqual([{ tier: 'shell', key: 'wordmark', group: 'wordmark', reason: 'app testID absent (report-wordmark)' }]);
+    expect(r.pairs[0]).toMatchObject({ tier: 'shell', group: 'topbar', testID: 'report-bar', mock: box(0, 44, 390, 64) });
+  });
+  it('T-H4 the loader: ld=1 at the checking page clock; pairs other than the bar and the gear read ruled open to task-576, and the camera line names it', () => {
+    expect(LOADER_LT).toBe(Number((JSON.parse(fs.readFileSync(path.join(ROOT, 'src/tests/fixtures/report-page/props/checking.mobile.json'), 'utf8')) as { elapsed_ms: number }).elapsed_ms));
+    expect(mockQuery({ ...DEFAULT_LAYOUT, state: 'slow' }, 'o1')).toBe(`?report&hint=0&ld=1&lt=${LOADER_LT}&at=option-1&stt=slow`);
+    const t = tableFor('o1', 'shell', [{ layout: { ...DEFAULT_LAYOUT, state: 'slow' }, pairs: [failed('title', 'title'), failed('topbar', 'topbar'), failed('gear', 'gear')], unpaired: [{ tier: 'map', key: 'loader', group: 'loader', reason: 'app testID absent' }], cut: [], overlap: [], hit: [] }] as never, header as never) as { header: Record<string, unknown>; rows: Array<Record<string, unknown>> };
+    expect(t.rows.map((r) => r.ruledOpen ?? null)).toEqual(['task-576', null, null, 'task-576']);
+    expect([t.header.open, t.header.ruledOpen]).toEqual([2, { 'task-576': 2 }]);
+    expect(t.header.lines).toContain(CAMERA_LINE);
+    expect(CAMERA_LINE).toMatch(/task-576/);
+  });
+  it('T-H5 chips read ruled open to task-578; the other ruled groups name their cards; shell groups and other stay judged; cut at text 200 is accepted', () => {
+    const t = tableFor('o1', 'shell', [{ layout: { ...DEFAULT_LAYOUT }, pairs: [failed('chips', 'chips'), failed('topbubble', 'topbubble'), failed('other', 'other')], unpaired: [], cut: [], overlap: [], hit: [] },
+      { layout: { ...DEFAULT_LAYOUT, text: '200' }, pairs: [], unpaired: [], cut: [{ kind: 'cut', testID: 'x', group: null, px: 9 }], overlap: [], hit: [] }] as never, header as never) as { header: Record<string, unknown>; rows: Array<Record<string, unknown>> };
+    expect(t.rows.map((r) => r.ruledOpen ?? null)).toEqual(['task-578', null, null, null]);
+    expect([t.header.open, t.header.ruledOpen, t.header.acceptedCut]).toEqual([2, { 'task-578': 1 }, 1]);
+    expect(RULED_OPEN).toMatchObject({ chips: 'task-578', loader: 'task-576', concepts: 'task-575', title: 'task-566', size: 'task-579', bubble: 'task-567' });
+    for (const g of SHELL_GROUPS) expect(RULED_OPEN[g as keyof typeof RULED_OPEN]).toBeUndefined();
+    // outside set shell nothing is ruled open or accepted: the other sets keep their MF-147 and MF-148 form
+    const sub = tableFor('o1', 'subset', [{ layout: { ...DEFAULT_LAYOUT, state: 'slow' }, pairs: [failed('chips', 'chips')], unpaired: [], cut: [], overlap: [], hit: [] }] as never, header as never) as { header: Record<string, unknown> };
+    expect([sub.header.open, sub.header.ruledOpen, sub.header.lines]).toEqual([1, undefined, undefined]);
   });
 });
