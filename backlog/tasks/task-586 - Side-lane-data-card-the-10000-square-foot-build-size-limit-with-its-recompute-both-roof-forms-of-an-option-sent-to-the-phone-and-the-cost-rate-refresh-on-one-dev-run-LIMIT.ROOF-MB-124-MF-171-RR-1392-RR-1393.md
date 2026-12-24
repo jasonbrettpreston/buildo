@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcroof586'
 created_date: '2026-12-24T19:16:00Z'
-updated_date: '2026-12-24T20:29:00Z'
+updated_date: '2026-12-24T20:45:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -519,4 +519,6 @@ regression#7 MED folded which states that th
 2026-12-24 taken on the board at lane launch (lane mcroof586, worktree /Users/brettpreston_macmini/Buildo-wt-mcroof586, branch wf2/mcroof586), RR-0240
 
 2026-12-24 C0 (lane mcroof586): the prereg for round 315 (rules: the two RULED register rows for a dropped-whole entry and an empty list giving no part, each read RULED at parent 33b039f63 by cite-parse isRuled), the panel record and the launch review context context-r2.md, committed alone with this card (the 37cacb439 form). CoA totals copied by script from the round 313 prereg (the newest round on this tip). Launch head 33b039f63.
+
+2026-12-24 C0b (lane mcroof586): red proven by a refused commit attempt with only the two test files and this card staged (source at the C0 tree); the RF-6 GUARD is green there and is locked by a scratch mutation (roof_forms attached to every lookup body in the envelope) shown red and reverted. Deviation from the plan's C0b contents, ruled by Commit-Form-Grounder-586 (RULING A; the pre-commit related run refuses a staged red test, standing rule 18): the landed C0b holds only docs/reports/red-evidence/MF-171/ and this card; the two test files land in C1 with the six source files.
 <!-- SECTION:NOTES:END -->
