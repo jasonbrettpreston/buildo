@@ -63,7 +63,18 @@ export const REPORT_SHEET = {
 export const REPORT_PAGE_LAYOUT = {
   host: 'flex-1 bg-report-page',
   scroll: 'flex-1 bg-report-page',
-  column: 'mx-auto w-full max-w-[430px] gap-[32px] px-[16px] pb-[48px] pt-[24px]',
+  // task-565 (MF-153 C2; Spec 135 FE-76; dated 2026-12-23): the 430 px cap is retired; the column's width cap is the derived style shell.column (maxWidth colW:
+  // 430 on a phone, the window less 24 a side on a tablet, reportSizing.ts). Prior: 'mx-auto w-full max-w-[430px] gap-[32px] px-[16px] pb-[48px] pt-[24px]'.
+  column: 'mx-auto w-full gap-[32px] px-[16px] pb-[48px] pt-[24px]',
+  // task-565 (MF-153 C2; the mock's picture card .v10-card M:1266-1267, the wordmark .v10-wmk M:1324-1325, the state screens S56 M:9559-9570): the classes
+  // the sizes do not carry; every size is the derived style (shell.card, shell.wordmark, shell.state) from reportSizing.ts.
+  shellCard: 'relative overflow-hidden bg-report-stage',
+  cardFill: 'absolute left-0 right-0 top-0 bottom-0',
+  cardPicture: 'absolute left-0 right-0 top-0 bottom-0',
+  cardWordmark: 'font-extrabold',
+  cardWordmarkTail: 'font-extrabold text-report-wordmark',
+  chipBand: 'justify-center',
+  shellState: 'items-stretch justify-center',
   lifecycle: 'flex-1 items-center justify-center gap-[12px] bg-report-page px-[16px] py-[56px]',
   lifecycleText: 'text-center text-[16px] leading-[24px] font-normal text-report-muted',
   // MF-48 Stage B (B-4 b; nav audit #3 / review F-11): the error state's Retry and the screen's Back, in the existing hide / cancel button styles

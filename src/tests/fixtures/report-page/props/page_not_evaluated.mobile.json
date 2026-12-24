@@ -8135,7 +8135,7 @@
           "component": "View",
           "props": {
             "key": "report-column",
-            "className": "mx-auto w-full max-w-[430px] gap-[32px] px-[16px] pb-[48px] pt-[24px]"
+            "className": "mx-auto w-full gap-[32px] px-[16px] pb-[48px] pt-[24px]"
           },
           "children": [
             {
@@ -17812,6 +17812,7 @@
           ]
         }
       ]
-    }
+    },
+    "card": null
   }
 }

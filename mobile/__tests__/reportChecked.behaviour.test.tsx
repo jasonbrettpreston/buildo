@@ -12,7 +12,7 @@ require('react-native-css-interop/test');
 import * as React from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
-import { AccessibilityInfo, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, View } from 'react-native'; // task-565 C2: + StyleSheet (P4b reads the card style)
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
@@ -764,6 +764,23 @@ describe('task-126 the pictures on the first open of a stored lot', () => {
     await tick(500);
     expect(calls).toEqual({ fast: 1, report: 1 });
     expect(screen.getByTestId('report-page')).toBeTruthy();
+  });
+  // task-565 (MF-153 C2, dated 2026-12-23; plan C2 re-pin of P4, K6): when the report read lands on the stored fast page, the open panel, the shown option (its
+  // picture in the picture card) and the card height of the first draw persist: no remount.
+  it('P4b the report read landing on the stored fast page keeps the open panel, the shown option and the card height', async () => {
+    fast = () => Promise.resolve(STORED);
+    report = () => after(1000, FULL);
+    mount();
+    await tick(500);
+    const card = (): { height?: unknown } => StyleSheet.flatten(screen.getByTestId('report-card').props.style) as { height?: unknown };
+    const h = card().height;
+    fireEvent.press(screen.getByTestId('report-o1-size-open'));
+    expect(screen.getByTestId('report-o1-size-panel')).toBeTruthy();
+    await tick(1500);
+    expect(calls).toEqual({ fast: 1, report: 1 });
+    expect(srcOf()).toBe(IMG.src);
+    expect(within(screen.getByTestId('report-card')).getByTestId('report-o1-image')).toBeTruthy();
+    expect([screen.getByTestId('report-o1-size-panel') !== null, card().height]).toEqual([true, h]);
   });
   it('P5 the report read fails (500) after a stored fast page: the page stays, no wall and no error screen', async () => {
     fast = () => Promise.resolve(STORED);

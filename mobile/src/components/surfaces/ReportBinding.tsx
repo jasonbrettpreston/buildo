@@ -41,7 +41,7 @@ export type PagePart = { role: string; brief: string; kind: 'value' | 'content' 
 /** MF-83 group 2 (FE-42): the server-built lot view (a 0..1000 frame, already validated by the core); drawn as sent, never computed. */
 export type LotDrawing = { state: string; outline: number[][]; edges: { class: string; line: number[][] }[]; envelope?: number[][]; footprint?: number[][] };
 export type PageAd = { field: string; slot: string; value: string; disclosure: string };
-export type PageSection = { kind: string; id: string; scenario?: string; ad?: PageAd; parts: PagePart[] };
+export type PageSection = { kind: string; id: string; scenario?: string; category?: string; ad?: PageAd; parts: PagePart[] }; // task-565 C2: + category (nb, rent, ren: the card height key)
 /** task-485 (MF-130; RR-0923 (a)): one option's main picture as the server signed it (core ViewImage): the phone frame's link, its words and expiry. The
  *  binding reads only whether an option has one; every shown value is a {"derived": "images.<option id>.<field>"} ref the host feeds (data.derived.images). */
 export type PageImage = { asset_id: string; alt: string; caption: string; src: string; expires_at?: string };
@@ -535,7 +535,7 @@ function gallery(s: PageSection, P: ReturnType<typeof picker>, ui: ReportUi, cs:
   return { first, nodes, sheet, region };
 }
 
-function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, heart: HeartState | null, pictured: boolean, cs?: PageConcept[], side?: PageSide): { node: PropsNode; detail: PropsNode | null; detailBar: PropsNode | null } {
+function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, heart: HeartState | null, pictured: boolean, cs?: PageConcept[], side?: PageSide, inCard = false): { node: PropsNode; detail: PropsNode | null; detailBar: PropsNode | null; picture: PropsNode | null } {
   const P = picker(s);
   const id = s.id;
   const openPanel = ui.panel[id] ?? null;
@@ -666,6 +666,16 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
   const badge = ni === undefined ? [] : [node('View', { key: `${id}-badge`, testID: `report-${id}-badge`, className: L.badge28, accessible: true, ...(li === undefined ? {} : { accessibilityLabel: P.ref(li) }) }, [
     node('Text', { key: `${id}-number`, className: L.badgeNumber, 'aria-hidden': true }, [P.ref(ni)]),
   ])];
+  // task-565 (MF-153 C2; plan 5.4): the picture box is built once; for the option the host shows (inCard) it moves whole, with its caption and gallery
+  // controls, into the picture card (report-card, cardProps) until task-575 draws the model there; every other option keeps it in its section.
+  const picture = node('View', { key: `${id}-picture`, testID: `report-${id}-picture`, className: L.picture, ...(gal ? { accessibilityLabel: P.ref(gal.region) } : {}) }, [
+    ...(gal === null || gal.first ? [
+      ...(pictured ? [pictureNode(id, `${id}-image`, `report-${id}-image`, L.pictureImage)] : []),
+      ...P.text('tag', `${id}-tag`, L.tag),
+      ...(pictured ? [node('Text', { key: `${id}-caption`, testID: `report-${id}-caption`, className: L.caption }, [{ derived: `images.${id}.caption` }])] : []),
+    ] : []),
+    ...(gal ? gal.nodes : []),
+  ]);
   const out = node('View', { key: id, testID: `report-${id}`, className: L.option }, [
     node('View', { key: `${id}-title-row`, testID: `report-${id}-title-row`, className: L.optionHead }, [
       ...badge,
@@ -676,14 +686,7 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
       ...heartButton(s, P, heart),
     ]),
     ...heartNotes(id, heart),
-    node('View', { key: `${id}-picture`, testID: `report-${id}-picture`, className: L.picture, ...(gal ? { accessibilityLabel: P.ref(gal.region) } : {}) }, [
-      ...(gal === null || gal.first ? [
-        ...(pictured ? [pictureNode(id, `${id}-image`, `report-${id}-image`, L.pictureImage)] : []),
-        ...P.text('tag', `${id}-tag`, L.tag),
-        ...(pictured ? [node('Text', { key: `${id}-caption`, testID: `report-${id}-caption`, className: L.caption }, [{ derived: `images.${id}.caption` }])] : []),
-      ] : []),
-      ...(gal ? gal.nodes : []),
-    ]),
+    ...(inCard ? [] : [picture]),
     node('View', { key: `${id}-body`, className: L.optionBody }, [
       ...lotView(s, P),
       ...faces(s, P, side),
@@ -708,7 +711,7 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
     ]),
   ]);
   P.done();
-  return { node: out, detail, detailBar };
+  return { node: out, detail, detailBar, picture: inCard ? picture : null };
 }
 
 /** A See details tree and its bar (task-532: the bar is the host's fixed header of the full-height page). */
@@ -773,13 +776,14 @@ function houseDetails(s: PageSection, P: ReturnType<typeof picker>, house: PageH
   ]);
 }
 
-function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, details: Detail[], heart: HeartState | null, pictured: Set<string>, concepts?: PageView['concepts'], sides?: PageView['sides'], house?: PageView['house']): PropsNode {
+function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, details: Detail[], heart: HeartState | null, pictured: Set<string>, concepts?: PageView['concepts'], sides?: PageView['sides'], house?: PageView['house'], card?: PropsNode[], shownId?: string | null): PropsNode {
   const P = picker(s);
   let out: PropsNode;
   switch (s.kind) {
     case 'option': {
-      const o = option(s, ui, expanded, sheetMode, heart, pictured.has(s.id), concepts?.[s.id], sides?.[s.id]);
+      const o = option(s, ui, expanded, sheetMode, heart, pictured.has(s.id), concepts?.[s.id], sides?.[s.id], card !== undefined && s.id === shownId);
       if (o.detail) details.push({ detail: o.detail, bar: o.detailBar });
+      if (o.picture && card) card.push(o.picture); // task-565 C2: the shown option's picture, for the picture card
       return o.node;
     }
     case 'title': {
@@ -965,8 +969,30 @@ function sheetBody(s: PageSection): PropsNode {
   return out;
 }
 
-/** The page tree and the sheet body tree of one view, for the given UI state. */
-export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, heart: HeartState | null = null): { page: PropsNode; sheet: PropsNode | null; detail: PropsNode | null; detailBar: PropsNode | null; options: PropsNode | null } {
+/** task-565 (MF-153 C2; plan 5.7; the mock's .v10-wmk M:1324-1325): the wordmark in the picture card, the screen content build.wordmark with BLD in the
+ *  wordmark amber (accentTail), its sizes the derived style shell.wordmark (reportSizing.ts); never pressable (pointerEvents none) and hidden from assistive
+ *  tech (the cover's wordmark is the spoken one). The mock's dead .up class (M:1501) is not ported. */
+export function wordmarkProps(): PropsNode {
+  return node('Text', { key: 'card-wordmark', testID: 'report-wordmark', className: L.cardWordmark, style: { derived: 'shell.wordmark' }, accentTail: L.cardWordmarkTail, pointerEvents: 'none', 'aria-hidden': true }, [{ content: 'build.wordmark' }]);
+}
+
+/** task-565 (MF-153 C2; plan 5.4; the mock's picture card M:1266-1267, M:6528-6549): the picture card between the chip band and the page: a constant key, its
+ *  sizes the derived style shell.card (width W - 32, the height by category), the mock's radial gradient as an SvgXml from shell.gradient, the shown option's
+ *  picture box filling it (null: the gradient alone) and the wordmark. */
+export function cardProps(picture: PropsNode | null): PropsNode {
+  return node('View', { key: 'report-card', testID: 'report-card', className: L.shellCard, style: { derived: 'shell.card' } }, [
+    node('View', { key: 'report-card-fill', className: L.cardFill, pointerEvents: 'none', 'aria-hidden': true }, [
+      node('SvgXml', { key: 'report-card-gradient', xml: { derived: 'shell.gradient' }, width: '100%', height: '100%' }),
+    ]),
+    ...(picture === null ? [] : [{ ...picture, props: { ...picture.props, className: L.cardPicture } }]),
+    wordmarkProps(),
+  ]);
+}
+
+/** The page tree and the sheet body tree of one view, for the given UI state. task-565 (MF-153 C2): with shown (the option the host shows; null: none) the
+ *  picture card tree (card) is built and that option's picture moves into it; with shown undefined (the goldens, the default) card is null and every
+ *  picture stays in its section. */
+export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, heart: HeartState | null = null, shown?: string | null): { page: PropsNode; sheet: PropsNode | null; detail: PropsNode | null; detailBar: PropsNode | null; options: PropsNode | null; card: PropsNode | null } {
   if (!DETAILS.includes(view.layout.details)) throw new Error(`ReportBinding: unknown layout details ${String(view.layout.details)}`); // OUTPUT fold CR LOW-1
   if (view.layout.details_view !== undefined && !DETAIL_VIEWS.includes(view.layout.details_view)) throw new Error(`ReportBinding: unknown layout details_view ${String(view.layout.details_view)}`);
   const expanded = view.layout.details === EXPANDED;
@@ -983,18 +1009,19 @@ export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, hea
   const heartOf = (s: PageSection): HeartState | null => (heart !== null && heart.unloaded && s.id !== firstOption ? null : heart);
   // task-532 (MF-131; B5 :366-383, :1088): the title, address and summary sections are drawn inside one cover card at the head of the column, under the
   // wordmark (the screen content build.wordmark, BLD in the wordmark amber through accentTail); the other sections follow in table order.
-  const drawn = view.sections.filter((s) => s.kind !== 'sheet').map((s) => ({ kind: s.kind, n: section(s, ui, expanded, sheetMode, details, heartOf(s), pictured, view.concepts, view.sides, view.house) }));
+  const cardPics: PropsNode[] | undefined = shown === undefined ? undefined : [];
+  const drawn = view.sections.filter((s) => s.kind !== 'sheet').map((s) => ({ kind: s.kind, n: section(s, ui, expanded, sheetMode, details, heartOf(s), pictured, view.concepts, view.sides, view.house, cardPics, shown) }));
   const inCover = drawn.filter((d) => COVER_KINDS.includes(d.kind)).map((d) => d.n);
   const cover = inCover.length === 0 ? [] : [node('View', { key: 'cover', testID: 'report-cover', className: L.cover }, [
     node('Text', { key: 'cover-wordmark', className: L.coverWordmark, accentTail: L.coverWordmarkTail, 'aria-hidden': true }, [{ content: 'build.wordmark' }]),
     ...inCover,
   ])];
   const page = node('ScrollView', { key: 'report', testID: 'report-page', className: L.scroll }, [
-    node('View', { key: 'report-column', className: L.column }, [...cover, ...drawn.filter((d) => !COVER_KINDS.includes(d.kind)).map((d) => d.n)]),
+    node('View', { key: 'report-column', className: L.column, ...(shown === undefined ? {} : { style: { derived: 'shell.column' } }) }, [...cover, ...drawn.filter((d) => !COVER_KINDS.includes(d.kind)).map((d) => d.n)]),
   ]);
   // task-521 (MF-126): the options sheet body, from the summary (none with no summary: no drawn option).
   const summary = view.sections.find((s) => s.kind === 'summary');
-  return { page, sheet: sheets[0] ? sheetBody(sheets[0]) : null, detail: details[0]?.detail ?? null, detailBar: details[0]?.bar ?? null, options: summary ? optionsBody(summary, pictured) : null };
+  return { page, sheet: sheets[0] ? sheetBody(sheets[0]) : null, detail: details[0]?.detail ?? null, detailBar: details[0]?.bar ?? null, options: summary ? optionsBody(summary, pictured) : null, card: cardPics === undefined ? null : cardProps(cardPics[0] ?? null) };
 }
 
 /** A lifecycle state (no page view): the approved text, never a blank or the dash; loading adds a spinner. No new copy (D-6).

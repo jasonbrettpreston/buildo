@@ -38,6 +38,12 @@
 // host Box's onLayout: the room above the parcel-tool shelf, as Mock 10 measures its slot) and passes it to the stage as slotH; the cover's address is
 // the page's own address parts once the page is in (storyAddressOf), else the stored match address the route passes in the story (story.address),
 // never the address the bar shows (the typed route parameter).
+// task-565 (MF-153 C2; PLAN-565-v3 sections 3, 5.4, 5.10; Spec 135 FE-76): the mock's report frame. The frame state (the slot from the host Box's onLayout,
+// the window and text size, the Reduce Motion read, the shown option and its card height key) is useReportShell's; every size is reportSizing's and reaches
+// the trees as data.derived.shell and the host's own boxes as style objects (no maths here, FE-05). The view branch draws the chip band (56 high), then
+// the picture card (report-card, constant key; the shown option's picture moves into it, cardProps), then the page; the column is capped at colW
+// (shell.column; the 430 px class is retired). The miss and error trees are wrapped in a box from under the bar to the tabs, at least 200 high (report-state;
+// the mock's S56 state screens, M:9559-9570); loading and ready do not move. A window under 667 high keeps the body at the 667 floor (the host's minHeight).
 import * as React from 'react';
 import { BackHandler, View, type LayoutChangeEvent } from 'react-native';
 import BottomSheet, { BottomSheetBackdrop, BottomSheetScrollView, BottomSheetView, type BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
@@ -46,6 +52,7 @@ import { BuildAnimation } from '@/components/surfaces/BuildAnimation';
 import { markXmlOf, readyParts } from '@/lib/buildFrame';
 import { openMaxbldPage } from '@/lib/maxbldHelp';
 import { backProps, categoryChipsProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, HOUSE_UI_EMPTY, type HouseBasementChoice, type HouseUi, storyAddressOf, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type PageSide, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
+import { useReportShell } from '@/hooks/useReportShell';
 import { REPORT_DETAIL as DETAIL, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_SHEET as SHEET } from '@/constants/reportPage';
 import type { WallView } from '@/hooks/useWallState';
 
@@ -189,7 +196,9 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   // task-510: the cover's address (the page's once it is in, else the stored match address) and the host slot's measured height
   const storyAddress = React.useMemo(() => storyAddressOf(story?.page) ?? story?.address ?? '', [story?.page, story?.address]);
   const [slotH, setSlotH] = React.useState<number | null>(null);
-  const onSlot = React.useCallback((e: LayoutChangeEvent) => setSlotH(e.nativeEvent.layout.height), []);
+  const shell = useReportShell(shown);
+  const onShellLayout = shell.onLayout;
+  const onSlot = React.useCallback((e: LayoutChangeEvent) => { setSlotH(e.nativeEvent.layout.height); onShellLayout(e); }, [onShellLayout]);
   const actions: ReportActions & Pick<SurfaceActions, 'submit' | 'save_lot' | 'heart' | 'open_page' | 'skip'> = {
     skip: () => story?.skip?.(), // task-572 C6: Skip ends the story at once
     toggle_panel: (option, panel) => setUi((u) => REPORT_UI.togglePanel(u, option, panel)),
@@ -243,7 +252,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   ), [Backdrop]);
   // task-550 (RR-1132): the loading tree gets the mark the page tree has (markXmlOf), for the mark before the report name in the animated ready line
   const screenData = { contract: {}, derived: { checked: checked ?? null, address, story: storyDataOf(checked, content), mark: markXmlOf() } };
-  const trees = shown === null ? null : reportProps(shown, ui, heart?.state ?? null);
+  const trees = shown === null ? null : reportProps(shown, ui, heart?.state ?? null, shell.shownOption);
   const failed = story?.stageFailed === true;
   const staged = view === null && !failed && !wall && story !== null && story.stage && checked !== null && checked !== undefined && (screen === 'checking' || screen === 'ready' || screen === 'holding');
   // task-572 C6 (D8): the pill shows from after_ms while the story plays with motion; it leaves at once on Skip and at the closing mark (storyDone)
@@ -256,8 +265,10 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
       ready: closingShown, summary: checked.summary, open: checked.open.text, dates: checked.dates?.text ?? null, counts: story?.page?.counts ?? null,
       kind: 'locked' as const, lockReason: content['house.form_h'] ?? '', onOpen,
     } : null;
+    // task-565 C2 (plan 5.10, T-N1): the miss and error trees only (the lifecycle ending, not the server lines of a checked screen) sit in the state box.
+    const ending = failed || (!(checked && screen && screen !== 'view') && lifecycle !== 'loading');
     return (
-      <Box className={L.host} testID="report-host" onLayout={onSlot}>
+      <Box className={L.host} style={shell.styles.host} testID="report-host" onLayout={onSlot}>
         {top}
         {staged && story ? (
           <Stage
@@ -268,21 +279,28 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
         ) : null}
         {wall ? (
           <Renderer tree={wall.tree} content={wall.content} data={wall.data} actions={wall.actions} />
-        ) : closingShown ? null : (
+        ) : closingShown ? null : ending ? (
+          <Box testID="report-state" className={L.shellState} style={shell.styles.state}>
+            <Renderer tree={loading as SurfaceTree} content={content} data={screenData} actions={actions} />
+          </Box>
+        ) : (
           <Renderer tree={loading as SurfaceTree} content={content} data={screenData} actions={actions} />
         )}
       </Box>
     );
   }
   // task-556 (MF-144): + house, the server's stepper list the house details section's shown label refers to (house.storeys.<index>.label)
-  const data = { ...NO_DATA, derived: { mark: markXmlOf(), house: shown?.house ?? null, images: withSources(shown?.images ?? {}), concepts: conceptSources(shown?.concepts), sides: withSources(Object.fromEntries(Object.entries(shown?.sides ?? {}).flatMap(([o, p]) => (p.src !== undefined && p.asset_id !== undefined ? [[o, { ...p, src: p.src, asset_id: p.asset_id, labels: labelStyles(p.labels) }]] : [])))) }, page: shown ?? undefined };
+  const data = { ...NO_DATA, derived: { shell: shell.data, mark: markXmlOf(), house: shown?.house ?? null, images: withSources(shown?.images ?? {}), concepts: conceptSources(shown?.concepts), sides: withSources(Object.fromEntries(Object.entries(shown?.sides ?? {}).flatMap(([o, p]) => (p.src !== undefined && p.asset_id !== undefined ? [[o, { ...p, src: p.src, asset_id: p.asset_id, labels: labelStyles(p.labels) }]] : [])))) }, page: shown ?? undefined };
   // task-564 (MF-152 C4; PLAN-564-v2 section 2.5): the three category chips, a third Renderer between the bar and the page, drawn only here in the view
   // branch (the loading branch has returned above, so no chip tree mounts while it shows); the words are the server's counts, passed as derived data.
   const cats = shown === null ? null : categoryChipsProps(shown, ui);
   return (
-    <Box className={L.host} testID="report-host">
+    <Box className={L.host} style={shell.styles.host} testID="report-host" onLayout={onSlot}>
       {top}
-      {cats ? <Renderer tree={cats as SurfaceTree} content={content} data={{ contract: {}, derived: { counts: shown?.counts ?? [] } }} actions={actions} /> : null}
+      <Box testID="report-chip-band" className={L.chipBand} style={shell.styles.chipBand}>
+        {cats ? <Renderer tree={cats as SurfaceTree} content={content} data={{ contract: {}, derived: { counts: shown?.counts ?? [] } }} actions={actions} /> : null}
+      </Box>
+      {trees.card ? <Renderer tree={trees.card as SurfaceTree} content={content} data={data} actions={actions} /> : null}
       <Renderer tree={trees.page as SurfaceTree} content={content} data={data} actions={actions} />
       {trees.detail ? (
         <Sheet

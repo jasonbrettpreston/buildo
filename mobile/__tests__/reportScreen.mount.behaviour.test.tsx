@@ -37,7 +37,8 @@ let mockHook: Hook = { data: undefined, isError: false, retry: jest.fn() };
 let mockEntitlement: { data: unknown; isFetching: boolean; isError: boolean } = { data: undefined, isFetching: false, isError: false };
 const mockIds: unknown[] = [];
 const mockSemi: unknown[] = [];
-jest.mock('@/hooks/useParcelLookup', () => ({ useReportScreen: (id: unknown, semi?: unknown) => { mockIds.push(id); mockSemi.push(semi); return { ...{ checked: null, elapsedMs: 0, lineElapsedMs: 0, gaveUp: false, answeredThisVisit: true, opened: false, linesFull: false, open: jest.fn(), retry: jest.fn(), address: null, isError: false, isFetching: false, error: null }, ...mockHook }; }, useParcelEntitlement: () => mockEntitlement }));
+// task-565 (MF-153 C2, dated 2026-12-23; grounder ruling G-C2-reduce-motion, option B): + useReduceMotionRead (settled, off), the read the host frame (useReportShell) gates the card ease on.
+jest.mock('@/hooks/useParcelLookup', () => ({ useReportScreen: (id: unknown, semi?: unknown) => { mockIds.push(id); mockSemi.push(semi); return { ...{ checked: null, elapsedMs: 0, lineElapsedMs: 0, gaveUp: false, answeredThisVisit: true, opened: false, linesFull: false, open: jest.fn(), retry: jest.fn(), address: null, isError: false, isFetching: false, error: null }, ...mockHook }; }, useReduceMotionRead: () => ({ on: false, settled: true }), useParcelEntitlement: () => mockEntitlement }));
 
 // task-269 (PLAN-269-v6 M6, T8): the route reads the tracked list and posts Track this lot through the two tracked-lots hooks.
 let mockTrackedLots: { lots: Array<{ parcelId: string }> } | undefined;

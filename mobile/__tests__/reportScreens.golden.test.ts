@@ -586,8 +586,13 @@ describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
   const r = reportProps(v);
   const col = kidNodes(r.page)[0]!;
   const cover = kidNodes(col)[0]!;
-  it('column: max 430 centred, 32 between sections, 16 sides, 24 top, 48 bottom', () => {
-    expect(cls(col)).toEqual(expect.arrayContaining(['mx-auto', 'w-full', 'max-w-[430px]', 'gap-[32px]', 'px-[16px]', 'pt-[24px]', 'pb-[48px]']));
+  // task-565 (MF-153 C2, dated 2026-12-23; Spec 135 FE-76): the 430 px class is retired; the width cap is the host-only derived style shell.column (maxWidth colW,
+  // reportShell.behaviour T-F6). Prior: 'column: max 430 centred, ...' with 'max-w-[430px]' in the list.
+  it('column: centred, no fixed width cap class, 32 between sections, 16 sides, 24 top, 48 bottom; the host-only width style', () => {
+    expect(cls(col)).toEqual(expect.arrayContaining(['mx-auto', 'w-full', 'gap-[32px]', 'px-[16px]', 'pt-[24px]', 'pb-[48px]']));
+    expect(cls(col).filter((c) => c.startsWith('max-w-'))).toEqual([]);
+    expect(col.props.style).toBeUndefined();
+    expect(kidNodes(reportProps(v, undefined, null, 'o1').page)[0]!.props.style).toEqual({ derived: 'shell.column' });
   });
   it('cover: the white card first in the column holding the wordmark, the title row (mark then title with the nested TM), the address and the glance', () => {
     expect([cover.props.testID, cls(cover)]).toEqual(['report-cover', expect.arrayContaining(['rounded-[24px]', 'bg-report-card', 'px-[14px]', 'pt-[24px]', 'pb-[16px]', 'gap-[8px]'])]);
