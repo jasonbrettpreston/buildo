@@ -13,6 +13,7 @@ import { useUserProfileStore } from '@/store/userProfileStore';
 import { usePaywallStore } from '@/store/paywallStore';
 import { useFlightBoardSeenStore } from '@/store/flightBoardSeenStore';
 import { useRecentSearchesStore } from '@/store/recentSearchesStore';
+import { useUnitsStore } from '@/store/unitsStore';
 import { useSemiAnswersStore } from '@/store/semiAnswersStore';
 import { queryClient } from '@/lib/queryClient';
 import { mmkvPersister } from '@/lib/mmkvPersister';
@@ -126,6 +127,8 @@ function clearLocalSessionState(): void {
   useRecentSearchesStore.getState().reset();
   // task-480 (item 10; Spec 99 §3.4c, §B5): the semi answers remembered on this phone are per user; a different user is asked again.
   useSemiAnswersStore.getState().reset();
+  // task-565 (MF-153 C4; Spec 99 §3.4c, §B5; the reading of RR-1311): the Units choice is per user; a different user starts at imperial.
+  useUnitsStore.getState().reset();
   // Inline auth zero (matches `clearAuth()` semantics — kept inline to
   // make the full session-clear visible in one place).
   useAuthStore.setState({ user: null, accessToken: null, isLoading: false });

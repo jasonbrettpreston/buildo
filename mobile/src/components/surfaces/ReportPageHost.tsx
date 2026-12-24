@@ -44,18 +44,22 @@
 // the picture card (report-card, constant key; the shown option's picture moves into it, cardProps), then the page; the column is capped at colW
 // (shell.column; the 430 px class is retired). The miss and error trees are wrapped in a box from under the bar to the tabs, at least 200 high (report-state;
 // the mock's S56 state screens, M:9559-9570); loading and ready do not move. A window under 667 high keeps the body at the 667 floor (the host's minHeight).
+// task-565 C4 (plan 5.3, 5.8): the gear in the bar (hidden while Skip shows) opens the settings sheet on every state screen; Back closes it first; the Units
+// choice comes from the route (unitsStore) or, with no setter, is held here (the harness route).
 // task-565 C3 (plan 4, 5.1, 5.2): the bar is the mock's (barProps: Back, the address pill with the lot heart, Skip); the bar spans the column cap. The lot heart
 // (track) is the route's state and writes; the host draws the toast the route names (Tracked with Undo, or a failure line, keyed by the lot) at shell.toast
 // and hides Tracked after toastHoldMs (the fade over toastFadeMs; 0 under Reduce Motion); a new toast clears the pending timer first; a failure line stays
 // until the next press. The pill shows the address without the city part; the heart label and the spoken address keep the full address.
 import * as React from 'react';
 import { BackHandler, View, type LayoutChangeEvent } from 'react-native';
-import BottomSheet, { BottomSheetBackdrop, BottomSheetScrollView, BottomSheetView, type BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
+import BottomSheet, { BottomSheetBackdrop, BottomSheetScrollView, BottomSheetView, useBottomSheetTimingConfigs, type BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
+import { lightImpact } from '@/lib/haptics';
+import type { Units } from '@/store/unitsStore';
 import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
 import { BuildAnimation } from '@/components/surfaces/BuildAnimation';
 import { markXmlOf, readyParts } from '@/lib/buildFrame';
 import { openMaxbldPage } from '@/lib/maxbldHelp';
-import { backProps, categoryChipsProps, toastProps, type ToastKind, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, HOUSE_UI_EMPTY, type HouseBasementChoice, type HouseUi, storyAddressOf, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type PageSide, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
+import { backProps, settingsProps, categoryChipsProps, toastProps, type ToastKind, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, HOUSE_UI_EMPTY, type HouseBasementChoice, type HouseUi, storyAddressOf, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type PageSide, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
 import { shortAddressOf, useReportShell } from '@/hooks/useReportShell';
 import { REPORT_DETAIL as DETAIL, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_SHEET as SHEET } from '@/constants/reportPage';
 import type { WallView } from '@/hooks/useWallState';
@@ -152,7 +156,7 @@ export type StoryStage = {
   skip?: () => void; skipped?: boolean; storyDone?: boolean; elapsedMs?: number;
 };
 
-export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall, screen, checked, lineElapsedMs = 0, address = null, onOpen, track = null, heart = null, story = null, house = null, motion = null }: {
+export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall, screen, checked, lineElapsedMs = 0, address = null, onOpen, track = null, heart = null, story = null, house = null, motion = null, units, onUnits }: {
   view: PageView | null; lifecycle: LifecycleState; content: Record<string, string>; onRetry: () => void; onBack: () => void; wall?: WallView | null;
   /** task-267: the loading screen the route picked (reportScreenState), the server's checked view (null: no lines), the line clock and the lot's address. */
   screen?: ReportScreen; checked?: CheckedView | null; lineElapsedMs?: number; address?: string | null; onOpen?: () => void;
@@ -166,7 +170,15 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   house?: { submit: (f: HouseForm) => Promise<HouseOutcome> } | null;
   /** task-565 (MF-153 C2): the route's Reduce Motion read (useReduceMotionRead); null: unresolved, so the frame moves nothing. */
   motion?: { on: boolean; settled: boolean } | null;
+  /** task-565 (MF-153 C4; plan 2 U6, 5.3): the phone's Units choice (unitsStore, read by the route) and its setter; with no onUnits the host keeps its own
+   *  choice (the harness route, which may hold no hook). */
+  units?: Units; onUnits?: (u: Units) => void;
 }) {
+  // task-565 C4: the settings sheet's open flag (screen state, never persisted) and the Units fallback when the route passes no setter
+  const [settingsOpen, setSettingsOpen] = React.useState(false);
+  const [ownUnits, setOwnUnits] = React.useState<Units>(units ?? 'imperial');
+  const shownUnits: Units = onUnits ? (units ?? 'imperial') : ownUnits;
+  React.useEffect(() => { if (!onUnits && units !== undefined) setOwnUnits(units); }, [units, onUnits]);
   const [ui, setUi] = React.useState<ReportUi>(REPORT_UI_CLOSED);
   const leaving = React.useRef(false);
   const [sheetOpen, setSheetOpen] = React.useState(false);
@@ -205,7 +217,11 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   const shell = useReportShell(shown, view !== null && track !== null ? track.state.tracked : null, motion);
   const onShellLayout = shell.onLayout;
   const onSlot = React.useCallback((e: LayoutChangeEvent) => { setSlotH(e.nativeEvent.layout.height); onShellLayout(e); }, [onShellLayout]);
-  const actions: ReportActions & Pick<SurfaceActions, 'submit' | 'save_lot' | 'undo_track' | 'heart' | 'open_page' | 'skip'> = {
+  const actions: ReportActions & Pick<SurfaceActions, 'submit' | 'save_lot' | 'undo_track' | 'heart' | 'open_page' | 'skip' | 'open_settings' | 'close_settings' | 'set_units'> = {
+    // task-565 C4 (plan 5.3): the gear opens the settings sheet (lightImpact); its X, the scrim and Back close it; a Units change is lightImpact too
+    open_settings: () => { lightImpact(); setSettingsOpen(true); },
+    close_settings: () => setSettingsOpen(false),
+    set_units: (u) => { if (u === shownUnits) return; lightImpact(); if (onUnits) onUnits(u); else setOwnUnits(u); },
     skip: () => story?.skip?.(), // task-572 C6: Skip ends the story at once
     toggle_panel: (option, panel) => setUi((u) => REPORT_UI.togglePanel(u, option, panel)),
     toggle_how: (option) => setUi((u) => REPORT_UI.toggleHow(u, option)),
@@ -248,11 +264,12 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   };
   const detailOpen = view?.layout.details_view === 'sheet' && (Object.values(ui.panel).some((p) => p !== null) || Object.values(ui.how).some((h) => h) || Object.values(ui.blueprint ?? {}).some((b) => b));
   // task-521 (MF-126): Android Back closes the options sheet first, then the lot-size sheet, then the detail; closed, Back is not intercepted.
+  // task-565 C4 (plan 5.8; M:7042): the settings sheet closes first, ahead of options, sheet and detail; an open detail sheet ignores the new step.
   React.useEffect(() => {
-    if (!optionsOpen && !sheetOpen && !detailOpen) return undefined;
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (optionsOpen) setOptionsOpen(false); else if (sheetOpen) setSheetOpen(false); else setUi((u) => REPORT_UI.closeDetail(u)); return true; });
+    if (!settingsOpen && !optionsOpen && !sheetOpen && !detailOpen) return undefined;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (settingsOpen && !detailOpen) setSettingsOpen(false); else if (optionsOpen) setOptionsOpen(false); else if (sheetOpen) setSheetOpen(false); else setUi((u) => REPORT_UI.closeDetail(u)); return true; });
     return () => sub.remove();
-  }, [optionsOpen, sheetOpen, detailOpen]);
+  }, [settingsOpen, optionsOpen, sheetOpen, detailOpen]);
   React.useEffect(() => { if (view === null) setOptionsOpen(false); }, [view]);
   const backdrop = React.useCallback((p: BottomSheetBackdropProps) => (
     <Backdrop {...p} appearsOnIndex={0} disappearsOnIndex={-1} pressBehavior="close" opacity={1} style={[p.style, { backgroundColor: H.scrim }]} />
@@ -266,9 +283,31 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   const showSkip = staged && story !== null && !story.reduceMotion && story.storyDone !== true && (story.elapsedMs ?? 0) >= (checked?.skip.after_ms ?? 0);
   const top = (
     <Box style={shell.styles.column}>
-      <Renderer tree={backProps(Boolean(address), view !== null && track !== null ? track.state : null, Boolean(trees?.options), showSkip) as SurfaceTree} content={content} data={screenData} actions={actions} />
+      <Renderer tree={backProps(Boolean(address), view !== null && track !== null ? track.state : null, Boolean(trees?.options), showSkip, !showSkip) as SurfaceTree} content={content} data={screenData} actions={actions} />
     </Box>
   );
+  // task-565 C4 (plan 5.3; the mock's settings sheet M:6503-6506, 1046-1057): mounted only while open (the options-sheet pattern), on every state screen
+  // (the gear is in the bar on each); the Add lot size sheet's look (REPORT_SHEET, the scrim backdrop with press-close, the grab bar); the slide over
+  // sheetSlideMs, none under Reduce Motion (0).
+  const slideMs = shell.sizing.motion.sheetSlideMs;
+  const slide = useBottomSheetTimingConfigs({ duration: slideMs });
+  const settings = settingsOpen ? (
+    <Sheet
+      index={0}
+      enablePanDownToClose
+      onClose={actions.close_settings}
+      backdropComponent={backdrop}
+      animationConfigs={slide}
+      animateOnMount={slideMs > 0}
+      backgroundStyle={{ backgroundColor: H.inner, borderTopLeftRadius: SHEET.radius, borderTopRightRadius: SHEET.radius }}
+      style={SHEET.shadow}
+      handleIndicatorStyle={{ backgroundColor: H.buttonBorder }}
+    >
+      <SheetBody>
+        <Renderer tree={settingsProps(shownUnits) as SurfaceTree} content={content} data={screenData} actions={actions} />
+      </SheetBody>
+    </Sheet>
+  ) : null;
   // task-565 C3: the toast of this lot on a drawn page; Tracked hides after the hold (the timer is cleared by a new toast, a parcel change and unmount).
   const toast = view !== null && track?.toast ? track.toast : null;
   const toastKey = toast?.kind === 'tracked' ? toast.key : null;
@@ -309,6 +348,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
         ) : (
           <Renderer tree={loading as SurfaceTree} content={content} data={screenData} actions={actions} />
         )}
+        {settings}
       </Box>
     );
   }
@@ -377,6 +417,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
           </Box>
         </Sheet>
       ) : null}
+      {settings}
     </Box>
   );
 }

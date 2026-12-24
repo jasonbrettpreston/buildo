@@ -33,6 +33,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { ReportPageHost } from '@/components/surfaces/ReportPageHost';
 import { REPORT_SLICE, reportScreenState } from '@/components/surfaces/ReportBinding';
 import { useReduceMotionRead, useReportScreen } from '@/hooks/useParcelLookup';
+import { useUnitsStore } from '@/store/unitsStore';
 import { useGoBack, useSettledRedirect } from '@/hooks/useParcelPageHooks';
 import { useWallState } from '@/hooks/useWallState';
 import { useHeart, useTrackedLots, useTrackedLotWrites } from '@/hooks/useTrackedLots';
@@ -71,7 +72,10 @@ export default function ParcelReportScreen() {
     storyDone: r.storyDone ?? true, stageFailed: r.stageFailed ?? false,
   });
   const onBack = useGoBack();
-  const motionRead = useReduceMotionRead(); // task-565 C2: the frame's Reduce Motion read, passed to the host
+  const motionRead = useReduceMotionRead();
+  // task-565 C4 (plan 2 U6): the phone's Units choice, one store for every lot (K7), reset at sign-out
+  const units = useUnitsStore((s) => s.units);
+  const setUnits = useUnitsStore((s) => s.setUnits); // task-565 C2: the frame's Reduce Motion read, passed to the host
   const trackedList = useTrackedLots();
   const { track: postTrack, remove: deleteTrack } = useTrackedLotWrites();
   // K1 (prior: saved and saveFailed booleans of the screen, not keyed by the lot)
@@ -120,7 +124,7 @@ export default function ParcelReportScreen() {
     <ReportPageHost
       view={view} lifecycle={waiting ? 'loading' : lifecycle} content={REPORT_SLICE.content} onRetry={r.retry} onBack={onBack} wall={view === null ? wall : null}
       screen={waiting ? 'holding' : screen} checked={ask ? null : r.checked} lineElapsedMs={r.lineElapsedMs} address={addrParam ?? r.address} onOpen={r.open}
-      track={{ state: { tracked, busy: busyFor !== null && busyFor === parcelId }, onTrack, onUntrack, toast: shownToast, onToastDone }} heart={heart} house={{ submit: houseSubmit }} motion={motionRead}
+      track={{ state: { tracked, busy: busyFor !== null && busyFor === parcelId }, onTrack, onUntrack, toast: shownToast, onToastDone }} heart={heart} house={{ submit: houseSubmit }} motion={motionRead} units={units} onUnits={setUnits}
       story={r.plays && !ask && parcelId ? {
         key: `${parcelId}:${r.startAt}`, startAt: r.startAt, reduceMotion: r.reduceMotion || !r.story, stage: r.stage, stageFailed: r.stageFailed,
         page: data?.page ?? null, address: r.address, onFailed: r.markStageFailed,

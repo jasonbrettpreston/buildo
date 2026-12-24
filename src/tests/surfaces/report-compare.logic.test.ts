@@ -73,6 +73,14 @@ describe('the harness route (MF-147 C2; plan section 5): five locks on mobile/ap
     expect(fs.existsSync(path.join(ROOT, ROUTE))).toBe(true);
     expect(routeProblems(real())).toEqual([]);
   });
+  // task-565 (MF-153 C4, T-H6; plan 2 "the host owns the Units fallback when onUnits is absent, and the harness route stays stateless (lock 5 forbids hooks)"):
+  // the route spreads the captured input (so a units value reaches the host) and passes no onUnits, so the host keeps its own choice; the locks still hold.
+  it('T-H6 the route passes the input through with no onUnits (the host fallback draws the units); every lock holds', () => {
+    const t = stripComments(real());
+    expect([/\{\.\.\.f\}/.test(t), /onUnits/.test(t)]).toEqual([true, false]);
+    expect(routeProblems(real())).toEqual([]);
+    expect(routeProblems(real().replace('{...f}', '{...f} onUnits={useUnits()}'))).toContain('route: a hook is called');
+  });
   it('lock 1: red when the input is read outside the __DEV__ block, the guard is not __DEV__, or the else path loses the Redirect', () => {
     const leak = real().replace('export default function', 'const early = globalThis.__REPORT_COMPARE__;\nexport default function');
     expect(routeProblems(leak)).toContain('route: the globalThis input is used outside the __DEV__ block');

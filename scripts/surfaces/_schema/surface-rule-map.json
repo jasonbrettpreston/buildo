@@ -810,7 +810,7 @@
     {
       "id": "FE-44",
       "kind": "fe-row",
-      "status": "owed",
+      "status": "active",
       "handbook_line": "fe.44",
       "source": {
         "register": true,

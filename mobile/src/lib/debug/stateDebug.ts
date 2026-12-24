@@ -29,6 +29,7 @@ import { useOnboardingStore } from '@/store/onboardingStore';
 import { usePaywallStore } from '@/store/paywallStore';
 import { useUserProfileStore } from '@/store/userProfileStore';
 import { useNotificationStore } from '@/store/notificationStore';
+import { useUnitsStore } from '@/store/unitsStore';
 
 const LOOP_THRESHOLD = 30;
 const LOOP_WINDOW_MS = 1000;
@@ -245,5 +246,6 @@ export function wireStoreLogging(): void {
   subscribeStore('paywall', usePaywallStore as unknown as SubscribableStore<object>);
   subscribeStore('userProfile', useUserProfileStore as unknown as SubscribableStore<object>);
   subscribeStore('notification', useNotificationStore as unknown as SubscribableStore<object>);
+  subscribeStore('units', useUnitsStore as unknown as SubscribableStore<object>); // task-565 C4 (plan U6)
   console.log('[stateDebug] store subscriptions wired');
 }

@@ -106,6 +106,20 @@ export const REPORT_PAGE_LAYOUT = {
   undo: 'min-h-[48px] min-w-[64px] items-center justify-center rounded-full bg-transparent px-[14px] h-auto shadow-none opacity-100',
   undoText: 'text-[14px] leading-[18px] font-bold text-report-amber-hi',
   // task-565 C3: the Track this lot button classes are deleted with trackButton (M5). Prior: track: 'min-h-[44px] ml-auto rounded-[12px] border border-report-button-border bg-report-button px-[12px] h-auto shadow-none opacity-100 active:bg-report-line'; trackText: 'text-[15px] leading-[20px] font-semibold text-report-ink'; tracked: 'min-h-[44px] ml-auto rounded-[12px] bg-transparent px-[12px] h-auto shadow-none opacity-100'; trackedText: 'text-[15px] leading-[20px] font-semibold text-report-muted'.
+  // task-565 (MF-153 C4; the mock's settings sheet .v4-set-panel, .v4-set-h, .v4-x, .v4-set-l, .v4-seg M:1046-1057): the gear (the bar's round card) and the
+  // sheet body: the title 800 20/26, the close X a 44 round on the well, the label 600 12/16 upper case, the two-button segment (44 high, at least 100
+  // wide, the chosen one in the ink). The line under the segment is not drawn (RR-1367 item 1).
+  settings: 'gap-[8px] px-[20px] pb-[28px] pt-[8px]',
+  settingsHead: 'flex-row items-center justify-between',
+  settingsTitle: 'text-[20px] leading-[26px] font-extrabold tracking-[-0.4px] text-report-ink',
+  settingsX: 'min-h-[48px] h-[48px] w-[48px] items-center justify-center rounded-full bg-transparent px-0 shadow-none opacity-100',
+  settingsXRound: 'h-[44px] w-[44px] items-center justify-center rounded-full bg-report-tile',
+  settingsLabel: 'mt-[12px] text-[12px] leading-[16px] font-semibold uppercase tracking-[0.72px] text-report-soft',
+  seg: 'flex-row self-start gap-[4px] rounded-full border border-report-line bg-report-tile p-[4px]',
+  segOn: 'min-h-[44px] min-w-[100px] items-center justify-center rounded-full bg-report-ink px-[16px] h-auto shadow-none opacity-100',
+  segOff: 'min-h-[44px] min-w-[100px] items-center justify-center rounded-full bg-transparent px-[16px] h-auto shadow-none opacity-100',
+  segOnText: 'text-[15px] leading-[20px] font-semibold text-report-card',
+  segOffText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
   toastAlert: 'rounded-[12px] bg-report-card px-[16px] py-[10px] shadow-report-small',
   // task-521 (MF-126; v3 B-current.html:1079, :71, :2079-2085): on a drawn page the address is a 44-point button that opens the options sheet (the Text
   // inside it unchanged); the sheet's list scrolls inside 60 % of the screen height.

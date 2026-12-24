@@ -11,7 +11,8 @@ require('react-native-css-interop/test');
 import * as React from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
-import { AccessibilityInfo, LayoutAnimation, StyleSheet } from 'react-native';
+import { AccessibilityInfo, BackHandler, LayoutAnimation, StyleSheet } from 'react-native';
+import BottomSheet from '@gorhom/bottom-sheet';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { ReportPageHost } from '@/components/surfaces/ReportPageHost';
 import { LIFECYCLE_CONTENT_KEYS, type PageView } from '@/components/surfaces/ReportBinding';
@@ -398,5 +399,96 @@ describe('T-K1 per-lot state is keyed by the lot (red: one saved flag for the sc
     expect(screen.getByTestId('report-track').props.accessibilityState).toEqual(expect.objectContaining({ selected: false, disabled: true }));
     fireEvent.press(screen.getByTestId('report-track'));
     expect([mockTrack.mock.calls, screen.queryByTestId('report-toast')]).toEqual([[], null]);
+  });
+});
+
+// task-565 C4 (plan 5.3, 5.8; acceptance #11, #12; the mock's gear and settings sheet M:6495, M:6503-6506, M:1046-1057, M:7042-7045). The line under the
+// segment (shell.more_preferences_go_here) is not drawn: RR-1367 item 1, a ruled difference from the mock.
+describe('T-U the gear and the settings sheet (red: no gear before C4)', () => {
+  type SheetProps = { index: number; enablePanDownToClose: boolean; onClose: () => void; backdropComponent: unknown; animateOnMount: boolean; animationConfigs: { duration?: number }; handleIndicatorStyle: unknown };
+  const sheetOf = (): SheetProps => {
+    let n = screen.getByTestId('report-settings').parent;
+    while (n && n.type !== BottomSheet) n = n.parent;
+    if (!n) throw new Error('no sheet holds report-settings');
+    return n.props as SheetProps;
+  };
+  const at = (props: Partial<React.ComponentProps<typeof ReportPageHost>> = {}) => (
+    <ReportPageHost view={view('page_v21')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} address="26 Hurlingham Cres, Toronto" {...props} />
+  );
+  beforeEach(() => { mockHaptic.length = 0; win(390, 844); });
+  it('T-U1 the gear (a 44 round in a 48 hit box, spoken Preferences) opens the sheet with its grab bar, title, close X, Units label and segment; the X closes it', () => {
+    render(at({ units: 'metric', onUnits: jest.fn() }));
+    const gear = screen.getByTestId('report-gear');
+    expect(gear.props.accessibilityLabel).toBe('Preferences');
+    expect(String(gear.props.className)).toContain('min-h-[48px]');
+    expect(String(screen.getByTestId('report-gear-round').props.className)).toMatch(/h-\[44px\] w-\[44px\][^]*rounded-full/);
+    expect(screen.queryByTestId('report-settings')).toBeNull();
+    fireEvent.press(gear);
+    expect(mockHaptic).toEqual(['light']);
+    const sh = sheetOf();
+    expect([sh.index, sh.enablePanDownToClose, typeof sh.onClose, typeof sh.backdropComponent, sh.handleIndicatorStyle !== undefined]).toEqual([0, true, 'function', 'function', true]);
+    const box = within(screen.getByTestId('report-settings'));
+    expect(box.getByText('Preferences').props.role).toBe('header');
+    expect(box.getByText('Units')).toBeTruthy();
+    expect(screen.getByTestId('report-settings-close').props.accessibilityLabel).toBe('Close');
+    expect(box.queryByText(/preferences go here/i)).toBeNull(); // RR-1367 item 1
+    expect([screen.getByTestId('report-units-imperial').props.accessibilityState, screen.getByTestId('report-units-metric').props.accessibilityState]).toEqual([{ selected: false }, { selected: true }]);
+    expect(within(screen.getByTestId('report-units-imperial')).getByText('sq ft')).toBeTruthy();
+    expect(within(screen.getByTestId('report-units-metric')).getByText('m²')).toBeTruthy();
+    fireEvent.press(screen.getByTestId('report-settings-close'));
+    expect(screen.queryByTestId('report-settings')).toBeNull();
+  });
+  it('T-U1 the scrim tap (the sheet onClose) closes it; a Units press calls onUnits once with lightImpact, the same unit does nothing', () => {
+    const onUnits = jest.fn();
+    render(at({ units: 'imperial', onUnits }));
+    fireEvent.press(screen.getByTestId('report-gear'));
+    mockHaptic.length = 0;
+    fireEvent.press(screen.getByTestId('report-units-imperial'));
+    expect([onUnits.mock.calls, mockHaptic]).toEqual([[], []]);
+    fireEvent.press(screen.getByTestId('report-units-metric'));
+    expect([onUnits.mock.calls, mockHaptic]).toEqual([[['metric']], ['light']]);
+    act(() => sheetOf().onClose());
+    expect(screen.queryByTestId('report-settings')).toBeNull();
+  });
+  it('T-U1 the gear shows on loading, error and miss too (the bar is on every state), and the sheet opens there', () => {
+    for (const lc of ['loading', 'error', 'miss'] as const) {
+      const r = render(at({ view: null, lifecycle: lc }));
+      fireEvent.press(screen.getByTestId('report-gear'));
+      expect([lc, screen.getByTestId('report-settings') !== null]).toEqual([lc, true]);
+      r.unmount();
+    }
+  });
+  it('T-U2 Android Back closes the settings sheet first, ahead of the options sheet; closed, Back is not held by it', () => {
+    const handlers: Array<() => boolean> = [];
+    const spy = jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_e, h) => { handlers.push(h as () => boolean); return { remove: jest.fn() } as never; });
+    render(at());
+    fireEvent.press(screen.getByTestId('report-options-open'));
+    fireEvent.press(screen.getByTestId('report-gear'));
+    expect(screen.getByTestId('report-options')).toBeTruthy();
+    let held = false;
+    act(() => { held = handlers[handlers.length - 1]!(); });
+    expect([held, screen.queryByTestId('report-settings'), screen.queryByTestId('report-options') !== null]).toEqual([true, null, true]);
+    act(() => { handlers[handlers.length - 1]!(); });
+    expect(screen.queryByTestId('report-options')).toBeNull();
+    spy.mockRestore();
+  });
+  it('T-U4 the slide is sheetSlideMs (300) with motion, and none (0, no mount animation) under Reduce Motion or while the read is unresolved', () => {
+    const r = render(at({ motion: { on: false, settled: true } }));
+    fireEvent.press(screen.getByTestId('report-gear'));
+    expect([sheetOf().animationConfigs.duration, sheetOf().animateOnMount]).toEqual([300, true]);
+    r.unmount();
+    for (const m of [{ on: true, settled: true }, null]) {
+      const q = render(at({ motion: m }));
+      fireEvent.press(screen.getByTestId('report-gear'));
+      expect([sheetOf().animationConfigs.duration, sheetOf().animateOnMount]).toEqual([0, false]);
+      q.unmount();
+    }
+  });
+  it('T-H6 (host half) with no onUnits the host keeps its own choice: the units prop is the start, a press switches it, nothing is written', () => {
+    render(at({ units: 'metric' }));
+    fireEvent.press(screen.getByTestId('report-gear'));
+    expect(screen.getByTestId('report-units-metric').props.accessibilityState).toEqual({ selected: true });
+    fireEvent.press(screen.getByTestId('report-units-imperial'));
+    expect([screen.getByTestId('report-units-imperial').props.accessibilityState, screen.getByTestId('report-units-metric').props.accessibilityState]).toEqual([{ selected: true }, { selected: false }]);
   });
 });

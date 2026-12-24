@@ -1203,6 +1203,37 @@ export function toastProps(kind: ToastKind, address: boolean): PropsNode {
   return node('View', { key: 'toast', testID: 'report-toast-alert', className: L.toastAlert, style: { derived: 'shell.toast' } }, [failed]);
 }
 
+/** task-565 (MF-153 C4; plan 5.3; the mock's #gear M:6495): the gear, a 44 round card holding the Settings icon at 20 in a 48 hit Button, spoken
+ *  shell.preferences, opening the settings sheet. */
+const gearButton = (): PropsNode => node('Button', { key: 'gear', testID: 'report-gear', className: L.barHit, accessibilityRole: 'button', accessibilityLabel: { content: 'shell.preferences' }, onPress: { action: 'open_settings' } }, [
+  node('View', { key: 'gear-round', testID: 'report-gear-round', className: L.barRound }, [
+    node('Icon', { key: 'gear-icon', icon: 'Settings', size: BAR_BACK.size, color: BAR_BACK.color, 'aria-hidden': true }),
+  ]),
+]);
+
+/** task-565 (MF-153 C4; plan 5.3; the mock's settings sheet M:6503-6506): the sheet body the host draws in the existing BottomSheet: the title
+ *  shell.preferences (a header), the close X (Icon X, spoken summary.close), the label bylaw.cat.units and the two-button segment (build.unit and
+ *  shell.unit_m2, the chosen one selected). The mock's line under the segment (shell.more_preferences_go_here) is not drawn (RR-1367 item 1, a ruled
+ *  difference from the mock). */
+export function settingsProps(units: 'imperial' | 'metric'): PropsNode {
+  const seg = (u: 'imperial' | 'metric', key: string, label: string): PropsNode => {
+    const on = units === u;
+    return node('Button', { key: `units-${u}`, testID: `report-units-${u}`, className: on ? L.segOn : L.segOff, accessibilityRole: 'button', accessibilityState: { selected: on }, onPress: { action: 'set_units', units: u } }, [
+      node('Text', { key: `units-${u}-label`, className: on ? L.segOnText : L.segOffText }, [{ content: label }]),
+    ]);
+  };
+  return node('View', { key: 'settings', testID: 'report-settings', className: L.settings }, [
+    node('View', { key: 'settings-head', className: L.settingsHead }, [
+      node('Text', { key: 'settings-title', className: L.settingsTitle, role: 'header' }, [{ content: 'shell.preferences' }]),
+      node('Button', { key: 'settings-close', testID: 'report-settings-close', className: L.settingsX, accessibilityRole: 'button', accessibilityLabel: { content: 'summary.close' }, onPress: { action: 'close_settings' } }, [
+        node('View', { key: 'settings-close-round', className: L.settingsXRound }, [node('Icon', { key: 'settings-close-icon', icon: 'X', size: BAR_BACK.size, color: BAR_BACK.color, 'aria-hidden': true })]),
+      ]),
+    ]),
+    node('Text', { key: 'settings-units-label', className: L.settingsLabel }, [{ content: 'bylaw.cat.units' }]),
+    node('View', { key: 'settings-units', className: L.seg, accessibilityRole: 'radiogroup', accessibilityLabel: { content: 'bylaw.cat.units' } }, [seg('imperial', 'imperial', 'build.unit'), seg('metric', 'metric', 'shell.unit_m2')]),
+  ]);
+}
+
 /** task-521 (MF-126; v3 B-current.html:1079): with options (a drawn page whose summary holds the list heading) the bar's address Text sits, unchanged, in a
  *  Button that opens the options sheet (spoken hint options.hint), with the down chevron. Without it, or with no address, the address is the plain Text.
  *  task-572 C6 (MF-159; PLAN-572-v2 2.4; RR-1163, RR-1166): skip adds the loading story's Skip pill at the bar's end (the server's checked.skip.text, spoken
@@ -1210,7 +1241,7 @@ export function toastProps(kind: ToastKind, address: boolean): PropsNode {
  *  task-565 (MF-153 C3, dated 2026-12-23; plan 5.1; the mock's header M:6493-6497): the bar is the mock's: Back (topBackProps), the address pill (the address
  *  without the city part, data.derived.address_short, 800 16/20 on one line cut with an ellipsis; the lot heart inside it on a drawn page), then the gear
  *  (C4) or, while the story plays, Skip in its place (never both, ldUi M:7991-7994). With no address and no heart the pill is an empty spacer. */
-export function barProps({ title = false, track = null, options = false, skip = false }: { title?: boolean; track?: TrackState | null; options?: boolean; skip?: boolean }): PropsNode {
+export function barProps({ title = false, track = null, options = false, skip = false, gear = false }: { title?: boolean; track?: TrackState | null; options?: boolean; skip?: boolean; gear?: boolean }): PropsNode {
   const titleText = node('Text', { key: 'title', testID: 'report-title', className: L.barTitle, numberOfLines: 1, role: 'heading', accessibilityLabel: { derived: 'address' } }, [{ derived: 'address_short' }]);
   const titleNodes = !title ? [] : options
     ? [node('Button', { key: 'options-open', testID: 'report-options-open', className: L.barOptions, accessibilityRole: 'button', accessibilityHint: { content: 'options.hint' }, onPress: { action: 'open_options' } }, [
@@ -1225,14 +1256,14 @@ export function barProps({ title = false, track = null, options = false, skip = 
       inPill.length === 0 ? node('View', { key: 'pill-space', className: L.barSpace }) : node('View', { key: 'pill', testID: 'report-pill', className: L.barPill }, inPill),
       ...(skip ? [node('Button', { key: 'skip', testID: 'report-skip', className: L.skip, accessibilityRole: 'button', accessibilityLabel: { content: 'shell.skip_loading_animation' }, onPress: { action: 'skip' } }, [
         node('View', { key: 'skip-pill', className: L.skipPill }, [node('Text', { key: 'skip-label', className: L.skipText }, [{ derived: 'checked.skip.text' }])]),
-      ])] : []),
+      ])] : gear ? [gearButton()] : []),
     ]),
   ]);
 }
 
 /** The bar in its earlier call form, kept as a thin call for its readers (the host and the goldens). */
-export function backProps(title = false, track: TrackState | null = null, options = false, skip = false): PropsNode {
-  return barProps({ title, track, options, skip });
+export function backProps(title = false, track: TrackState | null = null, options = false, skip = false, gear = false): PropsNode {
+  return barProps({ title, track, options, skip, gear });
 }
 
 /** task-499 W (MF-114; PLAN-499-v4 sections 4 W and 5): the story's words, all content of this screen (mobile_parcel_detail.content.json): the eight
@@ -1332,7 +1363,7 @@ export const LIFECYCLE_CONTENT_KEYS = ['states.lifecycle.loading', 'states.lifec
 /** task-532 (MF-131): the footer links' words and the See details bar's spoken Back (B5 :1599, :1811; the account surface's three link words). */
 // task-572 (MF-159; scope ruling Q4): + the Skip pill's spoken label (shell.skip_loading_animation, the mock's key).
 // task-565 (MF-153 C3): + the bar and toast keys (the mock label table M:3284; untrack.failed and untrack.address_not_published copied from F17, grounder ruling G-C3-already-and-wording 2).
-const SHELL_CONTENT_KEYS = ['footer.terms', 'footer.privacy', 'footer.help', 'detail.back', 'shell.skip_loading_animation', 'shell.undo', 'shell.track.track_named', 'shell.track.tracked_named', 'untrack.failed', 'untrack.address_not_published'];
+const SHELL_CONTENT_KEYS = ['footer.terms', 'footer.privacy', 'footer.help', 'detail.back', 'shell.skip_loading_animation', 'shell.undo', 'shell.track.track_named', 'shell.track.tracked_named', 'untrack.failed', 'untrack.address_not_published', 'shell.preferences', 'summary.close', 'bylaw.cat.units', 'shell.unit_m2'];
 export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded', 'options.hint', 'house.form_h', ...NOTE_MARKER_KEYS, ...STORY_CONTENT_KEYS, ...SHELL_CONTENT_KEYS]; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106); task-499 W: + the story's words (STORY_CONTENT_KEYS); task-522 round 1 fix: + the six note markers (NOTE_MARKER_KEYS); task-564 C4: + house.form_h (the locked chip's hint)
 
 /** task-564 (MF-152 C4; PLAN-564-v2 section 2.4; FE-45 device state): the select_chip option key of the category chip row (not an option id). */

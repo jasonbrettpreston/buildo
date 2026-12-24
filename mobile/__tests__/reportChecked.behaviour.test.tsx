@@ -656,6 +656,17 @@ describe('task-499 W the story on the report screen', () => {
     expect(screen.getByTestId('build-model', { includeHiddenElements: true })).toBeTruthy(); // the end frame (frameOf at the closing mark)
     expect(screen.queryByTestId('report-open')).toBeNull(); // the page is not in yet
   });
+  // task-565 C4 (plan 5.1 row 31; acceptance #11; the mock's ldUi M:7991-7994, CSS M:1573-1577): the gear is hidden while Skip takes its place, and back
+  // in the bar once Skip leaves.
+  it('T-U3 the gear is hidden while Skip shows and is back once Skip is pressed', async () => {
+    report = () => after(5000, PAGE);
+    mount();
+    await tick(0);
+    expect([screen.getByTestId('report-skip') !== null, screen.queryByTestId('report-gear')]).toEqual([true, null]);
+    fireEvent.press(screen.getByTestId('report-skip'));
+    await tick(0);
+    expect([screen.queryByTestId('report-skip'), screen.getByTestId('report-gear') !== null]).toEqual([null, true]);
+  });
   it('T11 Skip passes the lines minimum: at 12 s with min_ms 23 s the page in gives the closing and View report at once; with no Skip, still checking', async () => {
     report = () => after(1000, PAGE);
     mount();
