@@ -22,3 +22,4 @@ Station: PASS on 3525b51d5 (C1) and fa43d1912 (C1b).
 RR-1398: shape ruled by Pitched-B-Shape-Grounder (read-only, sonnet) before any edit: title (flat or pitched) names the roof word the page draws; shown none = pitched B; the pitched form there is the all-null not-stored entry; the flat form carries gfa_flat_m2, Most space false and the B1 omissions. The grounder notes task-575 #31 still names shown as the pressed chip; under RR-1398 it is title (task-575 #32 is the orchestrator's; not edited here).
 
 Not proven: nothing seen on a device (this card is server only; the phone reads the key under task-575); no dev or DB run (none on this card).
+Note: GROUNDER.md Dropped lines cite review-diff line numbers, not file lines (report-page.ts has 176 lines; validFormPicture is core.ts:644).
