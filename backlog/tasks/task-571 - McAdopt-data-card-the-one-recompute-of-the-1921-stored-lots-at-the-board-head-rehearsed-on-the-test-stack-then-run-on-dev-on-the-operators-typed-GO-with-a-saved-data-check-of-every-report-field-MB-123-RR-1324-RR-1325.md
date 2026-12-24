@@ -4,11 +4,11 @@ title: >-
   McAdopt data card: the one recompute of the 1,921 stored lots at the board
   head, rehearsed on the test stack then run on dev on the operator's typed GO,
   with a saved data check of every report field (MB-123; RR-1324, RR-1325)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcdata571'
 created_date: '2026-12-23T01:43:00Z'
-updated_date: '2026-12-24T17:58:00Z'
+updated_date: '2026-12-24T18:15:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -34,6 +34,7 @@ references:
   - docs/reports/lanes/2026-12-24/mcdata571/FIX-CHECK.md
   - docs/reports/red-evidence/MB-123/dev-run.md
   - docs/reports/red-evidence/MB-123/data-check-dev.md
+  - docs/reports/lanes/2026-12-24/mcdata571/STATION.pass
 type: build
 ordinal: 242210
 ---
@@ -624,6 +625,8 @@ Dated note 2026-12-24 (lane mcdata571; output review round 1 folds in the job fo
 Dated note 2026-12-24 (lane mcdata571): dev run on the operator's typed GO, 11:26:41 to 12:37:26: c1 to c4 PASS and d1 DATA-CHECK VERDICT PASS (F1 to F5 all 0); 851,003 rows, 46,104 new, 4,116 moved on the three pitched fields, END_FP eafde500, one run of 1,921. Storage 1,810.11 MiB, OVER-LINE (above 1650), passed under STORAGE_OVER=report (RR-1327 item 3); nothing changed for it. C2 records dev-run.md and data-check-dev.md from the run's own files (no lane dev read); id lists and m2-moved-lots.tsv in the lanes folder with sha256.
 
 Dated note 2026-12-24 (lane mcdata571): output review round 2 (Output-Reviewer-R2, GROUNDER-2.md, 10 findings) folded once in 42a531e22 (review#9 MEDIUM, review#10 LOW), FIX-CHECK.md signed by the reviewer; outcomes checked; card finished before the station; the close follows the station.
+
+Dated note 2026-12-24 (lane mcdata571): the orchestrator named board commit ac9cc36b1, merged in 7d9f5b80b (no conflict; no covered path); STATION PASS 7d9f5b80b (2026-12-24T18:13:50Z); outcomes checked (6 ids); closing BUILT.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
@@ -643,5 +646,10 @@ Plan review round line: plan round 1 (GROUNDER-PLAN.md, TRIAGE-PLAN.md); output 
 Size: 62,939 bytes (check-lane-close --review-diff at the close), above the expected 45,000 to 50,000, under the 70,000 high and the 80,000 stop.
 Pending for the orchestrator: the q8 lots decision (RR-1370 item 3); the M2 drawing part reading; RUN.md line 3 stale (outside the repo). r-restore never ran on dev and r-release never ran live.
 
-Review round 2: 6 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-24/mcdata571/GROUNDER-2.md; triage docs/reports/lanes/2026-12-24/mcdata571/TRIAGE.md
+Station: PASS 20d80acbf; refused at b8c4ac28a (origin tip ac9cc36b1 not in HEAD, nothing ran); the orchestrator named board commit ac9cc36b1, merged in 7d9f5b80b (Spec 137 section 7.4, no covered path); PASS 7d9f5b80b (STATION.pass in the lane folder).
+
+Review round 2: 6 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-24/mcdata571/GROUNDER.md; triage docs/reports/lanes/2026-12-24/mcdata571/TRIAGE.md
+review#1 MED fixed ece886a
+review#2 MED fixed f3b1443
+review#9 MED fixed 42a531e
 <!-- SECTION:FINAL_SUMMARY:END -->

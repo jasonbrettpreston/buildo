@@ -1,4 +1,4 @@
-Status line (Spec 137 rule 3): mcdata571 lane · McAdopt data card: the one recompute of the 1,921 stored lots at the board head (MB-123, task-571). Stage: dev run PASS (operator's typed GO), dev records committed, output review round 2 folded with FIX-CHECK, station, close BUILT. Next: the orchestrator's fold.
+Status line (Spec 137 rule 3): mcdata571 lane · McAdopt data card: the one recompute of the 1,921 stored lots at the board head (MB-123, task-571). Stage: dev run PASS (operator's typed GO), dev records committed, output review round 2 folded with FIX-CHECK, the named board merge 7d9f5b80b, STATION PASS 7d9f5b80b, close BUILT. Next: the orchestrator's fold.
 Spec 08 lens substrate: no DeepSeek lens round at this stage (no plan lens and no compliance lens for this task; review form single). The grounders and both reviewers are Explore agents on sonnet.
 
 ## Commits on wf2/mcdata571
@@ -16,7 +16,7 @@ Spec 08 lens substrate: no DeepSeek lens round at this stage (no plan lens and n
 c1, c2, c3, c4 PASS; d1 DATA-CHECK VERDICT PASS (F1 to F5 0). 851,003 rows, 443 a lot, 46,104 new, 4,116 moved on the three pitched fields only, computed values moved 0, END_FP eafde500, one run of 1,921 (run 4460), golden 25 150/150, census PASS. Storage: sum 1810.11 MiB, OVER-LINE (above 1650), STORAGE_OVER=report: reported and passed under RR-1327 item 3 (acceptance #4); nothing changed for it. Restore not used.
 
 ## Station
-Round 1: PASS 20d80acbf. Round 2: see the close commit (STATION.pass in this folder).
+Round 1: PASS 20d80acbf. Refused once at b8c4ac28a (HEAD lacked the origin tip ac9cc36b1; nothing ran). The orchestrator named ac9cc36b1; merged in 7d9f5b80b (no conflict, no covered path). PASS 7d9f5b80b (2026-12-24T18:13:50Z), copied as STATION.pass.
 
 ## Open (for the orchestrator)
 - M2 drawing part (acceptance #8): the compare tool (task-559) not run on this card; PENDING the operator per plan section 8 (default: the data part plus a fixture-page run; a no means a tool card drawing dev rows).
