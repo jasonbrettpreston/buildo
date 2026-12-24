@@ -4,6 +4,7 @@
 // MF-147 (task-559, McAdopt card 1): two properties of the comparison tool scripts/analysis/report-compare.mjs. (1) judge is monotonic in its tolerances:
 // a row that passes at a narrower tolerance never fails at a wider one. (2) the full set is a pairwise cover: every pair of switch values meets in at
 // least one layout, and every layout uses only values in the switch map.
+// re-pin 2026-12-23 (task-565 MF-153 C6): the width switch gains 768, so the cover now holds every pair with 768 too (prior: 390 and 360).
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { SWITCHES, TOLERANCES, fullSet, judge } from '../../../scripts/analysis/report-compare.mjs';
@@ -31,6 +32,7 @@ describe('the comparison tool (property)', () => {
     const rows = fullSet();
     const names = SWITCHES.map((s) => s.name);
     for (const r of rows) for (const s of SWITCHES) expect(s.values).toContain(r[s.name]);
+    expect(SWITCHES.find((s) => s.name === 'width')?.values).toEqual(['390', '360', '768']);
     fc.assert(fc.property(fc.integer({ min: 0, max: names.length - 1 }), fc.integer({ min: 0, max: names.length - 1 }), fc.nat(), fc.nat(), (i, j, vi, vj) => {
       const a = SWITCHES[i]; const b = SWITCHES[j];
       if (i === j || a === undefined || b === undefined) return;

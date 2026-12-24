@@ -4,9 +4,10 @@ title: PAGE.SEARCH-M The phone search page drawn from table rows
 status: LATER
 assignee: []
 created_date: '2026-11-20T15:24:00Z'
-updated_date: '2026-11-25T17:04:00Z'
+updated_date: '2026-12-24T13:36:00Z'
 labels:
   - dead
+  - McAdopt-SwitchOn
 milestone: m-1
 dependencies: []
 type: build

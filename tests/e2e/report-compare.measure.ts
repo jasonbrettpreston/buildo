@@ -6,6 +6,12 @@
 // dev-only harness route at the same viewport, with reduced motion emulated for rm and the clock frozen for the loading screens. It measures in the page
 // context, pairs the two sides with the tool's pair() in memory, and appends keys and numbers only to REPORT_COMPARE_RESULTS (never a text, a page or a
 // picture). A state is claimed only if the harness draws it non-empty; otherwise the job writes "not paired: harness drew nothing".
+//
+// task-565 (MF-153 C6; PLAN-565-v3 section 8): the mock's own address (its .v4-addr text, the long address on state long) is fed to the app as its address,
+// so one address is on both sides; the app draws between the mock's status strip and tabs (inset) with the bar's heart untracked. A shell job (set shell)
+// adds the shell scenes: the rest boxes from the mock's __v12.state() (bubble, wmk, track) and its bar and #gear; the cost note (press the i), the settings
+// sheet (press the gear; #set), the Tracked strip (press the mock heart; the app draws the input toast) and the bubble in m2; each paired by the tool's
+// shellPairs, with the hit rows of the bar, the bubble and the strip's Undo.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -17,7 +23,10 @@ const loadTool = async (): Promise<Tool> => (await import(pathToFileURL(path.joi
 
 type Box = { x: number; y: number; w: number; h: number };
 type Layout = Record<string, string>;
-type Job = { option: string; layout: Layout; mockQuery: string; viewport: { width: number; height: number }; appPage: { page: string; override?: Override } };
+type Job = { option: string; layout: Layout; mockQuery: string; viewport: { width: number; height: number }; appPage: { page: string; override?: Override }; shell?: boolean };
+/** task-565: the shell inputs the harness takes (report-compare.tsx). */
+type ShellInput = { address: string | null; units?: 'imperial' | 'metric'; track: { tracked: boolean; toast?: { kind: 'tracked'; key: string } } };
+type ShellSpec = Record<string, { scene: string; dom?: string; state?: string; relTo?: string; press?: { mock: string; app: string | null } }>;
 /** task-574 (MF-161, plan A15, A18): the lot the harness draws: corner, lane and storeys over the one captured page. */
 type Override = { corner: boolean; lane: boolean; storeys: number };
 type Plan = { mock: string; jobs: Job[] };
@@ -30,19 +39,45 @@ const rj = (p: string): Record<string, unknown> => JSON.parse(fs.readFileSync(pa
 
 /** The host's content, as the phone tests build it (reportPage.behaviour.test.tsx:47): the lifecycle words and the screen's own content file. */
 const content = (): Record<string, string> => {
-  const pres = rj('scripts/surfaces/_schema/report-presentation.json') as { states: { lifecycle: Record<string, string> } };
-  return { ...Object.fromEntries(Object.entries(pres.states.lifecycle).map(([k, v]) => [`states.lifecycle.${k}`, v])), ...(rj('scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json') as Record<string, string>) };
+  const pres = rj('scripts/surfaces/_schema/report-presentation.json') as { states: { lifecycle: Record<string, string>; null_value: string } };
+  // task-565 (C5 grounder ruling G-C5-null-mark): + the page's null mark, as the slice and reportPage.behaviour build it (the bubble's dash)
+  return { ...Object.fromEntries(Object.entries(pres.states.lifecycle).map(([k, v]) => [`states.lifecycle.${k}`, v])), 'states.null_value': pres.states.null_value, ...(rj('scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json') as Record<string, string>) };
 };
 
 /** The harness input: the test page's fields under the host's own prop names (plan section 5). A page with no lifecycle reads loading. task-574: + the
  *  override, which the harness takes out before the host's props (report-compare.tsx). */
-const inputOf = (page: string, override: Override | undefined): Record<string, unknown> => {
+const inputOf = (page: string, override: Override | undefined, shell: ShellInput): Record<string, unknown> => {
   const tp = rj(`src/tests/fixtures/report-page/props/${page}.mobile.json`);
-  return { view: tp.view ?? null, lifecycle: tp.lifecycle ?? 'loading', screen: tp.screen, checked: tp.checked, lineElapsedMs: tp.elapsed_ms, content: content(), ...(override === undefined ? {} : { override }) };
+  return { view: tp.view ?? null, lifecycle: tp.lifecycle ?? 'loading', screen: tp.screen, checked: tp.checked, lineElapsedMs: tp.elapsed_ms, content: content(), ...(override === undefined ? {} : { override }),
+    address: shell.address, track: shell.track, inset: true, ...(shell.units === undefined ? {} : { units: shell.units }) };
 };
 
+/** task-565: in the mock page, the shell boxes of one scene (viewport px), from __v12.state() and the named selectors; a hidden element is null. */
+const collectMockShell = (arg: { spec: ShellSpec; scene: string }): Record<string, Box | null> => {
+  const st = (window as unknown as { __v12?: { state: () => Record<string, unknown> } }).__v12?.state() ?? {};
+  const get = (o: unknown, at: string): unknown => at.split('.').reduce<unknown>((a, k) => (a === null || a === undefined ? null : (a as Record<string, unknown>)[k]), o);
+  const fromRect = (r: unknown): Box | null => (Array.isArray(r) && r.length === 4 && r[2] > r[0] && r[3] > r[1] ? { x: r[0], y: r[1], w: r[2] - r[0], h: r[3] - r[1] } : null);
+  const dom = (sel: string): Box | null => { const e = document.querySelector(sel) as HTMLElement | null; if (!e || e.closest('[hidden]') || e.getClientRects().length === 0 || getComputedStyle(e).visibility === 'hidden') return null; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; };
+  const off: Record<string, boolean> = { topbubble: get(st, 'bubble.none') === true, costnote: get(st, 'v12.cnote.on') !== true, toast: get(st, 'v12.save.on') !== true };
+  const out: Record<string, Box | null> = {};
+  for (const [g, s] of Object.entries(arg.spec)) {
+    if (arg.scene === 'units' ? g !== 'topbubble' : s.scene !== arg.scene) continue;
+    let b = s.dom ? dom(s.dom) : fromRect(get(st, s.state ?? ''));
+    if (b && s.relTo) { const o = fromRect(get(st, s.relTo)); b = o ? { ...b, x: b.x + o.x, y: b.y + o.y } : null; }
+    out[g] = off[g] ? null : b;
+  }
+  if (arg.scene === 'rest') out.heart = fromRect(get(st, 'track.rect'));
+  return out;
+};
+
+/** task-565: in the app page, every drawn testID box (the shell pairs match on these). */
+const collectAppShell = (): Array<{ testID: string | null; text: string; box: Box }> => [...document.querySelectorAll('[data-testid]')].filter((e) => e.getClientRects().length > 0)
+  .map((e) => { const r = e.getBoundingClientRect(); return { testID: e.getAttribute('data-testid'), text: '', box: { x: r.left, y: r.top, w: r.width, h: r.height } }; }).filter((e) => e.box.w > 0 && e.box.h > 0);
+
 /** In the mock page: apply the mock's own attributes, then every data-el element with own text that belongs to the option (no data-opt, its own, or lot). */
-const collectMock = (mockId: string): { container: Box | null; els: unknown[]; counts: Record<string, number> } => {
+// task-565 C7 (grounder ruling G-C7-shell-rows item 7c): on a host state (the miss and error screens) the mock's container is its app frame (.v4-app, the box
+// the app's report-host pairs with), not the option article behind the state screen. Prior: the article always.
+const collectMock = ({ mockId, hostState }: { mockId: string; hostState: boolean }): { container: Box | null; els: unknown[]; counts: Record<string, number> } => {
   const w = window as unknown as { __v31k?: { apply: () => number } };
   if (w.__v31k) w.__v31k.apply();
   const bx = (r: DOMRect): Box => ({ x: r.left, y: r.top, w: r.width, h: r.height });
@@ -51,14 +86,17 @@ const collectMock = (mockId: string): { container: Box | null; els: unknown[]; c
   const els = [...document.body.querySelectorAll('[data-el]')].filter((e) => !e.closest('script, style, .fld') && own(e).length > 0).filter((e) => { const o = e.getAttribute('data-opt'); return !o || o === mockId || o === 'lot'; });
   const drawn = (e: Element): boolean => { const r = e.getBoundingClientRect(); return e.getClientRects().length > 0 && r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
   const anchor = els.find((e) => drawn(e) && ['title', 'bylaw_specs', 'concepts'].includes(e.getAttribute('data-el') ?? ''));
-  const art = (anchor ? anchor.closest('article.opt') : null) ?? [...document.querySelectorAll('article.opt')].find((a) => drawn(a)) ?? null;
-  const out = els.map((e) => ({ key: e.getAttribute('data-key'), el: e.getAttribute('data-el'), text: own(e).map((n) => n.nodeValue).join(' '), box: bx(e.getBoundingClientRect()), drawn: drawn(e), textWidth: textWidth(e) }));
+  const art = hostState ? document.querySelector('.v4-app') : (anchor ? anchor.closest('article.opt') : null) ?? [...document.querySelectorAll('article.opt')].find((a) => drawn(a)) ?? null;
+  // task-565 C9 (acceptance #27): a control's own label (the state screens' buttons, .v23-sb) is measured by its text, as the app measures its label Text,
+  // not by the control's box. Prior: the element box always (a 200x48 button against the app's label).
+  const textBox = (e: Element): Box => { const r = document.createRange(); let u: Box | null = null; for (const n of own(e)) { r.selectNodeContents(n); const q = r.getBoundingClientRect(); if (q.width > 0) u = u === null ? bx(q) : { x: Math.min(u.x, q.left), y: Math.min(u.y, q.top), w: Math.max(u.x + u.w, q.right) - Math.min(u.x, q.left), h: Math.max(u.y + u.h, q.bottom) - Math.min(u.y, q.top) }; } return u ?? bx(e.getBoundingClientRect()); };
+  const out = els.map((e) => ({ key: e.getAttribute('data-key'), el: e.getAttribute('data-el'), text: own(e).map((n) => n.nodeValue).join(' '), box: e.matches('button, [role="button"]') ? textBox(e) : bx(e.getBoundingClientRect()), drawn: drawn(e), textWidth: textWidth(e), cut: Math.max(0, e.scrollWidth - e.clientWidth) }));
   return { container: art ? bx(art.getBoundingClientRect()) : null, els: out, counts: { withText: out.length, keyed: out.filter((e) => e.key).length, bypass: out.filter((e) => !e.key).length, drawn: out.filter((e) => e.drawn).length, groups: new Set(out.map((e) => e.el)).size } };
 };
 
 /** In the app page: the option container, every testID box, every text element (keyed by its nearest testID and index), and the CUT, OVERLAP and HIT
  *  measures inside the container (plan 3e). Text stays in this page and in memory. */
-const collectApp = async (page: Page, containerId: string): Promise<{ container: Box | null; els: unknown[]; cut: unknown[]; overlap: unknown[]; controls: string[] }> => page.evaluate((cid) => {
+const collectApp = async (page: Page, containerId: string, extra: string[] = []): Promise<{ container: Box | null; els: unknown[]; cut: unknown[]; overlap: unknown[]; controls: string[] }> => page.evaluate(({ cid, extra: more }) => {
   const bx = (r: DOMRect) => ({ x: r.left, y: r.top, w: r.width, h: r.height });
   const root = document.querySelector(`[data-testid="${cid}"]`);
   const own = (e: Element): Text[] => [...e.childNodes].filter((n): n is Text => n.nodeType === 3 && (n.nodeValue ?? '').trim() !== '');
@@ -90,7 +128,9 @@ const collectApp = async (page: Page, containerId: string): Promise<{ container:
     if (px > 0.5) cut.push({ kind: 'cut', testID: keyOf.get(e), group: null, px });
   }
   const sel = '[role="button"], button, a[href], [role="link"], [role="switch"], [role="checkbox"], [role="tab"], [tabindex="0"]';
-  const controls = [...scope.querySelectorAll(sel)].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+  // task-565: + the controls inside the extra testIDs (the bar, the bubble), each once
+  const pool = new Set<Element>([...scope.querySelectorAll(sel), ...more.flatMap((id) => [...(document.querySelector(`[data-testid="${id}"]`)?.querySelectorAll(sel) ?? [])])]);
+  const controls = [...pool].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
   const ids = new Map<Element, string>(); const cc = new Map<string, number>();
   for (const e of controls) { const t = e.getAttribute('data-testid') ?? tidOf(e); const i = cc.get(t) ?? 0; cc.set(t, i + 1); ids.set(e, i === 0 ? t : `${t}>c${i}`); }
   const overlap: unknown[] = [];
@@ -103,7 +143,7 @@ const collectApp = async (page: Page, containerId: string): Promise<{ container:
   }
   (window as unknown as { __rcControls: Element[] }).__rcControls = controls;
   return { container: root ? bx(root.getBoundingClientRect()) : null, els, cut, overlap, controls: controls.map((e) => ids.get(e) ?? '') };
-}, containerId);
+}, { cid: containerId, extra });
 
 /** HIT (plan 3e): four-way tap reach from each control's centre with elementFromPoint, each control scrolled to the middle of the viewport first. */
 const measureHits = async (page: Page, ids: string[]): Promise<unknown[]> => page.evaluate((names) => {
@@ -120,11 +160,12 @@ const measureHits = async (page: Page, ids: string[]): Promise<unknown[]> => pag
   return out;
 }, ids);
 
-/** Imitated text size (TRIAL.md point 2): every element holding a text node has its font-size and line-height multiplied, all read first. */
+/** Imitated text size (TRIAL.md point 2): every element holding a text node has its font-size and line-height multiplied, all read first; a letter-spacing in
+ *  px too, as Android scales it with the font (task-565 grounder ruling G-R1-SHELL58 addendum 1; the mock spaces in em, M:1324). Prior: font-size and line-height only. */
 const scaleText = (s: number): number => {
   const els = [...document.querySelectorAll('body *')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && (n.nodeValue ?? '').trim() !== '')) as HTMLElement[];
-  const cs = els.map((e) => getComputedStyle(e)); const fs0 = cs.map((c) => parseFloat(c.fontSize)); const lh0 = cs.map((c) => c.lineHeight);
-  els.forEach((e, i) => { e.style.fontSize = `${(fs0[i] ?? 0) * s}px`; const lh = lh0[i]; if (lh && lh !== 'normal') e.style.lineHeight = `${parseFloat(lh) * s}px`; });
+  const cs = els.map((e) => getComputedStyle(e)); const fs0 = cs.map((c) => parseFloat(c.fontSize)); const lh0 = cs.map((c) => c.lineHeight); const ls0 = cs.map((c) => parseFloat(c.letterSpacing));
+  els.forEach((e, i) => { e.style.fontSize = `${(fs0[i] ?? 0) * s}px`; const lh = lh0[i]; if (lh && lh !== 'normal') e.style.lineHeight = `${parseFloat(lh) * s}px`; const ls = ls0[i]; if (ls !== undefined && Number.isFinite(ls) && ls !== 0) e.style.letterSpacing = `${ls * s}px`; });
   return els.length;
 };
 
@@ -144,14 +185,32 @@ for (const job of plan.jobs) {
     const mp = await mockCtx.newPage();
     await mp.goto(`file://${plan.mock}${job.mockQuery}`, { waitUntil: 'load' });
     await mp.waitForTimeout(1500);
-    const mock = await mp.evaluate(collectMock, (job.mockQuery.match(/at=([^&]+)/) ?? [])[1] ?? '');
+    const mock = await mp.evaluate(collectMock, { mockId: (job.mockQuery.match(/at=([^&]+)/) ?? [])[1] ?? '', hostState: !PAGE_STATES.has(job.appPage.page) });
+    // task-565: the mock's drawn address (in memory only), fed to the app; then the mock's shell scenes for a shell job
+    const address = await mp.evaluate(() => document.querySelector('.v4-addr b')?.textContent ?? null);
+    const tool = await loadTool();
+    const spec = tool.SHELL_MOCK as unknown as ShellSpec;
+    const mockShell: Record<string, Record<string, Box | null>> = {};
+    if (job.shell) {
+      const press = async (sel: string): Promise<boolean> => mp.locator(sel).first().click({ timeout: 3000 }).then(() => true, () => false);
+      mockShell.rest = await mp.evaluate(collectMockShell, { spec, scene: 'rest' });
+      for (const scene of ['costnote', 'settings', 'toast']) {
+        const g = Object.keys(spec).find((k) => spec[k]?.scene === scene) as string;
+        if (await press(spec[g]?.press?.mock ?? '')) { await mp.waitForTimeout(600); mockShell[scene] = await mp.evaluate(collectMockShell, { spec, scene }); }
+        if (scene !== 'toast') { await mp.keyboard.press('Escape'); await mp.waitForTimeout(400); }
+      }
+      const up = await mockCtx.newPage();
+      await up.goto(`file://${plan.mock}${job.mockQuery}&units=m2`, { waitUntil: 'load' });
+      await up.waitForTimeout(1500);
+      mockShell.units = await up.evaluate(collectMockShell, { spec, scene: 'units' });
+    }
     await mockCtx.close();
 
     const appCtx = await browser.newContext({ viewport: job.viewport, reducedMotion: reduce });
     const ap = await appCtx.newPage();
     const errors: string[] = [];
     ap.on('pageerror', (e) => errors.push(String(e.message)));
-    await ap.addInitScript((x) => { (globalThis as unknown as { __REPORT_COMPARE__: unknown }).__REPORT_COMPARE__ = x; }, inputOf(job.appPage.page, job.appPage.override));
+    await ap.addInitScript((x) => { (globalThis as unknown as { __REPORT_COMPARE__: unknown }).__REPORT_COMPARE__ = x; }, inputOf(job.appPage.page, job.appPage.override, { address, track: { tracked: false } }));
     if (job.layout.state === 'slow') await ap.clock.install();
     await ap.goto('/report-compare', { waitUntil: 'load' });
     await ap.waitForSelector('[data-testid="report-host"]', { timeout: 120_000 });
@@ -169,11 +228,41 @@ for (const job of plan.jobs) {
     if (drawnIds.length === 0 || hasContainer === 0 || errors.length > 0) {
       line = { option: job.option, layout: job.layout, notPaired: 'not paired: harness drew nothing' };
     } else {
-      const app = await collectApp(ap, containerId);
+      const app = await collectApp(ap, containerId, job.shell ? ['report-bar', 'report-bubble'] : []);
+      // task-565 C9 (acceptance #27): a host state pairs against the column, as the mock's app frame
+      if (!isPage) { const bar = await ap.evaluate(() => { const e = document.querySelector('[data-testid="report-bar"]'); if (!e) return null; const q = e.getBoundingClientRect(); return { x: q.left, y: q.top, w: q.width, h: q.height }; }); app.container = tool.hostContainerOf(app.container, bar); }
       const hit = await measureHits(ap, app.controls);
-      const { pair } = await loadTool();
-      const r = pair(mock as never, app as never, job.option);
+      const r = tool.pair(mock as never, app as never, job.option);
       line = { option: job.option, layout: job.layout, pairs: strip(r.pairs), unpaired: r.unpaired, cut: app.cut, overlap: app.overlap, hit, mockCounts: mock.counts };
+      if (job.shell) {
+        // task-565: the app's shell scenes, in the mock's order; the toast and m2 scenes are a fresh page with the input changed (the route is stateless)
+        // review#6 (G-R1-FOLD item 4): a scene whose app control could not be pressed is null, an unpaired row in shellPairs. Prior: left out, no row.
+        const appShell: Record<string, unknown[] | null> = { rest: await ap.evaluate(collectAppShell) };
+        const tap = async (id: string): Promise<boolean> => ap.locator(`[data-testid="${id}"]`).first().click({ timeout: 3000 }).then(() => true, () => false);
+        if (mockShell.costnote) { if (await tap('report-cost-info')) { await ap.waitForTimeout(600); appShell.costnote = await ap.evaluate(collectAppShell); await tap('report-cost-info'); await ap.waitForTimeout(300); } else appShell.costnote = null; }
+        if (mockShell.settings) { if (await tap('report-gear')) { await ap.waitForTimeout(1500); appShell.settings = await ap.evaluate(collectAppShell); await tap('report-settings-close'); } else appShell.settings = null; }
+        const fresh = async (shell: ShellInput): Promise<Page> => {
+          const ctx = await browser.newContext({ viewport: job.viewport, reducedMotion: reduce });
+          const pg = await ctx.newPage();
+          await pg.addInitScript((x) => { (globalThis as unknown as { __REPORT_COMPARE__: unknown }).__REPORT_COMPARE__ = x; }, inputOf(job.appPage.page, job.appPage.override, shell));
+          await pg.goto('/report-compare', { waitUntil: 'load' });
+          await pg.waitForSelector('[data-testid="report-host"]', { timeout: 120_000 });
+          if (isPage) await pg.waitForSelector('[data-testid="report-page"]', { timeout: 60_000 }).catch(() => undefined);
+          if (job.layout.text !== '100') { await pg.evaluate(scaleText, Number(job.layout.text) / 100); }
+          await pg.waitForTimeout(600);
+          return pg;
+        };
+        if (mockShell.toast) {
+          const tp = await fresh({ address, track: { tracked: true, toast: { kind: 'tracked', key: 'compare' } } });
+          appShell.toast = await tp.evaluate(collectAppShell);
+          const strip2 = await collectApp(tp, 'report-toast');
+          hit.push(...(await measureHits(tp, strip2.controls)));
+          await tp.context().close();
+        }
+        if (mockShell.units) { const up = await fresh({ address, track: { tracked: false }, units: 'metric' }); appShell.units = await up.evaluate(collectAppShell); await up.context().close(); }
+        const sp = tool.shellPairs(mockShell as never, appShell as never);
+        line = { ...line, pairs: [...(line.pairs as unknown[]), ...sp.pairs], unpaired: [...(line.unpaired as unknown[]), ...sp.unpaired], hit };
+      }
     }
     fs.appendFileSync(RESULTS, `${JSON.stringify(line)}\n`);
     await appCtx.close();

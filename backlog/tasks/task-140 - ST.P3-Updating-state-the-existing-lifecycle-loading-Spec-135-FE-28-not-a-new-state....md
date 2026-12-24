@@ -7,12 +7,14 @@ status: LATER
 assignee:
   - '@lane-E'
 created_date: '2026-11-19T04:57:00Z'
+updated_date: '2026-12-24T13:36:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
   - plan:ST.P3
   - unverified
   - missing-ref
+  - McAdopt-SwitchOn
 milestone: m-8
 dependencies:
   - TASK-138

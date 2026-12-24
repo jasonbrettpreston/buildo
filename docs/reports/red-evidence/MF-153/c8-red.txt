@@ -1,0 +1,6 @@
+MF-153 C8 red evidence (task-565; grounder ruling G-M2-SHELL-REMAINDER items 1-4), 2026-12-23
+T-N1 'one centred column' on the C7 code (reportPage.ts and ReportBinding.tsx at HEAD 5ca12b297 swapped in): Tests: 1 failed, 54 skipped, 55 total
+  the miss tree's children were ["miss-centre", "back-to-search"] (Back to search outside the centred column); expected ["miss-centre"].
+T-H5c checks on the C7 tool: HEAD tool: topbubble@130 null | unit-open null | RULED_DIFF 5 (expected: the ruling, task-579, 6); the route's override Text had no absolute style (0 matches).
+Cause found for card and wordmark (item 1): the harness override line sat in flow and took 34 px of the 717 slot (host 683, card 355; without it 717 and 389).
+After: T-N1 and the golden tests 111/111; the phone suite as committed.

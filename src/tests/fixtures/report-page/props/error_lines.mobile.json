@@ -451,7 +451,7 @@
             "props": {
               "key": "retry",
               "testID": "report-retry",
-              "className": "min-h-[44px] rounded-[12px] border border-report-line bg-transparent px-[18px] h-auto shadow-none opacity-100 active:bg-report-line",
+              "className": "mt-[8px] min-h-[48px] min-w-[200px] items-center justify-center rounded-[14px] border-[1.5px] border-report-ink bg-report-card px-[20px] h-auto shadow-none opacity-100 active:bg-report-line",
               "accessibilityRole": "button",
               "onPress": {
                 "action": "retry"
@@ -462,7 +462,7 @@
                 "component": "Text",
                 "props": {
                   "key": "retry-label",
-                  "className": "text-[15px] leading-[20px] font-semibold text-report-ink"
+                  "className": "text-[16px] leading-[20px] font-bold text-report-ink"
                 },
                 "children": [
                   {

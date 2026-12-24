@@ -6,10 +6,11 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-11T16:17:00Z'
-updated_date: '2026-12-24T00:43:00Z'
+updated_date: '2026-12-24T13:36:00Z'
 labels:
   - LANE-REPORT
   - McAdopt
+  - McAdopt-SwitchOn
 milestone: m-3
 dependencies:
   - TASK-126

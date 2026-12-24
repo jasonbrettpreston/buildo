@@ -1,0 +1,5 @@
+MF-153 C11 red evidence (task-565), 2026-12-24: set shell at C10 read nf/err open 0 but 34 new rows per option: report-track overlap report-gear 1 px and hit reach 47 (the C9 heart margin -16).
+Golden test on C10 code: Tests: 1 failed, 55 skipped, 56 total. After (the mock's -14, M:1609): phone 91 suites, 1791 tests.
+Added 2026-12-24 (output review round 1 review#19): the assertion of that red, re-created by reading the class at the C10 code (git show d3854935d):
+  expect(cls(byKey(top, 'track'))).toEqual(expect.arrayContaining(['-mr-[14px]']))  received the class lotHeart: 'min-h-[48px] h-[48px] w-[48px] -mr-[16px] items-center justify-center bg-transparent px-0 shadow-no
+  so the array lacks '-mr-[14px]' (it holds '-mr-[16px]'): the failure was the margin, the right reason.

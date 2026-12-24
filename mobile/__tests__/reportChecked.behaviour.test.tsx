@@ -12,7 +12,7 @@ require('react-native-css-interop/test');
 import * as React from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
-import { AccessibilityInfo, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, View } from 'react-native'; // task-565 C2: + StyleSheet (P4b reads the card style)
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
@@ -656,6 +656,17 @@ describe('task-499 W the story on the report screen', () => {
     expect(screen.getByTestId('build-model', { includeHiddenElements: true })).toBeTruthy(); // the end frame (frameOf at the closing mark)
     expect(screen.queryByTestId('report-open')).toBeNull(); // the page is not in yet
   });
+  // task-565 C4 (plan 5.1 row 31; acceptance #11; the mock's ldUi M:7991-7994, CSS M:1573-1577): the gear is hidden while Skip takes its place, and back
+  // in the bar once Skip leaves.
+  it('T-U3 the gear is hidden while Skip shows and is back once Skip is pressed', async () => {
+    report = () => after(5000, PAGE);
+    mount();
+    await tick(0);
+    expect([screen.getByTestId('report-skip') !== null, screen.queryByTestId('report-gear')]).toEqual([true, null]);
+    fireEvent.press(screen.getByTestId('report-skip'));
+    await tick(0);
+    expect([screen.queryByTestId('report-skip'), screen.getByTestId('report-gear') !== null]).toEqual([null, true]);
+  });
   it('T11 Skip passes the lines minimum: at 12 s with min_ms 23 s the page in gives the closing and View report at once; with no Skip, still checking', async () => {
     report = () => after(1000, PAGE);
     mount();
@@ -764,6 +775,23 @@ describe('task-126 the pictures on the first open of a stored lot', () => {
     await tick(500);
     expect(calls).toEqual({ fast: 1, report: 1 });
     expect(screen.getByTestId('report-page')).toBeTruthy();
+  });
+  // task-565 (MF-153 C2, dated 2026-12-23; plan C2 re-pin of P4, K6): when the report read lands on the stored fast page, the open panel, the shown option (its
+  // picture in the picture card) and the card height of the first draw persist: no remount.
+  it('P4b the report read landing on the stored fast page keeps the open panel, the shown option and the card height', async () => {
+    fast = () => Promise.resolve(STORED);
+    report = () => after(1000, FULL);
+    mount();
+    await tick(500);
+    const card = (): { height?: unknown } => StyleSheet.flatten(screen.getByTestId('report-card').props.style) as { height?: unknown };
+    const h = card().height;
+    fireEvent.press(screen.getByTestId('report-o1-size-open'));
+    expect(screen.getByTestId('report-o1-size-panel')).toBeTruthy();
+    await tick(1500);
+    expect(calls).toEqual({ fast: 1, report: 1 });
+    expect(srcOf()).toBe(IMG.src);
+    expect(within(screen.getByTestId('report-card')).getByTestId('report-o1-image')).toBeTruthy();
+    expect([screen.getByTestId('report-o1-size-panel') !== null, card().height]).toEqual([true, h]);
   });
   it('P5 the report read fails (500) after a stored fast page: the page stays, no wall and no error screen', async () => {
     fast = () => Promise.resolve(STORED);

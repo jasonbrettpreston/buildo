@@ -1,0 +1,36 @@
+MF-153 output review round 1, review#7 (MED) Escape where key events arrive (web): red evidence (task-565; GROUNDER.md review#7; grounder ruling G-R1-ESC; the mock M:7042), 2026-12-24
+
+1. Natural red: the T-W4c tests committed first at 4157dfa63 (test and card only), run on 4157dfa63 before the host change:
+   cd mobile && npx jest __tests__/reportShell.behaviour.test.tsx --ci -t T-W4c
+     ● T-W the top bubble and the cost note (red: no bubble before C5) › T-W4c Escape (web) › Escape closes the note, then the settings sheet; another key does nothing
+       -   true,
+       +   false,
+     ● T-W the top bubble and the cost note (red: no bubble before C5) › T-W4c Escape (web) › the keydown listener is removed on unmount
+       -   true,
+       -   true,
+       +   false,
+       +   false,
+   Tests:       2 failed, 65 skipped, 2 passed, 69 total
+   The two that pass before the fix are absence tests (ignored with a detail sheet open; no listener off web); their red is the planted cases below.
+
+2. Planted reds on the fixed host (each plant undone after its run):
+   p1 closeTop without its detail-open guard; p2 the keydown effect without its Platform.OS web guard.
+   == planted p1:  1 file changed, 19 insertions(+), 4 deletions(-)
+     ● T-U the gear and the settings sheet (red: no gear before C4) › T-U2b with a detail sheet open Back closes the detail first and leaves the settings sheet open
+       -   true,
+       -   true,
+       +   false,
+       +   false,
+     ● T-W the top bubble and the cost note (red: no bubble before C5) › T-W4c Escape (web) › Escape is ignored while a detail sheet is open (the settings sheet and the detail stay)
+       -   true,
+       +   false,
+   Tests:       2 failed, 64 skipped, 3 passed, 69 total
+   == planted p2:  1 file changed, 20 insertions(+), 4 deletions(-)
+     ● T-W the top bubble and the cost note (red: no bubble before C5) › T-W4c Escape (web) › a platform without key events (ios, android) adds no keydown listener
+       -   0,
+       +   2,
+   Tests:       1 failed, 64 skipped, 4 passed, 69 total
+
+3. Green on the fixed host: whole file
+   Tests:       69 passed, 69 total
+   phone tsc --noEmit: clean

@@ -1,0 +1,26 @@
+# c5 red (phone): npx jest reportShell.behaviour, buildFrame.logic, surfaceRenderer.smoke --ci -t "T-W|T-F1 (bubble|T-R|task-565" in mobile/ with the new cases on disk and ReportBinding.tsx, ReportPageHost.tsx, SurfaceRenderer.tsx, reportPage.ts, the slice, useReportShell.ts, buildFrame.ts and reportSizing.ts at HEAD c9b549383: 21 failed, 1 passed (the smoke RED guard). Exit 1.
+  ● mobile render smoke (FE-33 mobile case) › task-565: undo_track, open_settings, close_settings and set_units call their host functions; the Settings icon renders; an unknown unit throws
+  ● T-W the top bubble and the cost note (red: no bubble before C5) › T-F1 (bubble part) the bubble sits round(10 k) under the card top, centred, the bubble width min(300, W - 60), radius 16
+  ● T-W the top bubble and the cost note (red: no bubble before C5) › T-W1 a renovation option reads its own size under the fixed label Max build size (its part label is Size)
+  ● T-W the top bubble and the cost note (red: no bubble before C5) › T-W1 o1 shows 2,670 sq ft, then 248 m² after the Units switch; the labels are the screen keys; the title drops the roof word
+  ● T-W the top bubble and the cost note (red: no bubble before C5) › T-W1 the metric loader rows read size.m2 through areaSplitOf with the m² word; a missing section, a dash or a pending summary row is pending
+  ● T-W the top bubble and the cost note (red: no bubble before C5) › T-W2 a pending size (o5) and a pending cost draw the null mark with no unit, spoken Not yet evaluated, and ONE Not yet evaluated line
+  ● T-W the top bubble and the cost note (red: no bubble before C5) › T-W2 the page null mark as a value (o4, and the renovation o9) is the dash; a priced o1 has no line
+  ● T-W the top bubble and the cost note (red: no bubble before C5) › T-W2b o4 is the dash in both units
+  ● T-W the top bubble and the cost note (red: no bubble before C5) › T-W3 the question screen reads Existing house with no figures and no heart
+  ● T-W the top bubble and the cost note (red: no bubble before C5) › T-W4 an outside tap closes the note, and an option change closes it
+  ● T-W the top bubble and the cost note (red: no bubble before C5) › T-W4 the (i) opens the note 6 under the bubble (expanded), a second press closes it; Back closes the note before the settings sheet
+  ● T-W the top bubble and the cost note (red: no bubble before C5) › T-W5 the roll lands on the server text and stops; a new roll cancels the running one first
+  ● T-W the top bubble and the cost note (red: no bubble before C5) › T-W5 under Reduce Motion (and while unresolved) no roll and no pop: the new figure at once
+  ● T-W the top bubble and the cost note (red: no bubble before C5) › T-W5 with motion on an option change rolls the size over the window by requestAnimationFrame, landing on the server text; unmount cancels it
+  ● T-W the top bubble and the cost note (red: no bubble before C5) › T-W6 the bubble steps down with k from the window and the text size: 360x667 and 360x600 at 100 % and 200 %, labels never under 10
+  ● T-W the top bubble and the cost note (red: no bubble before C5) › T-W7 the option heart sits beside the shown title on a tracked lot (selected for the saved option), absent on an untracked lot; a press writes nothing
+  ● T-W the top bubble and the cost note (red: no bubble before C5) › T-W8 page_option_hidden: the bubble is o2 (never the hidden o1); a page with no option section draws no bubble
+  ● T-W the top bubble and the cost note (red: no bubble before C5) › T-W9 the title rule: o2 Detached House, o3 pitched Houseplex · 2–4 Units, o3 plain kept whole, o8 no roof word kept whole
+  ● task-565 the report bubble figures (T-R1 to T-R3) › T-R1 areaSplitOf splits the server string at its last space; the dash, an empty and a non-string part are never split
+  ● task-565 the report bubble figures (T-R1 to T-R3) › T-R2 the last roll frame is the server text; the middle frames climb and never pass the target; an unreadable target is the text at once
+  ● task-565 the report bubble figures (T-R1 to T-R3) › T-R3 costParse and costFormat on the mock sample form and the priced fixture; the dash texts give null
+# c5 green: the same run on the C5 sources: all pass; reportShell.behaviour 53 of 53; the whole phone suite 91 suites, 1786 tests passed; phone typecheck clean. Re-pin: T-F3 counts the card ease as the one update call (the bubble pop, a create scale, joins on the option change).
+# generators: G1 emit --write (the slice: the C5 keys and states.null_value from report-presentation.json through the emitter, grounder ruling G-C5-null-mark), check surfaces ok; G2 page goldens unchanged (the goldens draw no bubble: shown undefined); G8 --emit-descriptors, no flag, --check clean (the FE-45 deviations rows O1, O2 in the census entry); G5 report-schema current, RS-13 WARN 12 as at start; G6 current; the report-no-maths scan []; shadow-report-card count 7 (the bubble and the note use shadow-report-small).
+# Added 2026-12-24 (output review round 1 review#19): the reason of the T-W reds above: the binding at 3ff9c12fe^ draws no bubble: the testID
+# report-bubble occurs 0 times there and 1 at C5, so each T-W case fails with Unable to find an element with testID: report-bubble... (the message was not kept; re-created by reading the source).

@@ -1,0 +1,4 @@
+MF-153 C10 red evidence (task-565; acceptance #27; grounder ruling G-C9-NF-REMAINDER), 2026-12-24
+Tool on the C9 code (tests T-H5e, T-H5f written first): C9 tool: cutWithMockOf undefined | ruledDiffOf back_to_search lots null | RULED_DIFF 6 | judge cut 11 ["cut"]
+Set shell at C9 (768, nf and err): open rows back_to_search.text / retry.text at 100 to 200, checked.skip at 130 to 200, and cut rows report-miss>t1 (11, 75 px) and report-error>t0 (52, 142 px) at 130 and 160.
+Mock probe (v34, stt nf/err, tsz 100 to 200, widths 390 and 768): p cuts 0/11/75/176, err h2 cuts 0/52/142/258: the app's cuts equal the mock's to the pixel.

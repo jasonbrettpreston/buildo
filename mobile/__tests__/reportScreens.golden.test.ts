@@ -106,7 +106,8 @@ export function reportLayoutProblems(t: PropsNode, archetype = 'REPORT'): string
     const tk = String(n.props.className ?? '').split(/\s+/).filter(Boolean);
     if (n.component === 'Text') {
       if (!tk.some((x) => /^text-(xs|sm|base|lg|xl|2xl|\[\d+px\])$/.test(x))) out.push(`${at}: Text without a size`);
-      if (!tk.some((x) => /^font-(normal|medium|semibold|bold)$/.test(x))) out.push(`${at}: Text without a weight`);
+      // task-565 (MF-153 C3, dated 2026-12-23; the mock's bar address 800, .v4-addr b M:925; RR-1347): + extrabold. Prior: normal|medium|semibold|bold.
+      if (!tk.some((x) => /^font-(normal|medium|semibold|bold|extrabold)$/.test(x))) out.push(`${at}: Text without a weight`);
       if (!tk.some((x) => x.startsWith('text-') && REPORT_COLOURS.includes(x.slice('text-'.length)))) out.push(`${at}: Text without a report colour`);
     }
     if (touch[n.component]) {
@@ -190,17 +191,20 @@ describe('MF-48 mobile REPORT props goldens', () => {
     const err = kids('error_lines')[1]!;
     expect(refs(err, 'content')).toEqual(['states.lifecycle.error', 'retry.text']);
   });
-  it('task-480 item 12: the miss is the centred screen: the tile with the document glyph, the heading, the note, Back to search last at 48 px; loading and error untouched', () => {
+  // re-pin 2026-12-23 task-565 C8 (grounder ruling G-M2-SHELL-REMAINDER item 3; mock v34 .v23-state M:2061-2066, RR-1193 after RR-0517): Back to search is the
+  // last child of the centred column, at least 200 wide; the 48 glyph with no tile ground; the heading 700 18/24; the note with no 260 cap; error has its own
+  // column (T-N1). Prior: ['miss-centre', 'back-to-search'], the heading 20/26, the note max-w-[260px], the button border-report-field bg-transparent; error untouched.
+  it('task-480 item 12: the miss is the centred screen: the glyph, the heading, the note, Back to search last at 48 px; loading untouched', () => {
     const m = lifecycleProps('miss');
-    expect(m.children.map((c) => (c as PropsNode).props.key)).toEqual(['miss-centre', 'back-to-search']);
+    expect(m.children.map((c) => (c as PropsNode).props.key)).toEqual(['miss-centre']);
     const centre = m.children[0] as PropsNode;
-    expect(centre.children.map((c) => (c as PropsNode).props.key)).toEqual(['miss-tile', 'message', 'miss-note']);
+    expect(centre.children.map((c) => (c as PropsNode).props.key)).toEqual(['miss-tile', 'message', 'miss-note', 'back-to-search']);
     expect(nodes(centre.children[0] as PropsNode).map((x) => x.component)).toEqual(['View', 'Svg', 'SvgPolygon', 'SvgLine', 'SvgLine']);
-    expect(String((centre.children[1] as PropsNode).props.className).split(' ')).toEqual(expect.arrayContaining(['text-[20px]', 'leading-[26px]', 'font-bold']));
-    expect(String((centre.children[2] as PropsNode).props.className).split(' ')).toEqual(expect.arrayContaining(['max-w-[260px]', 'text-[14px]', 'leading-[20px]']));
-    const back = m.children[1] as PropsNode;
+    expect(String((centre.children[1] as PropsNode).props.className).split(' ')).toEqual(expect.arrayContaining(['text-[18px]', 'leading-[24px]', 'font-bold']));
+    expect(String((centre.children[2] as PropsNode).props.className).split(' ')).toEqual(expect.arrayContaining(['text-[14px]', 'leading-[20px]']));
+    const back = centre.children[3] as PropsNode;
     expect([back.props.testID, back.props.onPress]).toEqual(['report-back-to-search', { action: 'back' }]);
-    expect(String(back.props.className).split(' ')).toEqual(expect.arrayContaining(['min-h-[48px]', 'rounded-[14px]', 'border-report-field', 'bg-transparent']));
+    expect(String(back.props.className).split(' ')).toEqual(expect.arrayContaining(['min-h-[48px]', 'min-w-[200px]', 'rounded-[14px]', 'border-report-ink']));
     expect(checkedProps(goldens.miss_lines!.checked as CheckedView, 2500, 'miss')).toStrictEqual(m);
     for (const n of ['loading', 'error'] as const) expect(lifecycleProps(n)).toStrictEqual(goldens[n]!.props);
   });
@@ -305,13 +309,15 @@ describe('MF-48 mobile REPORT props goldens', () => {
     expect(['back', reportLayoutProblems(backProps()), textProblems(backProps(), 'back')]).toEqual(['back', [], []]);
     expect(['back+title', reportLayoutProblems(backProps(true)), textProblems(backProps(true), 'back')]).toEqual(['back+title', [], []]); // task-267: the bar names the lot
     // task-269 (PLAN-269-v6 M6): the bar's Track this lot in its three states keeps the REPORT layout rules (a 44 px Button, sized and coloured Text, refs only).
-    for (const t of ['track', 'tracked', 'failed'] as const) expect([t, reportLayoutProblems(backProps(true, t)), textProblems(backProps(true, t), 'back')]).toEqual([t, [], []]);
+    // task-565 (MF-153 C3, dated 2026-12-23): the lot heart in its states (off, on, neutral, busy); prior states 'track', 'tracked', 'failed'.
+    const heartStates = [{ tracked: false, busy: false }, { tracked: true, busy: false }, { tracked: null, busy: false }, { tracked: false, busy: true }];
+    for (const t of heartStates) expect([t, reportLayoutProblems(backProps(true, t)), textProblems(backProps(true, t), 'back')]).toEqual([t, [], []]);
     // task-521 (MF-126): the address button (44 px, a hint ref, no literal text) and its chevron Icon node (RR-0922 item 2; the heart's form, ReportBinding.tsx).
     expect(['back+options', reportLayoutProblems(backProps(true, null, true)), textProblems(backProps(true, null, true), 'back')]).toEqual(['back+options', [], []]);
     expect(nodes(backProps(true, null, false)).some((n) => n.props.testID === 'report-options-open')).toBe(false);
     // task-572 C6 (T30; PLAN-572-v2 2.4): the Skip pill is off by default (byte-identical trees); on, one Button with the server's skip text, the page's
     // spoken label and the closed skip action, within the REPORT layout rules
-    const calls: [boolean, Parameters<typeof backProps>[1], boolean][] = [[false, null, false], [true, null, false], [true, 'track', true], [true, null, true]];
+    const calls: [boolean, Parameters<typeof backProps>[1], boolean][] = [[false, null, false], [true, null, false], [true, { tracked: false, busy: false }, true], [true, null, true]]; // task-565 C3: the heart state object (prior 'track')
     for (const [t, k, o] of calls) expect(backProps(t, k, o)).toStrictEqual(backProps(t, k, o, false));
     expect(nodes(backProps(true)).some((n) => n.props.testID === 'report-skip')).toBe(false);
     expect(['back+skip', reportLayoutProblems(backProps(true, null, false, true)), textProblems(backProps(true, null, false, true), 'back')]).toEqual(['back+skip', [], []]);
@@ -321,7 +327,8 @@ describe('MF-48 mobile REPORT props goldens', () => {
     expect(pill[0]!.props.onPress).toEqual({ action: 'skip' });
     expect(JSON.stringify(pill[0])).toContain('{"derived":"checked.skip.text"}');
     // review#9 (mock v34 :1573-1574): a 44 pt target holding a 32 pt visible pill: card fill, report-line border, the small shadow, muted 13/18 semibold
-    expect(String(pill[0]!.props.className)).toContain('min-h-[44px]');
+    // task-565 (MF-153 C3, dated 2026-12-23; M:1918-1920, every hit area at least 48): the target is 48 (prior min-h-[44px]).
+    expect(String(pill[0]!.props.className)).toContain('min-h-[48px]');
     const inner = nodes(pill[0]!).find((n) => n.props.key === 'skip-pill');
     expect(String(inner?.props.className)).toBe('h-[32px] flex-row items-center rounded-full border border-report-line bg-report-card px-[14px] shadow-report-small');
     expect(String(nodes(pill[0]!).find((n) => n.props.key === 'skip-label')?.props.className)).toBe('text-[13px] leading-[18px] font-semibold text-report-muted');
@@ -586,8 +593,13 @@ describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
   const r = reportProps(v);
   const col = kidNodes(r.page)[0]!;
   const cover = kidNodes(col)[0]!;
-  it('column: max 430 centred, 32 between sections, 16 sides, 24 top, 48 bottom', () => {
-    expect(cls(col)).toEqual(expect.arrayContaining(['mx-auto', 'w-full', 'max-w-[430px]', 'gap-[32px]', 'px-[16px]', 'pt-[24px]', 'pb-[48px]']));
+  // task-565 (MF-153 C2, dated 2026-12-23; Spec 135 FE-76): the 430 px class is retired; the width cap is the host-only derived style shell.column (maxWidth colW,
+  // reportShell.behaviour T-F6). Prior: 'column: max 430 centred, ...' with 'max-w-[430px]' in the list.
+  it('column: centred, no fixed width cap class, 32 between sections, 16 sides, 24 top, 48 bottom; the host-only width style', () => {
+    expect(cls(col)).toEqual(expect.arrayContaining(['mx-auto', 'w-full', 'gap-[32px]', 'px-[16px]', 'pt-[24px]', 'pb-[48px]']));
+    expect(cls(col).filter((c) => c.startsWith('max-w-'))).toEqual([]);
+    expect(col.props.style).toBeUndefined();
+    expect(kidNodes(reportProps(v, undefined, null, 'o1').page)[0]!.props.style).toEqual({ derived: 'shell.column' });
   });
   it('cover: the white card first in the column holding the wordmark, the title row (mark then title with the nested TM), the address and the glance', () => {
     expect([cover.props.testID, cls(cover)]).toEqual(['report-cover', expect.arrayContaining(['rounded-[24px]', 'bg-report-card', 'px-[14px]', 'pt-[24px]', 'pb-[16px]', 'gap-[8px]'])]);
@@ -637,14 +649,27 @@ describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
       expect(cls(it)).not.toContain('w-[31.5%]');
     }
   });
-  it('bar: 56 high with the hairline and the small shadow; Back is a 44 px round button holding the ChevronLeft icon, no word, spoken as back.text', () => {
-    const top = backProps(true);
+  // task-565 (MF-153 C3, dated 2026-12-23; the mock's .v4-top, .v4-rb, .v4-addr M:919-925): re-pinned. Prior: 'bar: 56 high with the hairline and the small
+  // shadow; Back is a 44 px round button ...' with min-h-[56px], border-b, shadow-report-small, pl-[4px], pr-[16px]; Back min-h-[44px] holding the icon; the
+  // title 16/24 semibold.
+  it('bar: 64 high on the paper with no hairline and no shadow; Back a 44 round card in a 48 hit Button holding ChevronLeft at 20; the title 800 16/20 in the pill', () => {
+    const top = backProps(true, { tracked: false, busy: false });
     const bar = kidNodes(top)[0]!;
-    expect(cls(bar)).toEqual(expect.arrayContaining(['min-h-[56px]', 'border-b', 'border-report-line', 'shadow-report-small', 'pl-[4px]', 'pr-[16px]']));
+    expect(cls(bar)).toEqual(expect.arrayContaining(['h-[64px]', 'gap-[10px]', 'px-[16px]', 'bg-report-page']));
+    expect(cls(bar).filter((c) => c === 'border-b' || c.startsWith('shadow-'))).toEqual([]);
     const back = byKey(top, 'back')!;
-    expect([back.props.accessibilityLabel, cls(back)]).toEqual([{ content: 'back.text' }, expect.arrayContaining(['min-h-[44px]', 'min-w-[44px]', 'rounded-full'])]);
-    expect(kidNodes(back).map((n) => [n.component, n.props.icon])).toEqual([['Icon', 'ChevronLeft']]);
-    expect(cls(byKey(top, 'title'))).toEqual(expect.arrayContaining(['text-[16px]', 'leading-[24px]', 'font-semibold']));
+    expect([back.props.accessibilityLabel, cls(back)]).toEqual([{ content: 'back.text' }, expect.arrayContaining(['min-h-[48px]', 'h-[48px]', 'w-[48px]'])]);
+    const round = kidNodes(back)[0]!;
+    expect(cls(round)).toEqual(expect.arrayContaining(['h-[44px]', 'w-[44px]', 'rounded-full', 'border', 'bg-report-card']));
+    expect(kidNodes(round).map((n) => [n.component, n.props.icon, n.props.size])).toEqual([['Icon', 'ChevronLeft', 20]]);
+    const pill = byKey(top, 'pill')!;
+    // re-pin 2026-12-24 task-565 C9 (mock .v15-app .v4-addr padding 0 6 0 14, M:1692). Prior: 'px-[18px]'.
+    expect(cls(pill)).toEqual(expect.arrayContaining(['h-[48px]', 'rounded-full', 'pl-[14px]', 'pr-[6px]', 'flex-1']));
+    expect(kidNodes(pill).map((n) => n.props.key)).toEqual(['title', 'track']);
+    // task-565 C11 (mock .v15-trk margin-right -14, M:1609; set shell at C10: -16 overlapped the gear by 1 px and cut the heart's reach to 47)
+    expect(cls(byKey(top, 'track'))).toEqual(expect.arrayContaining(['-mr-[14px]']));
+    expect(cls(byKey(top, 'title'))).toEqual(expect.arrayContaining(['text-[16px]', 'leading-[20px]', 'font-extrabold']));
+    expect([byKey(top, 'title')!.props.numberOfLines, byKey(top, 'title')!.children]).toEqual([1, [{ derived: 'address_short' }]]);
   });
   it('option: the card at radius 24 and padding 8 with no border; the title row first (label, title as header, then the heart), above the picture; no picture head', () => {
     const heart: HeartState = { favourite: null, busy: false, failed: null, unloaded: false };

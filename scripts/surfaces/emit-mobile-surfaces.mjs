@@ -124,7 +124,8 @@ export function buildOutputs(root = REPO) {
     if (!(rj(root, file).identity?.platforms ?? []).includes('mobile')) continue;
     const life = rj(root, PRESENTATION).states.lifecycle;
     const own = rj(root, path.posix.join(path.posix.dirname(file), `${id}.content.json`));
-    const content = { ...Object.fromEntries(Object.entries(life).map(([k, v]) => [`states.lifecycle.${k}`, v])), ...own };
+    // task-565 (MF-153 C5; grounder ruling G-C5-null-mark): + the page's null mark (`states.null_value`, the same one home), the report bubble's dash.
+    const content = { ...Object.fromEntries(Object.entries(life).map(([k, v]) => [`states.lifecycle.${k}`, v])), 'states.null_value': rj(root, PRESENTATION).states.null_value, ...own };
     // task-564 (MF-152 C2; PLAN-564-v2 section 2.2): the story's option lists are the page table's loader rows ({key, option}, one per loader slot), read
     // once and carried in the slice (so input_sha covers them), the PAGE.TABLE member form above; the binding reads them, no list in code.
     const loader = rj(root, REPORT_TABLE).loader;

@@ -1,0 +1,29 @@
+{
+  "task": "MF-153",
+  "item": "task-565: McAdopt card ADOPT.SHELL, the mock report frame on the phone: the top bar with the back circle, the address pill with the lot heart and the gear; the Tracked toast with Undo; the settings sheet with Units; the picture card sized by reportSizing.ts; the top bubble with its cost note; the wordmark; the state screens placed; the 430 px column removed; the comparison harness shell set.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-23",
+  "head": "C0 prereg-MF-153-1 (round 294), this record, the card file and the lane records (records only); C1 sizing; C2 frame; C3 bar and lot heart; C4 gear, settings, units; C5 bubble and cost note; C6 harness; C7 evidence; a fix commit only if the output review finds one",
+  "cards": [
+    "Operator, verbatim (RR-1352): \"it is a physical representation of exactly what is needs and we test against it\"",
+    "Operator, verbatim (RR-1354): \"its an incredibly easy guide to getting this right the first time\"",
+    "Operator, verbatim (RR-1355): \"you need to create the mock itself\"",
+    "Operator, verbatim (RR-1329): \"yes re-use existing components and never build any component from scratch unless no alternatives exist\"",
+    "Operator, verbatim (RR-1347): \"the app should mirror the mock 100%\"",
+    "Operator, verbatim (RR-1221): \"all the tasks need to be done\""
+  ],
+  "plan": "The task-565 Implementation Plan (PLAN-565-v3), reviewed by the repo review tool on docs/reports/reviews/task-565/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-565/GROUNDER-PLAN.md and TRIAGE-PLAN.md.",
+  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff) after the station pass; its text saved as GROUNDER.md in docs/reports/lanes/2026-12-23/mcshell565/ before any fix.",
+  "seats": [
+    "DeepSeek plan lens set (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "separate output reviewer, single form (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [],
+  "evidence": "docs/reports/lanes/2026-12-23/mcshell565/",
+  "notes": []
+}

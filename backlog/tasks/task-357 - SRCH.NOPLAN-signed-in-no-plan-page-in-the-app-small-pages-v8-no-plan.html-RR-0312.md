@@ -6,10 +6,11 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-11-19T22:02:00Z'
-updated_date: '2026-11-25T19:49:00Z'
+updated_date: '2026-12-24T13:37:00Z'
 labels:
   - McApp
   - dead
+  - McAdopt-SwitchOn
 milestone: m-1
 dependencies:
   - TASK-320

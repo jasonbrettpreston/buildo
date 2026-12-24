@@ -1,0 +1,21 @@
+{
+  "$comment": "task-565 (MF-153 C5; PLAN-565-v3 section 2 U9): the cost strings the bubble's roll reads. mock: the ten sample costs of the approved phone mock (small-pages-v9/report-phone-v34.html, the option data's cost fields) with the dollars costNum (M:6325) gives and the costFmt (M:6326) form of that number. server: the forms the page producer may send once the cost is priced (task-277); the live server format is UNVERIFIED until then, so these are the parse cases only. dash: texts that never roll (the dash, the pending text, an empty string).",
+  "mock": [
+    { "text": "$1.78M", "dollars": 1780000, "format": "$1.78M" },
+    { "text": "$1.81M", "dollars": 1810000, "format": "$1.81M" },
+    { "text": "$1.89M", "dollars": 1890000, "format": "$1.89M" },
+    { "text": "$1.92M", "dollars": 1920000, "format": "$1.92M" },
+    { "text": "$172K", "dollars": 172000, "format": "$172K" },
+    { "text": "$378K", "dollars": 378000, "format": "$378K" },
+    { "text": "$495K", "dollars": 495000, "format": "$495K" },
+    { "text": "$690K", "dollars": 690000, "format": "$690K" },
+    { "text": "$741K", "dollars": 741000, "format": "$741K" },
+    { "text": "$86K", "dollars": 86000, "format": "$86K" }
+  ],
+  "server": [
+    { "text": "$1,234,000", "dollars": 1234000 },
+    { "text": "$987,500", "dollars": 987500 },
+    { "text": "$2.4M", "dollars": 2400000 }
+  ],
+  "dash": ["—", "Not yet evaluated", "", "1,234,000"]
+}

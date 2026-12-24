@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-23T14:50:00Z'
-updated_date: '2026-12-23T23:09:00Z'
+updated_date: '2026-12-24T14:02:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -82,6 +82,9 @@ Known failure points: the plan goes stale after the previous fold, so every cite
 - [ ] #23 The checklist stages A to F are in the plan (RR-1242).
 - [ ] #24 The loader rows card 574 holds as data (LOADER_ROWS in mobile/src/constants/buildAnimation.ts) equal the scene rows this card builds for options 1, 2 and 4 at 2 storeys; a test fails when they differ.
 - [ ] #25 reportSizing.ts's model-bottom table is replaced by the live model's extents; the bubble's bottom (bubbleTops M:6632-6637) comes from task-565's bubble.
+- [ ] #26 The set shell comparison rows at width 360 that task-565 left ruled open (shellModelBottom captures window heights 667, 740, 844 and 932 only) read green with the live model's extents (owed row from task-565, RR-1018)
+- [ ] #27 The set shell comparison rows at width 430 (the l-height phone) that task-565 left ruled open (shellModelBottom captures widths 360, 390 and 768 only) read green with the live model's extents (owed row from task-565 output review, RR-1373, RR-1018)
+- [ ] #28 Text growth is capped at the mock's size (RR-1374, operator: cap it at the mock's size): at phone text 130, 160 and 200 the state-screen button labels (back_to_search.text, retry.text), the bar address, the not-found title and the top bubble draw at the size the mock draws them, and the set shell rows task-565 ruled open under RR-1373 item 4 (review#11 and review#12 of task-565) read green with those tool rows removed
 <!-- AC:END -->
 
 ## Definition of Done
@@ -114,4 +117,8 @@ Dated note 2026-12-23 (orchestrator; station learnings of task-570 and task-574,
 Dated note 2026-12-23 (PLAN-565-v2): the card's model-bottom table is mobile/__tests__/fixtures/report-sizing.mock.json, read by reportSizing.ts; #25 here replaces it.
 
 Dated note 2026-12-23 (from task-565 fold): #25 deletes mobile/src/constants/shellModelBottom.ts (RR-1365 D4) and takes over the report-card content; the shown option picture node with its caption and gallery controls now sits inside report-card.
+
+Dated note 2026-12-24 (RR-1379, the task-565 learnings; the plan carries each as a checklist line with its result): L1 the station runs only when the card is finished: every build part committed, every acceptance line shown met with its evidence, the mock comparison run on that code. L2 comparison first, station second. L3 every ruled difference is narrow from its first commit: the exact measures it covers and a bound (the tool's fails list and centreMax); no entry without a key. L4 one fold for all review findings: fix all, the separate fix check reads the fixes and its notes are folded, then ONE station run; the fix check comes before that station, not after. L5 outcome forms: a MED or higher BUG closes only by fixed:<sha> <path> or the operator's own words recorded as a decision; task: is for DEFER lines only; wontfix and pile close only LOW and NIT; an orchestrator decision is never written ruling:. A row left for a later card is closed by an acceptance line added on the board to that card, named in the M2 evidence. L6 target two station runs (one before the review, one after all fixes); a third needs a stated reason to the operator. Size: task-565 was sized 330,000 and built about 557,000 (70 percent over); size this card at registration against that growth and split then, never after the plan (RR-1238). Tool-only changes: RR-1378.
+
+2026-12-24 from task-565 output review (RR-1373 item 4, orchestrator decision): review#11 and review#12 of task-565, the state-screen button labels, the bar address and the not-found title grow with the phone's text size where the mock caps them; kept as built pending the operator; if he says cap, it is built on this card.
 <!-- SECTION:NOTES:END -->

@@ -127,7 +127,7 @@
 | 96 | `03-mobile/96_mobile_subscription.md` | Mobile Subscription & Paywall | `src/lib/auth/account-deletion.ts`, `src/app/api/user-profile/route.ts`, `src/app/api/subscribe/session/route.ts`, `src/lib/auth/get-user.ts`, `src/lib/auth/route-guard.ts`, `src/app/api/webhooks/stripe/route.ts` | `src/tests/subscribe-session.infra.test.ts`, `src/tests/stripe-webhook.infra.test.ts`, `src/tests/stripe-webhook.security.test.ts`, `src/tests/subscribe-session.security.test.ts` | ACTIVE |
 | 97 | `03-mobile/97_mobile_settings_notifications_offboarding.md` | Mobile Settings, Notifications & Offboarding | `src/app/api/user-profile/export/route.ts`, `src/lib/auth/get-user.ts`, `src/app/api/user-profile/route.ts`, `src/app/api/user-profile/delete/route.ts`, `src/app/api/user-profile/reactivate/route.ts`, `src/app/api/onboarding/suppliers/route.ts` | `src/tests/user-profile-export.infra.test.ts`, `src/tests/settings.security.test.ts` | ACTIVE |
 | 98 | `03-mobile/98_mobile_testing_protocol.md` | Mobile Testing Protocol & Local Environment | — | — | ACTIVE |
-| 99 | `03-mobile/99_mobile_state_architecture.md` | Mobile State Architecture & Ownership Protocol | `src/lib/userProfile.schema.ts`, `src/app/api/user-profile/route.ts`, `src/app/api/notifications/preferences/route.ts` | `src/tests/get-lead-feed.logic.test.ts` | ACTIVE |
+| 99 | `03-mobile/99_mobile_state_architecture.md` | Mobile State Architecture & Ownership Protocol | `src/lib/userProfile.schema.ts`, `src/app/api/user-profile/route.ts`, `src/app/api/notifications/preferences/route.ts` | `src/tests/surfaces/report-units.logic.test.ts`, `src/tests/get-lead-feed.logic.test.ts` | ACTIVE |
 
 ## Archive (Deprecated)
 

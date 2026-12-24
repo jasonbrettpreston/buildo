@@ -1,0 +1,7 @@
+MF-153 C9 red evidence (task-565; acceptance #27, grounder ruling G-C9-HEART, the v34 probes), 2026-12-24
+Phone tests on the C8 code (tests added first): Tests: 3 failed, 54 skipped, 1 passed, 58 total
+  failed: the centred column (the heading and note had no numberOfLines), T-N2 miss and T-N2 error (no report-track in the bar); the loading guard passed.
+Tool on the C8 code: C8 tool hostContainerOf: undefined; the measure had neither the column container nor the control-label rule (0 matches).
+Probe (390x844 and 768x1024, stt=nf): mock and app note and button boxes identical; the mock app frame at 768 is x 24 w 720 (the app's host x 0 w 768);
+  the mock bar keeps #trk on the state screens; the pill title 13 px (390) / 37 px (768) off before, 1 px after the heart and the mock pill padding (M:1692).
+After: phone 91 suites, 1791 tests.
