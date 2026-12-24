@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcdata571'
 created_date: '2026-12-23T01:43:00Z'
-updated_date: '2026-12-24T00:48:00Z'
+updated_date: '2026-12-24T01:56:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -597,4 +597,6 @@ Dated note 2026-12-23 (planner, PLAN-571-v2; PENDING the operator): M2 for accep
 Dated note 2026-12-23 (planner, PLAN-571-v2; PENDING the operator): the Roywood Dr reading (G7) stays at the built default for the rehearsal; the GO waits for his answer; a no means a board change card, then re-pin and re-rehearse.
 
 2026-12-24 taken on the board at lane launch (lane mcdata571, worktree /Users/brettpreston_macmini/Buildo-wt-mcdata571, branch wf2/mcdata571), RR-0240
+
+Dated note 2026-12-24 (lane mcdata571, commit 0): pre-registration: docs/reports/red-evidence/MB-123/predictions.md (every expected count of the end state and the data check, from the read-only dev preflight of 2026-12-23 20:31 and MB-122 run 2) and data-check.sql (a byte copy of the pinned MB123-GO/datacheck/data-check.sql.txt). Written before the rehearsal and before the dev run.
 <!-- SECTION:NOTES:END -->
