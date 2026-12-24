@@ -16,3 +16,10 @@ FAIL __tests__/reportScreens.golden.test.ts
   ● MF-48 mobile REPORT props goldens › 16 committed goldens: 8 page states (task-556: + page_house_details_open; prior 15 and 7), the 3 lif
 Tests:       11 failed, 129 passed, 140 total
 Not run here (lane-guard B6 refuses single src files): src/tests/surfaces/report-colours.logic.test.ts (+3 rail keys) runs at the station.
+
+--- appended 2026-12-24 ---
+task-578 ruling fix red (2026-12-24; grounder Rail-Rulings-Grounder points 1 and 2): the re-pinned P5/P6 tests against the HEAD 1c17fc969 sources.
+cd mobile && npx jest reportNav.behaviour -t 'P5|P6'
+  ● P5 the New Build rail › o4, one fixture per stored form: flat: Flat roof pressed with Coming soon, the suite on and live to o2; pitched:
+Tests:       1 failed, 18 skipped, 13 passed, 32 total
+Point 2 is a test rename and a fixture reading only (no source change), so it has no red.

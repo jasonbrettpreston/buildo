@@ -296,7 +296,12 @@ describe('P5 the New Build rail', () => {
   it('o4, one fixture per stored form: flat: Flat roof pressed with Coming soon, the suite on and live to o2; pitched: Flat roof the dashed soon, never on, the suite live to o1; none: Flat roof soon and off', () => {
     expect(chipsAt(lot({ o4: F }), 'o4')).toEqual([['flat', true, 'soon', 'o4', 'report.flat_roof'], ['suite', true, 'live', 'o2', 'report.secondary_suite']]);
     expect(chipsAt(lot({ o4: P }), 'o4')).toEqual([['flat', false, 'soon', 'o4', 'report.flat_roof'], ['suite', true, 'live', 'o1', 'report.secondary_suite']]);
-    expect(chipsAt(lot({ o4: null }), 'o4')).toEqual([['flat', false, 'soon', 'o4', 'report.flat_roof'], ['suite', true, 'live', 'o1', 'report.secondary_suite']]);
+    // grounder Rail-Rulings-Grounder point 1 (2026-12-24; prior pin: the suite live to o1): with the form unknown the suite's target is a guess (o1 or o2),
+    // so it is soon and keeps its on; the unsure chips claim no checked state.
+    expect(chipsAt(lot({ o4: null }), 'o4')).toEqual([['flat', false, 'soon', 'o4', 'report.flat_roof'], ['suite', true, 'soon', 'o1', 'report.secondary_suite']]);
+    const u = railProps(railModelOf(lot({ o4: null }), RAIL, 'o4')) as unknown as { children: Array<{ children: Array<{ children: Array<{ props: Json }> }> }> };
+    expect(u.children[0]!.children[0]!.children.map((b) => b.props.accessibilityState)).toEqual([{ disabled: true }, { disabled: true }]);
+    expect(railModelOf(lot({ o4: P }), RAIL, 'o4')?.chips.map((c) => c.unsure)).toEqual([false, false]);
     const t = railProps(railModelOf(lot({ o4: F }), RAIL, 'o4')) as unknown as { children: Array<{ children: Array<{ children: Array<{ props: Json; children: Array<{ props: Json; component: string }> }> }> }> };
     const flat = t.children[0]!.children[0]!.children[0]!;
     expect([flat.props.onPress, flat.props.accessibilityState, flat.children[0]!.props.className]).toEqual([null, { checked: true, disabled: true }, L.railInOn]);
@@ -436,7 +441,9 @@ describe('P6 the Rental Build rail', () => {
     return { ...v, sections, scenes } as PageView;
   };
   const at = (v: PageView) => railModelOf(v, RAIL, 'o3', RAIL_SOON_WHEN_HIDDEN)?.chips.map((c) => [c.key, c.on, c.state, c.text]);
-  it('one fixture per stored form: flat (Flat roof pressed, soon), pitched A and pitched B (lane 0 and 1: soon, off), none (soon, off); 6 units soon and never on in each', () => {
+  // grounder Rail-Rulings-Grounder point 2 (2026-12-24; prior title read pitched A and B as lane 0 and 1): the phone gets one roof word, so the fixtures are
+  // flat, pitched and none; the lane loop is a lane-independence check.
+  it('one fixture per stored form: flat (Flat roof pressed, soon), pitched (soon, off, at lane 0 and 1 alike), none (soon, off); 6 units soon and never on in each', () => {
     expect(at(rent('flat_or_shallow_roof'))).toEqual([['six', false, 'soon', 'report.6_units'], ['flat', true, 'soon', 'report.flat_roof']]);
     for (const lane of [false, true]) expect(at(rent('pitched', lane))).toEqual([['six', false, 'soon', 'report.6_units'], ['flat', false, 'soon', 'report.flat_roof']]);
     expect(at(rent(null))).toEqual([['six', false, 'soon', 'report.6_units'], ['flat', false, 'soon', 'report.flat_roof']]);
@@ -462,3 +469,4 @@ describe('P6 the Rental Build rail', () => {
     expect([shownInCard(), screen.getByTestId('report-rail-six').props.accessibilityState.checked]).toEqual(['o3', false]);
   });
 });
+

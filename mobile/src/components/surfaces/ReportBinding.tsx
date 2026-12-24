@@ -1504,7 +1504,7 @@ export function railProps(model: RailModel | null): PropsNode | null {
     const id = `report-rail-${c.key}`, live = c.state === 'live', lock = c.state === 'lock', soon = c.state === 'soon';
     const pill = lock ? L.railInLock : c.on ? L.railInOn : soon ? L.railInSoon : L.railIn;
     return node('Button', {
-      key: id, testID: id, className: L.railChip, accessibilityRole: 'togglebutton', accessibilityState: { checked: c.on, disabled: !live },
+      key: id, testID: id, className: L.railChip, accessibilityRole: 'togglebutton', accessibilityState: c.unsure ? { disabled: true } : { checked: c.on, disabled: !live },
       onPress: live ? { action: 'open_rail', value: c.key, option: c.to } : lock ? { action: 'rail_lock', value: c.key } : null,
       onLayout: { action: 'strip_layout', id: 'rail', value: c.key },
     }, [

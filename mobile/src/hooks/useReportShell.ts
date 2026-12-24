@@ -246,7 +246,9 @@ export function useChipLoop(cat: string | null, loopMs: number, color: string): 
 // live (pressable: its target is drawn in the roof form the press asks for), lock (the list names a lock: dimmed, its sentence on a press) or soon (the
 // target is drawn but not in that roof form, or the stored form is unknown: the Coming soon form, not pressable). A chip whose target the page does not
 // draw (o5, o6 while hidden) is not offered. No rail for a category without a toggle row (Renovate's rows are task-585's) or the question screen.
-export type RailChip = { key: string; text: string; on: boolean; state: 'live' | 'lock' | 'soon'; to: string; why: string | null };
+// unsure (task-578, grounder Rail-Rulings-Grounder point 1, 2026-12-24): the stored roof form is unknown and the candidate states disagree on this chip's
+// on value or target, so it is soon and claims no pressed or unpressed state.
+export type RailChip = { key: string; text: string; on: boolean; unsure: boolean; state: 'live' | 'lock' | 'soon'; to: string; why: string | null };
 export type RailModel = { category: string; lane: boolean; chips: RailChip[] };
 // soonHidden (task-578 P6; RR-1382, Design ruling E5): per category, the chips the operator ruled drawn Coming soon while their target is hidden (6 units at
 // o3 until o8 is ready), in place of the not-offered rule of RR-1356 item 1.
@@ -268,10 +270,12 @@ export function railModelOf(view: PageView | null, rail: RailList, shown: string
     const to = lane && t.lane_option !== undefined ? t.lane_option : t.option;
     const held = !drawn(to);
     if (held && !(soonHidden[row.category] ?? []).includes(c.key)) return [];
-    const unsure = exact === undefined && cands.some((o) => o.on.includes(c.key) !== st.on.includes(c.key));
+    const same = (o: RailToggleRow['states'][number]): boolean => o.on.includes(c.key) === st.on.includes(c.key) && o.to[c.key]?.option === t.option && o.to[c.key]?.roof === t.roof;
+    const unsure = exact === undefined && cands.some((o) => !same(o));
+    const onDiffers = exact === undefined && cands.some((o) => o.on.includes(c.key) !== st.on.includes(c.key));
     const soon = held || unsure || (t.roof !== undefined && (exact === undefined || view.scenes?.[to]?.roof !== t.roof));
     const text = lane && c.lane_text !== undefined ? c.lane_text : c.text;
-    return [{ key: c.key, text, on: st.on.includes(c.key) && !unsure && !held, state: t.lock !== undefined ? 'lock' : soon ? 'soon' : 'live', to, why: t.lock ?? null }];
+    return [{ key: c.key, text, on: st.on.includes(c.key) && !onDiffers && !held, unsure, state: t.lock !== undefined ? 'lock' : soon ? 'soon' : 'live', to, why: t.lock ?? null }];
   });
   return { category: row.category, lane, chips };
 }
