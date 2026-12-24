@@ -364,7 +364,9 @@ export const REPORT_PAGE_LAYOUT = {
   // padding 0 16); a chip is a 44 hit box around its 36 high pill (padding 0 14, radius 18, 500 15/20); pressed: the amber fill and ring; locked: 40 %;
   // Coming soon: the dashed form with the small upper-case tag; the lock note pill (white, 500 13/18).
   railRow: 'h-[44px] flex-row items-center gap-[8px] px-[16px]',
-  railChip: 'min-h-[44px] shrink-0 justify-center',
+  // task-578 P8 (the comparison: chip gaps 40 against 8): the shared Button's defaults cleared, as REPORT_PAGE_LAYOUT.back clears them; the mock .oc is padding
+  // 0, border 0, background none, height 44 (M:1395)
+  railChip: 'min-h-[44px] h-[44px] shrink-0 justify-center rounded-none bg-transparent px-0 py-0 shadow-none opacity-100',
   railIn: 'h-[36px] flex-row items-center gap-[6px] rounded-[18px] border border-report-line bg-report-card px-[14px]',
   railInOn: 'h-[36px] flex-row items-center gap-[6px] rounded-[18px] border-[1.5px] border-report-rail-ring bg-report-rail-on px-[14px]',
   railInLock: 'h-[36px] flex-row items-center gap-[6px] rounded-[18px] border border-report-line bg-report-card px-[14px] opacity-40',

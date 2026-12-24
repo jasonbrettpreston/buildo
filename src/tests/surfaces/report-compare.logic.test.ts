@@ -718,6 +718,11 @@ describe('task-578 P8 the cats and rail rows', () => {
     const src = stripComments(fs.readFileSync(path.join(ROOT, 'tests/e2e/report-compare.measure.ts'), 'utf8'));
     expect(src).toContain('PAGE_STATES.has(job.appPage.page) ? job.option : undefined');
     expect(src).toContain('tool.SHELL_PROBES');
+    // the rest scene is read before the hit pass, whose scrollIntoView moves the chip strips (Harness-Fidelity-Grounder follow-up); the view carries the
+    // server's counts and planted scenes (Harness-Fidelity-Grounder Q1, Q2: lookup-flow.ts:184-185, :194-196) with the mock's roof read at run time
+    expect(src.indexOf('const restShell = await ap.evaluate(collectAppShell)')).toBeGreaterThan(-1);
+    expect(src.indexOf('const restShell = await ap.evaluate(collectAppShell)')).toBeLessThan(src.indexOf('const hit = await measureHits(ap, app.controls)'));
+    expect([src.includes('response_fixture'), src.includes("flat: 'flat_or_shallow_roof'"), src.includes('ROOF_CACHE')]).toEqual([true, true, true]);
     const route = stripComments(fs.readFileSync(path.join(ROOT, 'mobile/app/(auth)/report-compare.tsx'), 'utf8'));
     expect(route).toContain('option: at');
   });

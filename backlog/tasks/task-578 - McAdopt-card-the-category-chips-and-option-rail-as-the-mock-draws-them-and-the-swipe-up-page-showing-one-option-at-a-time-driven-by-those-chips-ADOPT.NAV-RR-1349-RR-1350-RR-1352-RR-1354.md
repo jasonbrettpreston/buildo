@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcnav578'
 created_date: '2026-12-23T15:43:00Z'
-updated_date: '2026-12-24T22:38:00Z'
+updated_date: '2026-12-24T22:53:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -828,4 +828,6 @@ Dated note 2026-12-24 (lane mcnav578, Size-Grounder-V4 under RR-1238, RR-1311 an
 P8 started 2026-12-24 at 252952b8e (RR-1399 bounds). Chips-Drawn-Grounder ruling A: a real stored or computed lot always carries counts (project.ts:894 categoryCounts, lookup-flow.ts:194-196), so the category chips are drawn; no fix within this card. P8 tests first: compare logic (cats, rail, probes, removals) and the harness route option input.
 
 P8a f824a13b6: compare rows cats and rail, SHELL_PROBES, harness option input, RULED_OPEN chips / HIT_RULED_OPEN options opener / topbar#heart row removed (red p8-red.txt). Size 383,758 cumulative (P8 part so far 36,709; checks 85,000 part, 452,000 cumulative). C1 spec notes 126, 90, 98, 99, FE-41 and FE-45 in 135; handbook regenerated (two status lines move, rule map unchanged); registry, system-map and report-schema checks green. Board merge: not required (the board since the branch point touches no lane file and not this card; fold R6 reads the card only).
+
+P8b: Harness-Fidelity-Grounder (sonnet, read-only): Q1 the harness view carries response_fixture.counts as lookup-flow.ts:194-196 does on the server; Q2 scenes planted with the job override and the mock's own roof read at run time (dev-only input, M7 clean); Q3 rail top/bottom at 360 from the card above: narrow RULED_OPEN_ROWS entry owned by task-575 #26 after the rerun. The first rows also showed the rail chip keeping the shared Button defaults (gaps 40 against the mock's 8): railChip clears them as REPORT_PAGE_LAYOUT.back does; the measure reads the rest scene before the hit pass. Red appended to p8-red.txt.
 <!-- SECTION:NOTES:END -->

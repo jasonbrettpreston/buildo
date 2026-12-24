@@ -29,6 +29,7 @@ type ShellInput = { address: string | null; units?: 'imperial' | 'metric'; track
 type ShellSpec = Record<string, { scene: string; dom?: string; state?: string; relTo?: string; press?: { mock: string; app: string | null } }>;
 /** task-574 (MF-161, plan A15, A18): the lot the harness draws: corner, lane and storeys over the one captured page. */
 type Override = { corner: boolean; lane: boolean; storeys: number };
+const ROOF_CACHE = new Map<string, Record<string, string | null>>();
 type Plan = { mock: string; jobs: Job[] };
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -47,9 +48,26 @@ const content = (): Record<string, string> => {
 /** The harness input: the test page's fields under the host's own prop names (plan section 5). A page with no lifecycle reads loading. task-574: + the
  *  override, which the harness takes out before the host's props (report-compare.tsx). */
 // task-578 P8: + option, the option the job measures; the harness route draws the page at it (the one-option page draws only the shown option).
-const inputOf = (page: string, override: Override | undefined, shell: ShellInput, option?: string): Record<string, unknown> => {
+// task-578 P8 (grounder ruling Harness-Fidelity-Grounder Q1, Q2): the view carries what the server puts on a real lot's phone page after mobilePageView
+// (src/lib/parcels/lookup-flow.ts:184-185 scenes, :194-196 counts): counts from the fixture's response_fixture (none invented where it has none), and
+// scenes for each option section the mock reads a roof for, with the job's override lot values and the mock's own roof read at run time (as the
+// address is), in the page table's roof words. Dev-only harness input: nothing of it enters the product, mobile/src or a fixture.
+const ROOF_WORD: Record<string, string> = { pitched: 'pitched', flat: 'flat_or_shallow_roof' };
+const viewOf = (tp: Record<string, unknown>, override: Override | undefined, roofs: Record<string, string | null> | undefined): unknown => {
+  const v = tp.view as ({ sections: Array<{ id: string; kind: string }> } & Record<string, unknown>) | undefined;
+  if (v === undefined || v === null) return null;
+  const counts = (tp.response_fixture as { counts?: unknown } | undefined)?.counts;
+  const out: Record<string, unknown> = { ...v, ...(counts === undefined ? {} : { counts }) };
+  if (override !== undefined && roofs !== undefined && v.scenes === undefined) {
+    const scenes = Object.fromEntries(v.sections.filter((x) => x.kind === 'option' && roofs[x.id] !== undefined)
+      .map((x) => [x.id, { corner: override.corner, lane: override.lane, storeys: override.storeys, roof: roofs[x.id] === null ? null : (ROOF_WORD[roofs[x.id] as string] ?? null) }]));
+    if (Object.keys(scenes).length > 0) out.scenes = scenes;
+  }
+  return out;
+};
+const inputOf = (page: string, override: Override | undefined, shell: ShellInput, option?: string, roofs?: Record<string, string | null>): Record<string, unknown> => {
   const tp = rj(`src/tests/fixtures/report-page/props/${page}.mobile.json`);
-  return { view: tp.view ?? null, ...(option === undefined ? {} : { option }), lifecycle: tp.lifecycle ?? 'loading', screen: tp.screen, checked: tp.checked, lineElapsedMs: tp.elapsed_ms, content: content(), ...(override === undefined ? {} : { override }),
+  return { view: viewOf(tp, override, roofs), ...(option === undefined ? {} : { option }), lifecycle: tp.lifecycle ?? 'loading', screen: tp.screen, checked: tp.checked, lineElapsedMs: tp.elapsed_ms, content: content(), ...(override === undefined ? {} : { override }),
     address: shell.address, track: shell.track, inset: true, ...(shell.units === undefined ? {} : { units: shell.units }) };
 };
 
@@ -211,6 +229,22 @@ for (const job of plan.jobs) {
       await up.waitForTimeout(1500);
       mockShell.units = await up.evaluate(collectMockShell, { spec, scene: 'units' });
     }
+    // task-578 P8 (Harness-Fidelity-Grounder Q2): the mock's roof at every option of this lot (state().roof), read once per lot layout and kept
+    let roofs: Record<string, string | null> | undefined;
+    if (PAGE_STATES.has(job.appPage.page) && job.appPage.override !== undefined) {
+      const lotKey = JSON.stringify({ ...job.layout, text: '', width: '', height: '' });
+      roofs = ROOF_CACHE.get(lotKey);
+      if (roofs === undefined) {
+        roofs = {};
+        const rp = await mockCtx.newPage();
+        for (const o of tool.OPTION_IDS as string[]) {
+          await rp.goto(`file://${plan.mock}${tool.mockQuery(job.layout, o)}`, { waitUntil: 'load' });
+          await rp.waitForTimeout(600);
+          roofs[o] = await rp.evaluate(() => { const r = (window as unknown as { __v12?: { state: () => { roof?: unknown } } }).__v12?.state().roof; return typeof r === 'string' ? r : null; });
+        }
+        ROOF_CACHE.set(lotKey, roofs);
+      }
+    }
     await mockCtx.close();
 
     // task-578 P8: a page job draws the page at its option (a host state has none)
@@ -219,7 +253,7 @@ for (const job of plan.jobs) {
     const ap = await appCtx.newPage();
     const errors: string[] = [];
     ap.on('pageerror', (e) => errors.push(String(e.message)));
-    await ap.addInitScript((x) => { (globalThis as unknown as { __REPORT_COMPARE__: unknown }).__REPORT_COMPARE__ = x; }, inputOf(job.appPage.page, job.appPage.override, { address, track: { tracked: false } }, at));
+    await ap.addInitScript((x) => { (globalThis as unknown as { __REPORT_COMPARE__: unknown }).__REPORT_COMPARE__ = x; }, inputOf(job.appPage.page, job.appPage.override, { address, track: { tracked: false } }, at, roofs));
     if (job.layout.state === 'slow') await ap.clock.install();
     await ap.goto('/report-compare', { waitUntil: 'load' });
     await ap.waitForSelector('[data-testid="report-host"]', { timeout: 120_000 });
@@ -240,20 +274,22 @@ for (const job of plan.jobs) {
       const app = await collectApp(ap, containerId, job.shell ? ['report-bar', 'report-bubble'] : []);
       // task-565 C9 (acceptance #27): a host state pairs against the column, as the mock's app frame
       if (!isPage) { const bar = await ap.evaluate(() => { const e = document.querySelector('[data-testid="report-bar"]'); if (!e) return null; const q = e.getBoundingClientRect(); return { x: q.left, y: q.top, w: q.width, h: q.height }; }); app.container = tool.hostContainerOf(app.container, bar); }
+      // task-578 P8: the rest scene is read before the hit pass, whose scrollIntoView scrolls the chip strips (the mock side is read unscrolled)
+      const restShell = await ap.evaluate(collectAppShell);
       const hit = await measureHits(ap, app.controls);
       const r = tool.pair(mock as never, app as never, job.option);
       line = { option: job.option, layout: job.layout, pairs: strip(r.pairs), unpaired: r.unpaired, cut: app.cut, overlap: app.overlap, hit, mockCounts: mock.counts };
       if (job.shell) {
         // task-565: the app's shell scenes, in the mock's order; the toast and m2 scenes are a fresh page with the input changed (the route is stateless)
         // review#6 (G-R1-FOLD item 4): a scene whose app control could not be pressed is null, an unpaired row in shellPairs. Prior: left out, no row.
-        const appShell: Record<string, unknown[] | null> = { rest: await ap.evaluate(collectAppShell) };
+        const appShell: Record<string, unknown[] | null> = { rest: restShell };
         const tap = async (id: string): Promise<boolean> => ap.locator(`[data-testid="${id}"]`).first().click({ timeout: 3000 }).then(() => true, () => false);
         if (mockShell.costnote) { if (await tap('report-cost-info')) { await ap.waitForTimeout(600); appShell.costnote = await ap.evaluate(collectAppShell); await tap('report-cost-info'); await ap.waitForTimeout(300); } else appShell.costnote = null; }
         if (mockShell.settings) { if (await tap('report-gear')) { await ap.waitForTimeout(1500); appShell.settings = await ap.evaluate(collectAppShell); await tap('report-settings-close'); } else appShell.settings = null; }
         const fresh = async (shell: ShellInput): Promise<Page> => {
           const ctx = await browser.newContext({ viewport: job.viewport, reducedMotion: reduce });
           const pg = await ctx.newPage();
-          await pg.addInitScript((x) => { (globalThis as unknown as { __REPORT_COMPARE__: unknown }).__REPORT_COMPARE__ = x; }, inputOf(job.appPage.page, job.appPage.override, shell, at));
+          await pg.addInitScript((x) => { (globalThis as unknown as { __REPORT_COMPARE__: unknown }).__REPORT_COMPARE__ = x; }, inputOf(job.appPage.page, job.appPage.override, shell, at, roofs));
           await pg.goto('/report-compare', { waitUntil: 'load' });
           await pg.waitForSelector('[data-testid="report-host"]', { timeout: 120_000 });
           if (isPage) await pg.waitForSelector('[data-testid="report-page"]', { timeout: 60_000 }).catch(() => undefined);

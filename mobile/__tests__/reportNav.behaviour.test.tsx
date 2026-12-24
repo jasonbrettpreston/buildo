@@ -592,3 +592,14 @@ describe('P8 the comparison harness draws the option it is given', () => {
     expect(shownInCard()).toBe('o1');
   });
 });
+
+// task-578 P8 (the comparison at o1, 390, text 100: app chip gaps 40 against the mock's 8): the rail chip is the shared Button, whose defaults (px-4, h-10,
+// the primary fill, rounded-md, a shadow, disabled opacity) must be cleared as every report Button clears them (REPORT_PAGE_LAYOUT.back); the mock's .oc
+// is padding 0, border 0, background none, height 44 (M:1395).
+describe('P8 the rail chip clears the Button defaults', () => {
+  it('railChip: no padding, no fill, no shadow, full opacity, 44 high', () => {
+    const { REPORT_PAGE_LAYOUT: L } = require('@/constants/reportPage') as typeof import('@/constants/reportPage');
+    const words = L.railChip.split(' ');
+    expect(['px-0', 'bg-transparent', 'shadow-none', 'opacity-100', 'h-[44px]', 'min-h-[44px]', 'rounded-none'].map((w) => words.includes(w))).toEqual([true, true, true, true, true, true, true]);
+  });
+});

@@ -8,3 +8,18 @@ src/tests/surfaces/report-compare.logic.test.ts(699,41): error TS2339: Property 
 # phone red: cd mobile && npx jest __tests__/reportNav.behaviour.test.tsx -t P8 (the harness route has no option input; it draws the first option):
 Tests:       2 failed, 41 skipped, 1 passed, 44 total
 # note: the second phone test was retargeted from o9 to o8 after the red run (page_v21 carries no o9 section; o8 is its Rental Build option); it stays red without the harness input (the route draws o1).
+
+# P8 second red (2026-12-24, after the first M2 rows at o1): the rail chip keeps the shared Button defaults (app chip gaps 40 against the mock's 8; x shifted 12): cd mobile && npx jest __tests__/reportNav.behaviour.test.tsx -t 'clears the Button'
+    - Expected  - 6
+    + Received  + 6
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+# and the compare logic T-N3 source check: the measure reads the rest scene after the hit pass (no restShell before measureHits), with no counts or scenes in the view: red by reading at f824a13b6 (single src files are refused, lane-guard B6; the station runs it).
