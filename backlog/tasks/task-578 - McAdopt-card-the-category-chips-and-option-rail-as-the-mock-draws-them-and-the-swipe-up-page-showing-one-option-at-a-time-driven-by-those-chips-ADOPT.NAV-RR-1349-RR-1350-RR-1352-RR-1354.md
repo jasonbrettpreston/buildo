@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcnav578'
 created_date: '2026-12-23T15:43:00Z'
-updated_date: '2026-12-24T20:06:00Z'
+updated_date: '2026-12-24T20:08:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -792,4 +792,6 @@ Dated note 2026-12-24 (lane mcnav578, P1 tests first): RS-17 T1 to T8 in src/tes
 Dated note 2026-12-24 (lane mcnav578, P1 build): the rail list in report-page.json (open presses, the nb and rent toggle states, the ren one-of groups: the mock's chipOpen, railModel and REN_GROUPS as data, compared row by row in docs/reports/red-evidence/MF-165/p1-generators.txt, all MATCH); gate RS-17 in report-schema.mjs (a Rental press names no roof form: it opens o3 in its stored form, card #9 as amended); emit-mobile-surfaces carries rail into the slice; generators in the order of p1-generators.txt; report-schema --check green with RS-17 PASS; schema-strict.txt written (RS-13 WARN 12 unchanged, no option accepted). No pin in report-categories.logic moved: it pins no page-table key the rail list touches.
 
 Dated note 2026-12-24 (lane mcnav578, P2 tests first): the P2 words test in mobile/__tests__/reportScreens.golden.test.ts (17 keys with their mock values, and every rail content key in the slice). The options.hint removal moves with its user to P7, where the plan deletes the content key: removing it in P2 would leave the options button's spoken hint unresolved until P7 (reportPage.behaviour pins the slice to SCREEN_CONTENT_KEYS).
+
+Dated note 2026-12-24 (lane mcnav578, P2 build): 17 content keys in mobile_parcel_detail.content.json with the mock values, NAV_CONTENT_KEYS joined to SCREEN_CONTENT_KEYS in ReportBinding.tsx, the slice regenerated; reportScreens.golden and reportPage.behaviour green (184). Compare: shell.categories (M:6495) and report.rear_pitched_only (M:6761) by their quotes, report.flat_rear_not_offered with its full stop (M:3284), the rest by their LABELS line (M:3284): all equal. The descriptor needed no change (it lists no content key).
 <!-- SECTION:NOTES:END -->
