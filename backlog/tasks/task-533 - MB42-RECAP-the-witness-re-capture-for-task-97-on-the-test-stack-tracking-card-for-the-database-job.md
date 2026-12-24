@@ -3,11 +3,11 @@ id: TASK-533
 title: >-
   MB42-RECAP: the witness re-capture for task-97 on the test stack (tracking
   card for the database job)
-status: RUNNING
+status: DONE
 assignee:
   - '@orchestrator'
 created_date: '2026-12-09T02:30:00Z'
-updated_date: '2026-12-11T02:09:00Z'
+updated_date: '2026-12-24T22:38:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -94,4 +94,6 @@ git -C <lane worktree> diff --cached --binary --no-color --no-ext-diff | shasum 
 ## 4. Not here (plan 1.5): captureGuardDecision is pure (capture-guard.js:24-25) and a refusal inside c2 would trigger the restore; ~/Buildo-scratch/dbjobs/_common is not edited.
 
 ## 5. Dry test the next job's builder lane runs (L3): no pass -> refused; a fail file -> refused; a wrong head -> refused; the right PASS -> passes.
+
+Dated note 2026-12-24 (M-246, prior text kept; task-533 · Backlog card · task-583 · lane mctrue583; RR-1377 authorising this card, operator, verbatim: '1 yes 2 yes 3 after.'): status trued up from RUNNING to DONE. Evidence: job MB42-RECAP ended PASS on the test stack (~/Buildo-scratch/dbjobs/MB42-RECAP/teststack/PASS.txt, 'PASS MB42-RECAP 2026-12-09 09:57:34', rerun 1921|0|0) and its undo ended PASS (undo.out, 2026-12-09 11:16:43, the job's migrations undone, rows kept); the lane build commit c1a279537 (task-97) is on origin. The notes after 2026-12-09 hold no owed step of this job: the 2026-12-10 note delivers the c1 job form for the next database job (task-538), not a step of this one; there is no 2026-12-11 note.
 <!-- SECTION:NOTES:END -->
