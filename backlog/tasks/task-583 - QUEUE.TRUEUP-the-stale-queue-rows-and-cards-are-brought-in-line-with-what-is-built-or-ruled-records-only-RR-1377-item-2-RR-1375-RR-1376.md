@@ -6,6 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-24T13:40:00Z'
+updated_date: '2026-12-24T18:01:00Z'
 labels:
   - McQueue
   - records
@@ -53,3 +54,9 @@ Not in this card: building any of the open work it finds; any change to a row wh
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-24 (RR-1383): add to the stale rows this card trues up: MB-96 and task-99 to BUILT, evidence scripts/lib/compute/maxbld/catalogue.js:269 (commit ccc6d122d) and src/tests/steps/compute_maxbld_scenarios/switch-state-closed.logic.test.ts.
+<!-- SECTION:NOTES:END -->
