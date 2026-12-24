@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-23T15:43:00Z'
-updated_date: '2026-12-24T13:41:00Z'
+updated_date: '2026-12-24T19:16:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -76,6 +76,7 @@ Known failure points: the plan goes stale after the previous fold, so every cite
 - [ ] #20 M8: the plan lists every behaviour of this card's area that the mock performs (cite the mock function and lines, the mock setting or query key that drives it, and the test that fails if the app does not do it); a behaviour in the mock's area that no row and no test names fails the card (RR-1352, RR-1354).
 - [ ] #21 The checklist stages A to F are in the plan (RR-1242).
 - [ ] #22 The size, cost and other area tiles, the lot size and entered-size lines follow Units from served twin parts in both units (FE-44; M:7046-7052, 6418-6428), added to the page table with the manifest rows and docs/reference/maxbld-report-v2-schema.md.
+- [ ] #23 Owed from task-586 (RR-1392, RR-1393): where the engine's build-size-limit flag is set on an option, the size sheet notes list carries one more note, in the operator's words that this is our maximum build size and a larger building can potentially be built, stated as our own limit and not a by-law limit; the notes count pin is conditional on the flag; lots without the flag are unchanged.
 <!-- AC:END -->
 
 ## Definition of Done
