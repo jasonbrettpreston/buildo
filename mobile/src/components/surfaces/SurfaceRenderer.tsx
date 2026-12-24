@@ -68,6 +68,8 @@ export type SurfaceActions = {
   remove_lot?: (parcelId: string) => void;
   dismiss_notice?: () => void;
   save_lot?: () => void;
+  /** task-565 (MF-153 C3; plan 5.2, D3): the lot heart while tracked and the toast's Undo: stop tracking this lot (DELETE). Optional like save_lot. */
+  undo_track?: () => void;
   /** MF-106 (task-484 commit 5, fold 10): the report's favourite heart, with the option section id. Optional like save_lot: a host that draws no heart need not
    *  pass it; a tree naming it there throws (the `in` guard). */
   heart?: (option: string) => void;
@@ -197,6 +199,8 @@ const action = (a: Json, ctx: Ctx): ((arg?: unknown) => void) => {
       return () => act.dismiss_notice?.();
     case 'save_lot':
       return () => act.save_lot?.();
+    case 'undo_track':
+      return () => act.undo_track?.();
     case 'heart':
       return () => act.heart?.(String(a.option));
     case 'skip':

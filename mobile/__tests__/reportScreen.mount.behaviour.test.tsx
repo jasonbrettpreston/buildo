@@ -43,7 +43,8 @@ jest.mock('@/hooks/useParcelLookup', () => ({ useReportScreen: (id: unknown, sem
 // task-269 (PLAN-269-v6 M6, T8): the route reads the tracked list and posts Track this lot through the two tracked-lots hooks.
 let mockTrackedLots: { lots: Array<{ parcelId: string }> } | undefined;
 const mockTrack = jest.fn();
-jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => ({ data: mockTrackedLots }), useTrackedLotWrites: () => ({ track: mockTrack, remove: jest.fn() }), useHeart: () => null })); // task-484 commit 5 (MF-106): the heart is not drawn here (reportPage.behaviour T9)
+const mockRemove = jest.fn(); // task-565 C3: the lot heart removes while tracked
+jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => ({ data: mockTrackedLots }), useTrackedLotWrites: () => ({ track: mockTrack, remove: mockRemove }), useHeart: () => null })); // task-484 commit 5 (MF-106): the heart is not drawn here (reportPage.behaviour T9)
 // task-480 commit 3 (item 10): the route reads the remembered semi answer through a selector of semiAnswersStore (Zustand + MMKV, mocked here as plain state).
 let mockAnswers: Record<string, string> = {};
 jest.mock('@/store/semiAnswersStore', () => ({ useSemiAnswersStore: (sel: (s: { answers: Record<string, string> }) => unknown) => sel({ answers: mockAnswers }) }));
@@ -71,7 +72,7 @@ beforeEach(() => {
   mockReplace.mockClear(); mockBack.mockClear(); mockCanGoBack = true; mockIds.length = 0; mockSemi.length = 0; mockParams = { parcelId: 'PIN-777' };
   mockHook = { data: undefined, isError: false, retry: jest.fn() };
   mockEntitlement = { data: undefined, isFetching: false, isError: false };
-  mockTrackedLots = undefined; mockTrack.mockReset();
+  mockTrackedLots = undefined; mockTrack.mockReset(); mockRemove.mockReset();
   mockAnswers = {};
 });
 // task-132 (MF-119 C3, dated 2026-12-19; RR-1001 item 6 "6. footer is a must", RR-1016, RR-1018): the footer now draws the ruled Sources line, which names the
@@ -308,17 +309,23 @@ describe('task-267 the loading screen on the real route', () => {
   });
 });
 
-describe('T8 Track this lot (task-269, PLAN-269-v6 M6; RR-0535 Q2 A, RR-0536)', () => {
+// task-565 (MF-153 C3, dated 2026-12-23; plan 4 K1, K3 and 5.2; re-pin of reportScreen.mount :311-349, with the :319 posts-once case on the in-flight Set):
+// Track this lot is the lot heart in the address pill. Prior: a worded button reading Tracked (disabled) after a 200, and Track this lot again with the
+// RR-0536 sentence under the bar after a failure; the list's lot opened reading Tracked and posted nothing.
+describe('T8 the lot heart on the route (task-269, re-pinned by task-565 C3)', () => {
   const page = () => { mockHook = { data: hit(VIEW), isError: false, retry: jest.fn() }; };
-  it('the button is on a drawn page only, never on the loading, error or miss screens', () => {
+  const sel = (): unknown => screen.getByTestId('report-track').props.accessibilityState?.selected;
+  it('the heart is on a drawn page only, never on the loading, error or miss screens', () => {
+    mockTrackedLots = { lots: [] };
     render(<Screen />);
     expect(screen.queryByTestId('report-track')).toBeNull();
     page();
     render(<Screen />);
-    expect(within(screen.getByTestId('report-track')).getByText('Track this lot')).toBeTruthy();
+    expect(screen.getByTestId('report-track')).toBeTruthy();
   });
-  it('a press posts once for the route lot (a second press while it runs posts nothing); a 200 reads Tracked and disables it', async () => {
+  it('a press posts once for the route lot (a second press while it runs posts nothing, the in-flight Set); a 200 fills the heart and shows Tracked with Undo', async () => {
     page();
+    mockTrackedLots = { lots: [] };
     let done: () => void = () => undefined;
     mockTrack.mockImplementation(() => new Promise<void>((res) => { done = res; }));
     render(<Screen />);
@@ -326,25 +333,27 @@ describe('T8 Track this lot (task-269, PLAN-269-v6 M6; RR-0535 Q2 A, RR-0536)', 
     fireEvent.press(screen.getByTestId('report-track'));
     await act(async () => { done(); });
     expect(mockTrack.mock.calls).toEqual([['PIN-777']]);
-    const b = screen.getByTestId('report-track');
-    expect([within(b).getByText('Tracked') !== null, b.props.accessibilityState?.disabled]).toEqual([true, true]);
+    expect(sel()).toBe(true);
+    expect(within(screen.getByTestId('report-toast')).getByText('Tracked')).toBeTruthy();
   });
-  it('a failed save stays Track this lot and enabled, with the RR-0536 sentence', async () => {
+  it('a failed save leaves the heart off with the RR-0536 sentence in the toast place', async () => {
     page();
+    mockTrackedLots = { lots: [] };
     mockTrack.mockRejectedValue(new Error('500'));
     render(<Screen />);
     await act(async () => { fireEvent.press(screen.getByTestId('report-track')); });
     expect(screen.getByText("We couldn't track this lot. Try again.")).toBeTruthy();
-    const b = screen.getByTestId('report-track');
-    expect([within(b).getByText('Track this lot') !== null, b.props.accessibilityState?.disabled]).toEqual([true, false]);
+    expect(sel()).toBe(false);
   });
-  it('a lot already in the tracked list opens reading Tracked; pressing it posts nothing', () => {
+  it('a lot already in the tracked list opens with the heart on; a press removes it and posts nothing', async () => {
     page();
     mockTrackedLots = { lots: [{ parcelId: 'PIN-777' }] };
+    mockRemove.mockResolvedValue(undefined);
     render(<Screen />);
-    fireEvent.press(screen.getByTestId('report-track'));
-    expect(within(screen.getByTestId('report-track')).getByText('Tracked')).toBeTruthy();
-    expect(mockTrack).not.toHaveBeenCalled();
+    expect(sel()).toBe(true);
+    await act(async () => { fireEvent.press(screen.getByTestId('report-track')); });
+    expect([mockTrack.mock.calls, mockRemove.mock.calls]).toEqual([[], [['PIN-777']]]);
+    expect(sel()).toBe(false);
   });
 });
 

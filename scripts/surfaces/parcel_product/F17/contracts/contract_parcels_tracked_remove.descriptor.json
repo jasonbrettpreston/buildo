@@ -318,7 +318,7 @@
     }
   ],
   "interpretation": "none",
-  "notes": "MF-51 (task-269; the old plan D-9 a: remove = DELETE at once, no undo, tracked-lots.html:464). Built 2026-11-28.",
+  "notes": "MF-51 (task-269; the old plan D-9 a: remove = DELETE at once, no undo, tracked-lots.html:464). Built 2026-11-28. Dated 2026-12-23 (M-246, prior text kept; task-565, MF-153 C3; PLAN-565-v3 section 5.2, D3): a second caller, the phone report's lot heart (pressed while tracked) and the Tracked toast's Undo after a track (mobile/app/(app)/parcel-tool/[parcelId].tsx through useTrackedLotWrites.remove); a remove from the heart drops the saved option and concept as Manage Remove does (Spec 126 dated note); Manage keeps no undo; the response and the schema are unchanged.",
   "x-draft": {
     "shard": "contracts",
     "files": [

@@ -45,6 +45,8 @@ export const REPORT_BAR_CHEVRON = { size: 16, color: REPORT_HEX.soft } as const;
 
 /** task-532 (MF-131; B5 :57, :1080 the 22 px back chevron): the bar's and the See details bar's Back icon (a prop, not a class). */
 export const REPORT_BACK = { size: 22, color: REPORT_HEX.ink } as const;
+/** task-565 (MF-153 C3; the mock's .v4-rb svg 20 x 20, M:922): the top bar's Back chevron at 20 pt; the See details back and the Lock keep REPORT_BACK (22). */
+export const REPORT_BAR_BACK = { size: 20, color: REPORT_HEX.ink } as const;
 
 /** task-532 (MF-131; B5 :380 two lines over a reserved 32 px): the glance title's lines on the page (a prop, not a class). */
 export const REPORT_GLANCE = { titleLines: 2 } as const;
@@ -85,25 +87,40 @@ export const REPORT_PAGE_LAYOUT = {
   // task-267 LOAD.2 + task-317 LOAD.4 (PLAN-267-v2 step 8; approved mock MOCK-LOADING-ENDINGS-v3, RR-0491): the bar with the lot's address, and the loading
   // screen: the label, the lines (a waiting line: spinner and the muted verb; a done line: the ok mark and the finding), the dates, and the end area
   // (the ready line and View report; the centred spinner and words, RR-0491's one change; the failure or no-report sentence and its button).
-  bar: 'min-h-[56px] flex-row items-center gap-[4px] border-b border-report-line bg-report-page pl-[4px] pr-[16px] shadow-report-small',
-  barTitle: 'flex-1 text-[16px] leading-[24px] font-semibold text-report-ink',
+  // task-565 (MF-153 C3, dated 2026-12-23; the mock's .v4-top, .v4-rb, .v4-addr M:919-925, .v15-trk M:1608-1612, the 48 hit areas M:1918-1920): the bar is
+  // 64 high on the paper with gap 10 and 16 sides, no hairline and no shadow; Back and the gear are 44 round cards (line border, the small shadow) in 48
+  // hit Buttons; the address pill 48 high, 18 sides, holds the address (800 16/20, one line) and the lot heart (a 48 hit Button, margin -14 on its right).
+  // Prior bar 'min-h-[56px] flex-row items-center gap-[4px] border-b border-report-line bg-report-page pl-[4px] pr-[16px] shadow-report-small'; prior
+  // barTitle 'flex-1 text-[16px] leading-[24px] font-semibold text-report-ink'.
+  bar: 'h-[64px] flex-row items-center gap-[10px] bg-report-page px-[16px]',
+  barTitle: 'shrink text-[16px] leading-[20px] font-extrabold tracking-[-0.16px] text-report-ink',
+  barHit: 'min-h-[48px] h-[48px] w-[48px] items-center justify-center rounded-full bg-transparent px-0 shadow-none opacity-100 -m-[2px]',
+  barRound: 'h-[44px] w-[44px] items-center justify-center rounded-full border border-report-line bg-report-card shadow-report-small',
+  barPill: 'h-[48px] min-w-0 flex-1 flex-row items-center justify-center gap-[4px] rounded-full border border-report-line bg-report-card px-[18px] shadow-report-small',
+  barSpace: 'flex-1',
+  lotHeart: 'min-h-[48px] h-[48px] w-[48px] -mr-[14px] items-center justify-center bg-transparent px-0 shadow-none opacity-100',
+  // task-565 (MF-153 C3; the mock's .v12-save and .v12-undo M:1469-1478, showSave M:7263): the Tracked toast, 44 high in the ink with Undo in the light amber,
+  // placed by the derived style shell.toast (top 70, centred, card wide at most); the failure lines are an alert overlay at the same place.
+  toast: 'h-[44px] flex-row items-center gap-[2px] rounded-full bg-report-ink pl-[16px] pr-[2px] shadow-report-small',
+  toastText: 'text-[14px] leading-[18px] font-semibold text-report-card',
+  undo: 'min-h-[48px] min-w-[64px] items-center justify-center rounded-full bg-transparent px-[14px] h-auto shadow-none opacity-100',
+  undoText: 'text-[14px] leading-[18px] font-bold text-report-amber-hi',
+  // task-565 C3: the Track this lot button classes are deleted with trackButton (M5). Prior: track: 'min-h-[44px] ml-auto rounded-[12px] border border-report-button-border bg-report-button px-[12px] h-auto shadow-none opacity-100 active:bg-report-line'; trackText: 'text-[15px] leading-[20px] font-semibold text-report-ink'; tracked: 'min-h-[44px] ml-auto rounded-[12px] bg-transparent px-[12px] h-auto shadow-none opacity-100'; trackedText: 'text-[15px] leading-[20px] font-semibold text-report-muted'.
+  toastAlert: 'rounded-[12px] bg-report-card px-[16px] py-[10px] shadow-report-small',
   // task-521 (MF-126; v3 B-current.html:1079, :71, :2079-2085): on a drawn page the address is a 44-point button that opens the options sheet (the Text
   // inside it unchanged); the sheet's list scrolls inside 60 % of the screen height.
   barOptions: 'min-h-[44px] flex-1 flex-row items-center gap-[4px] rounded-[12px] bg-transparent px-0 h-auto shadow-none opacity-100 active:bg-report-line',
   optionsCap: 'max-h-[60vh]',
   // task-269 McApp card 3 (PLAN-269-v6 M6; RR-0535 Q2 A, MORNING-DECISIONS.md:2760; RR-0536 :2766): Track this lot at the right of the bar (the report's
   // outline button style, as Retry), Tracked once saved (disabled, muted), and the failed-save sentence under the bar in the refused red.
-  track: 'min-h-[44px] ml-auto rounded-[12px] border border-report-button-border bg-report-button px-[12px] h-auto shadow-none opacity-100 active:bg-report-line',
-  trackText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
   // task-572 C6 (PLAN-572-v2 2.11; mock v34 skip pill): the loading story's Skip pill at the bar's end, a 44 px target, the Track button's border and fill
   // review#9 (mock v34 .v13-skip :1573-1574): a 44 pt target (min width 64, 4 pt side padding, no fill) holding the 32 pt visible pill: card fill,
   // report-line border, the small shadow (the mock --sh-1 shadow), 14 pt sides; its text muted 13/18 semibold. Prior: the whole button drawn as the pill,
   // border-report-button-border bg-report-button px-[14px], text 14/18 report-ink
-  skip: 'min-h-[44px] min-w-[64px] ml-auto items-center justify-center rounded-full bg-transparent px-[4px] h-auto shadow-none opacity-100',
+  // task-565 C3 (M:1918-1920): the Skip hit box is 48 (prior min-h-[44px]).
+  skip: 'min-h-[48px] min-w-[64px] ml-auto items-center justify-center rounded-full bg-transparent px-[4px] h-auto shadow-none opacity-100',
   skipPill: 'h-[32px] flex-row items-center rounded-full border border-report-line bg-report-card px-[14px] shadow-report-small',
   skipText: 'text-[13px] leading-[18px] font-semibold text-report-muted',
-  tracked: 'min-h-[44px] ml-auto rounded-[12px] bg-transparent px-[12px] h-auto shadow-none opacity-100',
-  trackedText: 'text-[15px] leading-[20px] font-semibold text-report-muted',
   trackFailed: 'px-[8px] pb-[8px] text-[14px] leading-[20px] font-normal text-report-no',
   // task-480 commit 7 (dated 2026-12-01; item 13; the walk PHONE-WALK-FINDINGS-20261126.md:4 (c), (d), (e); the accepted mock screen 3 .pinned/.dates, RR-0517
   // MORNING-DECISIONS.md:2681; RR-0576): the label and lines scroll (checkScroll, check the body inside it); the end area is a block pinned after the scroll,

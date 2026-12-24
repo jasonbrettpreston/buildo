@@ -23,6 +23,26 @@ jest.mock('@/store/authStore', () => ({ useAuthStore: (sel: (s: unknown) => unkn
 jest.mock('@gorhom/bottom-sheet', () => ({ __esModule: true, ...jest.requireActual('@gorhom/bottom-sheet/mock') }));
 let mockWin = { width: 390, height: 844, fontScale: 1, scale: 3 };
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({ __esModule: true, default: () => mockWin }));
+// task-565 C3: the route-level cases (T-B, T-K1) mount the real lot route with its reads mocked (the reportScreen.mount form); the host-level cases do not use them.
+const mockReplace = jest.fn();
+const mockBack = jest.fn();
+let mockCanGoBack = true;
+let mockParams: Record<string, string> = { parcelId: 'PIN-A', addr: '26 Hurlingham Cres, Toronto' };
+jest.mock('expo-router', () => ({ useRouter: () => ({ replace: mockReplace, back: mockBack, push: jest.fn(), canGoBack: () => mockCanGoBack }), useLocalSearchParams: () => mockParams }));
+let mockHook: Record<string, unknown> = { data: undefined, isError: false };
+jest.mock('@/hooks/useParcelLookup', () => ({
+  ...jest.requireActual('@/hooks/useParcelLookup'),
+  useReportScreen: () => ({ checked: null, elapsedMs: 0, lineElapsedMs: 0, gaveUp: false, answeredThisVisit: true, opened: false, linesFull: false, open: jest.fn(), retry: jest.fn(), address: null, isError: false, isFetching: false, error: null, ...mockHook }),
+  useParcelEntitlement: () => ({ data: undefined, isFetching: false, isError: false }),
+}));
+let mockList: { lots: Array<{ parcelId: string }> } | undefined;
+const mockTrack = jest.fn();
+const mockRemove = jest.fn();
+jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => ({ data: mockList, isError: false }), useTrackedLotWrites: () => ({ track: mockTrack, remove: mockRemove, favourite: jest.fn() }), useHeart: () => null }));
+jest.mock('@/store/semiAnswersStore', () => ({ useSemiAnswersStore: (sel: (s: { answers: Record<string, string> }) => unknown) => sel({ answers: {} }) }));
+jest.mock('@/hooks/useHouseDetails', () => ({ useHouseDetails: () => jest.fn() }));
+const mockHaptic: string[] = [];
+jest.mock('@/lib/haptics', () => ({ lightImpact: () => mockHaptic.push('light'), mediumImpact: jest.fn(), heavyImpact: jest.fn(), successNotification: () => mockHaptic.push('success'), errorNotification: () => mockHaptic.push('error') }));
 
 type Json = Record<string, unknown>;
 const REPO = path.resolve(__dirname, '..', '..');
@@ -92,18 +112,22 @@ describe('T-F2 a window change re-derives the frame with no remount (red)', () =
 });
 
 describe('T-F3 no card ease unless the Reduce Motion read is settled and off (red)', () => {
-  const run = async (read: () => Promise<boolean>): Promise<jest.SpyInstance> => {
-    motion = read;
+  type Read = { on: boolean; settled: boolean } | null;
+  const at = (v: PageView, motion: Read) => <ReportPageHost view={v} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} motion={motion} />;
+  const run = (motion: Read): jest.SpyInstance => {
     const spy = jest.spyOn(LayoutAnimation, 'configureNext').mockImplementation(NOOP);
-    const r = render(host(view('page_v21')));
-    await settle();
-    r.rerender(host(rentFirst()));
+    const r = render(at(view('page_v21'), motion));
+    r.rerender(at(rentFirst(), motion));
     return spy;
   };
-  it('unresolved: no LayoutAnimation on a category change', async () => { expect((await run(() => new Promise<boolean>(NOOP))).mock.calls).toEqual([]); });
-  it('on: no LayoutAnimation on a category change', async () => { expect((await run(() => Promise.resolve(true))).mock.calls).toEqual([]); });
-  it('settled and off: one LayoutAnimation over cardEaseMs, and the card takes the rental height', async () => {
-    const spy = await run(() => Promise.resolve(false));
+  it('unresolved (no read, or not settled): no LayoutAnimation on a category change', () => {
+    expect(run(null).mock.calls).toEqual([]);
+    screen.unmount();
+    expect(run({ on: false, settled: false }).mock.calls).toEqual([]);
+  });
+  it('on: no LayoutAnimation on a category change', () => { expect(run({ on: true, settled: true }).mock.calls).toEqual([]); });
+  it('settled and off: one LayoutAnimation over cardEaseMs, and the card takes the rental height', () => {
+    const spy = run({ on: false, settled: true });
     expect(spy.mock.calls.map((c) => (c[0] as { duration: number }).duration)).toEqual([300]);
     expect(styleOf('report-card').height).toBe(sizingAt(390, 844).card.hBy.rent);
   });
@@ -171,5 +195,208 @@ describe('T-F6 the column cap is colW (red: the 430 class)', () => {
     const capped = screen.getByTestId('report-page').findAll((n) => typeof n.type === 'string' && (StyleSheet.flatten(n.props.style) as { maxWidth?: number } | undefined)?.maxWidth !== undefined);
     expect([...new Set(capped.map((n) => (StyleSheet.flatten(n.props.style) as { maxWidth: number }).maxWidth))]).toEqual([cap]);
     expect([styleOf('report-chip-band').maxWidth, styleOf('report-card').maxWidth]).toEqual([cap, cap]);
+  });
+});
+
+// ---- task-565 C3: the bar and the lot heart (plan 4 and 5.1, 5.2; T-B1 to T-B10, T-K1) ----
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const Screen = require('../app/(app)/parcel-tool/[parcelId]').default as React.ComponentType;
+const PAGE = view('page_v21');
+const hitOf = (id: string, page: PageView | null) => ({ match: { parcelId: id, matchType: 'direct', address: '26 Hurlingham Cres' }, candidates: [], warnings: [], parcel: null, resolution: 'unique', map: null, page });
+const drawn = (id = 'PIN-A') => { mockHook = { data: hitOf(id, PAGE), isError: false }; };
+const heartSel = (): unknown => screen.getByTestId('report-track').props.accessibilityState?.selected;
+const pending = (): { p: Promise<void>; ok: () => void; fail: () => void } => { let ok = (): void => undefined; let fail = (): void => undefined; const p = new Promise<void>((res, rej) => { ok = res; fail = () => rej(new Error('500')); }); return { p, ok, fail }; };
+const flush = async (): Promise<void> => { await act(async () => { await Promise.resolve(); await Promise.resolve(); }); };
+const routeReset = (): void => {
+  mockReplace.mockClear(); mockBack.mockClear(); mockCanGoBack = true; mockHaptic.length = 0;
+  mockParams = { parcelId: 'PIN-A', addr: '26 Hurlingham Cres, Toronto' };
+  mockHook = { data: undefined, isError: false }; mockList = { lots: [] }; mockTrack.mockReset(); mockRemove.mockReset();
+};
+
+describe('T-B the bar and the lot heart on the route (red: Track this lot was a worded button)', () => {
+  beforeEach(routeReset);
+  afterEach(() => jest.useRealTimers());
+  it('T-B1 a press posts; a 200 fills the heart and shows Tracked with Undo, hidden after the hold (present at 3990 ms, gone at 4220); a second show clears the first timer', async () => {
+    jest.useFakeTimers();
+    drawn();
+    mockTrack.mockResolvedValue(undefined);
+    mockRemove.mockResolvedValue(undefined);
+    render(<Screen />);
+    await flush();
+    fireEvent.press(screen.getByTestId('report-track'));
+    await flush();
+    expect([mockTrack.mock.calls, heartSel(), mockHaptic]).toEqual([[['PIN-A']], true, ['light', 'success']]);
+    expect(within(screen.getByTestId('report-toast')).getByText('Tracked')).toBeTruthy();
+    expect(screen.getByTestId('report-undo').props.accessibilityLabel).toBe('Undo');
+    act(() => { jest.advanceTimersByTime(3990); });
+    expect(screen.getByTestId('report-toast')).toBeTruthy();
+    act(() => { jest.advanceTimersByTime(230); });
+    expect(screen.queryByTestId('report-toast')).toBeNull();
+    // a second show: track, Undo at 2000 (removed), track again; the first show's timer must not hide the second toast
+    fireEvent.press(screen.getByTestId('report-track')); // tracked: removes
+    await flush();
+    fireEvent.press(screen.getByTestId('report-track')); // posts again
+    await flush();
+    act(() => { jest.advanceTimersByTime(2000); });
+    fireEvent.press(screen.getByTestId('report-undo'));
+    await flush();
+    expect(screen.queryByTestId('report-toast')).toBeNull();
+    fireEvent.press(screen.getByTestId('report-track'));
+    await flush();
+    act(() => { jest.advanceTimersByTime(2500); });
+    expect(screen.getByTestId('report-toast')).toBeTruthy();
+  });
+  it('T-B2 a press while tracked sends a DELETE (no POST) and no Undo shows after an untrack (D3)', async () => {
+    drawn();
+    mockList = { lots: [{ parcelId: 'PIN-A' }] };
+    mockRemove.mockResolvedValue(undefined);
+    render(<Screen />);
+    await act(async () => { fireEvent.press(screen.getByTestId('report-track')); });
+    expect([mockTrack.mock.calls, mockRemove.mock.calls, heartSel(), screen.queryByTestId('report-toast')]).toEqual([[], [['PIN-A']], false, null]);
+  });
+  it('T-B3 a DELETE 500 shows untrack.failed with the full address, the heart stays on; with no address the F17 null-address wording', async () => {
+    drawn();
+    mockList = { lots: [{ parcelId: 'PIN-A' }] };
+    mockRemove.mockRejectedValue(new Error('500'));
+    render(<Screen />);
+    await act(async () => { fireEvent.press(screen.getByTestId('report-track')); });
+    expect(screen.getByText('We couldn’t remove 26 Hurlingham Cres, Toronto. Try again.')).toBeTruthy();
+    expect([heartSel(), screen.getByTestId('report-untrack-failed').props.role, mockHaptic]).toEqual([true, 'alert', ['light', 'error']]);
+    screen.unmount();
+    mockParams = { parcelId: 'PIN-A' };
+    render(<Screen />);
+    await act(async () => { fireEvent.press(screen.getByTestId('report-track')); });
+    expect(screen.getByText('We couldn’t remove Address not published. Try again.')).toBeTruthy();
+  });
+  it('T-B3b a POST 500 shows track.failed (the RR-0536 words, role alert) and the heart stays off', async () => {
+    drawn();
+    mockTrack.mockRejectedValue(new Error('500'));
+    render(<Screen />);
+    await act(async () => { fireEvent.press(screen.getByTestId('report-track')); });
+    expect([screen.getByTestId('report-track-failed').props.role, heartSel()]).toEqual(['alert', false]);
+    expect(screen.getByText("We couldn't track this lot. Try again.")).toBeTruthy();
+  });
+  it('T-B4 guard: the bar draws on loading, error, miss and a drawn page', () => {
+    for (const h of [{ data: undefined, isError: false }, { data: undefined, isError: true }, { data: hitOf('PIN-A', null), isError: false }, { data: hitOf('PIN-A', PAGE), isError: false }]) {
+      mockHook = h;
+      render(<Screen />);
+      expect(screen.getByTestId('report-bar')).toBeTruthy();
+      screen.unmount();
+    }
+  });
+  it('T-B5 guard: Back is live on the loading screen and goes back with history, else replaces with the Lookup route', () => {
+    render(<Screen />);
+    fireEvent.press(screen.getByTestId('report-back'));
+    expect(mockBack).toHaveBeenCalledTimes(1);
+    screen.unmount();
+    mockCanGoBack = false;
+    render(<Screen />);
+    fireEvent.press(screen.getByTestId('report-back'));
+    expect(mockReplace).toHaveBeenCalledTimes(1);
+  });
+  it('T-B6 the drawn Back is a 44 round in a 48 hit box, the pill 48, the heart and Skip hit boxes 48; the See details back stays 22', () => {
+    drawn();
+    render(<Screen />);
+    const cls = (id: string): string => String(screen.getByTestId(id).props.className ?? '');
+    expect([cls('report-back'), cls('report-back-round'), cls('report-pill'), cls('report-track')].map((c) => [c.includes('h-[48px]') || c.includes('h-[44px]'), c.match(/h-\[(\d+)px\]/)?.[1]])).toEqual([[true, '48'], [true, '44'], [true, '48'], [true, '48']]);
+    const icon = screen.getByTestId('report-back-round').findAll((n) => n.props.size !== undefined)[0];
+    expect(icon?.props.size).toBe(20);
+    screen.unmount();
+    render(<ReportPageHost view={{ ...PAGE, layout: { ...PAGE.layout, details_view: 'sheet' } }} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
+    fireEvent.press(screen.getByTestId('report-o1-size-open'));
+    expect(screen.getByTestId('report-detail-back').findAll((n) => n.props.size !== undefined)[0]?.props.size).toBe(22);
+  });
+  it('T-B7 the pill: 48 high, the address without the city part in 800 16/20 on one line, the heart inside, labelled with the full address', () => {
+    drawn();
+    render(<Screen />);
+    const pill = screen.getByTestId('report-pill');
+    expect(within(pill).getByText('26 Hurlingham Cres')).toBeTruthy();
+    const title = screen.getByTestId('report-title');
+    expect([title.props.numberOfLines, String(title.props.className)]).toEqual([1, expect.stringContaining('font-extrabold')]);
+    expect(within(pill).getByTestId('report-track').props.accessibilityLabel).toBe('Track this lot: 26 Hurlingham Cres, Toronto');
+  });
+  it('T-B8 a heart press while the POST runs and an Undo while the DELETE runs send nothing', async () => {
+    drawn();
+    const post = pending();
+    mockTrack.mockImplementation(() => post.p);
+    render(<Screen />);
+    fireEvent.press(screen.getByTestId('report-track'));
+    fireEvent.press(screen.getByTestId('report-track'));
+    expect(mockTrack).toHaveBeenCalledTimes(1);
+    await act(async () => { post.ok(); });
+    const del = pending();
+    mockRemove.mockImplementation(() => del.p);
+    fireEvent.press(screen.getByTestId('report-undo'));
+    fireEvent.press(screen.getByTestId('report-track'));
+    expect(mockRemove).toHaveBeenCalledTimes(1);
+    await act(async () => { del.ok(); });
+    expect(heartSel()).toBe(false);
+  });
+  it('T-B9 the already answer: a lot the list holds opens with the heart on and never posts (no Undo); a POST answering the same body from heart-off shows Undo (grounder ruling)', async () => {
+    drawn();
+    mockList = { lots: [{ parcelId: 'PIN-A' }] };
+    render(<Screen />);
+    expect(heartSel()).toBe(true);
+    expect(screen.queryByTestId('report-undo')).toBeNull();
+    expect(mockTrack).not.toHaveBeenCalled();
+    screen.unmount();
+    mockList = { lots: [] };
+    mockTrack.mockResolvedValue(undefined);
+    render(<Screen />);
+    await act(async () => { fireEvent.press(screen.getByTestId('report-track')); });
+    expect(screen.getByTestId('report-undo')).toBeTruthy();
+  });
+  it('T-B10 with a failure line showing, the overlay sits at the toast top (absolute, top 70) and the bar does not move', async () => {
+    drawn();
+    mockTrack.mockRejectedValue(new Error('500'));
+    render(<Screen />);
+    const before = JSON.stringify([screen.getByTestId('report-bar').props.className, screen.getByTestId('report-bar').props.style ?? null]);
+    await act(async () => { fireEvent.press(screen.getByTestId('report-track')); });
+    expect(styleOf('report-toast-alert')).toEqual(expect.objectContaining({ position: 'absolute', top: 70 }));
+    expect(JSON.stringify([screen.getByTestId('report-bar').props.className, screen.getByTestId('report-bar').props.style ?? null])).toBe(before);
+  });
+});
+
+describe('T-K1 per-lot state is keyed by the lot (red: one saved flag for the screen)', () => {
+  beforeEach(routeReset);
+  it('lot A tracked, then lot B: B draws off with its own label; an Undo for A after the switch sends nothing; track, untrack, track ends tracked', async () => {
+    drawn('PIN-A');
+    mockTrack.mockResolvedValue(undefined);
+    mockRemove.mockResolvedValue(undefined);
+    const r = render(<Screen />);
+    await act(async () => { fireEvent.press(screen.getByTestId('report-track')); });
+    expect(heartSel()).toBe(true);
+    mockParams = { parcelId: 'PIN-B', addr: '10 Other St, Toronto' };
+    drawn('PIN-B');
+    r.rerender(<Screen />);
+    await flush();
+    expect([heartSel(), screen.getByTestId('report-track').props.accessibilityLabel, screen.queryByTestId('report-undo')]).toEqual([false, 'Track this lot: 10 Other St, Toronto', null]);
+    expect(mockRemove).not.toHaveBeenCalled();
+    await act(async () => { fireEvent.press(screen.getByTestId('report-track')); });
+    await act(async () => { fireEvent.press(screen.getByTestId('report-track')); });
+    await act(async () => { fireEvent.press(screen.getByTestId('report-track')); });
+    expect([mockTrack.mock.calls, mockRemove.mock.calls, heartSel()]).toEqual([[['PIN-A'], ['PIN-B'], ['PIN-B']], [['PIN-B']], true]);
+  });
+  it('a press on lot B while the lot A POST is pending posts for B', async () => {
+    drawn('PIN-A');
+    const a = pending();
+    mockTrack.mockImplementationOnce(() => a.p).mockResolvedValue(undefined);
+    const r = render(<Screen />);
+    fireEvent.press(screen.getByTestId('report-track'));
+    mockParams = { parcelId: 'PIN-B', addr: '10 Other St, Toronto' };
+    drawn('PIN-B');
+    r.rerender(<Screen />);
+    await act(async () => { fireEvent.press(screen.getByTestId('report-track')); });
+    expect(mockTrack.mock.calls).toEqual([['PIN-A'], ['PIN-B']]);
+    await act(async () => { a.ok(); });
+    expect(heartSel()).toBe(true);
+  });
+  it('with the tracked list not loaded the heart is neutral (disabled, not selected) and no toast shows', () => {
+    drawn();
+    mockList = undefined;
+    render(<Screen />);
+    expect(screen.getByTestId('report-track').props.accessibilityState).toEqual(expect.objectContaining({ selected: false, disabled: true }));
+    fireEvent.press(screen.getByTestId('report-track'));
+    expect([mockTrack.mock.calls, screen.queryByTestId('report-toast')]).toEqual([[], null]);
   });
 });

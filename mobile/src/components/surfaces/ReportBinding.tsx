@@ -29,7 +29,7 @@
 // the title); the glance three across on the page (summaryItems' page form; the options sheet keeps the row form); the option title row (label, title,
 // heart) above the picture; the icon-only Back; the footer links (the closed open_page action) before change, sources and copyright; and, with
 // details_view sheet, the See details bar as its own tree (detailBar: Back to close_detail, the option title part, the panel heading part).
-import { BUILD_STAGE_LAYOUT, REPORT_BACK as BACK, REPORT_BAR_CHEVRON as CHEVRON, REPORT_CARD as CARD, REPORT_GLANCE as GLANCE, REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
+import { BUILD_STAGE_LAYOUT, REPORT_BACK as BACK, REPORT_BAR_BACK as BAR_BACK, REPORT_BAR_CHEVRON as CHEVRON, REPORT_CARD as CARD, REPORT_GLANCE as GLANCE, REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
 import slice from '@/generated/surfaces/mobile_parcel_detail.json';
 // task-499 W: types only from the phone's frame library (erased at build), so the root tests that load this binding need no further mobile mock
 import type { ListWords, StoryRow } from '@/lib/buildFrame';
@@ -88,7 +88,7 @@ export type CheckedView = {
 };
 /** task-267: what the report screen shows. `view` is the page; the other five are the loading screen and its endings. */
 export type ReportScreen = 'view' | 'checking' | 'ready' | 'holding' | 'error' | 'miss';
-export type Ref = { part: string } | { content: string } | { derived: string }; // task-267: + derived (the checked view and the address the host passes as data.derived)
+export type Ref = { part: string } | { content: string } | { derived: string } | { text: Ref; vars: Record<string, Ref> }; // task-565 C3: + the template ref as a child (the renderer resolves it; the untrack failure line with its address) // task-267: + derived (the checked view and the address the host passes as data.derived)
 export type PropsNode = { component: string; props: Record<string, unknown>; children: (PropsNode | Ref)[] };
 
 export const REPORT_UI_CLOSED: ReportUi = { panel: {}, how: {}, chip: {}, slide: {} };
@@ -1159,45 +1159,80 @@ export function checkedProps(checked: CheckedView, lineElapsedMs: number, screen
 
 /** MF-48 Stage B (nav-by-route audit #3, review F-11): the screen's one Back control, above the page and every lifecycle state, inside the top safe
  * area. The screen decides where it goes (router.back() with history, else the Lookup route: the MF-53 rule). */
-/** task-269 (PLAN-269-v6 M6; RR-0535 Q2 A, MORNING-DECISIONS.md:2760): the top bar's Track this lot, drawn only once the page is drawn: track (not tracked,
- *  enabled until the POST answers 200), tracked ("Tracked", disabled: removal is in Manage only), failed (Track this lot again, with the RR-0536 sentence). */
-export type TrackState = 'track' | 'tracked' | 'failed';
-const trackButton = (state: TrackState): PropsNode[] => {
-  const done = state === 'tracked';
-  return [node('Button', {
-    key: 'track', testID: 'report-track', className: done ? L.tracked : L.track, accessibilityRole: 'button',
-    accessibilityState: { disabled: done }, disabled: done, onPress: done ? null : { action: 'save_lot' },
-  }, [node('Text', { key: 'track-label', className: done ? L.trackedText : L.trackText }, [{ content: done ? 'tracked.text' : 'track.text' }])])];
-};
+/** task-565 (MF-153 C3; PLAN-565-v3 section 5.2; the mock's #trk M:6494, syncTrack M:6919, M:7014, M:7017): the lot heart's state on a drawn page: tracked
+ *  (true, false, or null while the tracked list is not loaded: the heart is drawn neutral and disabled, and nothing toasts) and busy (a write in flight for this
+ *  lot). Prior: task-269's 'track' | 'tracked' | 'failed' Track this lot button (removal was in Manage only); the failure lines now sit in the toast's place. */
+export type TrackState = { tracked: boolean | null; busy: boolean };
+/** task-565 C3: the toast of a drawn page (the host draws it at shell.toast): Tracked with Undo after a track (D3: never after an untrack), or one failure line. */
+export type ToastKind = 'tracked' | 'track_failed' | 'untrack_failed';
+
+/** task-565 C3: the top bar's Back, a 44 round card holding the ChevronLeft at 20 (REPORT_BAR_BACK) in a 48 hit Button, spoken back.text; the screen decides
+ *  where it goes (history back, else the Lookup route). backButton (22) stays for the See details back. */
+const topBackProps = (): PropsNode => node('Button', { key: 'back', testID: 'report-back', className: L.barHit, accessibilityRole: 'button', accessibilityLabel: { content: 'back.text' }, onPress: { action: 'back' } }, [
+  node('View', { key: 'back-round', testID: 'report-back-round', className: L.barRound }, [
+    node('Icon', { key: 'back-icon', icon: 'ChevronLeft', size: BAR_BACK.size, color: BAR_BACK.color, 'aria-hidden': true }),
+  ]),
+]);
+
+/** task-565 C3: the lot heart inside the address pill (22 pt, the existing Heart icon and REPORT_HEART colours, a 48 hit Button with margin -14 on its right),
+ *  filled and selected when tracked; spoken shell.track.track_named or tracked_named with the full address (data.derived.address), or track.text with no
+ *  address. Off: save_lot (POST); on: undo_track (DELETE); neutral (the list not loaded) or busy: disabled, no action. */
+export function lotHeart(track: TrackState, address: boolean): PropsNode {
+  const on = track.tracked === true;
+  const off = track.busy || track.tracked === null;
+  const label = !address ? { content: 'track.text' } : { text: { content: on ? 'shell.track.tracked_named' : 'shell.track.track_named' }, vars: { addr: { derived: 'address' } } };
+  return node('Button', {
+    key: 'track', testID: 'report-track', className: L.lotHeart, accessibilityRole: 'button', accessibilityLabel: label,
+    accessibilityState: { selected: on, busy: track.busy, disabled: off }, disabled: off, onPress: off ? null : { action: on ? 'undo_track' : 'save_lot' },
+  }, [node('Icon', { key: on ? 'track-icon-on' : 'track-icon', icon: 'Heart', size: HEART.size, color: on ? HEART.on : HEART.off, fill: on ? HEART.on : HEART.none, 'aria-hidden': true })]);
+}
+
+/** task-565 C3 (plan 5.2; showSave M:7263, the failure lines in the RR-0536 words with their testIDs): the toast tree. Tracked: tracked.text and Undo (shell.undo,
+ *  undo_track). A failed track: track.failed; a failed untrack: untrack.failed with the full address, or untrack.address_not_published with none (the F17
+ *  form, grounder ruling G-C3-already-and-wording 2). Both failures are role alert, drawn where the toast sits; the bar never moves. */
+export function toastProps(kind: ToastKind, address: boolean): PropsNode {
+  if (kind === 'tracked') return node('View', { key: 'toast', testID: 'report-toast', className: L.toast, style: { derived: 'shell.toast' }, accessibilityLiveRegion: 'polite' }, [
+    node('Text', { key: 'toast-text', className: L.toastText }, [{ content: 'tracked.text' }]),
+    node('Button', { key: 'undo', testID: 'report-undo', className: L.undo, accessibilityRole: 'button', accessibilityLabel: { content: 'shell.undo' }, onPress: { action: 'undo_track' } }, [
+      node('Text', { key: 'undo-text', className: L.undoText }, [{ content: 'shell.undo' }]),
+    ]),
+  ]);
+  const failed = kind === 'track_failed'
+    ? node('Text', { key: 'track-failed', testID: 'report-track-failed', className: L.trackFailed, role: 'alert' }, [{ content: 'track.failed' }])
+    : node('Text', { key: 'untrack-failed', testID: 'report-untrack-failed', className: L.trackFailed, role: 'alert' }, [{ text: { content: 'untrack.failed' }, vars: { address: address ? { derived: 'address' } : { content: 'untrack.address_not_published' } } }]);
+  return node('View', { key: 'toast', testID: 'report-toast-alert', className: L.toastAlert, style: { derived: 'shell.toast' } }, [failed]);
+}
 
 /** task-521 (MF-126; v3 B-current.html:1079): with options (a drawn page whose summary holds the list heading) the bar's address Text sits, unchanged, in a
- *  Button that opens the options sheet (spoken hint options.hint, the plan's capitalisation of v3's "show all options"), with the down chevron (Question 1
- *  PENDING: the recommended default; a no removes the Icon node). Without it, or with no address, the bar is today's. */
-/** task-572 C6 (MF-159; PLAN-572-v2 2.4; RR-1163, RR-1166): skip true adds the loading story's Skip pill at the bar's end: the server's checked.skip.text,
- *  spoken as shell.skip_loading_animation, pressing the closed skip action. The default false gives the same tree as before (T30). */
-export function backProps(title = false, track: TrackState | null = null, options = false, skip = false): PropsNode {
-  const titleText = node('Text', { key: 'title', testID: 'report-title', className: L.barTitle, numberOfLines: 1, role: 'heading' }, [{ derived: 'address' }]);
+ *  Button that opens the options sheet (spoken hint options.hint), with the down chevron. Without it, or with no address, the address is the plain Text.
+ *  task-572 C6 (MF-159; PLAN-572-v2 2.4; RR-1163, RR-1166): skip adds the loading story's Skip pill at the bar's end (the server's checked.skip.text, spoken
+ *  as shell.skip_loading_animation, the closed skip action).
+ *  task-565 (MF-153 C3, dated 2026-12-23; plan 5.1; the mock's header M:6493-6497): the bar is the mock's: Back (topBackProps), the address pill (the address
+ *  without the city part, data.derived.address_short, 800 16/20 on one line cut with an ellipsis; the lot heart inside it on a drawn page), then the gear
+ *  (C4) or, while the story plays, Skip in its place (never both, ldUi M:7991-7994). With no address and no heart the pill is an empty spacer. */
+export function barProps({ title = false, track = null, options = false, skip = false }: { title?: boolean; track?: TrackState | null; options?: boolean; skip?: boolean }): PropsNode {
+  const titleText = node('Text', { key: 'title', testID: 'report-title', className: L.barTitle, numberOfLines: 1, role: 'heading', accessibilityLabel: { derived: 'address' } }, [{ derived: 'address_short' }]);
   const titleNodes = !title ? [] : options
     ? [node('Button', { key: 'options-open', testID: 'report-options-open', className: L.barOptions, accessibilityRole: 'button', accessibilityHint: { content: 'options.hint' }, onPress: { action: 'open_options' } }, [
       titleText,
       node('Icon', { key: 'options-chevron', icon: 'ChevronDown', size: CHEVRON.size, color: CHEVRON.color, 'aria-hidden': true }),
     ])]
     : [titleText];
+  const inPill = [...titleNodes, ...(track === null ? [] : [lotHeart(track, title)])];
   return node('SafeAreaView', { key: 'report-top', className: L.top, edges: { top: 'additive' } }, [
-    node('View', { key: 'report-bar', className: L.bar }, [
-      // task-532 (MF-131; B5 :57, :1080 and the approved loading mock (RR-0491) draw an icon-only chevron; prior: the word Back in the button): the round
-      // 44 px chevron, spoken as back.text. The miss screen keeps its worded Back to search.
-      backButton('back', 'report-back', 'back', 'back.text'),
-      // task-267 (PLAN-267-v2 section 3, O6; RR-0486 "it may not be the users lot"): the bar names the lot (data.derived.address, the stored display
-      // address of the answer); with no address there is no title node at all.
-      ...titleNodes,
-      ...(track === null ? [] : trackButton(track)),
+    node('View', { key: 'report-bar', testID: 'report-bar', className: L.bar }, [
+      topBackProps(),
+      inPill.length === 0 ? node('View', { key: 'pill-space', className: L.barSpace }) : node('View', { key: 'pill', testID: 'report-pill', className: L.barPill }, inPill),
       ...(skip ? [node('Button', { key: 'skip', testID: 'report-skip', className: L.skip, accessibilityRole: 'button', accessibilityLabel: { content: 'shell.skip_loading_animation' }, onPress: { action: 'skip' } }, [
         node('View', { key: 'skip-pill', className: L.skipPill }, [node('Text', { key: 'skip-label', className: L.skipText }, [{ derived: 'checked.skip.text' }])]),
       ])] : []),
     ]),
-    ...(track === 'failed' ? [node('Text', { key: 'track-failed', testID: 'report-track-failed', className: L.trackFailed, role: 'alert' }, [{ content: 'track.failed' }])] : []),
   ]);
+}
+
+/** The bar in its earlier call form, kept as a thin call for its readers (the host and the goldens). */
+export function backProps(title = false, track: TrackState | null = null, options = false, skip = false): PropsNode {
+  return barProps({ title, track, options, skip });
 }
 
 /** task-499 W (MF-114; PLAN-499-v4 sections 4 W and 5): the story's words, all content of this screen (mobile_parcel_detail.content.json): the eight
@@ -1296,7 +1331,8 @@ export const LIFECYCLE_CONTENT_KEYS = ['states.lifecycle.loading', 'states.lifec
  *  visible label Checks for this lot (RR-0493). task-269 (PLAN-269-v6 M6): + Track this lot, Tracked and the failed-save sentence (RR-0535, RR-0536). */
 /** task-532 (MF-131): the footer links' words and the See details bar's spoken Back (B5 :1599, :1811; the account surface's three link words). */
 // task-572 (MF-159; scope ruling Q4): + the Skip pill's spoken label (shell.skip_loading_animation, the mock's key).
-const SHELL_CONTENT_KEYS = ['footer.terms', 'footer.privacy', 'footer.help', 'detail.back', 'shell.skip_loading_animation'];
+// task-565 (MF-153 C3): + the bar and toast keys (the mock label table M:3284; untrack.failed and untrack.address_not_published copied from F17, grounder ruling G-C3-already-and-wording 2).
+const SHELL_CONTENT_KEYS = ['footer.terms', 'footer.privacy', 'footer.help', 'detail.back', 'shell.skip_loading_animation', 'shell.undo', 'shell.track.track_named', 'shell.track.tracked_named', 'untrack.failed', 'untrack.address_not_published'];
 export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded', 'options.hint', 'house.form_h', ...NOTE_MARKER_KEYS, ...STORY_CONTENT_KEYS, ...SHELL_CONTENT_KEYS]; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106); task-499 W: + the story's words (STORY_CONTENT_KEYS); task-522 round 1 fix: + the six note markers (NOTE_MARKER_KEYS); task-564 C4: + house.form_h (the locked chip's hint)
 
 /** task-564 (MF-152 C4; PLAN-564-v2 section 2.4; FE-45 device state): the select_chip option key of the category chip row (not an option id). */

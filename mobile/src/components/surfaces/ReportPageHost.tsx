@@ -44,6 +44,10 @@
 // the picture card (report-card, constant key; the shown option's picture moves into it, cardProps), then the page; the column is capped at colW
 // (shell.column; the 430 px class is retired). The miss and error trees are wrapped in a box from under the bar to the tabs, at least 200 high (report-state;
 // the mock's S56 state screens, M:9559-9570); loading and ready do not move. A window under 667 high keeps the body at the 667 floor (the host's minHeight).
+// task-565 C3 (plan 4, 5.1, 5.2): the bar is the mock's (barProps: Back, the address pill with the lot heart, Skip); the bar spans the column cap. The lot heart
+// (track) is the route's state and writes; the host draws the toast the route names (Tracked with Undo, or a failure line, keyed by the lot) at shell.toast
+// and hides Tracked after toastHoldMs (the fade over toastFadeMs; 0 under Reduce Motion); a new toast clears the pending timer first; a failure line stays
+// until the next press. The pill shows the address without the city part; the heart label and the spoken address keep the full address.
 import * as React from 'react';
 import { BackHandler, View, type LayoutChangeEvent } from 'react-native';
 import BottomSheet, { BottomSheetBackdrop, BottomSheetScrollView, BottomSheetView, type BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
@@ -51,8 +55,8 @@ import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceT
 import { BuildAnimation } from '@/components/surfaces/BuildAnimation';
 import { markXmlOf, readyParts } from '@/lib/buildFrame';
 import { openMaxbldPage } from '@/lib/maxbldHelp';
-import { backProps, categoryChipsProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, HOUSE_UI_EMPTY, type HouseBasementChoice, type HouseUi, storyAddressOf, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type PageSide, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
-import { useReportShell } from '@/hooks/useReportShell';
+import { backProps, categoryChipsProps, toastProps, type ToastKind, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, HOUSE_UI_EMPTY, type HouseBasementChoice, type HouseUi, storyAddressOf, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type PageSide, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
+import { shortAddressOf, useReportShell } from '@/hooks/useReportShell';
 import { REPORT_DETAIL as DETAIL, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_SHEET as SHEET } from '@/constants/reportPage';
 import type { WallView } from '@/hooks/useWallState';
 
@@ -148,18 +152,20 @@ export type StoryStage = {
   skip?: () => void; skipped?: boolean; storyDone?: boolean; elapsedMs?: number;
 };
 
-export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall, screen, checked, lineElapsedMs = 0, address = null, onOpen, track = null, heart = null, story = null, house = null }: {
+export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall, screen, checked, lineElapsedMs = 0, address = null, onOpen, track = null, heart = null, story = null, house = null, motion = null }: {
   view: PageView | null; lifecycle: LifecycleState; content: Record<string, string>; onRetry: () => void; onBack: () => void; wall?: WallView | null;
   /** task-267: the loading screen the route picked (reportScreenState), the server's checked view (null: no lines), the line clock and the lot's address. */
   screen?: ReportScreen; checked?: CheckedView | null; lineElapsedMs?: number; address?: string | null; onOpen?: () => void;
   /** task-269: the Track this lot button of a drawn page (null: no button). */
-  track?: { state: TrackState; onTrack: () => void } | null;
+  track?: { state: TrackState; onTrack: () => void; onUntrack?: () => void; toast?: { kind: ToastKind; key: string } | null; onToastDone?: (key: string) => void } | null;
   /** MF-106: the favourite heart of a saved lot (null: no heart). */
   heart?: { state: HeartState; onHeart: (option: string) => void } | null;
   /** task-499 W: the loading story of this lot (null: none). */
   story?: StoryStage | null;
   /** task-556 (MF-144): the house details submit of this lot (the route's useHouseDetails); null: the form's Add details does nothing. */
   house?: { submit: (f: HouseForm) => Promise<HouseOutcome> } | null;
+  /** task-565 (MF-153 C2): the route's Reduce Motion read (useReduceMotionRead); null: unresolved, so the frame moves nothing. */
+  motion?: { on: boolean; settled: boolean } | null;
 }) {
   const [ui, setUi] = React.useState<ReportUi>(REPORT_UI_CLOSED);
   const leaving = React.useRef(false);
@@ -196,10 +202,10 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   // task-510: the cover's address (the page's once it is in, else the stored match address) and the host slot's measured height
   const storyAddress = React.useMemo(() => storyAddressOf(story?.page) ?? story?.address ?? '', [story?.page, story?.address]);
   const [slotH, setSlotH] = React.useState<number | null>(null);
-  const shell = useReportShell(shown);
+  const shell = useReportShell(shown, view !== null && track !== null ? track.state.tracked : null, motion);
   const onShellLayout = shell.onLayout;
   const onSlot = React.useCallback((e: LayoutChangeEvent) => { setSlotH(e.nativeEvent.layout.height); onShellLayout(e); }, [onShellLayout]);
-  const actions: ReportActions & Pick<SurfaceActions, 'submit' | 'save_lot' | 'heart' | 'open_page' | 'skip'> = {
+  const actions: ReportActions & Pick<SurfaceActions, 'submit' | 'save_lot' | 'undo_track' | 'heart' | 'open_page' | 'skip'> = {
     skip: () => story?.skip?.(), // task-572 C6: Skip ends the story at once
     toggle_panel: (option, panel) => setUi((u) => REPORT_UI.togglePanel(u, option, panel)),
     toggle_how: (option) => setUi((u) => REPORT_UI.toggleHow(u, option)),
@@ -212,7 +218,8 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
     retry: onRetry,
     back: () => { if (leaving.current) return; leaving.current = true; onBack(); },
     submit: () => onOpen?.(), // task-267: View report
-    save_lot: () => track?.onTrack(), // task-269: Track this lot
+    save_lot: () => track?.onTrack(), // task-269: Track this lot; task-565 C3: the lot heart while not tracked
+    undo_track: () => track?.onUntrack?.(), // task-565 C3: the lot heart while tracked and the toast's Undo (DELETE)
     heart: (option) => heart?.onHeart(option), // MF-106: the favourite heart
     open_page: (page) => { void openMaxbldPage(page); }, // task-532: the footer links (the Account screen's form, account.tsx)
     picture_failed: (option, slide, blueprint) => {
@@ -251,13 +258,29 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
     <Backdrop {...p} appearsOnIndex={0} disappearsOnIndex={-1} pressBehavior="close" opacity={1} style={[p.style, { backgroundColor: H.scrim }]} />
   ), [Backdrop]);
   // task-550 (RR-1132): the loading tree gets the mark the page tree has (markXmlOf), for the mark before the report name in the animated ready line
-  const screenData = { contract: {}, derived: { checked: checked ?? null, address, story: storyDataOf(checked, content), mark: markXmlOf() } };
+  const screenData = { contract: {}, derived: { shell: shell.data, address_short: shortAddressOf(address), checked: checked ?? null, address, story: storyDataOf(checked, content), mark: markXmlOf() } };
   const trees = shown === null ? null : reportProps(shown, ui, heart?.state ?? null, shell.shownOption);
   const failed = story?.stageFailed === true;
   const staged = view === null && !failed && !wall && story !== null && story.stage && checked !== null && checked !== undefined && (screen === 'checking' || screen === 'ready' || screen === 'holding');
   // task-572 C6 (D8): the pill shows from after_ms while the story plays with motion; it leaves at once on Skip and at the closing mark (storyDone)
   const showSkip = staged && story !== null && !story.reduceMotion && story.storyDone !== true && (story.elapsedMs ?? 0) >= (checked?.skip.after_ms ?? 0);
-  const top = <Renderer tree={backProps(Boolean(address), view !== null && track !== null ? track.state : null, Boolean(trees?.options), showSkip) as SurfaceTree} content={content} data={screenData} actions={actions} />;
+  const top = (
+    <Box style={shell.styles.column}>
+      <Renderer tree={backProps(Boolean(address), view !== null && track !== null ? track.state : null, Boolean(trees?.options), showSkip) as SurfaceTree} content={content} data={screenData} actions={actions} />
+    </Box>
+  );
+  // task-565 C3: the toast of this lot on a drawn page; Tracked hides after the hold (the timer is cleared by a new toast, a parcel change and unmount).
+  const toast = view !== null && track?.toast ? track.toast : null;
+  const toastKey = toast?.kind === 'tracked' ? toast.key : null;
+  const onToastDone = track?.onToastDone;
+  const fadeToast = shell.fade;
+  const holdMs = shell.sizing.motion.toastHoldMs;
+  React.useEffect(() => {
+    if (toastKey === null) return undefined;
+    const id = setTimeout(() => { fadeToast(); onToastDone?.(toastKey); }, holdMs);
+    return () => clearTimeout(id);
+  }, [toastKey, onToastDone, fadeToast, holdMs]);
+  const toastTree = toast === null ? null : <Renderer tree={toastProps(toast.kind, Boolean(address)) as SurfaceTree} content={content} data={screenData} actions={actions} />;
   if (view === null || trees === null) {
     const loading = failed ? lifecycleProps('error') : checked && screen && screen !== 'view' ? checkedProps(checked, lineElapsedMs, screen, staged) : lifecycleProps(lifecycle);
     const closingShown = staged && story !== null && !story.reduceMotion && screen === 'ready';
@@ -302,6 +325,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
       </Box>
       {trees.card ? <Renderer tree={trees.card as SurfaceTree} content={content} data={data} actions={actions} /> : null}
       <Renderer tree={trees.page as SurfaceTree} content={content} data={data} actions={actions} />
+      {toastTree}
       {trees.detail ? (
         <Sheet
           index={0}

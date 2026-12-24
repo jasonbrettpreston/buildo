@@ -1,0 +1,36 @@
+# c3 red (phone): npx jest __tests__/reportShell.behaviour.test.tsx --ci -t "T-B|T-K1" in mobile/ with the new cases on disk and reportPage.ts, ReportBinding.tsx, ReportPageHost.tsx, SurfaceRenderer.tsx, useReportShell.ts, the slice and the lot route at HEAD 8f695e574 (Track this lot, one saved flag): 13 failed, 1 passed (T-B5 guard). T-B4 (guard) is red at HEAD only because the bar had no report-bar testID; its behaviour (a bar on every state) is unchanged. Exit 1.
+  ● T-B the bar and the lot heart on the route (red: Track this lot was a worded button) › T-B1 a press posts; a 200 fills the heart and shows Tracked with Undo, hidden after the hold (present at 3990 ms, gone at 4220); a second show clears the first timer
+    - Expected  - 5
+    + Received  + 2
+  ● T-B the bar and the lot heart on the route (red: Track this lot was a worded button) › T-B2 a press while tracked sends a DELETE (no POST) and no Undo shows after an untrack (D3)
+    - Expected  - 6
+    + Received  + 2
+  ● T-B the bar and the lot heart on the route (red: Track this lot was a worded button) › T-B3 a DELETE 500 shows untrack.failed with the full address, the heart stays on; with no address the F17 null-address wording
+    Unable to find an element with text: We couldn’t remove 26 Hurlingham Cres, Toronto. Try again.
+  ● T-B the bar and the lot heart on the route (red: Track this lot was a worded button) › T-B3b a POST 500 shows track.failed (the RR-0536 words, role alert) and the heart stays off
+    - Expected  - 1
+    + Received  + 1
+  ● T-B the bar and the lot heart on the route (red: Track this lot was a worded button) › T-B4 guard: the bar draws on loading, error, miss and a drawn page
+    Unable to find an element with testID: report-bar
+  ● T-B the bar and the lot heart on the route (red: Track this lot was a worded button) › T-B6 the drawn Back is a 44 round in a 48 hit box, the pill 48, the heart and Skip hit boxes 48; the See details back stays 22
+    Unable to find an element with testID: report-back-round
+  ● T-B the bar and the lot heart on the route (red: Track this lot was a worded button) › T-B7 the pill: 48 high, the address without the city part in 800 16/20 on one line, the heart inside, labelled with the full address
+    Unable to find an element with testID: report-pill
+  ● T-B the bar and the lot heart on the route (red: Track this lot was a worded button) › T-B8 a heart press while the POST runs and an Undo while the DELETE runs send nothing
+    Unable to find an element with testID: report-undo
+  ● T-B the bar and the lot heart on the route (red: Track this lot was a worded button) › T-B9 the already answer: a lot the list holds opens with the heart on and never posts (no Undo); a POST answering the same body from heart-off shows Undo (grounder ruling)
+    Expected: true
+    Received: undefined
+  ● T-B the bar and the lot heart on the route (red: Track this lot was a worded button) › T-B10 with a failure line showing, the overlay sits at the toast top (absolute, top 70) and the bar does not move
+    Unable to find an element with testID: report-bar
+  ● T-K1 per-lot state is keyed by the lot (red: one saved flag for the screen) › lot A tracked, then lot B: B draws off with its own label; an Undo for A after the switch sends nothing; track, untrack, track ends tracked
+    Expected: true
+    Received: undefined
+  ● T-K1 per-lot state is keyed by the lot (red: one saved flag for the screen) › a press on lot B while the lot A POST is pending posts for B
+    - Expected  - 3
+    + Received  + 0
+  ● T-K1 per-lot state is keyed by the lot (red: one saved flag for the screen) › with the tracked list not loaded the heart is neutral (disabled, not selected) and no toast shows
+    - Expected  - 3
+    + Received  + 6
+# c3 green: the same run on the C3 sources: 30 of 30 in reportShell.behaviour; the whole phone suite 90 suites, 1750 tests passed; the re-pins reportScreens.golden (T4 states, Skip 48, bar), reportPage.behaviour (T8), reportScreen.mount (T8, the in-flight Set) green.
+# generators: G1 emit --write (the slice only), check surfaces ok; G8 --emit-descriptors, no flag, --check clean (the two descriptors and the registry page; the review queue unchanged); G6 check current; G7 no change; the report-no-maths scan [].

@@ -295,29 +295,33 @@ describe('task-452 the wall prop', () => {
   });
 });
 
-describe('T8 Track this lot in the bar (task-269, PLAN-269-v6 M6; RR-0535 Q2 A, RR-0536)', () => {
-  const host = (track: { state: 'track' | 'tracked' | 'failed'; onTrack: () => void } | null, withView = true) =>
-    render(<ReportPageHost view={withView ? view('page_v21') : null} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} track={track} />);
-  it('on a drawn page the bar carries Track this lot, and a press calls onTrack once; with no page there is no button', () => {
+// task-565 (MF-153 C3, dated 2026-12-23; plan 5.2, re-pin of reportPage.behaviour :299-320): Track this lot is the lot heart in the address pill. Prior: a
+// worded button reading Track this lot, Tracked (disabled) or failed with the RR-0536 sentence under the bar; the sentence now sits in the toast's place
+// (report-track-failed, same words) and a press while tracked removes (undo_track).
+describe('T8 the lot heart in the bar (task-269, re-pinned by task-565 C3)', () => {
+  type T = { state: { tracked: boolean | null; busy: boolean }; onTrack: () => void; onUntrack?: () => void; toast?: { kind: 'tracked' | 'track_failed' | 'untrack_failed'; key: string } | null };
+  const host = (track: T | null, withView = true) =>
+    render(<ReportPageHost view={withView ? view('page_v21') : null} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} track={track} address="26 Hurlingham Cres, Toronto" />);
+  it('on a drawn page the pill carries the heart, and a press calls onTrack once; with no page there is no heart', () => {
     const onTrack = jest.fn();
-    host({ state: 'track', onTrack });
+    host({ state: { tracked: false, busy: false }, onTrack });
     fireEvent.press(screen.getByTestId('report-track'));
     expect(onTrack).toHaveBeenCalledTimes(1);
     expect(screen.queryByTestId('report-track-failed')).toBeNull();
     screen.unmount();
-    host({ state: 'track', onTrack }, false);
+    host({ state: { tracked: false, busy: false }, onTrack }, false);
     expect(screen.queryByTestId('report-track')).toBeNull();
   });
-  it('tracked: reads Tracked and is disabled (a press does nothing); failed: Track this lot again with the RR-0536 sentence', () => {
+  it('tracked: selected, a press calls onUntrack; failed: the RR-0536 sentence in the toast place, the heart off', () => {
     const onTrack = jest.fn();
-    host({ state: 'tracked', onTrack });
-    expect(label('report-track')).toBe('Tracked');
-    expect(screen.getByTestId('report-track').props.accessibilityState?.disabled).toBe(true);
+    const onUntrack = jest.fn();
+    host({ state: { tracked: true, busy: false }, onTrack, onUntrack });
+    expect(screen.getByTestId('report-track').props.accessibilityState).toEqual(expect.objectContaining({ selected: true, disabled: false }));
     fireEvent.press(screen.getByTestId('report-track'));
-    expect(onTrack).not.toHaveBeenCalled();
+    expect([onTrack.mock.calls.length, onUntrack.mock.calls.length]).toEqual([0, 1]);
     screen.unmount();
-    host({ state: 'failed', onTrack });
-    expect(label('report-track')).toBe('Track this lot');
+    host({ state: { tracked: false, busy: false }, onTrack, toast: { kind: 'track_failed', key: 'k' } });
+    expect(screen.getByTestId('report-track').props.accessibilityState).toEqual(expect.objectContaining({ selected: false }));
     expect(screen.getByText("We couldn't track this lot. Try again.")).toBeTruthy();
   });
   it('useTrackedLotWrites.track posts { parcel_id } once and a 200 refreshes [\'parcel-tracked\']; a failure throws and refreshes nothing', async () => {
