@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-23T01:43:00Z'
-updated_date: '2026-12-24T00:07:00Z'
+updated_date: '2026-12-24T00:44:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -15,6 +15,12 @@ labels:
 milestone: m-3
 dependencies:
   - TASK-570
+references:
+  - docs/reports/reviews/task-571/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-571/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-571/seat-integration-1.md
+  - docs/reports/reviews/task-571/seat-reality-check-1.md
+  - docs/reports/reviews/task-571/seat-regression-1.md
 type: build
 ordinal: 242210
 ---
@@ -78,9 +84,9 @@ Files: docs/reports/red-evidence/MB-123/predictions.md, docs/reports/red-evidenc
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-PLAN-571-v1. task-571, MB-123, lane mcdata571 (planned). Planner read-only at wf2/board 531fd1a07, 2026-12-23. One recompute of the 1,921 stored lots: rehearsed on the test stack, then run on dev on the operator's typed GO, then a saved data check.
-Ticket: MB-123 · McBylaws queue (row written at launch by the orchestrator) · lane mcdata571 · stage plan
-Rule: RR-1325 (below), RR-1324, RR-1327 item 3 (storage), RR-1367 (GO on record). The card is the missing-owner card for the next recompute (GAP-TRACE.txt:7, :79, :103).
+PLAN-571-v2. task-571, MB-123, lane mcdata571 (planned). Planner read-only at wf2/board 64f438ff1, 2026-12-23. This is plan v1 with every confirmed finding of plan review round 1 folded in (docs/reports/reviews/task-571/GROUNDER-PLAN.md: 58 confirmed, 1 rejected; rulings G1 to G10 and D1 to D7) and with the orchestrator decisions RR-1368. The card is one recompute of the 1,921 stored lots: rehearsed on the test stack, then run on dev on the operator's typed GO.
+Ticket: MB-123 · McBylaws queue (the orchestrator writes the row at launch) · lane mcdata571 · stage plan
+Rule: RR-1325 (below), RR-1324, RR-1327 item 3 (storage), RR-1367 (GO on record). RR-1368 is the orchestrator's decision record on the grounder's file (the pre-GO dev read, the order, HOLD on a dev data-check FAIL, the by-design list, the timings); it is cited by number and is not a ruling. The card is the missing-owner card for the next recompute (GAP-TRACE.txt:7, :79, :103).
 Ruling: RR-1325 "2. Recompute card, new: one rehearsed recompute of the 1,921 lots on dev, after card 1. About 65 to 75 minutes, on your typed GO."
 Ruling: RR-1324 "These have to be fixed - how- when etc."
 Ruling: RR-1327 "1 yes 2 yes 3 yes"
@@ -90,442 +96,459 @@ Ruling: RR-0861 "1 yes 2 yes 3 explain"
 
 Known traps: Spec 137 §7.6 sha256:a3e9643dc17f
 1: not applicable, the card changes no test and no count or list pin; its repo diff is records under docs/reports only.
-2: not applicable, no generator runs into the repo: the job folder generates its own files outside the repo, and the compare tables go to the exempt lanes folder.
-3: applies, section 2 (commit messages): register rows and rule ids are named in words; trailers Task and McBylaws-Task only, no M-n token in the subject or body.
-4: applies, every cite in this plan was re-read at 531fd1a07. Section 2 re-reads the head before the first commit. The plan cites no file a running lane is changing: report-page.json and the decl are read-only inputs, pinned by sha at the job-folder build.
-5: not applicable, no page-table key is added or removed; report-page.json is read only, to list the bound fields.
+2: not applicable, no generator writes into the repo: the job folder generates its own files outside the repo, and the full id lists and compare tables go to the exempt lanes folder.
+3: applies, section 2 (commit messages): register rows and rule ids are named in words; the only trailers are Task and McBylaws-Task, and no M-n token appears in the subject or body.
+4: applies, every cite in this plan was re-read at 64f438ff1. Section 2 re-reads the head before the first commit. No cited file is being changed by a running lane: report-page.json and the decl are read-only inputs, pinned by sha when the job folder is built.
+5: not applicable, no page-table key is added or removed; report-page.json is only read, to list the bound fields.
 6: not applicable, no file is added under a chk3 component glob; the repo diff is docs/reports records only.
-7: applies, section 15 READER CHECK: plan-readers found 0 readers of the Files paths; the five grep hits on docs/reports/red-evidence/ are named not changed, each with its reason.
-8: applies, section 7: each data-check count names its source table and when that table holds a value (catalogue rows written by the batch; parcels columns always; user_input only after a user entry; coa_neighbours at read time; records on first open).
-9: not applicable, no golden capture is made; the bare step is run as job MB119-GO2 ran it on dev, and no golden member is carried.
+7: applies, section 15 READER CHECK: plan-readers found 0 readers of the Files paths. The five grep hits on docs/reports/red-evidence/ and the cost step are named as not changed, each with its reason.
+8: applies, section 7: each data-check count names its source table and when that table holds a value (catalogue rows written by the batch; parcels columns always; user_input only after a user entry; coa_neighbours at read time, class R; records on first open).
+9: not applicable, no golden capture is made; the bare step runs as job MB119-GO2 ran it on dev, and no golden member is carried.
 10: applies, the Files line is written once, in the Description (CARD NOTES 1); this plan only refers to it.
 11: applies, section 3: REHEARSAL.pass, PASS.txt and DATA-CHECK.txt are each written once and last by their block. A second rehearsal removes the old pass first (MB119-GO2 rehearse.zsh:27).
 12: not applicable, the card has no UI change; no layout at 375px or tablet is touched.
-13: applies, section 7: the data check reports "Not yet evaluated" rows (value null) as no value, never 0. The rule is mcadopt-standard.md section 2 rule 6, cited, with no copy change.
-14: applies, section 9 not-built list: the items task-570 carried (operator item P1; the H4 notes q2 to q4 and the records count; the M2 carry; the standalone golden not re-captured) are each placed.
+13: applies, section 7: the data check reports Not yet evaluated rows (value null) as no value, never as 0. The rule is cited from mcadopt-standard.md section 2 rule 6, with no copy change.
+14: applies, section 9 not-built list: every item task-570 carried is placed with an owner: operator item P1; the H4 notes (q2 to q4 and the records count); the M2 carry; and the standalone golden, now owned by task-205's recapture.
 15: applies, sections 11, 13 and 14: docs/specs/02-web-admin/mcadopt-standard.md is applied whole. The mock stays the standard for M2, both seat questions are asked with their instruments, checklist A1 to F1 carries result lines, and M1 to M8 are answered.
 
-null: applies, section 7 rule V0: a stored row whose value is null (not_evaluated, not_buildable or status-only) counts as "no value" and never as 0. The status-only field permitted is counted by its status (project.ts:380-382).
-link expired: not applicable, the job and the data check use no link, token or signed address, cached or live; only local database sessions.
-request fails: applies, sections 3 and 6: a failed psql or node call in a block is REFUSED (rc 2) before the lock and STOP (rc 1, marker names the next file) after it; the c2 poll treats a failed count read as operational (MB119-GO2 c2.zsh:77-87).
-row absent: applies, sections 5 and 7: a missing key is a rowcheck failure (rowcheck.cjs, missing 0 required). A bound field with no stored rows is FAIL F3 unless it is on the by-design list.
+null: applies, section 7 rule V0: a stored row whose value is null (not_evaluated, not_buildable or status-only) counts as no value and never as 0. The status-only field permitted is counted by its status (project.ts:380-382).
+link expired: not applicable, the job and the data check use no link, token or signed address, cached or live; they use only local database sessions.
+request fails: applies, sections 3 and 6: a failed psql or node call in a block is REFUSED (rc 2) before the lock and STOP (rc 1, the marker names the next file) after it. The c2 poll treats a failed count read as operational (MB119-GO2 c2.zsh:77-87).
+row absent: applies, sections 5 and 7: a missing key is a rowcheck failure (rowcheck.cjs requires missing 0). A bound field with no stored rows is FAIL F3 unless it is on the by-design list D; a class R field is reported per field and is not F3 (PENDING the operator).
 user not entitled: not applicable, the job runs as the database owner through the job env runner; no user, role or entitlement path is read or changed.
 Reduce Motion: not applicable, the card draws nothing and changes no motion code; the compare tool's rm state is only measured.
-read error: applies, sections 3 to 7: an unreadable copy, a sha mismatch, an unparsable q7 or data-check file (q7diff.cjs rc 2, dccmp.cjs rc 2) or a failed SELECT refuses or STOPs with the next file named; never a pass.
+read error: applies, sections 3 to 7: an unreadable copy, a sha mismatch, an unparsable q7 or data-check file (q7diff.cjs rc 2, dccmp.cjs rc 2) or a failed SELECT refuses, or STOPs with the next file named; it never passes.
 
-Database: adds no table, the job rewrites rows of the existing parcel_maxbld_scenarios table on dev by the step's own upsert and adds no table, column, index or migration.
+Database: adds no table. The job rewrites rows of the existing parcel_maxbld_scenarios table on dev by the step's own upsert and adds no table, column, index or migration.
 Ids claimed: MB-123
-Size: records only. Expected about 45,000 bytes of review diff, high about 70,000, stop 80,000: predictions.md about 5,000; data-check.sql about 15,000 to 25,000 (generated); rehearsal.md about 6,000; dev-run.md about 6,000; data-check-dev.md about 10,000 to 15,000. No code and no tests. The reviews and lanes folders are exempt (rule-lists.json:264). The card's registration size (RR-1238) is unchanged.
+Size: records only. Expected about 45,000 to 50,000 bytes of review diff, high about 70,000, stop 80,000. Parts: predictions.md about 8,000; data-check.sql about 20,000 to 30,000 (generated); rehearsal.md about 6,000; dev-run.md about 6,000; data-check-dev.md about 8,000 to 12,000 (counts and the first 20 ids per class). C1 restates this line from the first dc-before, which is the rehearsal's. No code and no tests. The reviews and lanes folders are exempt (rule-lists.json:264). The card's registration size (RR-1238) is unchanged.
 
 ## 1. Facts the plan rests on (each cited)
-F1 Dev today: 804,899 rows, 1,921 lots, 419 keys a lot, fingerprint 228fcf9d, one sha set: catalogue 0f006042313a, switchboard 66c814b3ad06 (MB119-GO2 dev/PASS.txt; GAP-TRACE.txt:6-7, :79). Migrations 339 and 340 present (dev/PASS.txt "340 kept"). Storage 1,763.81 MiB at 12-07 (dev/PASS.txt storage_mib).
+F1 Dev at 12-07: 804,899 rows, 1,921 lots, 419 keys a lot, fingerprint 228fcf9d. It has one sha set: catalogue 0f006042313a, switchboard 66c814b3ad06 (MB119-GO2 dev/PASS.txt; GAP-TRACE.txt:6-7, :79). Migrations 339 and 340 are present. Storage was 1,763.81 MiB. Today's dev values are read only by the orchestrator's pf (section 4).
 F2 What the tree adds since 12-07:
-- task-188 (MB-120): 24 keys a lot, 46,104 rows. These are 5 coa_* keys on each of the 3 house types and 3 suite_coa_* keys on each of the 3 garden types. Every one is not evaluated (MB42-RECAP teststack/PASS.txt not_evaluated line; MB42-RECAP REPORT.md:76-78).
-- 0397d6e7b (MB-42) and ae587ec1e (MB-121): no value or status move on the six stored types. Measured 0|0 on the test stack (MB42-RECAP PASS.txt; MB121-RECAP run3 PASS.txt). Renovation rows need an owner entry and are never batch rows (compute-maxbld-scenarios.js:195-205, cited in GAP-TRACE.txt:20).
-- task-570 (MB-122): 4,116 rows on 1,372 lot-type pairs move, in the three pitched fields only. That is 1,366 RM and 2 RT houseplex lots, plus 2 RT lots each for the detached house and the house with a suite. Other values move 0, and a rerun writes 0 (MB122-RECAP teststack/PASS.txt; run2/q7-diff.out; run2/predictions.txt).
-F3 The board's compute inputs did not move after the MB-122 build tree: `git diff --stat 0fe0227f4 531fd1a07 -- scripts/seeds/ scripts/lib/ docs/reference/bylaw-layer2-input.json scripts/compute-maxbld-scen*` is empty. So the end state is predicted equal to MB122 run 2: q7 rows run2/q7.tsv and fingerprint eafde5006bd4801151a23f5a73ffab7a (MB122 teststack/c3-fp.out).
-F4 The 38 empty catalogue fields (GAP-TRACE.txt:77): the 8 coa fields gain rows (F2), all with no value. The 30 reno_* fields keep 0 rows by design (GAP-GROUNDER-RULING.txt:170, :212).
-F5 task-570 is folded at cbc2d4c83 and NOT pushed: cbc2d4c83 is not an ancestor of origin/wf1/mb-rulings (f4e289c13), the push target (rehearsal-gate.zsh RG_BRANCH default). The local remote ref is UNVERIFIED as current, since no fetch is allowed.
-F6 Test stack today, the state MB122 restored at 15:00:09 (MB122 PASS.txt "the start state RESTORED"): 851,003 rows, fingerprint fdf978e5, shas b55f3424/7dbf298d/b11a9d1a. MIGS_STATE is 326|347 (PREFLIGHT.out q5, q5b, q6).
-F7 A dev-start copy exists: MB119-GO2/teststack/pre-p0-post-table.copy. It has 804,899 lines, 17 columns, sha256 56274725f26e..., fingerprint 228fcf9d (its .sha256 and .fp files), and its rows carry dev's sha set 0f006042/66c814b3/b11a9d1a (first line read). No migration after 340 touches the table: grep of migrations/34*.sql and 35*.sql is empty.
-F8 Storage after the recompute on the test stack is 1,808.84 MiB, over the 1,650 line (MB122 PASS.txt storage_mib). It passes, reported as over the line, by RR-1327 item 3 (card note 2026-12-22).
-F9 Bound fields: 173 section-field pairs and 63 distinct fields. By source: catalogue on o1 12, o2 12, o3 20, o4 21, o7 9, o9 to o13 2 each; parcels; bylaw_results; bylaw_resolution_lots; neighbourhoods; coa_neighbours; user_input. The pairs come from report-page.json sections joined to report-v2.decl.json, the same join as project.ts pageBindings (project.ts:262-275). ready = o1, o2, o3, o4, o7, o9 to o13; accepted = [] (report-page.json).
+- task-188 (MB-120): 24 keys a lot, 46,104 rows: 5 coa_* keys on each of the 3 house types and 3 suite_coa_* keys on each of the 3 garden types. Every coa row is not evaluated except coa_gfa_max_m2 and coa_increment_sqm, 19 type-lot rows each (5,744 of 5,763 not evaluated, MB42-RECAP teststack/PASS.txt); q7-v3-want.json pins those 38 rows from MB42-RECAP and predictions.md states which hold a value.
+- 0397d6e7b (MB-42) and ae587ec1e (MB-121): no value or status moves on the six stored types, measured 0|0 on the test stack (MB42-RECAP PASS.txt; MB121-RECAP run3 PASS.txt). Renovation rows need an owner entry and are never batch rows (the step lib, scripts/lib/compute/compute-maxbld-scen*.js:195-205).
+- task-570 (MB-122): exactly 4,116 rows on 1,372 lot-type pairs move, in the three pitched fields only: 1,366 RM and 2 RT houseplex lots, plus 2 RT lots each for the detached house and the house with a suite. Other values move 0 (MB122-RECAP teststack/PASS.txt; run2/q7-diff.out; run2/predictions.txt).
+F3 The compute inputs have not moved since the MB-122 build tree. git diff --stat from 0fe0227f4 to 64f438ff1 over scripts/seeds/, scripts/lib/, scripts/analysis/bylaw/, docs/reference/bylaw-layer2-input.json and the step glob is empty (re-read for this fold). So the end state is predicted equal to MB122 run 2: the q7 rows of run2/q7.tsv and fingerprint eafde5006bd4801151a23f5a73ffab7a (MB122 teststack/c3-fp.out).
+F4 The 38 empty catalogue fields (GAP-TRACE.txt:77): the 8 coa fields gain rows (F2). The 30 reno_* fields keep 0 rows by design (GAP-GROUNDER-RULING.txt:170, :212).
+F5 task-570 is folded at cbc2d4c83 and NOT pushed: cbc2d4c83 is not an ancestor of the local origin/wf1/mb-rulings (f4e289c13), which is the push target. pf reads the remote tip with ls-remote and records it.
+F6 Test stack today, as MB122 restored it at 15:00:09: 851,003 rows, fingerprint fdf978e5, shas b55f3424/7dbf298d/b11a9d1a, MIGS_STATE 326|347 (MB122-RECAP PREFLIGHT.out q5, q5b, q6).
+F7 A dev-start copy exists: MB119-GO2/teststack/pre-p0-post-table.copy. It has 804,899 lines, 17 columns, sha256 56274725f26e..., fingerprint 228fcf9d (its .sha256 and .fp files), and dev's sha set. No migration after 340 touches the table.
+F8 Storage after the recompute: about 1,813 MiB on dev (1,809 on the test stack), OVER-LINE, passes (RR-1327 item 3; MB122 PASS.txt storage_mib 1,808.84). A refused VACUUM FULL leaves about 2,200 to 2,400 MiB and is a STOP.
+F9 Bound fields: 173 section-field pairs, 63 distinct fields. Catalogue fields per option: o1 12, o2 12, o3 20, o4 21, o7 9, o9 to o13 2 each. The other sources are parcels, bylaw_results, bylaw_resolution_lots, neighbourhoods, coa_neighbours and user_input. The pairs come from the project.ts pageBindings join (:262-275). ready = o1 to o4, o7, o9 to o13; accepted = [].
+F10 The measured step time is 4,106.9 s (MB122-RECAP teststack/cap.out:13).
 
 ## 2. Repo side: what this card commits (records only)
-Plainly: the card has no repo diff beyond records. No code, test, generator output, migration, McBylaws prereg JSON or panel record. No commit touches a layer23 path (mcbylaws/protected-paths.json layer23), so arms C and P do not apply (cite-arms.mjs:14-17; panel.mjs:4-7). If the grounder rules otherwise, G2 in NOTES applies. The queue row is the orchestrator's (Spec 137 §7.1; B3 says not the queue file). No decision file: the rulings are already dated card notes (RR-1327, RR-1340, RR-1367).
-Commit order (fold habits, Fold-Grounder-K3, card note 2026-12-23):
-- C0, the pre-registration, alone with the task file. It is the first lane commit, made before the rehearsal starts. Its two paths:
-- docs/reports/red-evidence/MB-123/predictions.md: every expected count of sections 5 and 6, the q7 equalities, the FAIL conditions, the storage expectation, the timings, and the job folder's BLOCKS and KEYS digests.
-- docs/reports/red-evidence/MB-123/data-check.sql: a byte copy of the job folder's datacheck/data-check.sql.txt, with its sha256 equal to the folder pin.
-- No decision file and no other path.
-- Message: docs(78_optimal_lot_configuration): MB-123 pre-registration, the predicted counts and the data-check query before any run (task-571).
-- C1 (after the rehearsal PASS): rehearsal.md (the counts, the q7 results, the data check before and after, the timings, the REHEARSAL.pass digest).
-- C2 (after the dev run and d1): dev-run.md (c1 to c4 values, storage, the moves) and data-check-dev.md (DATA-CHECK.txt per option, type and field; #14 table; the share-drop list; FAIL lines and the verdict).
-- Lanes folder (always allowed, check-task-files.mjs:70): docs/reports/lanes/<date>/mcdata571/: NEXT.md (the checklist, E1), M2.md and compare/ (section 8), REPORT.md.
-- Station after C2 and after the M2 tables (S3); then the output review; GROUNDER.md; the close (section 9).
-Each red-evidence commit sends step-validate --staged down its whole-registry branch (REGISTRY_INPUT_PREFIXES, step-validate.mjs:440-456), which makes the hook slower. Precedent: 960b4380c and b398cfabd committed MB-122 red-evidence files and a .sql file through the real hooks.
+The card has no repo diff beyond records: no code, test, generator output, migration, McBylaws prereg JSON or panel record. No commit touches a layer23 path (mcbylaws/protected-paths.json), so arms C and P do not apply (cite-arms.mjs:14-17, :183; panel.mjs:4-7). The queue row is the orchestrator's (Spec 137 §7.1). There is no decision file: the rulings are already dated card notes. The Files line is read by the launch gate only; the check returns 0 for records-only commits.
+Commit order:
+- C0, the pre-registration, alone with the task file. It is the first lane commit, made before the rehearsal. It has two paths:
+- docs/reports/red-evidence/MB-123/predictions.md: every expected count of sections 5 to 7, the q7 equalities, the FAIL conditions, the storage line, the timings, the operator lots, and the BLOCKS and KEYS digests;
+- docs/reports/red-evidence/MB-123/data-check.sql: a byte copy of datacheck/data-check.sql.txt, whose sha256 equals the folder pin.
+No decision file and no other path.
+- C0b: a change to predictions or the query after C0 and before the rehearsal is a new commit C0b naming the superseded digests (the MB-122 prereg 2 form). After the rehearsal, such a change is a re-pin and re-rehearse instead. rehearse.zsh refuses unless the committed data-check.sql sha equals the folder's.
+- C1 (after the rehearsal PASS): rehearsal.md (counts, q7 results, data check before and after, timings, the REHEARSAL.pass digest, the restated Size line).
+- C2 (after the dev run and d1): dev-run.md (c1 to c4 values, storage, the moves, and the record that no lane read dev) and data-check-dev.md (DATA-CHECK.txt counts and the first 20 ids per class; the #14 table; the unstored-options table; the share-drop list; FAIL lines; the verdict).
+- Lanes folder (always allowed, scripts/hooks/check-task-files.mjs:82): docs/reports/lanes/<date>/mcdata571/ holds NEXT.md, M2.md, compare/, REPORT.md, and the full id lists per class with their sha256.
+- Then the station after C2 and the M2 tables (S3), the output review, GROUNDER.md and the close (section 9).
+Messages are of the form docs(78_optimal_lot_configuration): MB-123 <what> (task-571). Each red-evidence commit sends step-validate --staged down its whole-registry branch (step-validate.mjs:440-456), which only makes the hook slower. Precedent: 960b4380c and b398cfabd.
 
-## 3. The job folder ~/Buildo-scratch/dbjobs/MB123-GO (outside the repo; form of MB119-GO2, with the rehearsal driver of MB122-RECAP)
-Layout: blocks/ (pinned), keys/ (pinned), datacheck/ (generated, then pinned), undo/, dry/, teststack/, dev/, RUN.md, REPORT.md, REHEARSAL.pass (written last by the driver).
-Job tree: ~/Buildo-wt-dbj-mb123, detached at PIN with both node_modules linked. The orchestrator makes it (as MB119-GO2 RUN.md:5). The hooks tree ~/Buildo-wt-dbj-mb123hk is made and kept by the driver; the operator removes it in his terminal before a second rehearsal (MB119-GO2 RUN.md "Rehearsal").
+## 3. The job folder ~/Buildo-scratch/dbjobs/MB123-GO (outside the repo; MB119-GO2 form, with the MB122-RECAP rehearsal driver)
+Layout: blocks/, keys/, datacheck/ (the data check's home), undo/, dry/, teststack/, dev/, RUN.md, REPORT.md, and REHEARSAL.pass (written last by the driver).
+Job tree: ~/Buildo-wt-dbj-mb123, detached at PIN with both node_modules linked; the orchestrator makes it (MB119-GO2 RUN.md:5). Hooks tree ~/Buildo-wt-dbj-mb123hk: the driver, at its start, refuses (rc 2, nothing written) unless the hooks tree is absent or is clean and at PIN, and records its HEAD in REHEARSAL.pass.
 
-### 3.1 Blocks (each by name, what it runs)
-- expect.zsh: the pins (3.2), the two-target switch with no default (MB119-GO2 expect.zsh:55-60, extended), WT, the lock paths, fp(), tree_ok (plus the pushed and input guards for dev), q7_dump and psql_out (MB122 expect.zsh:182-190), and fill_check. GO_WANT="OPERATOR-GO MB123-GO", compared and never exported.
-- lib/lib.zsh, lib/with-env.cjs: byte copies of MB119-GO2's (cmp in dry). CLEAN_DB is env -i with DOTENV_CONFIG_PATH=$HOME/Buildo/.env (lib.zsh:21); the test stack goes through tsenv.zsh pinned by sha (expect.zsh:57).
-- pf.zsh (new, read-only, no lock): runs preflight.sql.txt as BEGIN READ ONLY ... ROLLBACK on JOB_TARGET, plus the read-only q7 dump of the start rows. Writes $NS/PREFLIGHT.out. Used before the pins exist and again by the lane before GO.
-- p0.zsh (test stack only): the MB119-GO2 p0 form.
-- Keeps the current rows once in teststack/pre-p0-home-table.copy (+.sha256, +.fp).
-- SRC=dev: loads F7's copy in one transaction, with count and fingerprint checked in a DO block before COMMIT (MB119-GO2 p0.zsh:80-90).
-- SRC=home: reloads the kept copy, checked against its own .fp, then VACUUM FULL with lock_timeout 60 s.
-- Applies no migration: 339 and 340 must read 1|1, else die report.
-- c1.zsh (no DB write):
-- token; the rehearsal gate (dev only, rehearsal-gate.zsh); tree_ok; on dev also PUSHED and INPUTS_STILL (3.4).
-- host checks: OrbStack Running, container healthy, mmap, pgtriple on dev, hp = WANT_HP, idle_or, disk 10 GiB.
-- the start state (3.2 START_*).
-- the read-only re-run of affected-lots.sql q2, q3, q4 (H4 note): any count above 0 refuses with one item.
-- the q7 start dump, diffed against MB122 run1/q7.tsv (V1, evidence; see 5.3).
-- then SUITE.lock (owner-mb123go-$JOB_TARGET) and the dblock; the whole-table copy $NS/pre-mb123-table.copy with its sha256 and line count; the row and state snapshots; the restore file (MB119 restore.sql.txt form: pipeline_runs deletes limited to id > PR0 AND pipeline = 'compute_maxbld_scenarios', MB119-GO2 REPORT.md change row restore.sql.txt:18; never MB122's unfiltered form, restore.sql.txt:2). A marker after the lock names r-release.
-- c2.zsh (the only block that writes dev): the step ONCE, bare: `$CLEAN_DB $NODE -r dotenv/config scripts/<step>.js` in a HUP-ignoring subshell. It is polled every 60 s with a line every 10 min, POLL_MAX 180 (MB119-GO2 c2.zsh:25, :69, :77-78). Then the run row: one completed pipeline_runs row for the step after PR0, records_total 1921 (c2.zsh:86). rows_back 851,003. VACUUM FULL with lock_timeout 60 s (c2.zsh:91-95). No migration call at all.
-- c3.zsh (no write):
-- rowcheck.cjs c1-rows against c3-rows with --expect-new keys/new-keys-from-mb119.json: missing 0, added 46,104.
-- keys = KEYS_END; one sha set (1|1|1, c3.zsh:44) equal to the tree's seedShas (3.2 TREE_SHAS); runs_exactly_one, run 1 = 1921|46104|804899.
-- the check rows: checks_failed=0, verdict PASS, rows 8 (MB122 c3 checkrows form); the census against CENSUS_WANT; golden 25 at 150/150 (verify-g25.cjs).
-- END_FP; q7 V2 and V3 (5.3).
-- storage MEASURED: over 1,650 MiB is reported OVER-LINE and passes, STORAGE_OVER=report (RR-1327 item 3).
-- MIGS unchanged since c1.
-- c4.zsh: writes $NS/PASS.txt and C4-DONE, then releases both locks. The state is kept (MB119-GO2 c4 form).
-- d1.zsh (read-only, after c4): runs datacheck/data-check.sql.txt and affected-lots.sql (a byte copy from PIN, sha pinned) into $NS/dc-after.out and $NS/m2-counts.out. Then dccmp.cjs with dc-before.out writes $NS/DATA-CHECK.txt (verdict PASS or FAIL, written once and last).
-- r-restore.zsh: undo by one transaction (MB119-GO2 RUN.md blocks table). On dev it runs ONLY on a marker that names it.
-- r-release.zsh: when a marker names it, before any write; proves nothing was written and releases.
-- r-keep.zsh: with VERIFY_FAIL=keep only.
-- start.zsh, status.zsh, rehearse.zsh (test stack only, the driver, MB122 job.zsh form). See section 5.
-- No-DB node files (byte copies, each checked with cmp): keys.cjs, rowcheck.cjs, census.cjs, verify-g25.cjs, q7diff.cjs (MB122), rows.sql.txt, snap.sql.txt.
-- New no-DB files:
-- q7want.cjs: checks a q7diff JSON against a pinned expectation file (counts by field, type|zone, transition and columns moved) and exits 0, 1 or 2.
-- bindings.cjs, dcgen.cjs, dccmp.cjs: section 7.
-- undo/undo.zsh: the MB122 manual restore for a kept HOLD state on the test stack.
+### 3.1 Blocks
+Header rule: every block verifies blocks/BLOCKS.sha256 and keys_ok at its head (rc 2, nothing written), and does cd $WT before its first dotenv read.
+- expect.zsh: the pins (3.2); the two-target switch with no default (MB119-GO2 expect.zsh:55-60); WT; the lock paths; fp(); tree_ok; q7_dump; psql_out (MB122-RECAP expect.zsh:182-190); GO_WANT, compared and never exported. Port 54322 appears only in expect.zsh's dev arm; start, status, rehearse, p0 and undo hold no dev port.
+- lib/lib.zsh and lib/with-env.cjs: byte copies of MB119-GO2's (cmp in dry). CLEAN_DB is the MB119-GO2 lib.zsh:21 env runner. The test stack goes through tsenv.zsh, pinned by sha.
+- pf.zsh (read-only, no lock): preflight.sql.txt as BEGIN READ ONLY ... ROLLBACK, plus the q7 dump. Writes $NS/PREFLIGHT.out and $NS/pf-q7.tsv with a sha256 file. pf on dev is run by the orchestrator only, SELECT-only in a BEGIN READ ONLY session, with the dblock empty and no non-idle session (pf refuses otherwise); it hands PREFLIGHT.out to the lane, and the lane never reads dev.
+- p0.zsh (test stack only; MB119-GO2 p0 form). rehearse and p0 assert JOB_TARGET=teststack and hp 127.0.0.1:55322/postgres before any write.
+- It keeps the current rows once, in teststack/pre-p0-home-table.copy with .sha256 and .fp.
+- p0 SRC=dev reads keys/dev-start.copy, a copy of F7 made into keys/ with its sha256 and fp files, never the MB119-GO2 path. It loads in one transaction, with count and fingerprint checked in a DO block before COMMIT (MB119-GO2 p0.zsh:80-90).
+- SRC=home reloads the kept copy, checks it against its own .fp, then runs VACUUM FULL with lock_timeout 60 s.
+- It applies no migration: 339 and 340 must read 1|1.
+- c1.zsh (no DB write). In order:
+- the token; the rehearsal gate (dev only); tree_ok; on dev, PUSHED and INPUTS (3.4).
+- No seat save: c1 refuses rc 2, before any lock, while a save-report process, a lane close or a station run is live (pgrep).
+- Host checks: OrbStack Running; container healthy; mmap; pgtriple on dev; hp = WANT_HP; idle_or; disk DISK_NEED; mem (the 25 percent memory floor, memory_pressure free).
+- MIGS: c1 refuses unless 339 and 340 are at 1|1 and settings parity with SETTINGS_WANT holds. It records MIGS_STATE.
+- The start state (START_*); START_SHAS checked with the same rule as V1.
+- The upstream gate: q17, the source-version.js:406-419 query read-only. If the step would skip, c1 REFUSES before the lock: the step would skip (gate); a bypass is a grounder ruling, not the job's.
+- affected-lots.sql q2, q3, q4 read-only (H4 note): any count above 0 refuses with one item.
+- V1: c1 runs q7want.cjs on its start q7 diff against keys/q7-v1-want.json; any mismatch REFUSES rc 2 before the lock.
+- Only then: SUITE.lock (owner owner-mb123go-$JOB_TARGET), the dblock, the copy $NS/pre-mb123-table.copy with its sha256 and line count, the row and state snapshots, dc-before (on dev this runs inside c1 under the GO), and the resolved restore file. c1 checks the resolved restore file's copy line, pipeline filter and sha. A marker after the lock names r-release.
+- c2.zsh (the only block that writes dev): the step ONCE, bare, $CLEAN_DB $NODE -r dotenv/config scripts/<step>.js, in a HUP-ignoring subshell, polled every 60 s with a line every 10 min, POLL_MAX 180 (MB119-GO2 c2.zsh:25, :69, :77-78).
+- Pre-start list (MB119-GO2 c2.zsh:58-62, nothing written): BLOCKS and keys re-verify; suite-process refusal; capture_running and idle_or before the step; table_untouched (ROWS_OLD and START_FP) and the lot-stamp check; tree_ok immediately before the step; mem; cap.out and cap.pid moved aside.
+- It dies to r-restore if the step does not start in 20 s, and dies to r-restore on advisory_lock_held_elsewhere (c2.zsh:85).
+- Step markers c1-done, run and capture, with cap_alive, cap_done and the orphan rule (c2.zsh:80). A c2 that finds the step already run and recorded stops with the report marker.
+- The poll prints elapsed time against the 90-minute step_timeout. c2's poll stops the step cleanly (cap_stop) and STOPs naming r-restore when free disk falls under DISK_STOP, and VACUUM FULL waits on DISK_VAC.
+- Then the run row: one completed pipeline_runs row after PR0, records_total 1921 (c2.zsh:86); rows_back 851,003.
+- Then VACUUM FULL with lock_timeout 60 s (c2.zsh:91-95). A failed or timed-out VACUUM FULL is a STOP at c2 (operational, the rows are unchanged, c2 re-runs from step capture); it never passes with the table at about 2.2 GiB.
+- No migration call.
+- c3.zsh (no write). A verification failure goes to r-restore; a failed read goes to c3.
+- rowcheck.cjs, c1-rows against c3-rows, with --expect-new keys/new-keys-from-mb119.json: missing 0, added 46,104.
+- Stored key list = KEYS_END. One sha set (c3.zsh:44) equal to TREE_SHAS in all four columns (catalogue, switchboard, building_types, settings). runs_exactly_one; run 1 = 1921|46104|804899; run_failed 0; the status mix.
+- c3 also checks rows_per_lot, per_type, layer2_version_is_lotpair, lots_keep_pair, no_null_shas, every_pop_lot_loaded and the lot 173273 check.
+- audit-count.sql.txt (byte copy, sha pinned) is checked against keys/audit-want.txt, which is re-pinned from the rehearsal's own c3 audit (asserted lines 0, warn lines recorded).
+- The check rows (checks_failed 0, verdict PASS, rows 8); CENSUS_WANT; golden 25 at 150/150 (verify-g25.cjs).
+- END_FP and q7 V2 and V3 (5.3). On dev, END_FP or V2 not equal is a c3 FAIL that goes to r-restore.
+- Storage measured, STORAGE_OVER=report. MIGS unchanged since c1.
+- c4.zsh: writes PASS.txt (recompute verified; DATA CHECK PENDING) and C4-DONE, releases the dblock, and keeps SUITE.lock. d1 releases SUITE.lock last, after DATA-CHECK.txt is written once, on PASS and on FAIL; on FAIL it also writes HOLD.txt and keeps the state (G10). The same order holds in the rehearsal.
+- d1.zsh (read-only, after c4): runs data-check.sql.txt and affected-lots.sql (a byte copy from PIN, sha pinned) into dc-after.out and m2-counts.out. It counts the parcel_cost_menu scenario keys and checks there is no running cost row (4, q18). It prints the expected freshnessOf verdict per lot class (current, or out_of_date with the moved parts). dccmp.cjs then writes DATA-CHECK.txt, which is the last file written.
+- r-restore.zsh: undo by one transaction (MB119-GO2 RUN.md blocks table), on dev only on a marker that names it. r-restore and the c1 and c3 MIGS checks assert 339 and 340 at 1|1 before and after.
+- r-release.zsh (before any write, on a marker) and r-keep.zsh (VERIFY_FAIL=keep only), as in MB119-GO2.
+- start.zsh, status.zsh, rehearse.zsh (test stack only; MB122-RECAP job.zsh form; section 5).
+- No-DB node files, byte copies checked with cmp: keys.cjs, rowcheck.cjs, census.cjs, verify-g25.cjs, q7diff.cjs, rows.sql.txt, snap.sql.txt.
+- New no-DB files: q7want.cjs (checks a q7diff JSON against a pinned want file, exits 0, 1 or 2); bindings.cjs, dcgen.cjs and dccmp.cjs (section 7). dcgen.cjs takes the page-table path and head as parameters.
+- restore.sql.txt is MB122-RECAP's migration-free file plus the filter pipeline = 'compute_maxbld_scenarios' on the pipeline_runs delete (never its unfiltered restore.sql.txt:2).
+- undo/undo.zsh: the MB122-RECAP manual restore for a kept HOLD on the test stack.
 
-### 3.2 Pins (expect.zsh, each with its source line and how it is computed)
-- PIN: `git rev-parse wf2/board` at the build. It must contain cbc2d4c83 (`git merge-base --is-ancestor cbc2d4c83 PIN`). BRANCH=wf2/board.
-- BASE: `git rev-parse origin/wf1/mb-rulings` at the build. It is the hooks base only, for gate --ci.
-- TREE_TV / LOT_EV: tree_pair at $WT (bylaw-layer2-input.json table_version|evaluator_version). Expected 6d15523b... (MB122 dry/facts.out), re-read at PIN.
-- TREE_SHAS: `node -e` in $WT calling scripts/lib/compute/maxbld/catalogue.js seedShas over the seeds, giving catalogue_sha, switchboard_sha and building_types_sha (catalogue.js:145-163; twin src/lib/report-projection/seed-shas.ts). These are expected equal to the MB122 run2 stored shas (read from MB122 teststack/c3-rows.tsv); a mismatch stops the build.
-- START (dev and rehearsal):
-- ROWS_OLD 804,899; RPP_OLD 419; PER_TYPE_OLD = MB119 expect PER_TYPE_NEW (65/69/74/69/73/69).
-- START_FP 228fcf9d2344cf838c221a348bdf4f75 (MB119-GO2 dev/c3-fp.out).
-- START_SHAS = the full 64-hex catalogue|switchboard|settings|layer2 stamp from pf dev q5. Expected 0f006042...|66c814b3...|b11a9d1a...|07bc0ba7... (F7 line).
-- KEYS_OLD = byte copy of MB119-GO2 keys/pin-cc64627fb.json (419), compared with pf dev's stored key list (= MB119 dev/c3-db-keys.txt, 419 lines).
-- END:
-- ROWS_NEW 851,003; RPP_NEW 443; PER_TYPE_NEW 70/72/79/72/78/72 (MB121 REPORT.md:130).
-- KEYS_END: keys.cjs --dir $WT, which must cmp equal to MB122 keys/patched-8b7047cdd.json.
-- KEYS_ADDED: byte copy of MB42-RECAP keys/new-keys-from-mb119.json (24 added, 0 removed).
-- RUN1_WANT 1921|46104|804899.
-- END_FP_EXPECT eafde5006bd4801151a23f5a73ffab7a (MB122 c3-fp.out). The rehearsal measures END_FP and it must equal this value. If it differs, the rehearsal FAILS and goes to the grounder.
-- CENSUS_WANT: byte copy of MB122 teststack/c3-census-post.json (11526/11502/24/38/6).
-- V1/V3 expectations: keys/q7-v1-want.json and keys/q7-v3-want.json, written from the REHEARSAL's c1 and c3 q7 diffs and pinned after the rehearsal. That is a re-pin: BLOCKS digest new, so the dev gate needs a pass written over the final digest. See 5.5: the rehearsal runs ONCE in "measure" mode is NOT used. Instead V1 and V3 are derived BEFORE the rehearsal from files: V3 from MB122 run1 against run2 q7 (q7-diff.json) plus the 46,104 added; V1 from MB122 run1/q7.tsv against pf dev's q7 dump. So no re-pin follows the rehearsal.
-- V2_WANT: run2/q7.tsv sha256 (MB122 RUN2.sha256).
-- SETTINGS_WANT: the 37 descriptor logic_variables (compute-maxbld-scenarios.descriptor.json, 37 names) read on dev by pf. They must be byte-equal to the test stack's pf read.
-- INPUTS_FP: md5 over the 1,921 lots of bylaw_resolution_results, bylaw_resolution_option_results, parcel_abutments and bylaw_resolution_lot_stamps rows, the same on both targets (pf q9b). Parcels are compared per column (pf q9c), and a differing column goes to the grounder (G8).
-- L2_COUNTS: the eight table counts (MB119 expect.zsh:44 form), from pf dev; they must equal the test stack.
-- MIGS: 339 and 340 at 1|1 on both targets; MIGS_STATE per target recorded by c1 and asserted unchanged at c3 (MB122 c1.zsh:44, c3.zsh:68).
-- OWNER_INPUTS 0: parcel_owner_inputs active rows over the 1,921 lots. This means no renovation rows (house_details_entry_enabled is 0, migration 347 header).
-- DISK_NEED 10 GiB. Peak: the home copy about 1.1 GB, the c1 copy 1.0 GB, two row dumps 0.2 GB each, q7 dumps 0.15 GB each, table growth 2.3 GB before VACUUM (MB122 c2-size-before.out 2,323,709,952).
-- POLL_MAX 180. L2_LINE 1650. STORAGE_OVER report. VERIFY_FAIL restore (MB119-GO2 RUN.md note 5).
-- Hash files:
-- keys/KEYS.sha256 over every keys/ file.
-- blocks/BLOCKS.sha256 over every blocks/ and datacheck/ file, lib included. The datacheck/ files are listed under blocks/ copies, so the gate's single BLOCKS file covers them.
-- undo/BLOCKS.sha256.
-- REPORT.md carries the BLOCKS digest (sha256 of BLOCKS.sha256), the value REHEARSAL.pass blocks_sha256 must carry (rehearsal-gate.zsh).
+### 3.2 Pins (expect.zsh; each with its source)
+- PIN = git rev-parse wf2/board at the build; it must contain cbc2d4c83. BASE = origin/wf1/mb-rulings at the build (the hooks base only).
+- TREE_TV / LOT_EV: tree_pair at $WT (expected 6d15523b..., MB122-RECAP dry/facts.out).
+- TREE_SHAS: seedShas (catalogue.js:145-163) in $WT, giving catalogue, switchboard and building_types shas. They are expected equal to MB122 run2's stored shas; a mismatch stops the build.
+- SETTINGS: the settings_sha stamp read by pf on dev. SETTINGS_WANT covers the 37 descriptor names only (scripts/compute-maxbld-scen*.descriptor.json).
+- START: ROWS_OLD 804,899; RPP_OLD 419; PER_TYPE_OLD 65/69/74/69/73/69; START_FP 228fcf9d2344cf838c221a348bdf4f75; START_SHAS from pf dev q5; KEYS_OLD = MB119-GO2 keys/pin-cc64627fb.json (419).
+- END: ROWS_NEW 851,003; RPP_NEW 443; PER_TYPE_NEW 70/72/79/72/78/72; KEYS_END = keys.cjs --dir $WT, cmp equal to MB122-RECAP keys/patched-8b7047cdd.json; KEYS_ADDED = MB42-RECAP keys/new-keys-from-mb119.json (24); RUN1_WANT 1921|46104|804899; END_FP_EXPECT eafde5006bd4801151a23f5a73ffab7a; CENSUS_WANT = MB122 c3-census-post.json.
+- V1 and V3 are derived from files before the rehearsal, so no re-pin follows it:
+- V3 from MB122 run1 to run2 (q7-diff.json) plus the 46,104 added rows;
+- V1 from MB122 run1/q7.tsv against the orchestrator's pf dev q7 dump. V1 also compares dev's q7 against F7's.
+- V2_WANT = the run2/q7.tsv sha256.
+- INPUTS_FP: md5 over the 1,921 lots of bylaw_resolution_results, bylaw_resolution_option_results, parcel_abutments, bylaw_resolution_lot_stamps, bylaw_resolution_units and bylaw_resolution_texts. It must be the same on both targets. Parcels are compared per column (q9c).
+- L2_COUNTS (MB119-GO2 expect.zsh:44 form): equal on both targets. OWNER_INPUTS 0.
+- MIGS: dev's and the test stack's MIGS_STATE are both recorded in REHEARSAL.pass. Their difference is accepted, because the step reads neither table set beyond 339 and 340.
+- DISK_NEED 18 GiB, DISK_STOP 6 GiB and DISK_VAC 6 GiB (MB122-RECAP expect.zsh:80-82). Peak use: the home copy 1.1 GB; the c1 copy 1.0 GB; dumps about 0.7 GB; table growth 2.3 GB before VACUUM; plus WAL and container-volume growth during the rewrite.
+- POLL_MAX 180; L2_LINE 1650; STORAGE_OVER report; VERIFY_FAIL restore.
+- Hash files: keys/KEYS.sha256; blocks/BLOCKS.sha256 (over blocks/, lib and datacheck/); undo/BLOCKS.sha256. REPORT.md carries the BLOCKS digest that REHEARSAL.pass blocks_sha256 must carry.
 
-### 3.3 Host guards (every block)
-- JOB_TARGET dev or teststack, no default; unset refuses rc 2 (MB119 d06).
-- Test stack: tsenv.zsh refuses anything but 127.0.0.1:55322 (tsenv.zsh lines on _hp); c1 and p0 check hp = 127.0.0.1:55322/postgres. Grep of the folder for the dev port: 0 block files (MB122 REPORT.md form).
-- Dev: hp = 127.0.0.1:54322/postgres, DBCONT supabase_db_Buildo, LOCK ~/Buildo-scratch/dblock/HELD, pgtriple (MB119 expect.zsh:55, c1.zsh:30).
-- The suite lock is held c1 to c4. The station refuses while it is held (push-station/station.sh:55, :84). That is how acceptance #6 "no station run" is enforced; "no seat save" is held by the orchestrator (G9).
-- Never a secret printed: with-env.cjs prints nothing of the env (with-env.cjs:1).
+### 3.3 Host guards
+- JOB_TARGET is dev or teststack with no default; unset refuses rc 2. tsenv.zsh refuses anything but 127.0.0.1:55322.
+- Dev: hp 127.0.0.1:54322/postgres, the dblock ~/Buildo-scratch/dblock/HELD, pgtriple.
+- SUITE.lock is held from c1 through d1, and the station refuses while it is held (push-station/station.sh:55, :84); that enforces no station run.
+- The no-seat-save rule is c1's pgrep guard plus the orchestrator's line in RUN.md Before the GO: no seat or grounder save from the GO until d1 ends. The orchestrator repeats it in the GO message.
+- No secret is printed (with-env.cjs:1).
 
-### 3.4 The two dev-only tree guards (new in c1)
-- PUSHED: `git -C $WT merge-base --is-ancestor $PIN origin/wf1/mb-rulings`, else REFUSED "the by-law card is not pushed". The card says "after the by-law card has folded and been pushed".
-- INPUTS_STILL: `git -C $WT diff --quiet $PIN origin/wf1/mb-rulings -- scripts/seeds/ scripts/lib/ docs/reference/bylaw-layer2-input.json scripts/compute-maxbld-scen* migrations/`, else REFUSED "inputs moved after the pin: re-pin and re-rehearse". This keeps acceptance #3 ("equal to the tree's") true at GO time.
-- The rehearsal gate keeps RG_BRANCH=HEAD, the job tree at PIN (MB119 expect.zsh:70).
+### 3.4 Dev-only tree guards in c1
+- PUSHED: c1 runs git ls-remote origin refs/heads/wf1/mb-rulings and requires it to equal the local ref (else REFUSED; the orchestrator fetches first), and requires PIN to be an ancestor of that tip.
+- INPUTS: derived values at the origin tip, read with git show and no checkout:
+- TREE_SHAS, KEYS_END, TREE_TV and LOT_EV recomputed and equal;
+- blob equality, PIN against the tip, for keys/load-set.txt. That file is the step's transitive load set, walked once at build: the three seeds, bylaw-layer2-input.json, the step files, scripts/lib/compute/maxbld/*, and scripts/analysis/bylaw/dsl.mjs, evaluate.mjs and evaluate-l3.mjs.
+- New migrations are listed in the message and refuse only if one names parcel_maxbld_scenarios or one of the 37 settings.
+Any other refusal reads: inputs moved after the pin, re-pin and re-rehearse.
+- The rehearsal gate keeps RG_BRANCH=HEAD with the job tree at PIN.
 
-### 3.5 Dry tests (files only; dry/run-dry.zsh, MB119 form; each proven red on a planted input and green on the real one)
-- d01 keys: KEYS_END = patched-8b7047cdd.json; KEYS_END − KEYS_OLD = KEYS_ADDED. A changed key fails.
-- d02 q7want: the V3 file against MB122's run1→run2 diff with the 46,104 added passes. One extra changed key fails. One transition count off fails.
-- d03 dccmp: on synthetic dc files, PASS. A bound field at 0 lots is F2 FAIL; a mixed fingerprint is F1 FAIL; a 6-point drop is LISTED (not FAIL); a stale #14 row is FAIL.
-- d04 bindings.cjs: 173 pairs, 63 distinct, the kind counts of F9. A planted undeclared field throws (the project.ts:270 rule).
-- d05 every block refuses with JOB_TARGET unset or unknown (rc 2).
-- d06 dev c1 refuses without REHEARSAL.pass, at the gate.
-- d07 dev c1 refuses when PIN is not an ancestor of origin/wf1/mb-rulings (true today: F5, the red case is real).
+### 3.5 Dry tests (dry/run-dry.zsh; each proven red on a planted input and green on the real one)
+- d01 keys: KEYS_END minus KEYS_OLD = KEYS_ADDED.
+- d02 q7want: V3 passes; one extra changed key fails; one transition off fails.
+- d03 dccmp:
+- a planted D field with rows and all values null gives F2 FAIL;
+- permitted planted on o9 gives PASS;
+- a mixed fingerprint gives F1 FAIL;
+- a 6-point drop is LISTED;
+- an unpredicted lots-with-value change gives F5 FAIL;
+- a stale #14 row gives F4 FAIL;
+- a class R field at 0 is reported, not failed.
+- d04 bindings: 173 pairs, 63 distinct; an undeclared field throws. d04b: a planted dropped name gives a count mismatch and no pins.
+- d05 every block refuses with JOB_TARGET unset or unknown. d06 dev c1 refuses without REHEARSAL.pass.
+- d07 dev c1 refuses when PIN is not an ancestor of the tip. d07b: a planted stale local ref refuses.
 - d08 p0 refuses dev, a wrong host and a short copy.
-- d09 the restore file resolves with 0 placeholders and carries the pipeline filter.
-- d10 zsh -n and node --check on every file.
-- d11 BLOCKS, KEYS and undo hashes verify after the dry run; a dry teststack/job.log is moved aside (MB119 REPORT "Pinned" note).
+- d09: the restore file has 0 placeholders, 0 schema_migrations deletes, 0 logic_variables deletes and 0 DO guard, and the filter is present.
+- d10 cap_alive with an absolute and a relative start. d11 hashes verify after the dry run.
+- d12: a one-byte change in dsl.mjs turns the inputs guard red.
+- d13 greps start, status, rehearse, p0 and undo for the dev port: 0.
+- d14: a planted stale hooks tree refuses at the driver start.
+- d15 busy_before. d16 cd $WT before the first dotenv read in pf, p0 and rehearse. d17 rc classes.
+- d18 recorded-already stops with the marker report. d19: the old REHEARSAL.pass is removed at the driver start.
+- d20: c2 at marker capture with a live pid starts nothing.
+- d21 DISK_STOP gives cap_stop and a STOP naming r-restore; d22 VACUUM waits under DISK_VAC.
+- d23: a planted extra change in the V1 want file refuses c1. d24 zsh -n and node --check on every file.
 
-## 4. Preflights (read-only, the lane; never a write)
-- pf.zsh with JOB_TARGET=dev and then teststack. Each runs as BEGIN READ ONLY with SET default_transaction_read_only=on, ROLLBACK.
-- Queries:
+## 4. Preflights
+Orchestrator on dev (RR-1368 item 1; the lane never reads dev):
+- The orchestrator runs, once, after telling the operator: JOB_TARGET=dev zsh -f ~/Buildo-scratch/dbjobs/MB123-GO/blocks/pf.zsh.
+- It runs SELECT only, in a read-only session, with no lock, only while ~/Buildo-scratch/dblock/HELD is empty.
+- It runs exactly the reads q0 to q18 below, plus the q7 dump. No data check runs on dev here.
+- It hands back to the lane dev/PREFLIGHT.out, dev/pf-q7.tsv and dev/PREFLIGHT.sha256.
+- The lane's blocks never connect to dev before the GO. dev-run.md records that no lane read dev.
+The lane runs pf on the test stack itself (JOB_TARGET=teststack).
+The reads:
 - q0 host, db, ro.
-- q1 POP: distinct parcel_id 1921; population 1897 + golden.
-- q2 rows, lots, per lot; q3 per type; q3k stored key list.
-- q4 lot stamps 07bc0ba7|1c29ca3f|440093.
-- q5 the sha set, one row; q5b fingerprint.
-- q6 MIGS_STATE; q6b 339 and 340 at 1|1; q7m MIGS_NEEDED.
-- q8 the 37 settings; q9 L2_COUNTS; q9b INPUTS_FP; q9c parcels per-column md5 over the lots.
-- q10 storage MiB.
-- q11 pipeline_runs: no running compute row; the last id.
-- q12 parcel_owner_inputs and parcel_user_inputs over the lots.
-- q13 parcel_report_records by catalogue_sha and switchboard_sha (H4 note).
-- q14 non-idle sessions.
-- q15 affected-lots.sql q2, q3, q4 (all 0 expected; MB122 run2/predictions.txt "q1b..q8 run 1" all 0).
-- q16 the q7 dump.
-- dc-before: data-check.sql on the start rows.
-- Expected dev: F1 values; settings, L2_COUNTS and INPUTS_FP equal to the test stack's; owner inputs 0; q15 0|0|0; records 0 or a small count, recorded (GAP-TRACE.txt:34 had 0 on 12-22).
-- On ANY mismatch: no pin is written. One item goes to the orchestrator; a grounder rules. The lane makes no reading.
+- q1 POP 1921. q2 rows, lots, per lot. q3 per type. q3k stored key list. q4 lot stamps.
+- q5 the sha set (four columns). q5b fingerprint (stored as dev's start fingerprint).
+- q6 MIGS_STATE. q6b 339 and 340 at 1|1. q7m MIGS_NEEDED.
+- q8 the 37 descriptor settings. q9 L2_COUNTS. q9b INPUTS_FP. q9c parcels per-column md5.
+- q10 storage MiB. q11 no running compute row; last id. q12 owner and user inputs.
+- q13 records by catalogue_sha and switchboard_sha. q14 non-idle sessions. q15 affected-lots q2, q3, q4. q15b dev's own q8 lots.
+- q16 the main_wall and roof_allowance lots-with-value baselines (feeding predictions.md). q17 the upstream gate read. q18 the count of parcels.parcel_cost_menu scenario keys (must be 0), and no running compute_parcel_cost_estimates row in pipeline_runs.
+G8 rule: a difference between dev and the test stack in any column or table the step reads (descriptor reads, units and texts included), or in INPUTS_FP, SETTINGS_WANT or L2_COUNTS, stops before the pins and a grounder rules. A difference in a column the step does not read is recorded in rehearsal.md and dev-run.md, not blocking. On any stop, no pin is written and the lane makes no reading.
 
-## 5. The rehearsal (test stack; the orchestrator starts it, RR-1292 reading as MB122-RECAP task.json; S5)
-### 5.1 Start, status, undo
-- Start (one line, orchestrator, only when no lane is within two hours of its station run and SUITE.lock and dblock-teststack are free): `zsh -f ~/Buildo-scratch/dbjobs/MB123-GO/blocks/start.zsh`. It launches rehearse.zsh detached: setsid through perl, nohup, caffeinate -is, stdin /dev/null, log teststack/job.log (MB122 start.zsh:21).
-- It refuses when a driver lives, PASS or HOLD exists, or the blocks do not verify (start.zsh:11-16).
-- Status: `zsh -f ~/Buildo-scratch/dbjobs/MB123-GO/blocks/status.zsh` prints one line: PASS, HOLD, RUNNING <step> or NOT RUNNING (MB122 status.zsh:4-11).
-- Undo of a kept HOLD: `zsh -f ~/Buildo-scratch/dbjobs/MB123-GO/undo/undo.zsh`.
+## 5. The rehearsal (test stack; the orchestrator starts it)
+### 5.1 Start, order, status, undo
+- Order (D5; RR-1368 item 2): rehearsal, then the board station and the push, then the GO. The rehearsal needs nothing from the push. If a fold moves the step's inputs before the push, the INPUTS guard refuses and the job re-pins and re-rehearses.
+- Start: one line, by the orchestrator, only when no lane is within two hours of its station run and SUITE.lock and dblock-teststack are free: zsh -f ~/Buildo-scratch/dbjobs/MB123-GO/blocks/start.zsh. It launches the driver detached in the MB122-RECAP start.zsh form (perl setsid, nohup, caffeinate -is, log teststack/job.log). It refuses when a driver lives, PASS or HOLD exists, or the blocks do not verify.
+- Lock: the driver takes SUITE.lock under owner-mb123go-teststack before p0 and holds it through the home restore and the fingerprint check; block-level takes and releases are no-ops under that owner. task-544 is barred from the test stack in that window.
+- Status: zsh -f ~/Buildo-scratch/dbjobs/MB123-GO/blocks/status.zsh prints one line: PASS, HOLD, RUNNING <step> or NOT RUNNING.
+- Undo of a kept HOLD: zsh -f ~/Buildo-scratch/dbjobs/MB123-GO/undo/undo.zsh.
+- Roywood (G7): the rehearsal starts on the built default (RR-1340 reading b). A later no from the operator becomes a board change card, then re-pin and re-rehearse.
 
-### 5.2 Steps (rehearse.zsh, in order; JOB_TARGET=teststack and GO set in its own process only)
-- R0: if the stack is not at START_FP (today fdf978e5, F6), c1 must refuse with nothing written: rc 2, no lock, no run/ (MB119 rehearse.zsh:40-47). That is the red direction of c1.
-- p0 SRC=dev: keeps the home rows (851,003, fdf978e5) and loads F7's copy.
-- pf (dc-before on the dev start).
-- c1, c2, c3, c4: each by absolute path, exactly as the operator runs them, waiting while a suite runs (MB119 rehearse.zsh:29-38). c4 releases the dblock; the driver keeps SUITE.lock for the rest of the steps.
-- d1.
-- The job tree must be clean after the step (rehearse.zsh:51).
-- Hooks in ~/Buildo-wt-dbj-mb123hk: step-validate --staged and gate.mjs --ci --base BASE (rehearse.zsh:57-61).
-- r-restore from step verified: back to the dev start, byte-equal to c1 (rehearse.zsh:63-66).
-- p0 SRC=home: back to fdf978e5 and 851,003 with the F6 sha set, then VACUUM FULL. The stack ends as MB122 left it.
-- REHEARSAL.pass, written last, with blocks_sha256, target, hooks_rc=0, origin_tip=PIN, table_version, restore=PASS, home=PASS, datacheck=<verdict>, rehearse_sha256, timings (rehearse.zsh:70-79 plus three lines).
-- On failure before c3 is verified, the driver restores by itself, then home, then writes HOLD.txt (RR-0779 item 2, MB122 job.zsh header). A c4 or home restore failure is HOLD "NOT RESTORED" naming undo.zsh.
+### 5.2 Steps (rehearse.zsh; JOB_TARGET=teststack set in its own process)
+- The driver's start checks: the old REHEARSAL.pass is removed; the hooks tree check; the C0 sha check.
+- R0: with the stack not at START_FP, c1 must refuse with nothing written (MB119-GO2 rehearse.zsh:40-47).
+- p0 SRC=dev; pf; c1 (dc-before on the dev start); c2; c3; c4; d1. Each block runs by absolute path, as the operator runs it.
+- Job tree clean; hooks in the hooks tree (step-validate --staged; gate.mjs --ci --base BASE).
+- r-restore from step verified: back to the dev start, byte-equal to c1.
+- p0 SRC=home: back to fdf978e5 and 851,003, then VACUUM FULL.
+- REHEARSAL.pass, written last: blocks_sha256, target, hooks_rc=0, hooks HEAD, origin_tip, table_version, restore and home PASS, datacheck verdict, both MIGS_STATEs, timings.
+- A failure before c3 is verified: the driver restores by itself, then home, then writes HOLD.txt (RR-0779 item 2). A failed home restore is HOLD NOT RESTORED, naming undo.zsh.
 
-### 5.3 The checks and expected counts (from MB-122 and F2)
-- rows 804,899 → 851,003; new rows 46,104 = KEYS_ADDED exactly; missing 0.
-- old rows sha moved 804,899.
-- value|status moved 4,116|4,116, all on the three pitched fields. By transition, equal to MB122 run2/q7-diff.out (12 lines: 1,366 RM houseplex lots in each of the three fields; 2 RT lots in each field for each of the three types).
-- Computed values moved 0. Run 1 1921|46104|804899.
-- Census 11526/11502/24/38/6; check rows PASS; golden 25 150/150.
-- END_FP eafde500; one sha set = TREE_SHAS.
-- affected-lots after: q1b 0, q2 0, q3 0, q4 0; q8 houseplex 5, the stated plan D3 note (MB122 predictions.txt "run 2").
+### 5.3 Checks and expected counts
+- Rows 804,899 to 851,003; new rows 46,104 = KEYS_ADDED; missing 0; old rows sha moved 804,899.
+- value|status moved 4,116|4,116, all in the three pitched fields, by transition equal to MB122 run2/q7-diff.out. Computed values moved 0. Census, check rows and golden as pinned. END_FP eafde500; one sha set = TREE_SHAS.
+- affected-lots after: q1b, q2, q3 and q4 all 0; q8 houseplex 5 (MB122 run2/predictions.txt).
 - Storage about 1,809 MiB, OVER-LINE, passes.
-- Timing about 66 to 72 min for c2.
-- How an expected move is told from a defect:
-- V2: c3's q7 dump is equal key for key to MB122 run2/q7.tsv (q7diff.cjs --expect-zero). Any difference is a VERIFY failure. The end state depends only on code and inputs, and F3 plus INPUTS_FP make both equal.
-- V3: c1 against c3 q7 diff = q7-v3-want.json, by field, type|zone, transition and columns. Expected: added 46,104 (24 keys a lot, value null, status not_evaluated except coa_gfa_max_m2 19 non-not_evaluated rows on 5,763: MB42 PASS not_evaluated line) and changed 4,116 (pitched only).
-- V1 (evidence): pf dev's q7 against MB122 run1/q7.tsv. Expected: only removed keys (the 46,104 not yet on dev) and 0 changed on value or status.
-- Any reason-only or flags-only change in V1 comes from 0397d6e7b, ae587ec1e or MB-120 text: MB42 and MB121 measured only value|status (PASS.txt lines). It is listed by field and traced to its commit before the pins are written. An untraced change goes to the grounder.
-- The 30 reno_* fields stay at 0 rows (expected, by design). The 8 coa fields at "value on 0 lots" are not bound on any page section (F9 list), so they are reported only.
+- V2: c3's q7 equals MB122 run2/q7.tsv key for key (q7diff.cjs --expect-zero).
+- V3: the c1 to c3 diff equals q7-v3-want.json (added 46,104 with the 38 coa rows as F2; changed 4,116, pitched only).
+- V1 (now a c1 refusal): only the 46,104 keys not yet on dev differ, with 0 value or status change. Any reason or flags change is traced to its commit before the pins; an untraced one goes to the grounder.
+- No rerun is run on this card; the rerun-writes-0 claim rests on MB122-RECAP run 2 (1921|0|0) only.
 
 ### 5.4 Data check in the rehearsal
-d1 runs on the recomputed test stack. Its verdict is the GO precondition: c1 on dev refuses unless REHEARSAL.pass reads datacheck=PASS, or datacheck=RULED with a grounder file named in it.
+d1 runs on the recomputed stack. Dev c1 refuses unless REHEARSAL.pass reads datacheck=PASS, or RULED with a grounder file named.
 
 ### 5.5 Re-pin rule
-Any block or keys edit after the rehearsal changes the BLOCKS digest. The dev gate then refuses (rehearsal-gate.zsh blocks_sha256), and the rehearsal runs again (about 90 min).
+Any block or keys edit after the rehearsal changes the BLOCKS digest; the dev gate then refuses and the rehearsal runs again (95 to 105 min).
 
-### 5.6 Timings (MB119-GO2 REHEARSAL.pass timings scaled by 851,003/804,899 rows, +5.7 %)
-- R0 15 s; p0 3 to 4 min (copy out 851k rows, load 805k).
-- pf and dc-before 3 min; c1 2 min (copy, q7, dumps).
-- c2 66 to 72 min (3,752 s × 1.057 ≈ 3,966 s, VACUUM included).
-- c3 3 min; d1 3 min; hooks 5 min; r-restore 1 min; home and VACUUM 3 to 4 min.
-- Total about 90 to 100 min, plus any suite wait. The card says 80 to 100.
+### 5.6 Timings (G6; RR-1368 item 5)
+- R0 15 s; p0 3 to 4 min; pf 3 min; c1 with dc-before 4 min.
+- c2 70 to 75 min (measured 4,106.9 s, MB122-RECAP teststack/cap.out:13, plus VACUUM 1 to 2 min).
+- c3 3 min; d1 3 min; hooks 5 min; restore and home 5 min.
+- Rehearsal total 95 to 105 min, plus any suite wait. RR-1325's 65 to 75 minutes is read as the step alone.
 
-## 6. The GO sheet (dev; RUN.md, MB119-GO2 RUN.md form)
-Preconditions (each checked by c1, or by the orchestrator where marked):
-- task-570 pushed (PUSHED). The push waits on lane mcshell565's fold (card note RR-1367).
-- REHEARSAL.pass current, with datacheck PASS or RULED.
-- Operator item P1 settled or left at its default. A "no" changes the board, then re-pin and re-rehearse.
-- No station run, no lane within its station window, no seat save (orchestrator, #6).
-- He stops: the dev web server, the mobile dev client, any psql or GUI session, any step on dev (MB119 RUN.md "Before the GO"). c1 refuses while a non-idle session is active.
-What he types (his own terminal, present; the GO is his, RR-1367; the words typed are the line below):
+## 6. The GO sheet (dev; RUN.md in the MB119-GO2 RUN.md form)
+Preconditions:
+- task-570 pushed (PUSHED, ls-remote).
+- REHEARSAL.pass current, datacheck PASS or RULED.
+- The Roywood answer received; the GO waits for it.
+- Class R and the M2 reading answered or left at their defaults.
+- No station run, no lane within its station window.
+- RUN.md Before the GO carries the orchestrator's line: no seat or grounder save from the GO until d1 ends. RUN.md tells the operator not to remove MB119-GO2's REHEARSAL.pass.
+- He stops the dev web server, the mobile dev client, any psql or GUI session and any step on dev.
+What he types (his terminal, present; the GO is his, RR-1367):
 ```
 export JOB_TARGET=dev GO='OPERATOR-GO MB123-GO' && zsh -f ~/Buildo-scratch/dbjobs/MB123-GO/blocks/c1.zsh && zsh -f ~/Buildo-scratch/dbjobs/MB123-GO/blocks/c2.zsh && zsh -f ~/Buildo-scratch/dbjobs/MB123-GO/blocks/c3.zsh && zsh -f ~/Buildo-scratch/dbjobs/MB123-GO/blocks/c4.zsh && zsh -f ~/Buildo-scratch/dbjobs/MB123-GO/blocks/d1.zsh
 ```
 What he sees:
-- c1 "c1 PASS ... NEXT: c2" (about 2 min).
-- c2 a "poll n: rows now ..." line every 10 min, then "c2 PASS ... NEXT: c3" (66 to 72 min).
-- c3 "c3 PASS ..." with storage_mib=...sum about 1,809 OVER-LINE (above 1650) STORAGE_OVER=report. Dev was about 1,764 before (F1, F8).
-- c4 "job MB123GO-dev closed; state kept".
-- d1 "DATA CHECK PASS|FAIL → dev/DATA-CHECK.txt".
-- Total about 75 to 80 min.
+- c1 PASS (about 4 min).
+- c2 poll lines every 10 min with the elapsed time against 90 min, then c2 PASS (70 to 75 min).
+- c3 PASS with storage about 1,813 OVER-LINE.
+- c4: the job closed, state kept, DATA CHECK PENDING.
+- d1: DATA CHECK PASS or FAIL.
+- In total, dev GO to d1 takes about 80 to 85 min.
 What stops it:
-- REFUSED (rc 2, nothing written, no lock): the gate, not pushed, inputs moved, the dblock held, SUITE.lock held, a busy session, a host check, disk, START mismatch, q2/q3/q4 above 0, settings or inputs differ. He fixes the named cause and pastes the same line.
-- A refusal after c1: he runs the named block alone, then the rest of the line (MB119 RUN.md note 2).
-- STOP at §<step> (rc 1, lock kept): dev/STOP-NOTE.txt prints the next line by absolute path. The orchestrator reads it first.
-- A closed terminal in c2: the step continues, HUP ignored. Resume line:
+- REFUSED (rc 2, nothing written, no lock): the gate; not pushed; inputs moved; dblock or SUITE.lock held; a live save, close or station; a busy session; host, disk or mem; START or V1 mismatch; the gate skip; q2 to q4 above 0; settings or MIGS. He fixes the named cause and pastes the same line.
+- STOP (rc 1, lock kept): dev/STOP-NOTE.txt prints the next line by absolute path; the orchestrator reads it first. This includes a DISK_STOP (next: r-restore) and a failed VACUUM (next: c2).
+- A closed terminal in c2: the step continues, HUP ignored. Running c2 again resumes at step capture and only polls the live pid (marker capture, cap_alive); it never starts a second step, and refuses while another step run or non-idle session is seen. Resume line:
 ```
 export JOB_TARGET=dev GO='OPERATOR-GO MB123-GO' && zsh -f ~/Buildo-scratch/dbjobs/MB123-GO/blocks/c2.zsh && zsh -f ~/Buildo-scratch/dbjobs/MB123-GO/blocks/c3.zsh && zsh -f ~/Buildo-scratch/dbjobs/MB123-GO/blocks/c4.zsh && zsh -f ~/Buildo-scratch/dbjobs/MB123-GO/blocks/d1.zsh
 ```
-- A power loss: send `ls ~/Buildo-scratch/dblock/HELD` and its files; remove nothing (MB119 RUN.md note 1).
-Undo on dev and its limits:
-- Before C4-DONE: a c3 verification failure names r-restore (default). One transaction: the job's compute pipeline_runs rows after PR0 deleted (pipeline filter), the table deleted and the c1 copy loaded back. The fingerprint 228fcf9d, the rows and the state must equal c1. It runs on the marker only.
+- A power loss: he sends ls ~/Buildo-scratch/dblock/HELD and removes nothing.
+Undo and its limits:
+- Before C4-DONE, a c3 verification failure names r-restore (one transaction, filtered pipeline_runs delete, copy loaded back, fingerprint 228fcf9d).
 - After C4-DONE: only dev/run/undo.sql by hand, operator only.
-- Limits:
-- It restores parcel_maxbld_scenarios and the job's own pipeline_runs rows, nothing else. parcel_report_records written by first opens in the window are not touched (P4 refreshes them).
-- The table is left unvacuumed after the restore; a VACUUM FULL would be needed for the 1,764 MiB figure.
-- It is invalid once any later job writes the table.
-- The c1 copy (about 1.0 GB) is kept until the card folds; then the operator removes it.
-- A d1 FAIL does not restore: the recompute itself verified, and a restore would bring back the stale rows. It is a HOLD to the grounder and the operator (G10).
-What the GO covers: 46,104 new rows; 804,899 rows rewritten, of which exactly the 4,116 move value and status; one pipeline_runs row; a VACUUM FULL. No migration and no other table. Not production.
+- It restores parcel_maxbld_scenarios and the job's own pipeline_runs rows only; records written by first opens are not touched. It leaves the table unvacuumed. It is invalid once a later job writes the table. The c1 copy is kept until the fold.
+- A d1 FAIL on dev is a HOLD (RR-1368 item 3; G10): HOLD.txt is written and the state kept, because a restore would bring back the stale rows. A grounder and the operator rule.
+What the GO covers: 46,104 new rows; 804,899 rewritten, of which exactly 4,116 move value and status; one pipeline_runs row; one VACUUM FULL. No migration, no other table, not production.
 
-## 7. The saved data check (#5, #14): datacheck/ in the job folder, query text pinned
-Field sets, generated no-DB at PIN from the job tree:
-- B (bound): bindings.cjs mirrors project.ts pageBindings (project.ts:262-275). Each report-page.json section part with a field, joined to the decl name exactly once, gives section, option, building_type (the scenario before "/"), roof, field, kind and member: 173 pairs (F9). Written to keys/bound-fields.tsv.
-- H (hidden behind +N): the "fields:" column of FIELD-TABLE-v34-full.md, rows "From above / from the side" and "Max build size", for option-1..6 and r1..r6. The option→section map comes from the row titles (UNVERIFIED for r1..r6 and garden 5/6). The count is compared with field-table-v34.keys.json hidden_totals "/fields" (sum 48); a mismatch is listed. The full table is unsigned (sha 997fc225...), the signed table is cf2a3c8c (keys.json table.sha256); this is UNVERIFIED equal, G3. Written to keys/hidden-fields.tsv.
+## 7. The data check (#5, #14): MB123-GO/datacheck, query text pinned
+Field sets (generated no-DB at PIN):
+- B (bound): bindings.cjs mirrors project.ts pageBindings (:262-275) and writes the building type per pair: 173 pairs, keys/bound-fields.tsv. B is empty for o5, o6 and o8 (o5 binds nbr_answer only).
+- H (hidden behind +N), keys/hidden-fields.tsv: bindings.cjs uses FIELD-TABLE-v34-full.md only as the source of field names and refuses (no pins written) unless (a) the signed FIELD-TABLE-v34.md hashes to keys.json table.sha256 cf2a3c8c, (b) for every option the count of names read equals keys.json hidden_totals option-N/above_side/fields and option-N/size/fields, and (c) keys/option-section-map.tsv for r1 to r6 and garden 5 and 6 is written from the signed table's option rows with each unmatched line named; any failure goes to the grounder.
 - T (table keys): field-table-v34.keys.json entries of kind field.
-- D (by-design list), keys/bydesign.tsv, each line with its source:
-- renovation figures made at the pick: o7, o9 to o13 catalogue reno_* (compute-maxbld-scenarios.js:195-205);
+- D (by-design list), keys/bydesign.tsv, one source per line:
+- renovation figures made at the pick: every catalogue field the page binds on a renovation building type, permitted included (project.ts:358-359; step lib :195-205);
 - cost priced at open: parcel_cost_menu scenario keys (RR-0934, RR-0943);
-- Options 5 and 6 while hidden: not in ready (report-page.json ready; RR-1270 item 4).
-- Proposed for the grounder's ruling before the pins (G1): user_input lot_area and entered_at, written only on a user entry (lot-size-entry-contract.json); coa_neighbours answer and project, derived at read time (read-stored.ts:123 NEIGHBOURS_SQL; FIELD-DB-CHECK.txt "Derived at read time").
-Value rule V0: a catalogue field of decl type number "carries a value" when value IS NOT NULL. The text field permitted carries one when status is in (permitted, not_permitted) (decl type text; project.ts:380-382). For parcels, a non-null column. For bylaw_results, a non-null target value for class = the option's building type (principal; side_setback_m), and bylaw_list any non-null target of bylaw-results-contract.json. For bylaw_resolution_lots and neighbourhoods, non-null.
-Query design (dcgen.cjs writes datacheck/data-check.sql.txt deterministically, then it is pinned and copied to C0). One read-only transaction: BEGIN READ ONLY; SET default_transaction_read_only = on; the host line; ROLLBACK.
-- DC1 per (option, building_type, catalogue field) over B∪H: WITH pop AS (SELECT DISTINCT parcel_id FROM parcel_maxbld_scenarios), want(opt,bt,fid,kind) AS (VALUES ...). Columns: in_scope = count(pop), lots_with_row, lots_with_value (V0), and lots by status. LEFT JOIN on building_type and field_id, GROUP BY, ORDER BY.
-- DC2 parcels columns over pop (raw non-null, plus the read-guard nulling of read-stored.ts:58-75 noted as a difference). DC3 bylaw_results via bylaw_resolution_results / bylaw_resolution_option_results over pop by class. DC4 bylaw_resolution_lots. DC5 neighbourhoods.
-- DC6 coa_neighbours inputs present (lots with a centroid; decided coa_applications count). DC7 user inputs over pop.
-- DC8 fingerprints: SELECT catalogue_sha, switchboard_sha, building_types_sha, settings_sha, count(*) GROUP BY 1..4 on parcel_maxbld_scenarios, compared with TREE_SHAS. parcel_report_records grouped the same way: the records already carrying the tree's shas are counted (H4 note).
-- DC9 (#14): RM lots with a detached_houseplex height_max_m row, grouped by:
-- label state: unlabelled when zoning_overlays height_overlay is not applied or has no height_max_m (the affected-lots.sql q5 predicate);
-- the stored height_max_m;
-- the Layer 2 height_m for class detached_houseplex.
-- Classes:
-  - OK: unlabelled at 12.0 (M-201, 69a:343), or labelled at the label's value.
-  - STALE ROW: stored 10.0 where Layer 2 says 12.0. That is a FAIL after the recompute.
-  - LAYER 2 GAP: unlabelled with Layer 2 also at 10.0. It is listed for the operator, and the lane makes no reading.
-  - OTHER: listed.
-- The lot ids are saved (seat-reality-check-1.md:31 asked for ids).
-- dccmp.cjs reads dc-before.out and dc-after.out and writes DATA-CHECK.txt: the per-row table, the share of filled lots before and after, and the verdict.
+- options 5 and 6 while hidden (report-page.json ready; RR-1270 item 4).
+- R: D holds the card's three named items plus permitted on the renovation types (RR-1368 item 4); user_input lot_area and entered_at and coa_neighbours answer and project form a separate class R, entry-time or read-time sources, reported per field with counts and neither F2 nor F3 (built default), PENDING the operator's word amending acceptance 5; a no moves R into F3 (those fields then FAIL, job HOLD per G10) and needs re-pin and re-rehearse, so the orchestrator asks him before the pins.
+Value rule V0: a number field carries a value when value IS NOT NULL. permitted carries one when status is in (permitted, not_permitted) (project.ts:380-382). Parcels: a non-null column. bylaw_results: a non-null target for the option's class. Lots and neighbourhoods: non-null.
+Query (dcgen.cjs writes datacheck/data-check.sql.txt deterministically from the page-table path and head; it is pinned and copied to C0). It is one read-only transaction.
+- DC1: per (option, building_type, field) over B and H: in_scope, lots_with_row, lots_with_value, and lots by status.
+- DC2 runs the same CASE expressions as PARCEL_SQL (read-stored.ts:60-72) and reports raw and guarded counts; F2 compares the guarded counts.
+- DC3 bylaw_results by class; DC4 bylaw_resolution_lots; DC5 neighbourhoods; DC6 coa_neighbours inputs; DC7 user inputs.
+- DC8 fingerprints: catalogue_sha, switchboard_sha, building_types_sha and settings_sha grouped and compared with TREE_SHAS and SETTINGS. It also gives the count of rows whose layer2_table_version differs from the lot stamp table_version, which must be 0 on all 1,921 lots. Records already on the tree's shas are counted (H4 note).
+- DC9 (#14), over RM lots with a houseplex height_max_m row: a group column label_height_m (the zoning_overlays height_max_m where applied, else 12.0 by M-201, 69a:343), counts by stored height_m and by label_height_m, and OK means stored equals label_height_m. Classes: STALE ROW (stored 10.0 where Layer 2 says 12.0; FAIL); LAYER 2 GAP (listed for the operator; no reading by the lane); OTHER (listed).
+- DC10: per bound numeric field and type, min, max and the 99th percentile, plus lists of lot ids where footprint or gfa exceeds lot_size_sqm, depth_fit_m exceeds parcels.depth_m, or storeys are outside 2 to 4. predictions.md names the three known outliers by field and lot; they are listed, not failed.
+- Ids: counts and the first 20 ids per class go in data-check-dev.md. Full id lists go to docs/reports/lanes/<date>/mcdata571/ with their sha256.
+- Operator lots: d1 writes into DATA-CHECK.txt the 2 Roywood lots (both types) and the 2 RT houseplex rows, with peak, wall, allowance, limit and zone. It also writes the q8 lots with id, address, peak, wall, span and ratio. predictions.md pre-registers those ids from run2/q7.tsv, and pf reads dev's own q8 before.
 FAIL conditions (each a line in DATA-CHECK.txt):
-- F1 any parcel_maxbld_scenarios row whose catalogue_sha or switchboard_sha differs from TREE_SHAS (DC8 more than one group, or not the tree's).
-- F2 a bound (B) field not on D holding a value on 0 lots for its option's building type.
-- F3 a bound field not on D with no stored rows.
-- F4 a DC9 STALE ROW count above 0.
-LISTED and ruled (not a FAIL):
-- a field whose filled share falls more than 5 points below dc-before;
-- H count mismatches;
-- LAYER 2 GAP lots;
-- records not yet on the tree's shas.
-Expected (FIELD-DB-CHECK.txt counts; F2):
-- F1 0; F2 0 (no bound field is empty on every row, FIELD-DB-CHECK.txt SUMMARY); F3 0 once G1 is ruled.
-- height_fit_pitched_m on houseplex rises from 332/1,921 to about 1,698 (+1,366). The 1,366 + 2 lot moves have no counterpart drop.
-- No share drop: MB-122 moves only into computed (q7-diff.out transitions all "-> computed").
-- DC9: the LAYER 2 GAP count is the operator's figure (UNVERIFIED today).
-- Where it runs: pf (dc-before) and d1 (dc-after), on both targets.
+- F1: any row whose catalogue_sha, switchboard_sha or building_types_sha differs from TREE_SHAS, or whose settings_sha differs from the pinned SETTINGS stamp, or whose layer2_table_version differs from the lot stamp.
+- F2: any bound (B) field that has stored rows and holds a value on 0 lots for its option's building type, D or not; D exempts F3 only.
+- F3: a bound field not on D and not in R that has no stored rows.
+- F4: a DC9 STALE ROW count above 0.
+- F5: lots-with-value after differs from before for any (option, type, field), except the predicted moves pinned in predictions.md.
+LISTED and ruled (not FAIL):
+- a field whose filled share falls more than 5 points below dc-before (the card's wording, kept);
+- H count mismatches; LAYER 2 GAP lots; records not yet on the tree's shas;
+- class R per field;
+- H pairs for options 5 and 6 and the unstored o8 types with value on 0 lots, per option and type, each with its owner card (garden suite: task-135 and task-78; houseplex_6 and o8: task-205, sixplex part), as a table in data-check-dev.md.
+The 12-22 FIELD-DB-CHECK counts are printed as a second baseline.
+Expected:
+- F1 0; F2 0; F3 0 once D carries permitted on the renovation types; F5 0.
+- height_fit_pitched_m on houseplex rises from 332/1,921 to exactly 1,700 (+1,368: 1,366 RM and 2 RT). predictions.md pins the exact per-field after-counts for the three pitched fields from MB122 run2/q7-diff.out; the main_wall and roof_allowance baselines come from pf q16.
+- No share drop: every MB-122 move goes into computed.
+Where it runs: in the rehearsal, before (c1) and after (d1); on dev, c1 and d1 only, under the GO.
 
 ## 8. M2, carried from task-570 (#8)
-Data part on dev (d1 m2-counts.out, affected-lots.sql read-only):
-- q1b 0: the peak equals the overall limit less any dropped storey.
-- q3 0: the wall does not exceed the peak.
-- q4 0: the peak does not exceed the limit.
-- q8 houseplex 5.
-- The q1 after-table equals MB122's after-table (1,366 RM + 2 RT houseplex computed in the three fields).
-Compare part:
-- S4: the lane links its worktree's mobile/node_modules to ~/Buildo-wt-mcadoptgen/mobile/node_modules. It is the link only, never the target (task-559 card :291).
-- TMPDIR is pointed at an empty lane folder (mcchips564 M2.md: a shared Metro cache served a removed worktree's app).
-- Command: `node scripts/analysis/report-compare.mjs run --mock <path> --sha <sha> --out docs/reports/lanes/<date>/mcdata571/compare --set subset --options o1,o3,o4 --card task-571`.
-- The mock path and sha come from the latest mock lane report (task-559 card :79); today that is small-pages-v9/report-phone-v34.html 156fcf35... (mcchips564 M2.md:4), re-read at the run.
-- Current: the table's page-table sha must equal report-page.json at the lane tip.
-- Read the above_side pairs of the pitched peak and wall. Each green pair is stated. Each open pair is fixed (impossible here: no code), ruled by the grounder, or given its owner card by name.
-- The tool draws fixture props pages, not dev rows (mcchips564 M2.md:14-16). M2.md says so: the 1,368 dev lots are proven by the data part, the drawing by the fixture pages task-570 regenerated (task-570 Files: src/tests/fixtures/report-page/). No green is claimed beyond the tool's own figures.
-- If the tool cannot be made current, M2.md says so and names task-559's successor owner (G5).
+- M2.md carries two parts. The data part: for all 1,368 lots, peak equals height_max_m less any dropped storey, wall plus allowance equals peak, and peak is not above the limit (q1b, q3, q4 all 0, ids in the lanes folder). The drawing part: the fixture pages, current to the page-table sha; M2.md states that the tool does not draw dev rows. PENDING the operator: whether this pair satisfies acceptance 8; a no means a tool card drawing dev rows, named by id, as owner.
+- S4: the lane links its mobile/node_modules to ~/Buildo-wt-mcadoptgen/mobile/node_modules (the link only). TMPDIR is a fresh empty lane folder.
+- Command: node scripts/analysis/report-compare.mjs run --mock <path> --sha <sha> --out docs/reports/lanes/<date>/mcdata571/compare --set subset --options o1,o3,o4 --card task-571. The mock is today small-pages-v9/report-phone-v34.html 156fcf35..., re-read at the run. The table's page-table sha must equal report-page.json at the lane tip.
+- If the tool cannot be made current, M2.md says so and names the owning card by id: task-559 for the compare tool. Each open pair is ruled by the grounder or given its owner card by id, read from the board at the M2 run.
 
 ## 9. Close
-- NEXT.md checklist ticked.
-- C2 and the M2 tables committed.
-- S1 runs, then the station.
-- Output review (single form), GROUNDER.md, TRIAGE.
-- Close BUILT with acceptance lines: #1 the folder and pass; #2 the rehearsal; #3 c3 on dev; #4 the storage line; #5 and #14 DATA-CHECK; #6 GO window; #7 to #13 the M lines.
-- Fold by the tool; queue row BUILT (orchestrator).
-- The lane makes no push and no board write after the push line (E6).
+- The NEXT.md checklist ticked; C2 and the M2 tables committed; S1; the station; the output review; GROUNDER.md; TRIAGE.
+- Close BUILT with acceptance lines #1 to #14. Fold by the tool; queue row BUILT (orchestrator). No push and no board write by the lane after the push line.
+Neighbour notes:
+- task-544 is barred from the test stack during the rehearsal.
+- task-205 is replaced for these lots; its recapture starts from this run's end fingerprint.
+- The task-496 card still reads RUNNING and needs closing by the orchestrator.
+- The data check's home is MB123-GO/datacheck.
 Not built here, each with its owner:
-- the step's standalone golden post re-capture (task-570 REPORT.md "Not proven here"): owner UNVERIFIED, G4;
-- operator item P1: the operator; its default is built;
-- the LAYER 2 GAP lots of DC9: listed for the operator, owner the McBylaws queue;
-- the sixplex and semi part of task-205 stays on task-205 (card Not in scope).
+- the step's standalone golden recapture: task-205's recapture (G4; dated note);
+- operator item P1 (Roywood): the operator; the default is built;
+- LAYER 2 GAP lots: listed for the operator; owner the McBylaws queue;
+- the sixplex and semi part: task-205;
+- garden-suite H pairs: task-135 and task-78.
 
-## 10. Known failure points (each with where it is caught)
-1. The push is late (mcshell565 holds unfolded work). The dev c1 PUSHED guard refuses; the folder and the rehearsal do not wait.
-2. The board moves compute inputs after PIN. INPUTS_STILL refuses; re-pin and re-rehearse (about 90 min).
-3. The test stack is not in F6 at the start: p0 keeps whatever it finds and home returns exactly that (by its .fp file, not a constant). Another job on the stack makes the dblock or suite check refuse.
-4. Dev differs from the test stack in settings, L2 counts, inputs or owner inputs. pf stops before the pins; G8.
-5. V1 shows a reason or flags change. It is traced to its commit before the pins; an untraced change goes to the grounder.
-6. END_FP is not eafde500, or V2 fails, in the rehearsal: HOLD and restore; the grounder rules.
-7. The data check FAILs in the rehearsal. Dev c1 refuses until it is ruled (5.4).
-8. The c2 poll cap (3 h). The marker names c2 and the step is not stopped (MB119 c2.zsh:77).
-9. Disk below 10 GiB. c1 and p0 refuse; the in-run guard is the MB119 disk check.
-10. The unfiltered pipeline_runs delete of MB122's restore (restore.sql.txt:2) would remove other pipelines' dev rows. The MB119 filter is used (3.1).
-11. gate --ci over unpushed board commits fails on another lane's commit. It goes to the operator for a ruling, not fixed by the lane (MB119 rehearse.zsh:67 text).
-12. Metro cache and node_modules for M2 (section 8).
-13. The station is refused while the rehearsal or the dev run holds SUITE.lock. The lane waits (S5).
-14. A commit during the station (S3). Nothing is written in the worktree while it runs.
-15. The lane guard refuses a command naming the step whole (B1). Names are split or kept in files (MB122 REPORT "Process notes").
-16. A records-only lane still runs the whole-registry step-validate on red-evidence commits (section 2). This affects timing only.
+## 10. Known failure points
+1. The push is late: PUSHED (ls-remote) refuses. The folder and the rehearsal do not wait.
+2. Inputs move after PIN: the INPUTS guard refuses; re-pin and re-rehearse.
+3. The test stack is not in F6: p0 keeps what it finds and home returns exactly that (by .fp).
+4. Dev differs from the test stack in a read column: G8 stop.
+5. A V1 mismatch: c1 refuses; trace, then the grounder.
+6. END_FP or V2 off: HOLD in the rehearsal; r-restore on dev.
+7. A rehearsal data-check FAIL: dev c1 refuses until ruled.
+8. The poll cap: the marker names c2 and the step is not stopped.
+9. Disk: c1 refuses under 18 GiB; c2's poll stops the step cleanly (cap_stop) under DISK_STOP and STOPs naming r-restore; VACUUM waits on DISK_VAC.
+10. The unfiltered MB122 delete: the filter is added (d09).
+11. gate --ci fails on another lane's commit: to the operator.
+12. Metro cache and node_modules for M2.
+13. The station is refused under SUITE.lock: the lane waits.
+14. A commit during the station: nothing is written.
+15. The lane guard on the step's whole name: globs only.
+16. The whole-registry hook on red-evidence commits: timing only.
+17. The upstream gate would skip: c1 refuses; a grounder rules.
+18. A seat save or station is live at the GO: c1 refuses.
 
 ## 11. Checklist A1 to F1 (mcadopt-standard.md section 4)
-A1 Size: header Size line and section 2. Result: records only; expected 45,000, high 70,000, stop 80,000; under 350,000 (RR-1270 item 1).
-A2 Readers first: section 15 (plan-readers run read-only). Result: 0 readers; five red-evidence code hits named not changed.
-A3 Ids: MB-123. Result: claimed, ~/Buildo-scratch/ids/MB-123 holds "task: task-571"; free at 531fd1a07 (no MB-123 file or row in coa-expected, panels or the queue).
-A4 Operator choices: card defaults stand (storage RR-1327 item 3; no wait for Layer 2; replaces task-205 for these lots). Result: settled; G1, G2, G3 and G8 are grounder points, not operator ones.
-A5 Spec 137 §7.6 texts: header line sha a3e9643dc17f. Result: landed before this plan.
-B1 Not-changed readers traced: section 15. Result: done by reading each hit.
-B2 Generators: none in the repo. Result: dcgen and bindings write only into the job folder; no off-list write.
-B3 Files line: CARD NOTES 1. Result: plain paths; no queue file; no system map needed (no spec path).
-B4 Id row, test and red evidence in one commit: not applicable, no register row or test lands. Result: n/a; C0 is the pre-registration of predictions.
-B5 Size by group: Size line. Result: one group (records); no split.
-B6 Database steps: sections 5 and 6. Result: rehearsal on the test stack, then dev on the typed GO.
-B7 Known traps and the failure-path block: header. Result: present in the tool's form.
-B8 No queue-file or card-file cite: checked. Result: the plan cites card notes by date only.
-B9 Prereg rule ids RULED: not applicable, no prereg. Result: n/a (section 2, G2).
-B10 Migration brings the step report refresh: not applicable, no migration. Result: n/a.
-C1 Lens prompt measured: orchestrator. Result: owed at plan-prep.
-C2 plan-readers then the plan-prep dry run: plan-readers done. Result: dry run owed (orchestrator).
-C3 Seats asked as section 3: section 14. Result: owed.
-C4 The grounder rules every finding: owed. Result: owed.
-C5 One planner fold: owed. Result: owed.
-C6 A plan edit wipes the review block: noted. Result: owed.
-D1 Queue row before the final re-issue: orchestrator. Result: owed.
-D2 Card notes before the fold check: CARD NOTES. Result: owed.
-D3 Fold check, re-issue, save, commit: orchestrator. Result: owed.
-D4 Name scan of the brief: orchestrator. Result: owed.
-D5 Launch dry run, launch, one Agent call: orchestrator. Result: owed.
-E1 NEXT.md checklist and a wide related run at the first edit: section 2. Result: lane.
-E2 Off-list path, size over stop, contradiction: the grounder rules. Result: lane.
-E3 Station before the output review; reviewer file before any fix: section 9. Result: lane.
-E4 Reviewer brief with the close rules: section 9. Result: lane.
-E5 Close, fold, queue BUILT, station, push check: section 9. Result: lane and orchestrator.
-E6 After the push line, no board write: section 9. Result: lane.
-F1 Counts from the file; unverified marked: every count cites its job-folder file; UNVERIFIED marked in NOTES. Result: met at plan.
+A1 Size: header Size line. Result: records only; 45,000 to 50,000, high 70,000, stop 80,000.
+A2 Readers first: section 15. Result: 0 readers; six code hits named not changed.
+A3 Ids: MB-123. Result: claimed (~/Buildo-scratch/ids/MB-123 holds task: task-571).
+A4 Operator choices: storage RR-1327 item 3. Result: Roywood, class R and the M2 reading are put to him with defaults built (OPERATOR).
+A5 Spec 137 §7.6: header line. Result: landed.
+B1 Not-changed readers traced: section 15. Result: done.
+B2 Generators: none in the repo. Result: dcgen and bindings write only into the job folder.
+B3 Files line: CARD NOTES. Result: plain paths, unchanged.
+B4 Id row, test and red evidence in one commit: not applicable. Result: n/a; C0 and C0b are pre-registration.
+B5 Size by group: one group. Result: no split.
+B6 Database steps: sections 4 to 6. Result: orchestrator pf, rehearsal, push, then the dev GO.
+B7 Known traps and failure block: header. Result: present.
+B8 No queue or card-file cite. Result: checked.
+B9 Prereg rule ids: not applicable. Result: n/a.
+B10 Migration refresh: not applicable. Result: n/a.
+C1 to C6: owed to the orchestrator, panel, grounder and fold. Result: round 1 done, v2 folded.
+D1 to D5: owed to the orchestrator. Result: owed.
+E1 to E6: lane steps, sections 2 and 9. Result: lane.
+F1 Counts from the file: every count cites its file; UNVERIFIED items are in NOTES. Result: met.
 
 ## 12. Station learnings
-S1: section 9. Before the station the lane runs the whole src/tests/property/ folder and every reader of the Files paths (plan-readers: none). Result line: "S1: property folder <n> passed; readers 0".
-S2: section 15. No not-changed test reads a changed file: the Files paths are new records that no test opens. The one folder line holds because the tests read no changed value. The integration seat is asked to check exactly this. Result: stated.
-S3: sections 2 and 9. C2, M2.md and compare/ are committed before the station; nothing is written while it runs. Result line in REPORT.md.
-S4: section 8. The mobile/node_modules link to the mcadoptgen install is made at the lane's first step (it is needed only for M2). Result: recorded in M2.md.
-S5: sections 5.1 and 10. The rehearsal and the dev run each hold SUITE.lock; the lane waits and retries; the orchestrator starts the rehearsal only outside any lane's two-hour station window. Result: start time logged.
-S6: section 9. A station failure: read ~/Buildo-scratch/push-station/fail/, send the cause to a grounder, make the one ruled fix, re-run the readers, run the station again; no operator. Result: logged.
+S1: section 9. Before the station the lane runs the whole src/tests/property/ folder and every reader of the Files paths (none). Result line: S1: property folder <n> passed; readers 0.
+S2: section 15. No not-changed test reads a changed file; the Files paths are new records. Result: stated.
+S3: C2, M2.md and compare/ are committed before the station; nothing is written while it runs.
+S4: section 8, the mobile/node_modules link at the first step. Result: in M2.md.
+S5: sections 5.1 and 10. The rehearsal and the dev run hold SUITE.lock; the rehearsal starts outside any two-hour station window.
+S6: a station failure: read push-station/fail/, a grounder, one ruled fix, readers, station again.
 
 ## 13. M lines and acceptance map
-M1: met, Known traps "15:" line and section 11.
-M2: applies; ADOPT.COMPARE is folded (d27d3b365). Section 8 covers the data part green on dev and the compare tables per option with each open pair ruled or owned. If the tool is not current, the card says so and names the owner.
-M3: met if report-schema.mjs --check exits 0 at the lane tip (read-only check). Strict RS-13: not applicable, the card accepts no option (accepted = []).
-M4: not applicable, no report binding is added or changed.
-M5: mobile/src, src/lib and src/components lines added 0 and removed 0 (git diff --stat board..tip), reported at the close; nothing deleted or reused.
-M6: owed, the integration and reality-check seat answers as finding lines, ruled by the grounder (section 14).
-M7: met, no mock page file, mock-only text or trial data; the compare tables hold keys and measures only (task-559 card #7).
-M8: not applicable, the card has no area of the mock's behaviour: it draws nothing and rewrites stored rows only; the mock behaviours stay with the drawing cards.
-Acceptance: #1 sections 3 and 5; #2 section 5.3; #3 c3 on dev plus 3.4; #4 F8, section 6; #5 and #14 section 7; #6 section 6 and 3.3; #7 to #13 M1 to M7; #8 section 8.
+M1: met, Known traps 15 line and section 11.
+M2: applies; ADOPT.COMPARE folded (d27d3b365); section 8, two parts, pending reading.
+M3: met if report-schema.mjs --check exits 0 at the lane tip; strict RS-13 not applicable (accepted = []).
+M4: not applicable, no binding added or changed.
+M5: mobile/src, src/lib and src/components lines 0 and 0, reported at close.
+M6: owed, the seat answers as finding lines, ruled by the grounder.
+M7: met, no mock page file, mock-only text or trial data.
+M8: not applicable, the card draws nothing; mock behaviours stay with the drawing cards.
+Acceptance: #1 sections 3 and 5; #2 5.3; #3 c3 and 3.4; #4 F8; #5 and #14 section 7; #6 3.3 and 6; #7 to #13 M1 to M7; #8 section 8.
 
-## 14. Seat questions (mcadopt-standard.md section 3, pasted unchanged by the orchestrator)
-Integration: the instruments are the job folder, the Files line, plan-readers, and the step-validate and red-evidence gate code in section 15.
-Reality check: the instruments are report-schema.mjs, the page table and decl, and the dev and test-stack stored data read-only through pf.zsh and data-check.sql. The seat answers: which bound field has no value for which option and type, and whether the values look plausible on screen (the 1,368 pitched peaks equal height_max_m less any dropped storey).
+## 14. Seat questions (pasted unchanged by the orchestrator)
+Integration: the job folder, the Files line, plan-readers, and the step-validate and red-evidence gate code of section 15.
+Reality check: report-schema.mjs, the page table and decl, the test-stack data read-only through pf.zsh and data-check.sql, and dev's PREFLIGHT.out as handed back by the orchestrator.
 
-## 15. READER CHECK (node scripts/analysis/plan-readers.mjs --files "<Files line>", read-only at HEAD: 0 Files paths present, importer 0, test 0, snapshot or golden 0, count or pin 0, generated output 0)
-docs/reports/red-evidence/MB-123/predictions.md: not changed, absent at HEAD; a new record file that no code, test or generator opens (plan-readers 0).
-docs/reports/red-evidence/MB-123/data-check.sql: not changed, absent at HEAD; a new record file; no hook lints docs/reports SQL (precedent b398cfabd affected-lots.sql passed the real hooks).
-docs/reports/red-evidence/MB-123/rehearsal.md: not changed, absent at HEAD; a new record file that no reader opens by path or glob.
-docs/reports/red-evidence/MB-123/dev-run.md: not changed, absent at HEAD; a new record file that no reader opens by path or glob.
-docs/reports/red-evidence/MB-123/data-check-dev.md: not changed, absent at HEAD; a new record file that no reader opens by path or glob.
-docs/reports/reviews/task-571/: not changed, absent at HEAD; lane review records, always allowed (check-task-files.mjs:70), read only by the close check for this task.
-scripts/analysis/step-validate.mjs: not changed, :449 lists docs/reports/red-evidence/ as a registry input prefix; staging there only selects the whole-registry run (:453-456), it reads no MB-123 value.
-scripts/analysis/gates/red-evidence.mjs: not changed, it reads red-evidence files cited by a step's report text (:41-90); no step report cites MB-123.
-scripts/analysis/gates/net-new.mjs: not changed, it counts docs/reports/red-evidence/<step slug>/*.json (:144); MB-123 is not a step slug and holds no json.
-scripts/analysis/mcbylaws/cite-arms.mjs: not changed, RED_DIR (:112) is read only for an OWED rule cited with its lock; this card cites no rule id in a commit.
-scripts/analysis/gates/variable-effect.mjs: not changed, it skips every red-evidence directory by name (:49), so new files there are never read.
-src/tests/property/: not changed, the folder's tests read engine and surface modules, none opens docs/reports/red-evidence; run whole under S1.
+## 15. READER CHECK (node scripts/analysis/plan-readers.mjs --files "<Files line>", read-only at 64f438ff1: 0 Files paths present, importer 0, test 0, snapshot or golden 0, count or pin 0, generated output 0)
+docs/reports/red-evidence/MB-123/predictions.md: not changed, absent at HEAD; a new record file that no code, test or generator opens.
+docs/reports/red-evidence/MB-123/data-check.sql: not changed, absent at HEAD; no hook lints docs/reports SQL (precedent b398cfabd).
+docs/reports/red-evidence/MB-123/rehearsal.md: not changed, absent at HEAD; no reader opens it by path or glob.
+docs/reports/red-evidence/MB-123/dev-run.md: not changed, absent at HEAD; no reader opens it by path or glob.
+docs/reports/red-evidence/MB-123/data-check-dev.md: not changed, absent at HEAD; no reader opens it by path or glob.
+docs/reports/reviews/task-571/: not changed by the plan, lane review records, always allowed (scripts/hooks/check-task-files.mjs:82).
+scripts/analysis/step-validate.mjs: not changed, :449 lists the red-evidence prefix; staging there only selects the whole-registry run.
+scripts/analysis/gates/red-evidence.mjs: not changed, it reads red-evidence files cited by a step report; none cites MB-123.
+scripts/analysis/gates/net-new.mjs: not changed, it counts <step slug>/*.json (:144); MB-123 holds no json.
+scripts/analysis/mcbylaws/cite-arms.mjs: not changed, RED_DIR (:112) is read only for an OWED rule cited with its lock; none is cited.
+scripts/analysis/gates/variable-effect.mjs: not changed, it skips red-evidence directories by name (:49).
+scripts/lib/compute/compute-parcel-cost-estimates.js: not changed, it reads parcel_maxbld_scenarios content_sha (:544) to reprice; pf and d1 assert no cost run and 0 cost menu keys in the window, and the card writes no cost row.
+src/tests/property/: not changed, none opens docs/reports/red-evidence; run whole under S1.
 Unexplained: 0.
 
 ## 16. Timings
-- Folder build and dry tests: 1.5 to 2 h. pf on both targets: about 10 min.
-- C0: 15 to 30 min, including the whole-registry hook.
-- Rehearsal: 90 to 100 min, plus any suite wait.
-- C1: 20 min.
-- Dev GO to the d1 verdict: 75 to 80 min. The card said 65 to 75; the q7 dumps and d1 add about 5 to 8 min.
-- M2: 5 to 20 min.
-- C2: 20 min. Station: suite length (UNVERIFIED, about 60 to 90 min).
-- Review, grounder and close: about 2 h.
+- Folder build and dry tests: 2 to 2.5 h. Orchestrator pf on dev and lane pf: about 10 min.
+- C0: 15 to 30 min.
+- Rehearsal: 95 to 105 min, plus any suite wait. C1: 20 min.
+- Station and push: suite length (UNVERIFIED, 60 to 90 min).
+- Dev GO to d1: 80 to 85 min.
+- M2: 5 to 20 min. C2: 20 min. Review, grounder and close: about 2 h.
+
+Plan review round 1: 58 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-571/GROUNDER-PLAN.md; triage docs/reports/reviews/task-571/TRIAGE-PLAN.md
+plan-compliance-inc-1#1 MED folded any bound (B) field
+plan-compliance-inc-1#2 HIGH folded form a separate clas
+plan-compliance-inc-1#3 HIGH folded uses FIELD-TABLE-v34
+plan-compliance-inc-1#4 MED folded while a save-report
+plan-compliance-inc-1#5 MED folded The data part: for a
+plan-compliance-ms-1#1 HIGH folded the signed FIELD-TAB
+plan-compliance-ms-1#2 MED folded for its option's bui
+plan-compliance-ms-1#3 HIGH folded reported per field w
+plan-compliance-ms-1#4 MED folded M2.md states that th
+plan-compliance-ms-1#5 MED folded c1 runs git ls-remot
+plan-compliance-ms-1#6 MED folded a group column label
+plan-compliance-plan-protocol#1 HIGH folded PENDING the operator
+plan-compliance-plan-protocol#2 MED folded or whose settings_sh
+plan-compliance-plan-protocol#3 HIGH folded keys/option-section-
+plan-compliance-plan-protocol#4 MED folded names the owning car
+plan-compliance-plan-protocol#5 MED folded whether this pair sa
+plan-compliance-plan-protocol#6 MED folded counts by stored hei
+plan-error-paths#1 MED folded Running c2 again res
+plan-error-paths#2 MED folded d1 releases SUITE.lo
+integration#1 HIGH folded blob equality, PIN a
+integration#2 HIGH folded every catalogue fiel
+integration#3 HIGH folded DISK_NEED 18 GiB, DI
+integration#4 MED folded the driver takes SUI
+integration#5 MED folded layer2_table_version
+integration#6 HIGH folded pf on dev is run by
+integration#7 MED folded That file is the ste
+integration#8 MED folded Port 54322 appears o
+integration#9 HIGH folded restore.sql.txt is M
+integration#10 MED folded H pairs for options
+integration#12 MED folded a new commit C0b nam
+reality-check#1 HIGH folded renovation figures m
+reality-check#2 MED folded q7-v3-want.json pins
+reality-check#4 MED folded F5: lots-with-value
+reality-check#5 MED folded B is empty for o5, o
+reality-check#6 HIGH folded the step would skip
+reality-check#7 MED folded parcel_abutments, by
+reality-check#8 MED folded DC2 runs the same CA
+reality-check#10 MED folded d1 writes into DATA-
+regression#1 HIGH folded c2's poll stops the
+regression#2 HIGH folded table_untouched (ROW
+regression#3 MED folded audit-count.sql.txt
+regression#4 MED folded every block verifies
+regression#5 HIGH folded it hands PREFLIGHT.o
+regression#6 MED folded c1 runs q7want.cjs o
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -556,4 +579,14 @@ Dated note 2026-12-23 (planner, PLAN-571-v1): M2's compare tool draws the fixtur
 Dated note 2026-12-23 (planner, PLAN-571-v1): timing re-estimated: rehearsal 90 to 100 min; dev GO to the data-check verdict 75 to 80 min (the q7 dumps and the data check add 5 to 8 min to the card's 65 to 75).
 
 Dated note 2026-12-23 (planner, PLAN-571-v1): size (RR-1238): records only, expected about 45,000, high about 70,000, stop 80,000 bytes of review diff.
+
+Dated note 2026-12-23 (planner, PLAN-571-v2): plan v2 folds plan review round 1 (GROUNDER-PLAN.md: 58 confirmed folded, plan-error-paths#4 rejected with no change) and RR-1368: the orchestrator alone takes one read-only pf on dev before the pins and hands back dev/PREFLIGHT.out, dev/pf-q7.tsv and dev/PREFLIGHT.sha256; the order is rehearsal, then the station and push, then the GO; a dev data-check FAIL is a HOLD.
+
+Dated note 2026-12-23 (planner, PLAN-571-v2): timings re-read from the measured 4,106.9 s: rehearsal 95 to 105 min; dev GO to d1 about 80 to 85 min; RR-1325's 65 to 75 minutes is read as the step alone (G6).
+
+Dated note 2026-12-23 (planner, PLAN-571-v2; PENDING the operator): class R (user_input lot_area and entered_at; coa_neighbours answer and project) is reported per field, not failed (default built); a no amends acceptance 5 by moving R into F3, followed by re-pin and re-rehearse. Acceptance 5 wording is unchanged until he answers.
+
+Dated note 2026-12-23 (planner, PLAN-571-v2; PENDING the operator): M2 for acceptance 8 is the data part on all 1,368 dev lots plus the drawing part on fixture pages (default built); a no names a tool card that draws dev rows, by id, as owner. The compare tool owner is task-559.
+
+Dated note 2026-12-23 (planner, PLAN-571-v2; PENDING the operator): the Roywood Dr reading (G7) stays at the built default for the rehearsal; the GO waits for his answer; a no means a board change card, then re-pin and re-rehearse.
 <!-- SECTION:NOTES:END -->

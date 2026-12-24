@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-11T16:17:00Z'
-updated_date: '2026-12-23T20:50:00Z'
+updated_date: '2026-12-24T00:43:00Z'
 labels:
   - LANE-REPORT
   - McAdopt
@@ -96,4 +96,6 @@ Dated note 2026-12-23 (M-246, prior text kept; RR-1018, owed rows go on existing
 Dated note 2026-12-23 (Plan-Grounder-K6 for task-564, RR-1018 and RR-1292, decision RR-1336, reversible): the six renovation From the side picture files (options o7 and o9 to o13; keys in report-images.json, built by task-126 C7) are made and loaded by no open card. task-126 loaded Options 1 and 2 only and task-554 drew the parts. This card's load run also loads these six files once the operator has exported them with the task-126 export pass, and its AC #5 phone walk adds Option 7 and each renovation option's From the side picture, which draws only when the picture is stored (flag side_oN). task-564 C1 deletes the six owed entries that recorded this state. Undo: delete this note.
 
 Dated note 2026-12-23 (orchestrator; station learnings of task-570 and task-574, to be met in this card's plan and by its lane, each with a result line): (S1) before the station, the lane runs the WHOLE property-test folder and every test file that reads a file on the Files line (the plan-readers list), not only the related run of the commit hook: both station failures of task-574 and the one of task-570 were tests ruled not changed at plan time that read a changed list or engine value; (S2) the plan's reader section opens each not-changed test that reads a changed file and names the value it reads; a folder-level reason is accepted only for tests that read no changed value; the integration seat is asked to check exactly this (RR-0570); (S3) nothing is committed or written in the lane worktree while its station run is live (task-574 lost a full passing run to a commit made during it: the station answers that the worktree changed during the run); the comparison and evidence commits come before the station starts; (S4) the lane links mobile/node_modules to the full phone install (~/Buildo-wt-mcadoptgen/mobile/node_modules, which holds the web package the comparison needs) at its first step; (S5) one suite at a time: a lane that finds the suite lock held waits and retries, and the orchestrator starts no long test-stack job while a lane is within two hours of its station run; (S6) a station failure is handled by the lane without the operator: read the fail file under ~/Buildo-scratch/push-station/fail/, send the cause to a grounder, make the one fix the grounder rules (test-only where the code is right), re-run the listed readers, then the station again.
+
+Dated note 2026-12-23 (planner, PLAN-571-v2): barred from the test stack while the task-571 rehearsal holds SUITE.lock under owner-mb123go-teststack (from p0 through the home restore and fingerprint check, about 95 to 105 min).
 <!-- SECTION:NOTES:END -->
