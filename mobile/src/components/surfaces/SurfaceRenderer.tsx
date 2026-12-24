@@ -75,6 +75,8 @@ export type SurfaceActions = {
   open_settings?: () => void;
   close_settings?: () => void;
   set_units?: (units: 'imperial' | 'metric') => void;
+  /** task-565 (MF-153 C5; plan 5.6): the (i) after the bubble's cost label opens or closes the one-line cost note. */
+  toggle_cost_note?: () => void;
   /** MF-106 (task-484 commit 5, fold 10): the report's favourite heart, with the option section id. Optional like save_lot: a host that draws no heart need not
    *  pass it; a tree naming it there throws (the `in` guard). */
   heart?: (option: string) => void;
@@ -214,6 +216,8 @@ const action = (a: Json, ctx: Ctx): ((arg?: unknown) => void) => {
       // the unit is one of the closed pair; anything else throws (fail closed)
       if (a.units !== 'imperial' && a.units !== 'metric') throw new Error(`SurfaceRenderer: unknown units "${String(a.units)}"`);
       return () => act.set_units?.(a.units as 'imperial' | 'metric');
+    case 'toggle_cost_note':
+      return () => act.toggle_cost_note?.();
     case 'heart':
       return () => act.heart?.(String(a.option));
     case 'skip':

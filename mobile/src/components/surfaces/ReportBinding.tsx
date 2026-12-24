@@ -29,10 +29,10 @@
 // the title); the glance three across on the page (summaryItems' page form; the options sheet keeps the row form); the option title row (label, title,
 // heart) above the picture; the icon-only Back; the footer links (the closed open_page action) before change, sources and copyright; and, with
 // details_view sheet, the See details bar as its own tree (detailBar: Back to close_detail, the option title part, the panel heading part).
-import { BUILD_STAGE_LAYOUT, REPORT_BACK as BACK, REPORT_BAR_BACK as BAR_BACK, REPORT_BAR_CHEVRON as CHEVRON, REPORT_CARD as CARD, REPORT_GLANCE as GLANCE, REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
+import { BUILD_STAGE_LAYOUT, REPORT_BACK as BACK, REPORT_BAR_BACK as BAR_BACK, REPORT_BUBBLE as BUBBLE, REPORT_BAR_CHEVRON as CHEVRON, REPORT_CARD as CARD, REPORT_GLANCE as GLANCE, REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
 import slice from '@/generated/surfaces/mobile_parcel_detail.json';
 // task-499 W: types only from the phone's frame library (erased at build), so the root tests that load this binding need no further mobile mock
-import type { ListWords, StoryRow } from '@/lib/buildFrame';
+import { areaSplitOf, type ListWords, type StoryRow } from '@/lib/buildFrame';
 
 /** MF-48 Stage B: the generated content slice of S-001 (emit-mobile-surfaces.mjs: the approved lifecycle texts and Retry, Back), the MF-35 form. */
 export const REPORT_SLICE = slice;
@@ -969,6 +969,58 @@ function sheetBody(s: PageSection): PropsNode {
   return out;
 }
 
+/** task-565 (MF-153 C5; plan 2 U1, U2, U4, 5.5, 5.6): the top bubble of the shown option, overlaid at the card top (its place and sizes the derived styles
+ *  shell.bubbleBox and shell.bubble*, k from the window). The texts are derived refs the host feeds (bubble.title, bubble.size, bubble.cost: the server's
+ *  strings, or the roll's frames while it rolls); the binding only picks the structure: the question screen reads report.existing_house with no figures
+ *  and no heart; a missing figure (pending or the page's null mark) draws the null mark with no unit and one build.not_evaluated line; the unit word is
+ *  build.unit or shell.unit_m2 (Units). The option heart sits beside the title where heartButton draws (the lot's saved option, host state), with its own
+ *  testID, no press (the press rules are task-581) and spoken shell.heart.save_named or saved_named with the title. The (i) after the cost label toggles
+ *  the one-line note shell.cost_estimate_from_sample, 6 under the bubble. */
+export type BubbleShape = { option: string; none: boolean; sizeDash: boolean; costDash: boolean; metric: boolean; noteOpen: boolean };
+export function bubbleProps(b: BubbleShape, heart: HeartState | null): PropsNode {
+  const nye = !b.none && (b.sizeDash || b.costDash);
+  const on = heart !== null && heart.favourite === b.option;
+  const heartNode = b.none || heart === null || heart.unloaded ? [] : [node('Button', {
+    key: 'bubble-heart', testID: 'report-bubble-heart', className: L.bubbleHeart, accessibilityRole: 'button',
+    accessibilityLabel: { text: { content: on ? 'shell.heart.saved_named' : 'shell.heart.save_named' }, vars: { name: { derived: 'bubble.title' } } },
+    accessibilityState: { selected: on, disabled: true }, disabled: true, onPress: null,
+  }, [node('Icon', { key: 'bubble-heart-icon', icon: 'Heart', size: BUBBLE.heart, color: on ? HEART.on : HEART.off, fill: on ? HEART.on : HEART.none })])];
+  const dash = (key: string): PropsNode => node('Text', { key, testID: `report-${key}`, className: L.bubbleDash, style: { derived: 'shell.bubbleFig' }, accessibilityLabel: { content: 'build.not_evaluated' } }, [{ content: 'states.null_value' }]);
+  const figs = b.none ? [] : [node('View', { key: 'bubble-figs', testID: 'report-bubble-figs', className: L.bubbleFigs, style: { derived: 'shell.bubbleFigs' } }, [
+    node('View', { key: 'bubble-size', className: L.bubbleFig }, [
+      b.sizeDash ? dash('bubble-size-dash') : node('View', { key: 'bubble-size-num', className: L.bubbleNum }, [
+        node('Text', { key: 'bubble-size-value', testID: 'report-bubble-size', className: L.bubbleFigText, style: { derived: 'shell.bubbleFig' } }, [{ derived: 'bubble.size' }]),
+        node('Text', { key: 'bubble-size-unit', testID: 'report-bubble-size-unit', className: L.bubbleUnit, style: { derived: 'shell.bubbleUnit' } }, [{ content: b.metric ? 'shell.unit_m2' : 'build.unit' }]),
+      ]),
+      node('Text', { key: 'bubble-size-label', testID: 'report-bubble-size-label', className: L.bubbleLabel, style: { derived: 'shell.bubbleLabel' } }, [{ content: 'tile.size.label' }]),
+    ]),
+    node('View', { key: 'bubble-cost', className: L.bubbleFig }, [
+      b.costDash ? dash('bubble-cost-dash') : node('Text', { key: 'bubble-cost-value', testID: 'report-bubble-cost', className: L.bubbleFigText, style: { derived: 'shell.bubbleFig' } }, [{ derived: 'bubble.cost' }]),
+      node('View', { key: 'bubble-cost-label-row', className: L.bubbleLabelRow }, [
+        node('Text', { key: 'bubble-cost-label', testID: 'report-bubble-cost-label', className: L.bubbleLabel, style: { derived: 'shell.bubbleLabel' } }, [{ content: 'tile.cost.label' }]),
+        node('Button', { key: 'bubble-cost-info', testID: 'report-cost-info', className: L.bubbleInfo, accessibilityRole: 'button', accessibilityLabel: { content: 'shell.about_total_build_cost' }, accessibilityState: { expanded: b.noteOpen }, onPress: { action: 'toggle_cost_note' } }, [
+          node('Icon', { key: 'bubble-cost-info-icon', icon: 'Info', size: BUBBLE.info, color: BUBBLE.infoColor, 'aria-hidden': true }),
+        ]),
+      ]),
+    ]),
+  ])];
+  const nyeLine = nye ? [node('Text', { key: 'bubble-nye', testID: 'report-bubble-nye', className: L.bubbleNye, style: { derived: 'shell.bubbleNyeLine' } }, [{ content: 'build.not_evaluated' }])] : [];
+  const note = b.noteOpen && !b.none ? [node('View', { key: 'cost-note', testID: 'report-cost-note', className: L.costNote, style: { derived: 'shell.costNote' }, role: 'alert' }, [
+    node('Text', { key: 'cost-note-text', className: L.costNoteText }, [{ content: 'shell.cost_estimate_from_sample' }]),
+  ])] : [];
+  return node('View', { key: `bubble-${b.option}`, testID: 'report-bubble-box', className: L.bubbleBox, style: { derived: 'shell.bubbleBox' } }, [
+    node('View', { key: 'bubble', testID: 'report-bubble', className: L.bubble, style: { derived: nye ? 'shell.bubbleWithNye' : 'shell.bubble' } }, [
+      node('View', { key: 'bubble-title-row', className: L.bubbleTitleRow, style: { derived: 'shell.bubbleTitleRow' } }, [
+        node('Text', { key: 'bubble-title', testID: 'report-bubble-title', className: L.bubbleTitle, style: { derived: 'shell.bubbleTitle' }, numberOfLines: 1 }, [b.none ? { content: 'report.existing_house' } : { derived: 'bubble.title' }]),
+        ...heartNode,
+      ]),
+      ...figs,
+      ...nyeLine,
+    ]),
+    ...note,
+  ]);
+}
+
 /** task-565 (MF-153 C2; plan 5.7; the mock's .v10-wmk M:1324-1325): the wordmark in the picture card, the screen content build.wordmark with BLD in the
  *  wordmark amber (accentTail), its sizes the derived style shell.wordmark (reportSizing.ts); never pressable (pointerEvents none) and hidden from assistive
  *  tech (the cover's wordmark is the spoken one). The mock's dead .up class (M:1501) is not ported. */
@@ -1334,13 +1386,21 @@ export function storyWordsOf(content: Readonly<Record<string, string>>): StoryWo
  *  so no other option's row takes its place; the page's options with no loader model (o9 to o13) have no slot. Each row: the value part's text (null when it is
  *  pending), the unit part's text and the pending mark. No page or no summary: null (the cover reads Loading…). Prior text kept: "the page's per-option rows in
  *  the summary's order". */
-export function storyRowsOf(page: PageView | null | undefined): StoryRow[] | null {
+// task-565 (MF-153 C5; plan 2 U5; acceptance #12, fmtSz M:8049): with metric (the m² word passed in, the screen content shell.unit_m2), each row reads its option
+// section's size.m2 through areaSplitOf with that word; the summary row's pending is read first; a missing section, a pending part or a string that does not
+// split (the null mark) is pending. The closing counts do not change. With no metric word (the default) the rows are as before.
+export function storyRowsOf(page: PageView | null | undefined, m2Word?: string): StoryRow[] | null {
   const s = page?.sections.find((x) => x.kind === 'summary');
   if (!s) return null;
   return LOADER.map(({ option: o }): StoryRow => {
     const v = s.parts.find((p) => p.option === o && p.role === 'item.value');
     const u = s.parts.find((p) => p.option === o && p.role === 'item.unit');
     const pending = v === undefined || isPending(v);
+    if (m2Word !== undefined) {
+      const m2 = page?.sections.find((x) => x.kind === 'option' && x.id === o)?.parts.find((p) => p.role === 'size.m2');
+      const split = pending || m2 === undefined || isPending(m2) ? null : areaSplitOf(m2.text);
+      return split === null ? { value: null, unit: null, pending: true } : { value: split.num, unit: m2Word, pending: false };
+    }
     return { value: pending ? null : v.text, unit: u === undefined || isPending(u) ? null : u.text, pending };
   });
 }
@@ -1363,7 +1423,7 @@ export const LIFECYCLE_CONTENT_KEYS = ['states.lifecycle.loading', 'states.lifec
 /** task-532 (MF-131): the footer links' words and the See details bar's spoken Back (B5 :1599, :1811; the account surface's three link words). */
 // task-572 (MF-159; scope ruling Q4): + the Skip pill's spoken label (shell.skip_loading_animation, the mock's key).
 // task-565 (MF-153 C3): + the bar and toast keys (the mock label table M:3284; untrack.failed and untrack.address_not_published copied from F17, grounder ruling G-C3-already-and-wording 2).
-const SHELL_CONTENT_KEYS = ['footer.terms', 'footer.privacy', 'footer.help', 'detail.back', 'shell.skip_loading_animation', 'shell.undo', 'shell.track.track_named', 'shell.track.tracked_named', 'untrack.failed', 'untrack.address_not_published', 'shell.preferences', 'summary.close', 'bylaw.cat.units', 'shell.unit_m2'];
+const SHELL_CONTENT_KEYS = ['footer.terms', 'footer.privacy', 'footer.help', 'detail.back', 'shell.skip_loading_animation', 'shell.undo', 'shell.track.track_named', 'shell.track.tracked_named', 'untrack.failed', 'untrack.address_not_published', 'shell.preferences', 'summary.close', 'bylaw.cat.units', 'shell.unit_m2', 'states.null_value', 'report.existing_house', 'shell.heart.save_named', 'shell.heart.saved_named', 'shell.about_total_build_cost', 'tile.size.label', 'tile.cost.label', 'shell.cost_estimate_from_sample'];
 export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded', 'options.hint', 'house.form_h', ...NOTE_MARKER_KEYS, ...STORY_CONTENT_KEYS, ...SHELL_CONTENT_KEYS]; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106); task-499 W: + the story's words (STORY_CONTENT_KEYS); task-522 round 1 fix: + the six note markers (NOTE_MARKER_KEYS); task-564 C4: + house.form_h (the locked chip's hint)
 
 /** task-564 (MF-152 C4; PLAN-564-v2 section 2.4; FE-45 device state): the select_chip option key of the category chip row (not an option id). */

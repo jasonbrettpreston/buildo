@@ -47,6 +47,11 @@ export const REPORT_BAR_CHEVRON = { size: 16, color: REPORT_HEX.soft } as const;
 export const REPORT_BACK = { size: 22, color: REPORT_HEX.ink } as const;
 /** task-565 (MF-153 C3; the mock's .v4-rb svg 20 x 20, M:922): the top bar's Back chevron at 20 pt; the See details back and the Lock keep REPORT_BACK (22). */
 export const REPORT_BAR_BACK = { size: 20, color: REPORT_HEX.ink } as const;
+/** task-565 (MF-153 C5; the mock's .v11-heart svg 20 and .v12-i svg 13, M:1365, M:1470): the bubble's heart and the cost (i) icon sizes (props, not classes). */
+export const REPORT_BUBBLE = { heart: 20, info: 13, infoColor: REPORT_HEX.muted } as const;
+/** task-565 (MF-153 C5; plan 5.5, a deviations row under FE-45 in the census; the mock's titleOf with rt=d, M:6284, M:6289): the bubble title drops the
+ *  roof word where a roof chip shows the roof: the closed pair of roof words, anchored at the end after the separator. Data, not a rule in the binding. */
+export const REPORT_TITLE_DROP = { sep: ' · ', words: ['Pitched Roof', 'Flat Roof'] } as const;
 
 /** task-532 (MF-131; B5 :380 two lines over a reserved 32 px): the glance title's lines on the page (a prop, not a class). */
 export const REPORT_GLANCE = { titleLines: 2 } as const;
@@ -120,6 +125,25 @@ export const REPORT_PAGE_LAYOUT = {
   segOff: 'min-h-[44px] min-w-[100px] items-center justify-center rounded-full bg-transparent px-[16px] h-auto shadow-none opacity-100',
   segOnText: 'text-[15px] leading-[20px] font-semibold text-report-card',
   segOffText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
+  // task-565 (MF-153 C5; plan 5.5, 5.6; the mock's bubble .v11-bub-in, .v11-tl, .v11-t, .v11-heart, .v11-figs, .v11-n, .v11-l, .v12-dash, .v12-nye, .v12-i,
+  // .v12-cnote M:1361-1377, 1464-1472): the classes; every size that steps down with k is the derived style (shell.bubble*), the class size is the 390 one.
+  bubbleBox: 'items-center',
+  bubble: 'items-center shadow-report-small',
+  bubbleTitleRow: 'w-full flex-row items-center justify-center gap-[2px]',
+  bubbleTitle: 'shrink text-[13px] leading-[18px] font-medium text-report-soft',
+  bubbleHeart: 'min-h-[44px] h-[44px] w-[44px] -my-[12px] -ml-[10px] -mr-[14px] items-center justify-center bg-transparent px-0 shadow-none opacity-100',
+  bubbleFigs: 'mt-[1px] w-full flex-row',
+  bubbleFig: 'flex-1 items-center',
+  bubbleNum: 'flex-row items-baseline gap-[4px]',
+  bubbleFigText: 'text-[26px] leading-[30px] font-bold tracking-[-0.65px] text-report-ink',
+  bubbleDash: 'text-[26px] leading-[30px] font-semibold text-report-dim',
+  bubbleUnit: 'text-[13px] leading-[18px] font-semibold text-report-soft',
+  bubbleLabelRow: 'flex-row items-center',
+  bubbleLabel: 'text-[11px] leading-[14px] font-semibold tracking-[0.11px] text-report-soft',
+  bubbleInfo: 'min-h-[44px] h-[44px] w-[44px] -my-[15px] -ml-[13px] -mr-[16px] items-center justify-center bg-transparent px-0 shadow-none opacity-100',
+  bubbleNye: 'text-center text-[10.5px] leading-[10px] font-medium tracking-[0.1px] text-report-soft',
+  costNote: 'rounded-[10px] bg-report-ink px-[12px] py-[6px] shadow-report-small',
+  costNoteText: 'text-[12.5px] leading-[16px] font-medium text-report-card',
   toastAlert: 'rounded-[12px] bg-report-card px-[16px] py-[10px] shadow-report-small',
   // task-521 (MF-126; v3 B-current.html:1079, :71, :2079-2085): on a drawn page the address is a 44-point button that opens the options sheet (the Text
   // inside it unchanged); the sheet's list scrolls inside 60 % of the screen height.

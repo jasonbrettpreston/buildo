@@ -47,6 +47,8 @@ const CONTENT: Record<string, string> = {
   ...Object.fromEntries(LIFECYCLE_CONTENT_KEYS.map((k) => [k, lifecycle[k.split('.')[2] as string] as string])),
   // MF-48 Stage B: the screen's own content file (Retry, Back), the source the generated slice copies.
   ...(rj('scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json') as Record<string, string>),
+  // task-565 C5 (grounder ruling G-C5-null-mark): the page's null mark, emitted into the slice from its one home (report-presentation.json states.null_value)
+  'states.null_value': (rj('scripts/surfaces/_schema/report-presentation.json').states as Json).null_value as string,
 };
 const NOOP = (): void => undefined;
 // 2026-11-11 MF-62 follow-up: the legal line is the operator-ruled short disclaimer (open-questions.md; pre-approved decision D-45), read from the

@@ -113,5 +113,12 @@
   "shell.preferences": "Preferences",
   "summary.close": "Close",
   "bylaw.cat.units": "Units",
-  "shell.unit_m2": "m²"
+  "shell.unit_m2": "m²",
+  "report.existing_house": "Existing house",
+  "shell.heart.save_named": "Save this option: {name}",
+  "shell.heart.saved_named": "Saved option: {name}",
+  "shell.about_total_build_cost": "About the total build cost",
+  "tile.size.label": "Max build size",
+  "tile.cost.label": "Total build cost",
+  "shell.cost_estimate_from_sample": "The cost is an estimate."
 }

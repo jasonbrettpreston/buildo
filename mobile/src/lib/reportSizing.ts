@@ -164,8 +164,15 @@ export function shellStylesOf(z: ReportSizing, category: CardCategory = 'new'): 
     title: { fontSize: z.bar.titleSize, lineHeight: z.bar.titleLine },
     heart: { width: z.bar.heartBox, height: z.bar.heartBox, marginRight: z.bar.heartMargin },
     card: { marginTop: SIZING.card.below, marginHorizontal: z.card.x, width: z.card.w, height: z.card.hBy[category], borderRadius: z.card.radius, maxWidth: z.maxW, alignSelf: 'center', overflow: 'hidden' },
-    bubble: { position: 'absolute', top: b.top, alignSelf: 'center', width: b.maxW, borderRadius: b.radius, paddingTop: b.pad.top, paddingBottom: b.pad.bottom, paddingHorizontal: b.pad.x, backgroundColor: SIZING.bubble.fill },
+    // task-565 C5: the bubble's place (bubbleBox: over the card top, centred, the bubble width; above the card and the outside-tap layer) and its card (the fill,
+    // the radius, the padding; with the Not yet evaluated line, the smaller top and bottom padding, bubbleWithNye). Prior: bubble held the place too.
+    bubbleBox: { position: 'absolute', top: SIZING.card.below + b.top, left: 0, right: 0, alignItems: 'center', zIndex: 3, pointerEvents: 'box-none' },
+    bubble: { width: b.maxW, borderRadius: b.radius, paddingTop: b.pad.top, paddingBottom: b.pad.bottom, paddingHorizontal: b.pad.x, backgroundColor: SIZING.bubble.fill },
+    bubbleWithNye: { width: b.maxW, borderRadius: b.radius, paddingTop: b.pad.nyeTop, paddingBottom: b.pad.nyeBottom, paddingHorizontal: b.pad.x, backgroundColor: SIZING.bubble.fill },
     bubbleNye: { paddingTop: b.pad.nyeTop, paddingBottom: b.pad.nyeBottom },
+    // task-565 C5: the card's wrapper (the bubble's frame of reference) and the layer an outside tap closes the cost note on (under the card wrapper).
+    cardBox: { width: '100%', zIndex: 2, pointerEvents: 'box-none' },
+    away: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 1 },
     bubbleTitleRow: { height: b.titleRow },
     bubbleFigs: { columnGap: b.colGap },
     bubbleTitle: fs(b.title), bubbleFig: fs(b.fig), bubbleUnit: fs(b.unit), bubbleLabel: fs(b.label), bubbleNyeLine: fs(b.nye),

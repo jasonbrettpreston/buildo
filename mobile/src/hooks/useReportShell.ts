@@ -9,10 +9,13 @@
 // passed in (motion), so the host module does not load the lookup module; with none (a host drawn alone) every duration is 0. The shown option (K2) is the first option section the page draws in summary order (the page
 // sends no accepted list); its category keys the card height. On a category change the card height eases by LayoutAnimation over cardEaseMs, called only
 // when the Reduce Motion read is settled and off (the mock's setCard, M:6559-6566).
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { LayoutAnimation, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
 import { cardGradientXml, reportSizing, shellStylesOf, type CardCategory, type ReportSizing, type Size } from '@/lib/reportSizing';
-import type { PageView } from '@/components/surfaces/ReportBinding';
+import type { PageView, PagePart } from '@/components/surfaces/ReportBinding';
+import { areaSplitOf, rollFrame } from '@/lib/buildFrame';
+import { REPORT_TITLE_DROP } from '@/constants/reportPage';
+import type { Units } from '@/store/unitsStore';
 
 /** The section categories the server sends, as the card height keys (nb new build, rent rental build, ren renovation; anything else is a new build). */
 const CATEGORY: Readonly<Record<string, CardCategory>> = { nb: 'new', rent: 'rent', ren: 'ren' };
@@ -40,6 +43,32 @@ export function shortAddressOf(address: string | null): string | null {
   return cut < 0 ? address : address.slice(0, cut).trim();
 }
 
+/** task-565 C5 (plan 5.5; the mock's titleOf with rt=d, M:6284, M:6289): the title without its roof word, where the title ends with the separator and one
+ *  word of the closed pair (REPORT_TITLE_DROP); any other title as sent. */
+export function bubbleTitleOf(title: string): string {
+  for (const w of REPORT_TITLE_DROP.words) {
+    const tail = REPORT_TITLE_DROP.sep + w;
+    if (title.endsWith(tail) && title.length > tail.length) return title.slice(0, title.length - tail.length);
+  }
+  return title;
+}
+
+/** task-565 C5 (plan 2 U1, U2; 5.5): the bubble of the shown section. option: the section id; none: the question screen (Existing house, no figures);
+ *  title: the title part without its roof word; size: the number to draw (imperial the size.value text, metric the number of size.m2 split by areaSplitOf),
+ *  null for the dash; cost: the cost.value text, null for the dash. A part that is missing, pending, or the page's null mark is the dash. */
+export type BubbleView = { option: string; none: boolean; title: string; size: string | null; cost: string | null };
+export function bubbleOf(view: PageView | null, shown: string | null, units: Units, nullMark: string | undefined): BubbleView | null {
+  const s = view?.sections.find((x) => x.id === shown);
+  if (s === undefined) return null;
+  if (s.kind === 'house_details') return { option: s.id, none: true, title: '', size: null, cost: null };
+  if (s.kind !== 'option') return null;
+  const part = (role: string): PagePart | undefined => s.parts.find((p) => p.role === role);
+  const shownText = (p: PagePart | undefined): string | null => (p === undefined || p.kind === 'pending' || typeof p.text !== 'string' || p.text === '' || p.text === nullMark ? null : p.text);
+  const sizeText = shownText(part(units === 'metric' ? 'size.m2' : 'size.value'));
+  const size = units === 'metric' ? areaSplitOf(sizeText)?.num ?? null : sizeText;
+  return { option: s.id, none: false, title: bubbleTitleOf(part('title')?.text ?? ''), size, cost: shownText(part('cost.value')) };
+}
+
 export type ReportShell = {
   sizing: ReportSizing;
   /** The style objects (shellStylesOf) and the card gradient, handed to the bindings as data.derived.shell and to the host's own boxes. */
@@ -50,9 +79,12 @@ export type ReportShell = {
   category: CardCategory;
   /** task-565 C3: the toast fade before it is removed (an opacity ease over toastFadeMs; nothing with motion off). */
   fade: () => void;
+  /** task-565 C5: the bubble of the shown section (null: none drawn) and the texts it draws now (the roll's frames while it rolls). */
+  bubble: BubbleView | null;
+  bubbleText: { title: string; size: string | null; cost: string | null } | null;
 };
 
-export function useReportShell(view: PageView | null, tracked: boolean | null = null, motion: { on: boolean; settled: boolean } | null = null): ReportShell {
+export function useReportShell(view: PageView | null, tracked: boolean | null = null, motion: { on: boolean; settled: boolean } | null = null, units: Units = 'imperial', nullMark?: string): ReportShell {
   const win = useWindowDimensions();
   const [slot, setSlot] = useState<Size | null>(null);
   const onLayout = useCallback((e: LayoutChangeEvent) => {
@@ -64,6 +96,39 @@ export function useReportShell(view: PageView | null, tracked: boolean | null = 
   const reduceMotion = motion !== null && motion.settled ? motion.on : null;
   const sizing = useMemo(() => reportSizing({ slot, window: { w: win.width, h: win.height }, fontScale: win.fontScale, reduceMotion }), [slot, win.width, win.height, win.fontScale, reduceMotion]);
   const styles = useMemo(() => shellStylesOf(sizing, category), [sizing, category]);
+  // task-565 C5 (plan 5.5; setBubble M:6655-6674): the bubble, and its roll: on a change of the shown option (from one with a bubble), with motion on, the two
+  // figures roll from the previous option's to this one's over the roll window by requestAnimationFrame (rollFrame); the frame id is kept and cancelled on
+  // unmount and before a new roll; the last frame is the server's text. Under Reduce Motion (a 0 window) the new figures show at once.
+  const bubble = useMemo(() => bubbleOf(view, shownOption, units, nullMark), [view, shownOption, units, nullMark]);
+  const [rolled, setRolled] = useState<{ option: string; size: string | null; cost: string | null } | null>(null);
+  const shownBubble = useRef<BubbleView | null>(bubble);
+  const rafId = useRef<number | null>(null);
+  const [rollFrom, rollTo] = sizing.motion.roll;
+  useEffect(() => {
+    const prev = shownBubble.current;
+    shownBubble.current = bubble;
+    if (rafId.current !== null) { cancelAnimationFrame(rafId.current); rafId.current = null; }
+    if (bubble === null || bubble.none || prev === null || prev.none || prev.option === bubble.option || rollTo <= 0) { setRolled(null); return; }
+    let start: number | null = null;
+    const step = (now: number): void => {
+      if (start === null) start = now;
+      const x = (now - start - rollFrom) / Math.max(1, rollTo - rollFrom);
+      if (x >= 1) { rafId.current = null; setRolled(null); return; }
+      setRolled({ option: bubble.option, size: bubble.size === null ? null : rollFrame('size', prev.size, bubble.size, x), cost: bubble.cost === null ? null : rollFrame('cost', prev.cost, bubble.cost, x) });
+      rafId.current = requestAnimationFrame(step);
+    };
+    rafId.current = requestAnimationFrame(step);
+  }, [bubble, rollFrom, rollTo]);
+  useEffect(() => () => { if (rafId.current !== null) cancelAnimationFrame(rafId.current); }, []);
+  // The bubble's pop (sw, M:1321-1322) on an option change: the box is re-keyed by the option and its creation scales over popMs; none with motion off.
+  const poppedFor = useRef<string | null>(bubble?.option ?? null);
+  if (poppedFor.current !== (bubble?.option ?? null)) {
+    const had = poppedFor.current !== null;
+    poppedFor.current = bubble?.option ?? null;
+    if (had && bubble !== null && sizing.motion.popMs > 0) LayoutAnimation.configureNext({ duration: sizing.motion.popMs, create: { type: LayoutAnimation.Types.easeOut, property: LayoutAnimation.Properties.scaleXY } });
+  }
+  const live = rolled !== null && bubble !== null && rolled.option === bubble.option ? rolled : null;
+  const bubbleText = bubble === null ? null : { title: bubble.title, size: live?.size ?? bubble.size, cost: live?.cost ?? bubble.cost };
   const data = useMemo(() => ({ ...styles, gradient: cardGradientXml(sizing.card.w, sizing.card.hBy[category]) }), [styles, sizing, category]);
   // The card ease: configured before the commit that moves the height, only on a category change and only with motion on (cardEaseMs is 0 otherwise).
   const shownCategory = useRef(category);
@@ -80,5 +145,5 @@ export function useReportShell(view: PageView | null, tracked: boolean | null = 
   }
   const fadeMs = sizing.motion.toastFadeMs;
   const fade = useCallback(() => { if (fadeMs > 0) LayoutAnimation.configureNext({ duration: fadeMs, delete: { type: LayoutAnimation.Types.easeOut, property: LayoutAnimation.Properties.opacity } }); }, [fadeMs]);
-  return { sizing, styles, data, onLayout, shownOption, category, fade };
+  return { sizing, styles, data, onLayout, shownOption, category, fade, bubble, bubbleText };
 }

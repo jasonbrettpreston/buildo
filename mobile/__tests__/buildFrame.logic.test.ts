@@ -613,3 +613,40 @@ describe('task-574 the loader frame per lot', () => {
     expect(cityXmlOf(C)).toBe(cc);
   });
 });
+
+// task-565 (MF-153 C5; PLAN-565-v3 section 2 U3, U9; section 5.5): the report bubble's figure helpers. T-R1 the area split, T-R2 the roll frames, T-R3 the cost
+// parse and format on the priced fixture (mobile/__tests__/fixtures/report-cost-priced.json) and the mock's sample form.
+describe('task-565 the report bubble figures (T-R1 to T-R3)', () => {
+  const { areaSplitOf, rollFrame, costParse, costFormat } = frameLib572;
+  const priced = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'report-cost-priced.json'), 'utf8')) as {
+    mock: Array<{ text: string; dollars: number; format: string }>; server: Array<{ text: string; dollars: number }>; dash: string[];
+  };
+  it('T-R1 areaSplitOf splits the server string at its last space; the dash, an empty and a non-string part are never split', () => {
+    expect(areaSplitOf('248 m²')).toEqual({ num: '248', unit: 'm²' });
+    expect(areaSplitOf('1,234 m²')).toEqual({ num: '1,234', unit: 'm²' });
+    expect(areaSplitOf('2,670 sq ft')).toBeNull(); // a two-word unit: imperial reads size.value and the build.unit word instead
+    for (const bad of ['—', '', ' ', 'm²', '248', 'Not yet evaluated', null, undefined, 248, { text: '248 m²' }]) expect([bad, areaSplitOf(bad)]).toEqual([bad, null]);
+  });
+  it('T-R2 the last roll frame is the server text; the middle frames climb and never pass the target; an unreadable target is the text at once', () => {
+    expect(rollFrame('size', '2,670', '2,885', 1)).toBe('2,885');
+    expect(rollFrame('size', null, '248', 1.5)).toBe('248');
+    const xs = [0, 0.1, 0.25, 0.5, 0.75, 0.9, 0.99];
+    const up = xs.map((x) => Number(rollFrame('size', '2,670', '4,435', x).replace(/,/g, '')));
+    expect(up[0]).toBe(2670);
+    for (let i = 1; i < up.length; i += 1) { expect(up[i]!).toBeGreaterThanOrEqual(up[i - 1]!); expect(up[i]!).toBeLessThanOrEqual(4435); }
+    const down = xs.map((x) => Number(rollFrame('size', '4,435', '2,670', x).replace(/,/g, '')));
+    for (let i = 1; i < down.length; i += 1) { expect(down[i]!).toBeLessThanOrEqual(down[i - 1]!); expect(down[i]!).toBeGreaterThanOrEqual(2670); }
+    expect(rollFrame('size', null, '2,670', 0)).toBe('0');
+    expect(rollFrame('size', '2,670', '—', 0.5)).toBe('—');
+    expect(rollFrame('cost', '$741K', '$1.78M', 1)).toBe('$1.78M');
+    const cost = xs.map((x) => costParse(rollFrame('cost', '$741K', '$1.78M', x)) ?? -1);
+    for (let i = 1; i < cost.length; i += 1) expect(cost[i]!).toBeGreaterThanOrEqual(cost[i - 1]!);
+    expect(rollFrame('cost', '$741K', 'Not yet evaluated', 0.5)).toBe('Not yet evaluated');
+  });
+  it('T-R3 costParse and costFormat on the mock sample form and the priced fixture; the dash texts give null', () => {
+    for (const r of priced.mock) expect([r.text, costParse(r.text), costFormat(r.dollars)]).toEqual([r.text, r.dollars, r.format]);
+    for (const r of priced.server) expect([r.text, costParse(r.text)]).toEqual([r.text, r.dollars]);
+    for (const d of priced.dash) expect([d, costParse(d)]).toEqual([d, null]);
+    expect([costFormat(999499), costFormat(999500)]).toEqual(['$999K', '$1.00M']);
+  });
+});

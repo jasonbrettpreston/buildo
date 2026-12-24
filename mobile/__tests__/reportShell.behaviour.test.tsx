@@ -15,8 +15,11 @@ import { AccessibilityInfo, BackHandler, LayoutAnimation, StyleSheet } from 'rea
 import BottomSheet from '@gorhom/bottom-sheet';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { ReportPageHost } from '@/components/surfaces/ReportPageHost';
-import { LIFECYCLE_CONTENT_KEYS, type PageView } from '@/components/surfaces/ReportBinding';
-import { reportSizing, type Size } from '@/lib/reportSizing';
+import { LIFECYCLE_CONTENT_KEYS, bubbleProps, storyRowsOf, type HeartState, type PageView } from '@/components/surfaces/ReportBinding';
+import { SurfaceRenderer, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
+import { areaSplitOf } from '@/lib/buildFrame';
+import { bubbleOf, bubbleTitleOf } from '@/hooks/useReportShell';
+import { reportSizing, shellStylesOf, type Size } from '@/lib/reportSizing';
 
 jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), addBreadcrumb: jest.fn() }));
 jest.mock('@/lib/apiClient', () => ({ fetchWithAuth: jest.fn() }));
@@ -53,6 +56,8 @@ const lifecycle = ((rj('scripts/surfaces/_schema/report-presentation.json').stat
 const CONTENT: Record<string, string> = {
   ...Object.fromEntries(LIFECYCLE_CONTENT_KEYS.map((k) => [k, lifecycle[k.split('.')[2] as string] as string])),
   ...(rj('scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json') as Record<string, string>),
+  // task-565 C5: the slice's own keys beyond the content file (the null mark from report-presentation.json, the build words), as the route passes them
+  ...(rj('mobile/src/generated/surfaces/mobile_parcel_detail.json').content as Record<string, string>),
 };
 const NOOP = (): void => undefined;
 const IMG = { asset_id: '00000000-0000-4000-8000-000000000001', alt: 'Option 1', caption: 'Not from a survey. Illustrative.', src: 'https://store.test/o1.png', expires_at: '2099-01-01T00:00:00.000Z' };
@@ -129,7 +134,8 @@ describe('T-F3 no card ease unless the Reduce Motion read is settled and off (re
   it('on: no LayoutAnimation on a category change', () => { expect(run({ on: true, settled: true }).mock.calls).toEqual([]); });
   it('settled and off: one LayoutAnimation over cardEaseMs, and the card takes the rental height', () => {
     const spy = run({ on: false, settled: true });
-    expect(spy.mock.calls.map((c) => (c[0] as { duration: number }).duration)).toEqual([300]);
+    // task-565 C5 (dated re-pin): the bubble pop (a create scale) joins on the option change; the card ease is the one update call
+    expect(spy.mock.calls.filter((c) => (c[0] as { update?: unknown }).update !== undefined).map((c) => (c[0] as { duration: number }).duration)).toEqual([300]);
     expect(styleOf('report-card').height).toBe(sizingAt(390, 844).card.hBy.rent);
   });
 });
@@ -490,5 +496,197 @@ describe('T-U the gear and the settings sheet (red: no gear before C4)', () => {
     expect(screen.getByTestId('report-units-metric').props.accessibilityState).toEqual({ selected: true });
     fireEvent.press(screen.getByTestId('report-units-imperial'));
     expect([screen.getByTestId('report-units-imperial').props.accessibilityState, screen.getByTestId('report-units-metric').props.accessibilityState]).toEqual([{ selected: true }, { selected: false }]);
+  });
+});
+
+// task-565 C5 (plan 2 U1 to U5, 5.5, 5.6, 5.8; acceptance #12, #14, #15; the mock's bubble figOf, figsHTML, setBubble, openCostNote M:6318-6326, M:6640-6674,
+// M:7267-7268). The bubble reads the shown option's own parts; the dash is the page's null mark (report-presentation.json states.null_value, emitted into the
+// slice; grounder ruling G-C5-null-mark). page_option_hidden: the bubble is o2's, never the hidden o1's (grounder ruling G-C5-option-hidden).
+describe('T-W the top bubble and the cost note (red: no bubble before C5)', () => {
+  const textOf = (id: string): string => {
+    const flat = (c: unknown): string => (Array.isArray(c) ? c.map(flat).join('') : typeof c === 'string' || typeof c === 'number' ? String(c) : '');
+    return flat(screen.getByTestId(id, { includeHiddenElements: true }).props.children);
+  };
+  const only = (v: PageView, ids: string[]): PageView => ({ ...v, sections: v.sections.filter((s) => s.kind !== 'option' || ids.includes(s.id)) });
+  const at = (props: Partial<React.ComponentProps<typeof ReportPageHost>> = {}) => (
+    <ReportPageHost view={view('page_v21')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} address="26 Hurlingham Cres, Toronto" {...props} />
+  );
+  const NULL_MARK = CONTENT['states.null_value'] as string;
+  const LOADER_OPTIONS = ((rj('mobile/src/generated/surfaces/mobile_parcel_detail.json').loader as Array<{ option: string }>)).map((l) => l.option);
+  beforeEach(() => { win(390, 844); mockHaptic.length = 0; });
+
+  it('T-F1 (bubble part) the bubble sits round(10 k) under the card top, centred, the bubble width min(300, W - 60), radius 16', () => {
+    render(at());
+    const z = sizingAt(390, 844);
+    expect(styleOf('report-bubble-box')).toEqual(expect.objectContaining({ position: 'absolute', top: 2 + z.bubble.top, alignItems: 'center' }));
+    expect(styleOf('report-bubble')).toEqual(expect.objectContaining({ width: z.bubble.maxW, borderRadius: 16 }));
+    expect([z.bubble.top, z.bubble.maxW]).toEqual([10, 300]);
+  });
+  it('T-W1 o1 shows 2,670 sq ft, then 248 m² after the Units switch; the labels are the screen keys; the title drops the roof word', () => {
+    render(at());
+    expect([textOf('report-bubble-title'), textOf('report-bubble-size'), textOf('report-bubble-size-unit')]).toEqual(['Detached House', '2,670', 'sq ft']);
+    expect([textOf('report-bubble-size-label'), textOf('report-bubble-cost-label')]).toEqual(['Max build size', 'Total build cost']);
+    fireEvent.press(screen.getByTestId('report-gear'));
+    fireEvent.press(screen.getByTestId('report-units-metric'));
+    expect([textOf('report-bubble-size'), textOf('report-bubble-size-unit')]).toEqual(['248', 'm²']);
+  });
+  it('T-W1 a renovation option reads its own size under the fixed label Max build size (its part label is Size)', () => {
+    render(at({ view: only(view('page_renovation'), ['o7']) }));
+    expect([textOf('report-bubble-title'), textOf('report-bubble-size'), textOf('report-bubble-size-label')]).toEqual(['Addition Back', '540', 'Max build size']);
+  });
+  it('T-W1 the metric loader rows read size.m2 through areaSplitOf with the m² word; a missing section, a dash or a pending summary row is pending', () => {
+    const page = view('page_v21');
+    const rows = storyRowsOf(page, 'm²') ?? [];
+    const imperial = storyRowsOf(page) ?? [];
+    expect(rows.length).toBe(imperial.length);
+    LOADER_OPTIONS.forEach((o, i) => {
+      const m2 = page.sections.find((s) => s.kind === 'option' && s.id === o)?.parts.find((p) => p.role === 'size.m2');
+      const split = imperial[i]!.pending || m2 === undefined || m2.kind === 'pending' ? null : areaSplitOf(m2.text);
+      expect([o, rows[i]]).toEqual([o, split === null ? { value: null, unit: null, pending: true } : { value: split.num, unit: 'm²', pending: false }]);
+    });
+    expect(rows.some((r) => !r.pending)).toBe(true);
+    expect(rows.some((r) => r.pending)).toBe(true);
+    expect(storyRowsOf(page, 'm²')?.find((_r, i) => LOADER_OPTIONS[i] === 'o1')).toEqual({ value: '248', unit: 'm²', pending: false });
+  });
+  it('T-W2 a pending size (o5) and a pending cost draw the null mark with no unit, spoken Not yet evaluated, and ONE Not yet evaluated line', () => {
+    render(at({ view: only(view('page_v21'), ['o5']) }));
+    expect([textOf('report-bubble-size-dash'), textOf('report-bubble-cost-dash')]).toEqual([NULL_MARK, NULL_MARK]);
+    expect(screen.getByTestId('report-bubble-size-dash').props.accessibilityLabel).toBe('Not yet evaluated');
+    expect([screen.queryByTestId('report-bubble-size-unit'), screen.getAllByTestId('report-bubble-nye').length, textOf('report-bubble-nye')]).toEqual([null, 1, 'Not yet evaluated']);
+    expect(styleOf('report-bubble')).toEqual(expect.objectContaining({ paddingTop: 4, paddingBottom: 2 }));
+  });
+  it('T-W2 the page null mark as a value (o4, and the renovation o9) is the dash; a priced o1 has no line', () => {
+    for (const [v, id] of [[only(view('page_v21'), ['o4']), 'o4'], [only(view('page_renovation'), ['o9']), 'o9']] as const) {
+      const r = render(at({ view: v }));
+      expect([id, textOf('report-bubble-size-dash'), screen.queryByTestId('report-bubble-size')]).toEqual([id, NULL_MARK, null]);
+      r.unmount();
+    }
+    render(at({ view: view('page_v21') }));
+    expect(screen.queryByTestId('report-bubble-size-dash')).toBeNull();
+    expect(textOf('report-bubble-cost-dash')).toBe(NULL_MARK); // the cost is pending on every live option until task-277
+  });
+  it('T-W2b o4 is the dash in both units', () => {
+    render(at({ view: only(view('page_v21'), ['o4']), units: 'metric' }));
+    expect(textOf('report-bubble-size-dash')).toBe(NULL_MARK);
+    fireEvent.press(screen.getByTestId('report-gear'));
+    fireEvent.press(screen.getByTestId('report-units-imperial'));
+    expect(textOf('report-bubble-size-dash')).toBe(NULL_MARK);
+  });
+  it('T-W3 the question screen reads Existing house with no figures and no heart', () => {
+    const page = view('page_house_details_open');
+    const b = bubbleOf(page, 'house_details', 'imperial', NULL_MARK);
+    expect(b).toEqual({ option: 'house_details', none: true, title: '', size: null, cost: null });
+    render(<SurfaceRenderer tree={bubbleProps({ option: 'house_details', none: true, sizeDash: true, costDash: true, metric: false, noteOpen: true }, { favourite: 'house_details', busy: false, unloaded: false } as HeartState) as SurfaceTree} content={CONTENT} data={{ contract: {}, derived: { shell: shellStylesOf(sizingAt(390, 844), 'q'), bubble: { title: '', size: null, cost: null } } }} actions={{} as SurfaceActions} />);
+    expect(textOf('report-bubble-title')).toBe('Existing house');
+    expect([screen.queryByTestId('report-bubble-figs'), screen.queryByTestId('report-bubble-heart'), screen.queryByTestId('report-bubble-nye'), screen.queryByTestId('report-cost-note')]).toEqual([null, null, null, null]);
+  });
+  it('T-W4 the (i) opens the note 6 under the bubble (expanded), a second press closes it; Back closes the note before the settings sheet', () => {
+    const handlers: Array<() => boolean> = [];
+    const spy = jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_e, h) => { handlers.push(h as () => boolean); return { remove: jest.fn() } as never; });
+    render(at());
+    const info = () => screen.getByTestId('report-cost-info');
+    expect([info().props.accessibilityLabel, info().props.accessibilityState]).toEqual(['About the total build cost', expect.objectContaining({ expanded: false })]);
+    fireEvent.press(info());
+    expect([info().props.accessibilityState, styleOf('report-cost-note').marginTop]).toEqual([expect.objectContaining({ expanded: true }), 6]);
+    expect(within(screen.getByTestId('report-cost-note')).getByText('The cost is an estimate.')).toBeTruthy(); // RR-1367 item 1
+    fireEvent.press(info());
+    expect(screen.queryByTestId('report-cost-note')).toBeNull();
+    fireEvent.press(info());
+    fireEvent.press(screen.getByTestId('report-gear'));
+    act(() => { handlers[handlers.length - 1]!(); });
+    expect([screen.queryByTestId('report-cost-note'), screen.getByTestId('report-settings') !== null]).toEqual([null, true]);
+    act(() => { handlers[handlers.length - 1]!(); });
+    expect(screen.queryByTestId('report-settings')).toBeNull();
+    spy.mockRestore();
+  });
+  it('T-W4 an outside tap closes the note, and an option change closes it', () => {
+    render(at());
+    fireEvent.press(screen.getByTestId('report-cost-info'));
+    fireEvent(screen.getByTestId('report-cost-note-away'), 'touchEnd');
+    expect([screen.queryByTestId('report-cost-note'), screen.queryByTestId('report-cost-note-away')]).toEqual([null, null]);
+    fireEvent.press(screen.getByTestId('report-cost-info'));
+    screen.rerender(at({ view: rentFirst() }));
+    expect(screen.queryByTestId('report-cost-note')).toBeNull();
+  });
+  it('T-W5 with motion on an option change rolls the size over the window by requestAnimationFrame, landing on the server text; unmount cancels it', () => {
+    const frames: Array<(t: number) => void> = [];
+    const raf = jest.spyOn(global, 'requestAnimationFrame').mockImplementation((cb) => { frames.push(cb as (t: number) => void); return frames.length; });
+    const caf = jest.spyOn(global, 'cancelAnimationFrame').mockImplementation(NOOP);
+    const motion = { on: false, settled: true };
+    render(at({ motion }));
+    expect(textOf('report-bubble-size')).toBe('2,670');
+    screen.rerender(at({ motion, view: rentFirst() }));
+    act(() => { frames[frames.length - 1]!(1000); });
+    act(() => { frames[frames.length - 1]!(1450); });
+    const mid = Number(textOf('report-bubble-size').replace(/,/g, ''));
+    expect(mid).toBeGreaterThan(2670);
+    expect(mid).toBeLessThan(4435);
+    const before = frames.length;
+    screen.unmount();
+    expect(caf).toHaveBeenCalledWith(before);
+    raf.mockRestore(); caf.mockRestore();
+  });
+  it('T-W5 the roll lands on the server text and stops; a new roll cancels the running one first', () => {
+    const frames: Array<(t: number) => void> = [];
+    const raf = jest.spyOn(global, 'requestAnimationFrame').mockImplementation((cb) => { frames.push(cb as (t: number) => void); return frames.length; });
+    const caf = jest.spyOn(global, 'cancelAnimationFrame').mockImplementation(NOOP);
+    const motion = { on: false, settled: true };
+    render(at({ motion }));
+    screen.rerender(at({ motion, view: rentFirst() }));
+    act(() => { frames[frames.length - 1]!(0); });
+    const running = frames.length;
+    screen.rerender(at({ motion, view: view('page_v21') }));
+    expect(caf).toHaveBeenCalledWith(running);
+    act(() => { frames[frames.length - 1]!(0); });
+    const n = frames.length;
+    act(() => { frames[frames.length - 1]!(900); });
+    expect([textOf('report-bubble-size'), frames.length]).toEqual(['2,670', n]);
+    raf.mockRestore(); caf.mockRestore();
+  });
+  it('T-W5 under Reduce Motion (and while unresolved) no roll and no pop: the new figure at once', () => {
+    for (const motion of [{ on: true, settled: true }, null]) {
+      const raf = jest.spyOn(global, 'requestAnimationFrame');
+      const la = jest.spyOn(LayoutAnimation, 'configureNext').mockImplementation(NOOP);
+      const r = render(at({ motion }));
+      r.rerender(at({ motion, view: rentFirst() }));
+      expect([textOf('report-bubble-size'), raf.mock.calls.length, la.mock.calls.filter((c) => (c[0] as { create?: unknown }).create !== undefined).length]).toEqual(['4,435', 0, 0]);
+      r.unmount(); raf.mockRestore(); la.mockRestore();
+    }
+  });
+  it('T-W6 the bubble steps down with k from the window and the text size: 360x667 and 360x600 at 100 % and 200 %, labels never under 10', () => {
+    for (const [w, h, fs] of [[360, 667, 1], [360, 600, 1], [360, 667, 2], [360, 600, 2]] as const) {
+      win(w, h, fs);
+      const r = render(at());
+      const z = sizingAt(w, h, null, fs);
+      expect([w, h, fs, styleOf('report-bubble-title').fontSize, styleOf('report-bubble-size').fontSize, styleOf('report-bubble-size-label').fontSize]).toEqual([w, h, fs, z.bubble.title.size, z.bubble.fig.size, z.bubble.label.size]);
+      expect(z.bubble.label.size).toBeGreaterThanOrEqual(10);
+      r.unmount();
+    }
+    expect(sizingAt(360, 600).bubble.k).toBeLessThan(sizingAt(360, 667).bubble.k);
+  });
+  it('T-W7 the option heart sits beside the shown title on a tracked lot (selected for the saved option), absent on an untracked lot; a press writes nothing', () => {
+    const onHeart = jest.fn();
+    const r = render(at({ heart: { state: { favourite: 'o1', busy: false, unloaded: false } as HeartState, onHeart } }));
+    const h = screen.getByTestId('report-bubble-heart');
+    expect([h.props.accessibilityLabel, h.props.accessibilityState]).toEqual(['Saved option: Detached House', expect.objectContaining({ selected: true, disabled: true })]);
+    fireEvent.press(h);
+    expect(onHeart).not.toHaveBeenCalled();
+    expect(screen.getAllByTestId('report-bubble-heart')).toHaveLength(1);
+    r.unmount();
+    render(at({ heart: null }));
+    expect(screen.queryByTestId('report-bubble-heart')).toBeNull();
+  });
+  it('T-W8 page_option_hidden: the bubble is o2 (never the hidden o1); a page with no option section draws no bubble', () => {
+    const r = render(at({ view: view('page_option_hidden') }));
+    expect(textOf('report-bubble-title')).toBe('Detached House');
+    expect(textOf('report-bubble-size')).toBe('2,885');
+    r.unmount();
+    render(at({ view: only(view('page_v21'), []) }));
+    expect(screen.queryByTestId('report-bubble')).toBeNull();
+  });
+  it('T-W9 the title rule: o2 Detached House, o3 pitched Houseplex · 2–4 Units, o3 plain kept whole, o8 no roof word kept whole', () => {
+    expect([bubbleTitleOf('Detached House · Flat Roof'), bubbleTitleOf('Houseplex · 2–4 Units · Pitched Roof'), bubbleTitleOf('Houseplex · 2–4 Units'), bubbleTitleOf('Houseplex · 6 Units'), bubbleTitleOf(' · Flat Roof')]).toEqual(['Detached House', 'Houseplex · 2–4 Units', 'Houseplex · 2–4 Units', 'Houseplex · 6 Units', ' · Flat Roof']);
+    render(at({ view: only(view('page_v21'), ['o3']) }));
+    expect(textOf('report-bubble-title')).toBe('Houseplex · 2–4 Units');
   });
 });
