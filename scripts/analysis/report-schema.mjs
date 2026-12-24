@@ -33,7 +33,9 @@
 // of the signed field table, or a manifest shape breach) · RS-15 the comparison evidence of
 // every accepted option (MF-148: missing, stub, stale, red or conflicting evidence FAILs) · RS-16 the category gate (MF-145: FAIL for an option section
 // without exactly one category of the categories list or a roof_forms of 1 or more that matches its roof form flags, or a categories entry with no id,
-// page text, known unlock flag or option section). Deterministic; no DB, no network, executes no repo code.
+// page text, known unlock flag or option section) · RS-17 the rail gate (MF-165: FAIL for a rail target that names no option section of its category,
+// a roof form outside the section roof_forms, a category outside categories, or a ready option section that is not the target of exactly one state
+// or chip). Deterministic; no DB, no network, executes no repo code.
 //   node scripts/analysis/report-schema.mjs --dry-report   (MF-148) one line per option: ready and accepted, the RS-13 empty cells, the waiting
 //                                                           values and the RS-15 state; writes nothing
 
@@ -395,6 +397,75 @@ export function categoryProblems(page, pageTexts) {
     if (!Number.isInteger(s.roof_forms) || s.roof_forms < 1) { bad.push(`${String(s.id)}: roof_forms must be a whole number of 1 or more (got ${JSON.stringify(s.roof_forms)})`); continue; }
     const forms = flags.filter((f) => { const m = ROOF_FLAG_RE.exec(String(f)); return m !== null && m[2] === s.id && m[1] !== 'none'; }).length;
     if (forms > 0 && forms !== s.roof_forms) bad.push(`${String(s.id)}: roof_forms ${s.roof_forms} differs from its ${forms} roof form flags`);
+  }
+  return bad;
+}
+
+// ------------------------------------------------------------------ the rail gate (MF-165, task-578)
+
+/**
+ * The RS-17 failing lines (task-578 P1; RR-1350, RR-1382; the mock's chipOpen, railModel and REN_GROUPS, M:6260 and M:6763-6783): empty when the rail
+ * list holds. Pure: reads only the page table. A target names an existing option section of its row's category (a press, of its own category), with a
+ * roof form only when the section has two, then one of the scene_facts forms (a press may name none: it opens the stored form, card #9 as amended); a lane_option is checked the same way. The converse: every option
+ * section in ready is the target of exactly one rail state or one-of chip, once per roof form when it has two.
+ */
+export function railProblems(page) {
+  const bad = [];
+  const rail = page?.rail;
+  const sections = Array.isArray(page?.sections) ? page.sections : [];
+  const cats = Array.isArray(page?.categories) ? page.categories.map((c) => c?.id) : [];
+  const forms = [...new Set(Object.values(page?.scene_facts?.forms ?? {}))];
+  const ready = Array.isArray(page?.ready) ? page.ready : [];
+  if (!rail || typeof rail !== 'object' || !Array.isArray(rail.open) || !Array.isArray(rail.rows)) return ['rail must be an object with an open list and a rows list'];
+  const option = (id) => sections.find((s) => s?.kind === 'option' && s.id === id);
+  const target = (where, cat, t, stored = false) => {
+    if (!t || typeof t !== 'object') { bad.push(`${where}: the target must be an object`); return; }
+    for (const id of [t.option, ...(t.lane_option === undefined ? [] : [t.lane_option])]) {
+      const s = option(id);
+      if (!s) { bad.push(`${where}: ${String(id)} is not an option section`); continue; }
+      if (s.category !== cat) bad.push(`${where}: ${id} is not an option section of ${cat}`);
+      if (s.roof_forms === 2 && !(stored && t.roof === undefined) && !forms.includes(t.roof)) bad.push(`${where}: ${id} has two roof forms, so the target names one of ${forms.join(', ')}`);
+      if (s.roof_forms !== 2 && t.roof !== undefined) bad.push(`${where}: ${id} has one roof form, so the target names none`);
+    }
+    if (t.lock !== undefined && (typeof t.lock !== 'string' || t.lock === '')) bad.push(`${where}: lock must be a content key`);
+  };
+  const atKey = (t) => (t?.roof === undefined ? String(t?.option) : `${String(t.option)}/${String(t.roof)}`);
+  for (const o of rail.open) {
+    if (!cats.includes(o?.category)) { bad.push(`rail open ${String(o?.category)}: not a category of the categories list`); continue; }
+    target(`rail open ${o.category}`, o.category, o.to, true);
+    if (o.question !== undefined && !sections.some((s) => s?.id === o.question)) bad.push(`rail open ${o.category}: question ${String(o.question)} is not a section`);
+  }
+  for (const c of cats) { const n = rail.open.filter((o) => o?.category === c).length; if (n !== 1) bad.push(`rail open: exactly one press per category (${c} has ${n})`); }
+  const hits = new Map();
+  const hit = (t) => hits.set(atKey(t), (hits.get(atKey(t)) ?? 0) + 1);
+  for (const r of rail.rows) {
+    if (!cats.includes(r?.category)) { bad.push(`rail row ${String(r?.category)}: not a category of the categories list`); continue; }
+    if (r.kind === 'toggle' && Array.isArray(r.chips) && Array.isArray(r.states)) {
+      const keys = r.chips.map((c) => c?.key);
+      for (const c of r.chips) if (typeof c?.key !== 'string' || typeof c.text !== 'string') bad.push(`rail row ${r.category}: a chip needs a key and a content key`);
+      for (const s of r.states) {
+        const where = `rail ${r.category} state ${atKey(s?.at)}`;
+        target(where, r.category, s?.at);
+        hit(s?.at);
+        for (const k of Array.isArray(s?.on) ? s.on : [null]) if (!keys.includes(k)) bad.push(`${where}: on names ${String(k)}, not a chip of the row`);
+        const to = s?.to && typeof s.to === 'object' ? s.to : {};
+        if (JSON.stringify(Object.keys(to).sort()) !== JSON.stringify([...keys].sort())) { bad.push(`${where}: to must name exactly the chips ${keys.join(', ')}`); continue; }
+        for (const k of keys) target(`${where} ${k}`, r.category, to[k]);
+      }
+    } else if (r.kind === 'one' && Array.isArray(r.groups)) {
+      for (const g of r.groups) for (const c of Array.isArray(g?.chips) ? g.chips : []) {
+        target(`rail ${r.category} chip ${String(c?.option)}`, r.category, c);
+        hit(c);
+        if (typeof c?.text !== 'string') bad.push(`rail ${r.category} chip ${String(c?.option)}: a chip needs a content key`);
+      }
+    } else bad.push(`rail row ${r.category}: kind toggle with chips and states, or kind one with groups`);
+  }
+  for (const s of sections) {
+    if (s?.kind !== 'option' || !ready.includes(s.id)) continue;
+    for (const key of s.roof_forms === 2 ? forms.map((f) => `${s.id}/${f}`) : [s.id]) {
+      const n = hits.get(key) ?? 0;
+      if (n !== 1) bad.push(`${key}: the target of ${n} rail states or chips, not exactly one`);
+    }
   }
   return bad;
 }
@@ -769,6 +840,10 @@ export function evaluate(inputs) {
   // RS-16 the category gate (MF-145, task-557 PLAN-557-v2 section 2.7; RR-1247, RR-1312, RR-1326): the categories list and the category and roof_forms of
   // every option section, from the page table and presentation.page only; failing only, no warnings.
   gate('RS-16', 'every option section has exactly one category of the categories list and a roof_forms of 1 or more (equal to its roof form flags when it has any); every category has an id, a page text, a known unlock flag and an option section', categoryProblems(page, presentation?.page));
+
+  // RS-17 the rail gate (MF-165, task-578 P1; RR-1350, RR-1382): the rail list's presses, toggle states and one-of chips name existing option sections of
+  // their category with a roof form only where the section has two; every ready option section is the target of exactly one state or chip; failing only.
+  gate('RS-17', 'every rail target names an option section of its category (a roof form only where it has two, one of the scene_facts forms); one press per category; every ready option section is the target of exactly one rail state or chip', railProblems(page));
 
   return { gates, templates };
 }

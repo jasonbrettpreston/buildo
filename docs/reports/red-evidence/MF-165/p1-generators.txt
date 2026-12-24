@@ -1,0 +1,25 @@
+# P1 generators, in this order (task-578 plan P1; the order is from each generator's own argument code):
+1. node scripts/surfaces/emit-mobile-surfaces.mjs --write -> mobile/src/generated/surfaces/mobile_parcel_detail.json gains rail (input_sha moves). Emit runs first because P2's content keys are read from the slice.
+2. npx tsx scripts/surfaces/report-page-capture.ts -> 40 report-page goldens (src/tests/fixtures/report-page/*.json) and scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json: the page-table fingerprint line only ("page goldens written (56; 41 changed)").
+3. REPORT_PROPS_WRITE=1 mobile jest reportScreens.golden.test.ts (from mobile/) -> 56 passed; the page props goldens did not change (the binding does not read rail yet).
+4. node scripts/analysis/report-schema.mjs --write -> docs/reference/maxbld-report-v2-schema.md gains the RS-17 row.
+5. node scripts/violations/generate-surface-registry.mjs -> 127-surface-registry.md and 127-surface-review-queue.md unchanged.
+6. npm run system-map -> 00_system_map.md unchanged.
+7. node scripts/analysis/report-schema.mjs --check -> current, RS-17 PASS (emit --check: surfaces ok; report-page-capture --check: page goldens current).
+
+# P1 compare: the rail list against the mock (report-phone-v34.html sha256 156fcf3517666d65...), row by row; mock ids option-N to oN by report-compare.mjs OPTIONS (option-r1 o7, r2 o9, r3 o10, r4 o11, r5 o12, r6 o13), formOf flat = flat_or_shallow_roof
+chipOpen M:6260: nb option-1 = open nb o1 · rent option-3 = open rent o3 (stored roof form, card #9 as amended) · ren option-r1 after details else ren-0 = open ren o7, question house_details · MATCH
+railModel nb M:6769-6774 (keys flat, suite, rear; REAR M:6251 option-5, lane option-6; REARW garden / laneway suite):
+  option-1: flat off to option-2; suite off to option-4; rear off to REAR = o1 [] flat o2, suite o4/pitched, rear o5 lane o6 · MATCH
+  option-2: flat on to option-1; suite off to option-4F; rear off lock rearFlat to REAR = o2 [flat] flat o1, suite o4/flat, rear o5 lane o6 lock report.rear_pitched_only · MATCH
+  option-4: flat off to option-4F; suite on to option-1; rear off to REAR = o4/pitched [suite] flat o4/flat, suite o1, rear o5 lane o6 · MATCH
+  option-4F: flat on to option-4; suite on to option-2; rear off lock rearFlat = o4/flat [flat, suite] flat o4/pitched, suite o2, rear lock · MATCH
+  option-5 and option-6 (formOf pitched): flat off lock flatRear to option-2; suite off to option-4; rear on to option-1 = o5 and o6 [rear] flat o2 lock report.flat_rear_not_offered, suite o4/pitched, rear o1 · MATCH
+railModel rent M:6776-6780 (keys six, flat):
+  option-3: six off to option-8P; flat off to option-3F = o3/pitched [] six o8/pitched, flat o3/flat · MATCH
+  option-3F: six off to option-8; flat on to option-3 = o3/flat [flat] six o8/flat, flat o3/pitched · MATCH
+  option-8 (flat): six on to option-3F; flat on to option-8P = o8/flat [six, flat] six o3/flat, flat o8/pitched · MATCH
+  option-8P: six on to option-3; flat off to option-8 = o8/pitched [six] six o3/pitched, flat o8/flat · MATCH
+REN_GROUPS M:6763-6765: report.add [option-r2 report.back_up, option-r1 back.text, option-r3 report.envelope] = [o9, o7, o10] · report.inside [option-r4 report.gut_job, option-r6 row.basement, option-r5 report.underpinning] = [o11, o13, o12] · MATCH
+LOCK M:6758-6761: flatRear report.flat_rear_not_offered; rearFlat the English literal (M:6761) carried as the content key report.rear_pitched_only (P2 adds it) · MATCH
+375px and tablet: data only.

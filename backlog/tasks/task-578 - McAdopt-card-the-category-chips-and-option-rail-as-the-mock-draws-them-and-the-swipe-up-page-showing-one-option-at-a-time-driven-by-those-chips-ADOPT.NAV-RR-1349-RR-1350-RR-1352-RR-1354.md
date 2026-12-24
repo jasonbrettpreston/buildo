@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcnav578'
 created_date: '2026-12-23T15:43:00Z'
-updated_date: '2026-12-24T19:53:00Z'
+updated_date: '2026-12-24T20:01:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -786,4 +786,8 @@ Dated note 2026-12-24 (RR-1381, orchestrator decision under RR-1238; pre-plan te
 2026-12-24 taken on the board at lane launch (lane mcnav578, worktree /Users/brettpreston_macmini/Buildo-wt-mcnav578, branch wf2/mcnav578), RR-0240
 
 Dated note 2026-12-24 (lane mcnav578, P0 commit 0): report-schema.mjs --check green at the first step (RS-13 WARN 12, no option accepted, M3); prereg-MF-165-1.json (round 308) committed alone with the panel record MF-165.json, the card file, the lane records TASK and NEXT.md and the review context context-r3.md, before any frontend path moves. The CoA totals are copied by script from prereg-MB-122-2.json (round 313, the newest prereg round on this tip).
+
+Dated note 2026-12-24 (lane mcnav578, P1 tests first): RS-17 T1 to T8 in src/tests/report-schema.logic.test.ts and the slice rail test in src/tests/surfaces/build-animation-content.logic.test.ts, shown red by a refused commit (docs/reports/red-evidence/MF-165/p1-red.txt).
+
+Dated note 2026-12-24 (lane mcnav578, P1 build): the rail list in report-page.json (open presses, the nb and rent toggle states, the ren one-of groups: the mock's chipOpen, railModel and REN_GROUPS as data, compared row by row in docs/reports/red-evidence/MF-165/p1-generators.txt, all MATCH); gate RS-17 in report-schema.mjs (a Rental press names no roof form: it opens o3 in its stored form, card #9 as amended); emit-mobile-surfaces carries rail into the slice; generators in the order of p1-generators.txt; report-schema --check green with RS-17 PASS; schema-strict.txt written (RS-13 WARN 12 unchanged, no option accepted). No pin in report-categories.logic moved: it pins no page-table key the rail list touches.
 <!-- SECTION:NOTES:END -->
