@@ -18,6 +18,7 @@ import pageTable from '../../../scripts/surfaces/_schema/report-page.json';
 import { readMediaLimits } from '@/lib/media/contract';
 import { logError, logWarn } from '@/lib/logger';
 import { ImageSelectError, selectConcepts, selectImage, type ImageRef, type ImageRole, type ImageSet, type LotEdges } from '@/lib/surfaces/report-images/select';
+import type { RoofFormsFacts } from './project';
 import { MAX_BLUEPRINTS, type BlueprintView, type ConceptView, type SideLabel, type SideLabels, type SideView, type ViewImage } from '@/lib/surfaces/report/core';
 
 const TAG = '[report-pictures]';
@@ -25,7 +26,9 @@ const TAG = '[report-pictures]';
 /** The facts one option's main picture is chosen by. roof is the stored headline roof word (o3, o4, o8), null until task-132 and task-186 bind it. */
 /** task-574 (MF-161): + lane (abuts_laneway drawn: only a stored true) and entered (the raw entered house storeys for the renovation sections o7 and o9 to o13,
  *  null otherwise); corner is drawn the same way (RR-1040: an unknown corner reads interior), so it is a boolean from pictureFactsOf. */
-export interface PictureFacts { corner: boolean | null; lane: boolean; entered: number | null; storeys: number | null; frontage_m: number | null; lot_size_m2: number | null; roof: string | null }
+/** task-586 (MF-171, ROOF.FORMS; plan Design 2, ruling C1): + forms, both roof forms of a shown Option 3 or 4 (project.ts), present only where a member
+ *  exists; the picture read never reads it (readAndSign, keyOf and sideOf are unchanged). */
+export interface PictureFacts { corner: boolean | null; lane: boolean; entered: number | null; storeys: number | null; frontage_m: number | null; lot_size_m2: number | null; roof: string | null; forms?: RoofFormsFacts }
 /**
  * task-574 (MF-161, ADOPT.LOTSET; RR-1346 answers 6 and 7, RR-1040): the lot facts every drawing reads, from the stamped parcels columns (is_corner_lot and
  * abuts_laneway, each nulled by the SQL CASE where centreline_dataset_version_when_enriched is NULL: read-stored.ts PARCEL_SQL, what-we-checked.ts LOT_SQL).

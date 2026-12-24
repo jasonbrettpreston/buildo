@@ -210,6 +210,14 @@ const PITCHED_ROOF_FORM: string | undefined = FAMILY?.pitched?.design_option?.ro
 /** The prefix of the headline word the evaluator writes on the best_of row (scripts/analysis/bylaw/evaluate-l3.mjs: headline:<bare candidate id>). */
 const HEADLINE_PREFIX = 'headline:';
 export type RoofArm = { fit: 'flat' | 'pitched' | 'none'; title: 'flat' | 'pitched' | 'plain'; roof: string | null };
+/** task-586 (MF-171, ROOF.FORMS; RR-1393, RR-1350; plan rulings A1, B1, F1, L1): a roof option's two forms, flat and pitched. */
+export type RoofFormName = 'flat' | 'pitched';
+/** task-586: the facts of one roof form of a shown roof option, derived at every read and never stored: stored (the form's footprint row and its own size
+ *  row computed), its roof form and picture storeys, and the edits that turn the page response into that form's (the size values set from the form's own
+ *  size row, the keys dropped: no size text, every by-law value and the shared unit area; the roof and title flags of the form, Most space false). */
+export interface FormFacts { stored: boolean; roof: string | null; storeys: number | null; values: Record<string, string>; drop: string[]; flags: Record<string, boolean> }
+/** task-586: both forms of a roof option and the one the page shows (always flat or pitched: a member exists only on a fitted headline, plan ruling A1). */
+export interface RoofFormsFacts { shown: RoofFormName; flat: FormFacts; pitched: FormFacts }
 const ROOF_NONE: RoofArm = Object.freeze({ fit: 'none', title: 'plain', roof: null }) as RoofArm;
 /**
  * task-132 (pure, total): the roof arms of one building type from its stored rows: the one headline word on the pairing row (gfa_max_m2) of a computed row,
@@ -367,6 +375,23 @@ const sizeFieldOf = (section: string): string | null => {
 const boundFieldOf = (section: string, suffix: string): string | null => {
   const b = BINDINGS.find((x) => x.section === section && x.key === `${section}.${suffix}` && x.source.kind === 'catalogue');
   return b && b.source.kind === 'catalogue' ? b.source.field_id : null;
+};
+/** task-586 (MF-171; plan Design 1, Open choice 2): the roof form each form name stands for, as the fitted family declares it. */
+const FORM_ROOF: Readonly<Record<RoofFormName, string | undefined>> = Object.freeze({ flat: FLAT_ROOF_FORM, pitched: PITCHED_ROOF_FORM });
+/** task-586: the key suffix of a form's paired parts (the storeysOfArm form: <o>.side.storeys on the flat arm, <o>.side.storeys_pitched on the pitched). */
+const FORM_SUFFIX: Readonly<Record<RoofFormName, string>> = Object.freeze({ flat: '', pitched: '_pitched' });
+/** task-586: a form's own size row: the size.value field of the option section whose scenario names that roof form (page table data: o2 gives the flat
+ *  size field, o1 the pitched one), or null. */
+const formSizeField = (form: RoofFormName): string | null => {
+  const b = BINDINGS.find((x) => typeof x.roof === 'string' && x.roof === FORM_ROOF[form] && x.key === `${x.section}.size.value` && x.source.kind === 'catalogue');
+  return b ? sizeFieldOf(b.section) : null;
+};
+/** task-586 (plan ruling B1): the fields of a section's unit.value parts that carry no roof gate (when): one figure for both forms (o3's unit area), so
+ *  the other form's copy sends none of their values (found by field in the page table, never by id; o4's suite parts are gated per form). */
+const sharedUnitFields = (section: string): string[] => {
+  const s = (reportPage as unknown as { sections: Json[] }).sections.find((x) => x.id === section);
+  const parts = (Array.isArray(s?.parts) ? s.parts : []) as Json[];
+  return parts.flatMap((p) => (p.role === 'unit.value' && p.when === undefined && typeof p.field === 'string' ? [p.field] : []));
 };
 type RenovationWords = { renovation: { words: { not_applicable_reasons: string[]; flag: { existing_depth_assumed: string } } } };
 /** task-554 (RR-1025, FE-72): the stored height-row words that mean no Back fits (building-types.json renovation.words.not_applicable_reasons). */
@@ -535,6 +560,23 @@ const weakestConfidence = (r: StoredRow): string | null => {
   return CONFIDENCE_ORDER.find((w) => words.includes(w)) ?? null;
 };
 const BOUND_FIELDS = new Set(BINDINGS.flatMap((b) => (b.source.kind === 'catalogue' ? [b.source.field_id] : [])));
+/** A number formatted by a binding's page rule (its unit half for a unit part), or undefined when there is no number or the rule gives no text. */
+const numberText = (b: Binding, n: number | null): string | undefined => {
+  if (n === null) return undefined;
+  const f = formatPageRule(b.rule, n, SQFT_PER_M2, M_TO_FT);
+  const text = f ? (b.unitPart ? f.unit : f.value) : undefined;
+  return typeof text === 'string' && text !== '' ? text : undefined;
+};
+/** task-586 (MF-171; plan Design 1, ruling E1): the text a catalogue binding shows for one stored row: the confidence word of a text rule, else the number
+ *  by the page rule; undefined for null or empty. It takes only a computed row of a shown option: the gates (the shown set, computed, the lot-measure skip)
+ *  stay with the caller. The value loop and the other roof form's size values both call it. */
+const catalogueText = (b: Binding, r: StoredRow): string | undefined => {
+  if (isTextRule(b.rule)) {
+    const t = formatTextRule(b.rule, weakestConfidence(r));
+    return t === null || t === '' ? undefined : t;
+  }
+  return numberText(b, num(r.value));
+};
 
 /** ST.P1: the option types the record stores (the page table's option sections, in table order, each once). */
 export const RECORD_TYPES: readonly string[] = Object.freeze([...new Set(OPTIONS.map((o) => o.building_type))]);
@@ -779,27 +821,21 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
       if (text !== null) values[b.key] = text;
       continue;
     }
-    if (isTextRule(b.rule)) {
-      let raw: unknown = null;
-      if (b.source.kind === 'parcels') raw = lot.columns[b.source.column];
-      else if (b.building_type !== null && shownPermitted.has(b.section)) {
-        const r = rowOf(b.building_type, b.source.field_id);
-        if (r && r.status === COMPUTED) raw = weakestConfidence(r);
+    // task-586 (MF-171; plan Design 1): the catalogue text and number branches are catalogueText (same output); the parcels branches stay here.
+    if (b.source.kind === 'parcels') {
+      const raw = lot.columns[b.source.column];
+      if (isTextRule(b.rule)) {
+        const t = formatTextRule(b.rule, raw);
+        if (t !== null) values[b.key] = t;
+        continue;
       }
-      const text = formatTextRule(b.rule, raw);
-      if (text !== null) values[b.key] = text;
+      const text = numberText(b, num(raw));
+      if (text !== undefined) values[b.key] = text;
       continue;
     }
-    let n: number | null = null;
-    if (b.source.kind === 'parcels') n = num(lot.columns[b.source.column]);
-    else if (b.building_type !== null && shownPermitted.has(b.section)) {
-      const r = rowOf(b.building_type, b.source.field_id);
-      if (r && r.status === COMPUTED) n = num(r.value);
-    }
-    if (n === null) continue;
-    const f = formatPageRule(b.rule, n, SQFT_PER_M2, M_TO_FT);
-    const text = f ? (b.unitPart ? f.unit : f.value) : undefined;
-    if (typeof text === 'string' && text !== '') values[b.key] = text;
+    const r = b.building_type !== null && shownPermitted.has(b.section) ? rowOf(b.building_type, b.source.field_id) : undefined;
+    const text = r && r.status === COMPUTED ? catalogueText(b, r) : undefined;
+    if (text !== undefined) values[b.key] = text;
   }
 
   // task-484: the Most space flag, one per option section of the table; true only on the shown option with the largest displayed size (the size tile's rule).
@@ -925,5 +961,50 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
   // task-556 (MF-144, PLAN-556-v5 section 3.8; RR-1039, RR-1035, RR-1049): with the house details entered, the five renovation sections o9 to o13 read the
   // entered storeys (pictures.ts renovationPictureStoreys); o7 keeps its own binding.
   const enteredStoreys = house?.house_details_entered === true ? input.house?.owner?.storeys ?? null : null;
-  return { response, lineage, picture_facts: pictureFactsOf(lot, storeysOfArm, ALL_OPTION_IDS, (o) => (ROOF_OPTIONS.includes(o) ? roofArms[o]?.roof ?? null : null), enteredStoreys) };
+  const pictureFacts = pictureFactsOf(lot, storeysOfArm, ALL_OPTION_IDS, (o) => (ROOF_OPTIONS.includes(o) ? roofArms[o]?.roof ?? null : null), enteredStoreys);
+  // task-586 (MF-171, ROOF.FORMS; RR-1393, RR-1350; plan rulings A1, B1, K1, L1): both roof forms of each shown roof option, beside the response on its
+  // picture facts (never in the response, never stored). A member exists only for an option in the shown set whose headline arm is flat or pitched and
+  // whose shown form is stored; pitched B, no word, two words, an unknown word and neither form stored give none (fail closed). The shown set is read, never
+  // an id, so an option hidden by the ready rule has none until it is ready.
+  for (const id of ROOF_OPTIONS) {
+    const forms = roofFormsFactsOf(id);
+    const pf = pictureFacts[id];
+    if (forms !== undefined && pf !== undefined) pictureFacts[id] = { ...pf, forms };
+  }
+  return { response, lineage, picture_facts: pictureFacts };
+
+  function roofFormsFactsOf(id: string): RoofFormsFacts | undefined {
+    const arm = roofArms[id];
+    const bt = OPTIONS.find((x) => x.id === id)?.building_type;
+    if (arm === undefined || bt === undefined || !shownPermitted.has(id) || (arm.fit !== 'flat' && arm.fit !== 'pitched')) return undefined;
+    const headField = sizeFieldOf(id);
+    const unitFields = sharedUnitFields(id);
+    const computedRow = (field: string | null): StoredRow | undefined => {
+      const r = field === null || bt === undefined ? undefined : rowOf(bt, field);
+      return r && r.status === COMPUTED ? r : undefined;
+    };
+    const formOf = (form: RoofFormName): FormFacts => {
+      const sizeRow = computedRow(formSizeField(form));
+      const stored = sizeRow !== undefined && computedRow(boundFieldOf(id, `row.footprint${FORM_SUFFIX[form]}`)) !== undefined;
+      const values: Record<string, string> = {};
+      const drop: string[] = [];
+      for (const b of BINDINGS) {
+        if (b.section !== id) continue;
+        if (b.source.kind === 'bylaw_results') { if (b.source.member !== BYLAW_CONTRACT.list_member) drop.push(b.key); continue; }
+        if (b.source.kind !== 'catalogue') continue;
+        if (unitFields.includes(b.source.field_id)) { drop.push(b.key); continue; }
+        if (headField === null || b.source.field_id !== headField) continue;
+        const text = sizeRow === undefined ? undefined : catalogueText(b, sizeRow);
+        if (text === undefined) drop.push(b.key);
+        else values[b.key] = text;
+      }
+      const flags: Record<string, boolean> = { [`most_space_${id}`]: false };
+      for (const fit of ['flat', 'pitched', 'none'] as const) flags[`roof_${fit}_${id}`] = fit === form;
+      for (const title of ['flat', 'pitched', 'plain'] as const) flags[`title_${title}_${id}`] = title === form;
+      const n = num(storeysOf(`${id}.side.storeys${FORM_SUFFIX[form]}`));
+      return { stored, roof: FORM_ROOF[form] ?? null, storeys: n !== null && Number.isInteger(n) ? n : null, values, drop, flags };
+    };
+    const forms: RoofFormsFacts = { shown: arm.fit, flat: formOf('flat'), pitched: formOf('pitched') };
+    return forms[forms.shown].stored ? forms : undefined;
+  }
 }

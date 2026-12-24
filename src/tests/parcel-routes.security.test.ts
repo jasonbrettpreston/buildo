@@ -13,11 +13,16 @@
 // and a strict body { parcel_id, favourite } refuses an extra key, and it never meters.
 // task-555 (dated 2026-12-21; MF-143, PLAN-555-v4 section 5 pin 7; RR-1226): POST /api/parcels/house-details joins the list as its eighth row (401 first, the uid parameter ignored, the insert carries the
 // session uid); TRACKED is bounded to rows 3 to 6 (prior pin ROUTES.slice(3)), and the seed Proxy also lifts the house-details switch.
+// task-586 RF-6 (MF-171, ROOF.FORMS; plan RF-6, a GUARD): the lookup's refusal bodies (the not-entitled 403 before the flow, the limit-reached 403 after it,
+// the read-error 500) and a held lot (page null) carry no roof_forms, and the strict page schema refuses a malformed roof_forms entry. Green on the parent;
+// locked by a scratch mutation (roof_forms attached to every body) shown red and reverted in docs/reports/red-evidence/MF-171/c0-red.txt.
 // task-454: the lookup and entitlement routes read their limits through readSearchSettings (one shared ANY read on logic_variables, told from
 // the other reads by its bound keys) and answer 500 when a row is missing, so the pool answers that read with the seed defaults, and every served
 // case also asserts the status is not 500 (a missing settings answer cannot pass as a handled request). No database, no network.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { NextRequest } from 'next/server';
+import fs from 'node:fs';
+import path from 'node:path';
 
 const seed = vi.hoisted(() => ({ enabledMax: 1 }));
 // task-556 (MF-144, dated 2026-12-21; RR-1259 item 3, the switch split): the report data switch is true in committed code; these attacker cases pin the
@@ -36,6 +41,17 @@ vi.mock('@/lib/db/client', () => ({
 vi.mock('@/lib/auth/get-user-context', () => ({ getCurrentUserContext: vi.fn() }));
 vi.mock('@/lib/auth/rate-limit', () => ({ withRateLimit: vi.fn(async () => ({ allowed: true, remaining: 10 })) }));
 vi.mock('@/lib/logger', () => ({ logInfo: vi.fn(), logWarn: vi.fn(), logError: vi.fn() }));
+// task-586 RF-6: the meter's answer for one case (limit reached); null calls the real openReport, so every other case meters as before.
+const meterNext = vi.hoisted(() => ({ answer: null as unknown }));
+vi.mock('@/lib/entitlements', async (orig) => {
+  const a = await orig<typeof import('@/lib/entitlements')>();
+  return { ...a, openReport: (...x: Parameters<typeof a.openReport>) => (meterNext.answer !== null ? Promise.resolve(meterNext.answer as Awaited<ReturnType<typeof a.openReport>>) : a.openReport(...x)) };
+});
+// task-586 RF-6: that one case is a lot with an evaluated option (the parcel-lookup-gate EVALUATED form), so the route reaches the meter; else the real rule.
+vi.mock('@/lib/parcels/consumer-lookup', async (orig) => {
+  const a = await orig<typeof import('@/lib/parcels/consumer-lookup')>();
+  return { ...a, hasEvaluatedOption: (...x: Parameters<typeof a.hasEvaluatedOption>) => meterNext.answer !== null || a.hasEvaluatedOption(...x) };
+});
 vi.mock('@sentry/nextjs', () => ({ addBreadcrumb: vi.fn(), captureException: vi.fn() }));
 vi.mock('@/lib/admin/parcel-lookup', async (orig) => ({
   ...(await orig<typeof import('@/lib/admin/parcel-lookup')>()),
@@ -65,6 +81,10 @@ import { REPORT_LIMIT_KEYS } from '@/lib/entitlements';
 import { LOT_SIZE_SETTING_KEYS } from '@/lib/parcels/lot-size-entry';
 import { HOUSE_DETAILS_SETTING_KEYS } from '@/lib/parcels/house-details-entry';
 import { GET as lookupGET } from '@/app/api/parcels/lookup/route';
+import { ReportPageViewSchema } from '@/app/api/parcels/lookup/types';
+import { fetchParcelById } from '@/lib/admin/parcel-lookup';
+import { readLotForm } from '@/lib/parcels/lot-form';
+import { readOrComputeLot } from '@/lib/parcels/report-record';
 import { GET as entitlementGET } from '@/app/api/parcels/entitlement/route';
 import { POST as lotSizePOST } from '@/app/api/parcels/lot-size/route';
 import { POST as houseDetailsPOST } from '@/app/api/parcels/house-details/route';
@@ -168,6 +188,7 @@ beforeEach(() => {
   poolQuery.mockReset();
   txQuery.mockReset();
   seed.enabledMax = 1;
+  meterNext.answer = null;
   vi.mocked(getCurrentUserContext).mockResolvedValue({ uid: UID, subscription_status: 'active' } as never);
   db();
 });
@@ -308,5 +329,56 @@ describe('task-269 T3: the Tracked Lots route as an attacker reaches it', () => 
     const res = await TRACKED[0]![1]();
     const body = JSON.stringify(await res.json());
     for (const k of ['freshness', '"fields"', 'stored_status', 'lineage']) expect(body).not.toContain(k);
+  });
+});
+
+describe('task-586 RF-6 (GUARD): no refusal body and no held lot carries roof_forms; the strict schema refuses a malformed entry', () => {
+  const GOLDEN = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'fixtures/report-page/props/page_v21.mobile.json'), 'utf8')) as { response_fixture: Record<string, unknown> };
+  const ROW = { parcel_id: 'P-586', lot_size_sqm: 400, neighbourhood_id: null, __display_address: '5 Elm St' };
+  const lookup = async (): Promise<{ status: number; text: string }> => {
+    const res = await lookupGET(req('/api/parcels/lookup', 'parcelId=P-586', 'GET'));
+    return { status: res.status, text: JSON.stringify(await res.json()) };
+  };
+  it('the not-entitled 403 (before the flow) carries no roof_forms', async () => {
+    poolQuery.mockImplementation(async (text: string) => {
+      if (/FROM entitlements/.test(text)) return { rows: [{ status: 'cancelled_pending_deletion', trial_started_at: null }], rowCount: 1 };
+      if (/FROM logic_variables WHERE variable_key = ANY/.test(text)) return { rows: Object.entries(SEARCH_DEFAULTS).map(([variable_key, variable_value]) => ({ variable_key, variable_value })), rowCount: 5 };
+      throw new Error(`unexpected pool query: ${text}`);
+    });
+    vi.mocked(getCurrentUserContext).mockResolvedValue({ uid: UID, subscription_status: 'cancelled_pending_deletion' } as never);
+    const r = await lookup();
+    expect(r.status).toBe(403);
+    expect(r.text).not.toContain('roof_forms');
+  });
+  it('the limit-reached 403 (after the flow built a page) carries no roof_forms', async () => {
+    vi.mocked(fetchParcelById).mockResolvedValueOnce({ ...ROW } as never);
+    vi.mocked(readOrComputeLot).mockResolvedValueOnce({ response: GOLDEN.response_fixture, source: 'stored', computeMs: null, pending: null, phases: null } as never);
+    meterNext.answer = { kind: 'limit_reached', reportsLimit: 3, resetsOn: new Date('2026-12-31T00:00:00.000Z') };
+    const r = await lookup();
+    expect(r.status).toBe(403);
+    expect(r.text).toContain('REPORT_LIMIT_REACHED');
+    expect(r.text).not.toContain('roof_forms');
+  });
+  it('the read-error 500 carries no roof_forms', async () => {
+    vi.mocked(fetchParcelById).mockResolvedValueOnce({ ...ROW } as never);
+    vi.mocked(readOrComputeLot).mockRejectedValueOnce(new Error('read failed'));
+    const r = await lookup();
+    expect(r.status).toBe(500);
+    expect(r.text).not.toContain('roof_forms');
+  });
+  it('a held lot (page null) carries no roof_forms', async () => {
+    vi.mocked(fetchParcelById).mockResolvedValueOnce({ ...ROW } as never);
+    vi.mocked(readLotForm).mockResolvedValueOnce({ detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: true });
+    const r = await lookup();
+    expect(r.status).toBe(200);
+    expect(r.text).toContain('"page":null');
+    expect(r.text).not.toContain('roof_forms');
+  });
+  it('the strict page schema refuses a malformed roof_forms entry', () => {
+    const page = { target: 'mobile', layout: { columns: 1, details: 'd', details_view: 'v', meta: 'm', page_break: 'b' }, sections: [] };
+    expect(ReportPageViewSchema.safeParse(page).success).toBe(true);
+    for (const bad of [{ o3: { shown: 'none' } }, { o3: { shown: 'flat', flat: { stored: 'yes' }, pitched: null } }, { o3: { shown: 'flat', flat: { stored: true, section: null, scene: null, picture: null }, pitched: { stored: false, section: null, scene: null, picture: null }, extra: 1 } }]) {
+      expect(ReportPageViewSchema.safeParse({ ...page, roof_forms: bad }).success).toBe(false);
+    }
   });
 });

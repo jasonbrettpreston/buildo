@@ -207,6 +207,17 @@ const PageSideSchema = z
   });
 // task-525 (MF-135; plan C2 (h)): one option's concept gallery, keyed by option id under concepts: each concept's short-lived link and expires_at and its
 // blueprints (at most five, migration 341) in position order. Strict at every level.
+// task-574 (MF-161, A14): one option's scene facts (core validScenes), strict; task-586 (MF-171) lifts it into one const so a roof form's scene reuses it.
+const PageSceneSchema = z.object({ corner: z.boolean(), lane: z.boolean(), storeys: z.number().int().nullable(), roof: z.string().nullable() }).strict();
+// task-586 (MF-171, ROOF.FORMS; plan ruling F1): one roof form of a shown roof option: stored, the option section built for that form, its scene and its main
+// picture, strict at every level; a form not stored carries null section, scene and picture, and a stored form carries its section (core validRoofForms).
+const PageRoofFormSchema = z
+  .object({ stored: z.boolean(), section: PageSectionSchema.nullable(), scene: PageSceneSchema.nullable(), picture: PageImageSchema.nullable() })
+  .strict()
+  .superRefine((v, ctx) => {
+    if (!v.stored && (v.section !== null || v.scene !== null || v.picture !== null)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'a form not stored carries no section, scene or picture' });
+    if (v.stored && v.section === null) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'a stored form carries its section' });
+  });
 const PagePictureSchema = z.object({ asset_id: z.string(), alt: z.string(), src: z.string(), expires_at: z.string() }).strict();
 const PageConceptSchema = PagePictureSchema.extend({ blueprints: z.array(PagePictureSchema).max(5) }).strict();
 export const ReportPageViewSchema = z
@@ -223,7 +234,10 @@ export const ReportPageViewSchema = z
     // task-557 (MF-145, PLAN-557-v2 section 2.6): the three chip counts the server made (core validCounts closes the ids and order), strict at every level.
     counts: z.array(z.object({ category: z.string(), word: z.string(), count: z.number().int().nonnegative(), locked: z.boolean() }).strict()).optional(),
     // task-574 (MF-161, A14): the per-option scene facts (core validScenes), keyed by option id, strict at every level.
-    scenes: z.record(z.string(), z.object({ corner: z.boolean(), lane: z.boolean(), storeys: z.number().int().nullable(), roof: z.string().nullable() }).strict()).optional(),
+    scenes: z.record(z.string(), PageSceneSchema).optional(),
+    // task-586 (MF-171, ROOF.FORMS; RR-1393, RR-1350): both roof forms of each shown roof option with a member, keyed by option id; optional, so with the key
+    // removed the page is today's. Unrelated to the page table's section count of the same name.
+    roof_forms: z.record(z.string(), z.object({ shown: z.enum(['flat', 'pitched']), flat: PageRoofFormSchema, pitched: PageRoofFormSchema }).strict()).optional(),
   })
   .strict();
 export type ReportPageView = z.infer<typeof ReportPageViewSchema>;

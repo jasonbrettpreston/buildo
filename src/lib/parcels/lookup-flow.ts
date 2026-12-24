@@ -27,6 +27,7 @@ import { assembleConsumerPayload, assembleLotMap } from '@/lib/parcels/consumer-
 import { resolveLotMap } from '@/lib/parcels/lot-map';
 import { readLotForm } from '@/lib/parcels/lot-form';
 import { mobilePageView } from '@/lib/parcels/report-page';
+import { roofFormsOf } from '@/lib/parcels/report-page';
 import { readOrComputeLot, type PendingRecord } from '@/lib/parcels/report-record';
 import { readWhatWeChecked } from '@/lib/parcels/what-we-checked';
 import type { Queryable } from '@/lib/parcels/report-check-pace';
@@ -172,8 +173,10 @@ export async function runLookupFlow(input: {
       // task-525 (MF-135; plan C2 (c)): the picture set (main pictures and concepts, one read, one sign batch, one deadline) is read BEFORE the page is built,
       // so buildPage sees the concepts key; the page is built from a request-scoped copy, and lot.response, the stored record and the pending record are never
       // mutated. With no concepts the page is task-485's, byte for byte.
+      // task-586 (MF-171): the picture options in one const, so the roof forms' second picture read uses the same ones.
+      const pictureOpts = { caption: pageText('picture.caption'), labelOf: (o: string) => pictureLabelOf(o, (reportCtx.content as { page: Record<string, unknown> }).page), now: Date.now };
       const set = pageResponse !== null && fast === undefined && pictureFacts !== undefined
-        ? await readOptionPictureSet(pool, pictureFacts, REPORT_SIGNER, { caption: pageText('picture.caption'), labelOf: (o) => pictureLabelOf(o, (reportCtx.content as { page: Record<string, unknown> }).page), now: Date.now })
+        ? await readOptionPictureSet(pool, pictureFacts, REPORT_SIGNER, pictureOpts)
         : null;
       // task-525 (MF-135; plan C7 (b)): + sides, the From the side pictures, in the concepts form (in the copy only when not empty; on the page beside images).
       const concepts = set !== null && Object.keys(set.concepts).length > 0 ? set.concepts : null;
@@ -188,6 +191,12 @@ export async function runLookupFlow(input: {
         if (concepts !== null) page.concepts = concepts;
         if (sides !== null) page.sides = sides;
       }
+      // task-586 (MF-171, ROOF.FORMS; RR-1393, RR-1350; plan rulings D1, H1): both roof forms of each shown roof option with a member, after the page, its
+      // scenes and its pictures; never on the fast read. roofFormsOf never throws (it logs and drops a member); null sends no key, so the page is today's.
+      const roofForms = page !== null && pageResponse !== null && fast === undefined && pictureFacts !== undefined
+        ? await roofFormsOf(pageResponse, page, pictureFacts, set, { db: pool, signer: REPORT_SIGNER, opts: pictureOpts })
+        : null;
+      if (page !== null && roofForms !== null) page.roof_forms = roofForms as NonNullable<typeof page.roof_forms>;
       // task-556 (MF-144, PLAN-556-v5 section 3.3): the house details form's value, beside concepts and sides (validated by buildPage inside mobilePageView).
       const houseValue = (pageResponse as { house?: unknown } | null)?.house;
       if (page !== null && houseValue !== undefined) page.house = houseValue as NonNullable<typeof page.house>;
