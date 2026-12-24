@@ -1285,9 +1285,10 @@ const gearButton = (): PropsNode => node('Button', { key: 'gear', testID: 'repor
  *  shell.unit_m2, the chosen one selected). The mock's line under the segment (shell.more_preferences_go_here) is not drawn (RR-1367 item 1, a ruled
  *  difference from the mock). */
 export function settingsProps(units: 'imperial' | 'metric'): PropsNode {
+  // output review round 1 review#21 (grounder ruling G-R1-FOLD item 10): the two segment buttons are radios with checked (the radiogroup's options). Prior: role button, selected.
   const seg = (u: 'imperial' | 'metric', key: string, label: string): PropsNode => {
     const on = units === u;
-    return node('Button', { key: `units-${u}`, testID: `report-units-${u}`, className: on ? L.segOn : L.segOff, accessibilityRole: 'button', accessibilityState: { selected: on }, onPress: { action: 'set_units', units: u } }, [
+    return node('Button', { key: `units-${u}`, testID: `report-units-${u}`, className: on ? L.segOn : L.segOff, accessibilityRole: 'radio', accessibilityState: { checked: on }, onPress: { action: 'set_units', units: u } }, [
       node('Text', { key: `units-${u}-label`, className: on ? L.segOnText : L.segOffText }, [{ content: label }]),
     ]);
   };

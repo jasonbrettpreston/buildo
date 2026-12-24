@@ -205,6 +205,13 @@ describe('T-N1 the miss and error screens fill from under the bar to the tabs, a
     await settle();
     expect(within(screen.getByTestId('report-bar')).getByTestId('report-track')).toBeTruthy();
   });
+  // T-N2b output review round 1 review#3 (RR-1373 item 3; grounder ruling G-R1-FOLD item 5: the mock's #trk click calls showSave on any screen, M:7017, M:7263):
+  // a press on the state screens is never silent: the Tracked toast and the failure line draw there as on a page.
+  it.each([['miss', 'tracked', 'report-toast'], ['error', 'track_failed', 'report-track-failed']] as const)('T-N2b %s: the %s toast draws on the state screen', async (lc, kind, id) => {
+    render(<ReportPageHost view={null} lifecycle={lc} content={CONTENT} onRetry={NOOP} onBack={NOOP} address="306 Cranbrooke Ave" track={{ state: { tracked: kind === 'tracked', busy: false }, onTrack: NOOP, toast: { kind, key: 'k1' }, onToastDone: NOOP }} />);
+    await settle();
+    expect(screen.getByTestId(id)).toBeTruthy();
+  });
   it('T-N2 guard: the loading screen draws no lot heart (unchanged)', async () => {
     render(<ReportPageHost view={null} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} address="306 Cranbrooke Ave" track={{ state: { tracked: false, busy: false }, onTrack: NOOP }} />);
     await settle();
@@ -480,7 +487,8 @@ describe('T-U the gear and the settings sheet (red: no gear before C4)', () => {
     expect(box.getByText('Units')).toBeTruthy();
     expect(screen.getByTestId('report-settings-close').props.accessibilityLabel).toBe('Close');
     expect(box.queryByText(/preferences go here/i)).toBeNull(); // RR-1367 item 1
-    expect([screen.getByTestId('report-units-imperial').props.accessibilityState, screen.getByTestId('report-units-metric').props.accessibilityState]).toEqual([{ selected: false }, { selected: true }]);
+    // re-pin 2026-12-24 task-565 review#21 (G-R1-FOLD item 10): the segment buttons are radios with checked. Prior: { selected }.
+    expect([screen.getByTestId('report-units-imperial').props.accessibilityState, screen.getByTestId('report-units-metric').props.accessibilityState]).toEqual([{ checked: false }, { checked: true }]);
     expect(within(screen.getByTestId('report-units-imperial')).getByText('sq ft')).toBeTruthy();
     expect(within(screen.getByTestId('report-units-metric')).getByText('m²')).toBeTruthy();
     fireEvent.press(screen.getByTestId('report-settings-close'));
@@ -520,6 +528,28 @@ describe('T-U the gear and the settings sheet (red: no gear before C4)', () => {
     expect(screen.queryByTestId('report-options')).toBeNull();
     spy.mockRestore();
   });
+  // T-U2b output review round 1 review#7 (RR-1373 item 2: Escape is the web's key and not built on the phone; Android Back runs the chain): with a detail
+  // sheet open, Back closes the detail and the settings sheet stays (the detailOpen branch of the Back chain).
+  it('T-U2b with a detail sheet open Back closes the detail first and leaves the settings sheet open', () => {
+    const handlers: Array<() => boolean> = [];
+    const spy = jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_e, h) => { handlers.push(h as () => boolean); return { remove: jest.fn() } as never; });
+    const v = view('page_v21');
+    render(at({ view: { ...v, layout: { ...v.layout, details_view: 'sheet' } } as PageView }));
+    fireEvent.press(screen.getByTestId('report-gear'));
+    fireEvent.press(screen.getByTestId('report-o1-size-open'));
+    expect(screen.getByTestId('report-o1-size-panel')).toBeTruthy();
+    let held = false;
+    act(() => { held = handlers[handlers.length - 1]!(); });
+    expect([held, screen.queryByTestId('report-o1-size-panel') === null, screen.queryByTestId('report-settings') !== null]).toEqual([true, true, true]);
+    spy.mockRestore();
+  });
+  // output review round 1 review#21 (grounder ruling G-R1-FOLD item 10): the Units segment's two buttons are radios with a checked state.
+  it('T-U1b the Units segment buttons are radios: role radio, checked on the chosen unit', () => {
+    render(at());
+    fireEvent.press(screen.getByTestId('report-gear'));
+    const a11y = (id: string) => [screen.getByTestId(id).props.accessibilityRole, screen.getByTestId(id).props.accessibilityState?.checked];
+    expect([a11y('report-units-imperial'), a11y('report-units-metric')]).toEqual([['radio', true], ['radio', false]]);
+  });
   it('T-U4 the slide is sheetSlideMs (300) with motion, and none (0, no mount animation) under Reduce Motion or while the read is unresolved', () => {
     const r = render(at({ motion: { on: false, settled: true } }));
     fireEvent.press(screen.getByTestId('report-gear'));
@@ -535,9 +565,11 @@ describe('T-U the gear and the settings sheet (red: no gear before C4)', () => {
   it('T-H6 (host half) with no onUnits the host keeps its own choice: the units prop is the start, a press switches it, nothing is written', () => {
     render(at({ units: 'metric' }));
     fireEvent.press(screen.getByTestId('report-gear'));
-    expect(screen.getByTestId('report-units-metric').props.accessibilityState).toEqual({ selected: true });
+    // re-pin 2026-12-24 task-565 review#21 (G-R1-FOLD item 10): the segment buttons are radios with checked. Prior: { selected }.
+    expect(screen.getByTestId('report-units-metric').props.accessibilityState).toEqual({ checked: true });
     fireEvent.press(screen.getByTestId('report-units-imperial'));
-    expect([screen.getByTestId('report-units-imperial').props.accessibilityState, screen.getByTestId('report-units-metric').props.accessibilityState]).toEqual([{ selected: true }, { selected: false }]);
+    // re-pin 2026-12-24 task-565 review#21 (G-R1-FOLD item 10): the segment buttons are radios with checked. Prior: { selected }.
+    expect([screen.getByTestId('report-units-imperial').props.accessibilityState, screen.getByTestId('report-units-metric').props.accessibilityState]).toEqual([{ checked: true }, { checked: false }]);
   });
 });
 
@@ -622,6 +654,22 @@ describe('T-W the top bubble and the cost note (red: no bubble before C5)', () =
     expect(textOf('report-bubble-title')).toBe('Existing house');
     expect([screen.queryByTestId('report-bubble-figs'), screen.queryByTestId('report-bubble-heart'), screen.queryByTestId('report-bubble-nye'), screen.queryByTestId('report-cost-note')]).toEqual([null, null, null, null]);
   });
+  // T-W2c output review round 1 review#8 (acceptance #14): a priced cost draws cost.value as sent, in imperial and in metric; T-W1c (review#18): metric draws
+  // the server's size.m2 as sent (a figure no conversion of the sq ft text gives).
+  const withPart = (role: string, text: string): PageView => { const v = view('page_v21'); return { ...v, sections: v.sections.map((s) => (s.kind !== 'option' || s.id !== 'o1' ? s : { ...s, parts: s.parts.map((p) => (p.role === role ? { ...p, kind: 'value', text } : p)) })) } as PageView; };
+  it('T-W2c a priced cost draws cost.value as sent in both units', () => {
+    render(at({ view: withPart('cost.value', '$1.78M') }));
+    const before = textOf('report-bubble-cost');
+    fireEvent.press(screen.getByTestId('report-gear'));
+    fireEvent.press(screen.getByTestId('report-units-metric'));
+    expect([before, textOf('report-bubble-cost')]).toEqual(['$1.78M', '$1.78M']);
+  });
+  it('T-W1c metric draws the server size.m2 as sent', () => {
+    render(at({ view: withPart('size.m2', '123 m²') }));
+    fireEvent.press(screen.getByTestId('report-gear'));
+    fireEvent.press(screen.getByTestId('report-units-metric'));
+    expect([textOf('report-bubble-size'), textOf('report-bubble-size-unit')]).toEqual(['123', 'm²']);
+  });
   it('T-W4 the (i) opens the note 6 under the bubble (expanded), a second press closes it; Back closes the note before the settings sheet', () => {
     const handlers: Array<() => boolean> = [];
     const spy = jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_e, h) => { handlers.push(h as () => boolean); return { remove: jest.fn() } as never; });
@@ -694,6 +742,24 @@ describe('T-W the top bubble and the cost note (red: no bubble before C5)', () =
       expect([textOf('report-bubble-size'), raf.mock.calls.length, la.mock.calls.filter((c) => (c[0] as { create?: unknown }).create !== undefined).length]).toEqual(['4,435', 0, 0]);
       r.unmount(); raf.mockRestore(); la.mockRestore();
     }
+  });
+  // T-W5b output review round 1 review#9 (acceptance #21): the lot heart pop (popMs) and the toast fade (toastFadeMs) run with motion on and never under
+  // Reduce Motion or while the read is unresolved.
+  it('T-W5b the heart pop and the toast fade animate with motion on, and not under Reduce Motion or unresolved', () => {
+    jest.useFakeTimers();
+    const seen: Array<[string, number, number]> = [];
+    for (const [name, motion] of [['on', { on: false, settled: true }], ['reduce', { on: true, settled: true }], ['unresolved', null]] as const) {
+      const la = jest.spyOn(LayoutAnimation, 'configureNext').mockImplementation(NOOP);
+      const tr = (tracked: boolean, toast: { kind: 'tracked'; key: string } | null) => ({ state: { tracked, busy: false }, onTrack: NOOP, toast, onToastDone: NOOP });
+      const r = render(at({ motion, track: tr(false, null) }));
+      r.rerender(at({ motion, track: tr(true, { kind: 'tracked', key: 'k1' }) }));
+      act(() => { jest.advanceTimersByTime(4000); });
+      const calls = la.mock.calls.map((c) => c[0] as { duration?: number; create?: unknown; delete?: unknown });
+      seen.push([name, calls.filter((c) => c.create !== undefined && c.duration === 300).length, calls.filter((c) => c.delete !== undefined && c.duration === 220).length]);
+      r.unmount(); la.mockRestore();
+    }
+    jest.useRealTimers();
+    expect(seen).toEqual([['on', 1, 1], ['reduce', 0, 0], ['unresolved', 0, 0]]);
   });
   it('T-W6 the bubble steps down with k from the window and the text size: 360x667 and 360x600 at 100 % and 200 %, labels never under 10', () => {
     for (const [w, h, fs] of [[360, 667, 1], [360, 600, 1], [360, 667, 2], [360, 600, 2]] as const) {

@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcshell565'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-24T09:29:00Z'
+updated_date: '2026-12-24T09:50:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -752,4 +752,6 @@ Dated note 2026-12-23 (size overrun; RR-1369, the orchestrator decision on Size-
 2026-12-24 size: the review diff is 500,350 after C10, over the 500,000 stop; the stop is 520,000 by orchestrator decision RR-1372 (basis RR-1238, Size-Grounder-V7's saved ruling, RR-1221; evidence not trimmed). Reason: acceptance #27 met on this card. Undo: restore 500,000 and trim red-evidence under a grounder's ruling. C11: the heart keeps the mock's margin -14 (M:1609); C9's -16 overlapped the gear by 1 px (set shell at C10). Undo: -mr-[16px].
 
 2026-12-24 acceptance #27 MET at 57bdd578f (station run 5 PASS): set lots group other 0 open at nf for every drawn option (18 ruled rows per option, each citing its rule in the tool, G-C9-NF-REMAINDER); set shell nf and err 0 open. Newly visible, outside #27: report-title cut 12 px at text 130 on nf at 390 (the address ellipsizes in the pill with the heart drawn; mock M:1936 wraps it), the checked.skip ruling's class, no tool row yet. Evidence: docs/reports/red-evidence/MF-153/m2-compare-shell.txt.
+
+2026-12-24 output review round 1 (GROUNDER.md, Reviewer-M7, 21 findings) folded on this card (RR-1373, orchestrator decisions; lane grounder ruling G-R1-FOLD, text at the lane's grounders/). Fold A (app): review#3 the miss and error screens draw the toast and the failure line too (the heart kept as the mock, RR-1347; a not-found lot POSTs and the refusal shows the failure line; undo: gate the heart on a drawn page); review#4 a failed Tracked Lots read is untracked, null only while pending (undo: the one-armed ternary); review#21 the Units segment buttons are radios with checked (undo: role button, selected); tests T-N2b, T-U1b, the route error read; coverage tests T-U2b (review#7, RR-1373 item 2), T-W2c (review#8), T-W1c (review#18), T-W5b (review#9), two lots with the real units store (review#10), red by planted breaks.
 <!-- SECTION:NOTES:END -->

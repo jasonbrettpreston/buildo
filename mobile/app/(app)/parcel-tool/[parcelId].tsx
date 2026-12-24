@@ -86,7 +86,9 @@ export default function ParcelReportScreen() {
   const inFlight = useRef(new Set<string>());
   const [busyFor, setBusyFor] = useState<string | null>(null);
   const seq = useRef(0);
-  const listed = trackedList.data === undefined ? null : trackedList.data.lots.some((l) => l.parcelId === parcelId);
+  // output review round 1 review#4 (grounder ruling G-R1-FOLD item 6): null only while the list read is pending; a failed read is untracked, so the heart
+  // stays live and a press POSTs. Prior: null whenever data was undefined, a failed read included (the heart stayed neutral and dead).
+  const listed = trackedList.data !== undefined ? trackedList.data.lots.some((l) => l.parcelId === parcelId) : trackedList.isError ? false : null;
   const tracked: boolean | null = !parcelId ? null : removedFor.has(parcelId) ? false : savedFor.has(parcelId) ? true : listed;
   const show = useCallback((kind: ToastKind, id: string) => { seq.current += 1; setToast({ kind, parcelId: id, key: `${id}:${seq.current}` }); }, []);
   const onTrack = useCallback(() => {

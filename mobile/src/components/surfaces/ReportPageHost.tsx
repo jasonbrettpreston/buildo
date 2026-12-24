@@ -320,7 +320,9 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
     </Sheet>
   ) : null;
   // task-565 C3: the toast of this lot on a drawn page; Tracked hides after the hold (the timer is cleared by a new toast, a parcel change and unmount).
-  const toast = view !== null && track?.toast ? track.toast : null;
+  // output review round 1 review#3 (RR-1373 item 3; grounder ruling G-R1-FOLD item 5: the mock's #trk click calls showSave on any screen, M:7017, M:7263):
+  // the miss and error screens draw the toast too, so a press of their heart is never silent. Prior: a drawn page only (view !== null).
+  const toast = (view !== null || ending) && track?.toast ? track.toast : null;
   const toastKey = toast?.kind === 'tracked' ? toast.key : null;
   const onToastDone = track?.onToastDone;
   const fadeToast = shell.fade;
@@ -357,6 +359,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
         ) : (
           <Renderer tree={loading as SurfaceTree} content={content} data={screenData} actions={actions} />
         )}
+        {ending ? toastTree : null}
         {settings}
       </Box>
     );

@@ -42,9 +42,10 @@ jest.mock('@/hooks/useParcelLookup', () => ({ useReportScreen: (id: unknown, sem
 
 // task-269 (PLAN-269-v6 M6, T8): the route reads the tracked list and posts Track this lot through the two tracked-lots hooks.
 let mockTrackedLots: { lots: Array<{ parcelId: string }> } | undefined;
+let mockTrackedError = false; // task-565 output review round 1 review#4: the list read failed
 const mockTrack = jest.fn();
 const mockRemove = jest.fn(); // task-565 C3: the lot heart removes while tracked
-jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => ({ data: mockTrackedLots }), useTrackedLotWrites: () => ({ track: mockTrack, remove: mockRemove }), useHeart: () => null })); // task-484 commit 5 (MF-106): the heart is not drawn here (reportPage.behaviour T9)
+jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => ({ data: mockTrackedLots, isError: mockTrackedError }), useTrackedLotWrites: () => ({ track: mockTrack, remove: mockRemove }), useHeart: () => null })); // task-484 commit 5 (MF-106): the heart is not drawn here (reportPage.behaviour T9)
 // task-480 commit 3 (item 10): the route reads the remembered semi answer through a selector of semiAnswersStore (Zustand + MMKV, mocked here as plain state).
 let mockAnswers: Record<string, string> = {};
 jest.mock('@/store/semiAnswersStore', () => ({ useSemiAnswersStore: (sel: (s: { answers: Record<string, string> }) => unknown) => sel({ answers: mockAnswers }) }));
@@ -337,6 +338,41 @@ describe('T8 the lot heart on the route (task-269, re-pinned by task-565 C3)', (
     expect(mockTrack.mock.calls).toEqual([['PIN-777']]);
     expect(sel()).toBe(true);
     expect(within(screen.getByTestId('report-toast')).getByText('Tracked')).toBeTruthy();
+  });
+  // output review round 1 review#4 (grounder ruling G-R1-FOLD item 6): a failed Tracked Lots read reads as untracked: the heart is live and a press POSTs;
+  // only while the read is pending is the heart neutral (disabled).
+  it('a failed Tracked Lots read leaves the heart live (untracked) and a press posts; a pending read keeps it neutral', async () => {
+    page();
+    mockTrackedLots = undefined;
+    const r = render(<Screen />);
+    const pending = screen.getByTestId('report-track').props.accessibilityState?.disabled;
+    r.unmount();
+    mockTrackedError = true;
+    mockTrack.mockResolvedValue(undefined);
+    render(<Screen />);
+    const failed = screen.getByTestId('report-track').props.accessibilityState?.disabled;
+    fireEvent.press(screen.getByTestId('report-track'));
+    await act(async () => { await Promise.resolve(); });
+    mockTrackedError = false;
+    expect([pending, failed, mockTrack.mock.calls]).toEqual([true, false, [['PIN-777']]]);
+  });
+  // output review round 1 review#10 (acceptance #26): two lots in one process with the real units store: metric set once, each lot draws its own m2 figure.
+  it('two lots with the real units store: metric holds across lots and each lot draws its own size.m2', () => {
+    const { useUnitsStore } = require('@/store/unitsStore') as typeof import('@/store/unitsStore');
+    const withM2 = (text: string): Json => ({ ...VIEW, sections: (VIEW.sections as Json[]).map((s) => (s.id !== 'o1' ? s : { ...s, parts: (s.parts as Json[]).map((p) => (p.role === 'size.m2' ? { ...p, text } : p)) })) });
+    const sizeText = (): string => { const c = screen.getByTestId('report-bubble-size', { includeHiddenElements: true }).props.children; return Array.isArray(c) ? c.join('') : String(c); };
+    act(() => { useUnitsStore.getState().setUnits('metric'); });
+    mockTrackedLots = { lots: [] };
+    mockHook = { data: hit(withM2('248 m²')), isError: false, retry: jest.fn() };
+    const r = render(<Screen />);
+    const a = sizeText();
+    mockParams = { parcelId: 'PIN-888' };
+    const b = hit(withM2('311 m²'));
+    mockHook = { data: { ...b, match: { ...b.match, parcelId: 'PIN-888' } }, isError: false, retry: jest.fn() };
+    r.rerender(<Screen />);
+    const bText = sizeText();
+    act(() => { useUnitsStore.getState().reset(); });
+    expect([a, bText]).toEqual(['248', '311']);
   });
   it('a failed save leaves the heart off with the RR-0536 sentence in the toast place', async () => {
     page();
