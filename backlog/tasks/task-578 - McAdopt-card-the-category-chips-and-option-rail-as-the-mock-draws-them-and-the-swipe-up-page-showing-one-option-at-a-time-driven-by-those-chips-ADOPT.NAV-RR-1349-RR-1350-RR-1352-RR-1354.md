@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcnav578'
 created_date: '2026-12-23T15:43:00Z'
-updated_date: '2026-12-24T19:50:00Z'
+updated_date: '2026-12-24T19:53:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -784,4 +784,6 @@ Dated note 2026-12-24 (RR-1379, the task-565 learnings; the plan carries each as
 Dated note 2026-12-24 (RR-1381, orchestrator decision under RR-1238; pre-plan text ~/Buildo-scratch/mcfrontend/card578/SCOPE-GROUNDER-N3.txt, given whole to the planner): SPLIT AT REGISTRATION. This card keeps the chips, the rail, the one shown option, the one-option page, the removal of the options sheet and the glance list, #26 and #27. The swipe-up panel moves to task-585 (MF-170, ADOPT.NAV-2): acceptance #19 whole, the panel part of #21 (the hidden rail at the renovation question stays here), and the handle and panel-stop rows of #22; the plan answers those three as moved to task-585 and rules the handle and panel-stop comparison rows open to it, narrowly. Size after the split: expected about 300,000, stop 350,000 (the size line in the Description is superseded). Corrections, the mock's code wins (RR-1347): #18 option-1 and option-2 are two pages with the cross-fade; only 3/3F, 4/4F and 8/8P share a page (baseId M:6255, panelKey M:6883). #9 a press on the shown category's chip only re-syncs when the shown option is that category's first option; otherwise it opens the first option (M:7031). Open with the operator (RR-1381 item 4): what the Rental Build rail shows while 6 Units is hidden and option 3 holds one roof set; the planner plans it as its own build part so the answer changes one part.
 
 2026-12-24 taken on the board at lane launch (lane mcnav578, worktree /Users/brettpreston_macmini/Buildo-wt-mcnav578, branch wf2/mcnav578), RR-0240
+
+Dated note 2026-12-24 (lane mcnav578, P0 commit 0): report-schema.mjs --check green at the first step (RS-13 WARN 12, no option accepted, M3); prereg-MF-165-1.json (round 308) committed alone with the panel record MF-165.json, the card file, the lane records TASK and NEXT.md and the review context context-r3.md, before any frontend path moves. The CoA totals are copied by script from prereg-MB-122-2.json (round 313, the newest prereg round on this tip).
 <!-- SECTION:NOTES:END -->
