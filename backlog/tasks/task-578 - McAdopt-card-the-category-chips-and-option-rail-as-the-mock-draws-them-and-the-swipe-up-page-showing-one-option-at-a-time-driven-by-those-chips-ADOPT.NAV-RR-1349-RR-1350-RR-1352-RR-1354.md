@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcnav578'
 created_date: '2026-12-23T15:43:00Z'
-updated_date: '2026-12-24T21:58:00Z'
+updated_date: '2026-12-24T22:01:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -822,4 +822,6 @@ Dated note 2026-12-24 (lane mcnav578, Size-Grounder-V4 under RR-1238, RR-1311 an
 2026-12-24 P7 tests first (9, red: docs/reports/red-evidence/MF-165/p7-red.txt), committed before the build.
 
 2026-12-24 P7 built: the one-option page (cover, the shown option or the house details question, its ad run by prefix, the lot size boxes, the trailing sections); the summary never drawn on the phone; the heart line on the shown option; the options sheet, its bar button, the glance, options.hint and their classes deleted; goldens regenerated (each equals its prior form less the summary node and the options member). The 46 mapped phone failures are listed in NEXT.md with where each went: page-host tests show the option by the real press path; o9 to o13 read on the binding page (task-585 #19). Phone suites 472 passed; mobile typecheck clean.
+
+2026-12-24 size after P7 (51fc7afc8): 347,049 cumulative (check 362,000); P7 part 116,010 over its 64,000 check (the 46-test guard table), so the lane stopped. Size-Grounder-P7 (orchestrator decision under RR-1311): continue under the 470,000 stop; P8 part check 85,000; pre-close reading check 445,000; P8 452,000 and close 468,000 stand; projection about 426,000; undo in NEXT.md.
 <!-- SECTION:NOTES:END -->
