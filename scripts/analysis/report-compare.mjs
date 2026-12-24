@@ -224,7 +224,8 @@ export const RULED_DIFF = Object.freeze([
   { key: 'topbar#heart', fails: ['left', 'right'], centred: true, ruling: 'plan T-B6; G-C7-shell-rows item 3', why: 'the bar heart is a 48 hit box (each hit box 48) around the same centre as the mock 44 box' },
   { key: 'gear', states: ['nf', 'err', 'off'], reason: 'mock element not drawn', ruling: 'plan C4 and T-B4; G-C7-shell-rows item 7b (a plan-level deviation)', why: 'the app draws the gear on every state; the mock hides it on its state screens (M:2067)' },
   // review#1 (G-R1-FOLD item 1): the page groups only, so a missing bar or heart on a state screen stays open
-  { keys: ['card', 'toast', 'topbubble', 'topbubble@units', 'wordmark'], states: ['nf', 'err', 'off'], reason: 'app testID absent', ruling: 'plan 5.10 and T-N1; G-C7-shell-rows item 7a', why: 'the state screen replaces the page; the mock keeps the page rects behind its state screen' },
+  // task-578 P8: + the chip strip, the rail and their chips (the mock keeps them hidden and covered behind its state screens; lane probe at nf and err)
+  { keys: ['card', 'toast', 'topbubble', 'topbubble@units', 'wordmark', 'cats', 'rail', 'cats#nb', 'cats#ren', 'cats#rent', 'rail#flat', 'rail#suite', 'rail#rear', 'rail#six'], states: ['nf', 'err', 'off'], reason: 'app testID absent', ruling: 'plan 5.10 and T-N1; G-C7-shell-rows item 7a', why: 'the state screen replaces the page; the mock keeps the page rects behind its state screen' },
   { keys: ['topbubble', 'topbubble@units'], texts: ['130', '160', '200'], fails: ['bottom'], centred: true, ruling: 'G-M2-SHELL-REMAINDER item 2 (open question for the operator)', why: 'OS text scaling at k=1 grows the bubble; the mock tsz holds it' },
   // task-565 C10 (acceptance #27; grounder ruling G-C9-NF-REMAINDER): the state screens' rows where the mock and the rulings differ; sets: lots and shell
   { keys: ['back_to_search.text', 'retry.text'], texts: ['100'], states: ['nf', 'err'], sets: ['lots', 'shell'], fails: ['left', 'right', 'text width'], centred: true, ruling: 'RR-1191 (9) precedent (M:1903, M:1905); G-M2-SHELL-REMAINDER item 3; G-C9-NF-REMAINDER item 1', why: 'the mock button draws 400: .v4-app button{font:inherit} (M:915) beats .v23-sb font:700 16px/20px (M:2066), the trap RR-1191 (9) fixed for .v4-adddet; the app draws the declared 700' },
@@ -253,6 +254,8 @@ const centredOf = (row, tol) => Math.abs(row.app.x + row.app.w / 2 - (row.mock.x
  *  the shell groups another card closes, matched as RULED_DIFF entries are (keys, texts, states, widths, heights, every failed measure in fails); offCentre:
  *  only a row whose centre moved (a centred heart stays the ruled 48 hit box, plan T-B6); centreMax: the most the centre may move (G-R1-HEART360). */
 export const RULED_OPEN_ROWS = Object.freeze([
+  // task-578 P8 (Harness-Fidelity-Grounder Q3): at width 360 the rail sits under the picture card, whose height there is task-575 #26's (the card row at 360)
+  { keys: ['rail', 'rail#flat', 'rail#suite', 'rail#rear', 'rail#six'], widths: ['360'], fails: ['top', 'bottom'], card: 'task-575', why: 'the rail sits under the picture card, which differs at width 360 (task-575 #26: the model-bottom table captures window heights 667, 740, 844 and 932 only)' },
   { keys: ['card', 'wordmark'], heights: ['l'], fails: ['top', 'bottom'], card: 'task-575', why: 'the model-bottom table captures widths 360, 390 and 768 only; the l height is 430 wide (task-575 #27)' },
 ]);
 const entryHolds = (d, row, layout, tol) => (d.keys ? d.keys.includes(row.key) : d.key === undefined || d.key === row.key)

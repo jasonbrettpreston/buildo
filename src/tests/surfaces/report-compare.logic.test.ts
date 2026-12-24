@@ -726,4 +726,16 @@ describe('task-578 P8 the cats and rail rows', () => {
     const route = stripComments(fs.readFileSync(path.join(ROOT, 'mobile/app/(auth)/report-compare.tsx'), 'utf8'));
     expect(route).toContain('option: at');
   });
+  it('T-N4 the state screens: the mock keeps the chip strip and the rail hidden behind its not-found and error screens (visibility hidden, covered; lane probe), the app draws neither: ruled as the page groups (plan 5.10 and T-N1; G-C7-shell-rows item 7a)', () => {
+    const un = (key: string) => ({ tier: 'shell', key, group: key.split('#')[0], reason: `app testID absent (${key})` });
+    const keys = ['cats', 'rail', 'cats#nb', 'cats#ren', 'cats#rent', 'rail#flat', 'rail#suite', 'rail#rear', 'rail#six'];
+    expect(keys.map((k) => ruledDiffOf(un(k), { ...DEFAULT_LAYOUT, state: 'nf' }, 'shell')?.ruling ?? null)).toEqual(Array(9).fill('plan 5.10 and T-N1; G-C7-shell-rows item 7a'));
+    expect(keys.map((k) => ruledDiffOf(un(k), { ...DEFAULT_LAYOUT }, 'shell'))).toEqual(Array(9).fill(null)); // on a page a missing chip stays open
+  });
+  it('T-N5 at width 360 the rail and its chips sit lower by the picture card above (task-575 #26; Harness-Fidelity-Grounder Q3): top and bottom only, ruled open to task-575; any other measure stays open', () => {
+    const row = (key: string, app: ReturnType<typeof box>) => ({ kind: 'pair', tier: 'shell', key, group: 'rail', testID: 'x', mock: box(16, 511, 86, 36), app });
+    const at360 = { ...DEFAULT_LAYOUT, width: '360' };
+    expect(['rail', 'rail#flat', 'rail#suite', 'rail#rear', 'rail#six'].map((k) => ruledOpenOf(row(k, box(16, 471, 86, 36)), at360, 'shell'))).toEqual(Array(5).fill('task-575'));
+    expect([ruledOpenOf(row('rail#flat', box(16, 471, 86, 36)), { ...DEFAULT_LAYOUT }, 'shell'), ruledOpenOf(row('rail#flat', box(26, 471, 86, 36)), at360, 'shell'), ruledOpenOf(row('cats#nb', box(16, 471, 86, 36)), at360, 'shell')]).toEqual([null, null, null]);
+  });
 });

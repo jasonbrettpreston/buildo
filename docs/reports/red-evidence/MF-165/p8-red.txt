@@ -33,3 +33,5 @@ Tests:       2 failed, 45 skipped, 47 total
   ● P4 the category chip loop › P8 a chip size change after placing (the text grew) centres the pressed chip again at once
   ● P5 the New Build rail › P8 a chip size change after placing centres the rail again at once
 Tests:       2 failed, 47 skipped, 49 total
+
+# P8 fifth red (2026-12-24, the rows at ec2bbcf12: rail rows at 360 off by the card above; chip strip and rail unpaired on the not-found and error screens, where the mock keeps them hidden and covered): report-compare.logic T-N4 and T-N5 fail by reading at 6f6c96a19 (no entry names cats, rail or rail#<key>; single src files are refused, lane-guard B6; the commit's related run shows them green).
