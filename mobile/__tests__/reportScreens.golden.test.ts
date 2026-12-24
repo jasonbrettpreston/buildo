@@ -666,6 +666,8 @@ describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
     // re-pin 2026-12-24 task-565 C9 (mock .v15-app .v4-addr padding 0 6 0 14, M:1692). Prior: 'px-[18px]'.
     expect(cls(pill)).toEqual(expect.arrayContaining(['h-[48px]', 'rounded-full', 'pl-[14px]', 'pr-[6px]', 'flex-1']));
     expect(kidNodes(pill).map((n) => n.props.key)).toEqual(['title', 'track']);
+    // task-565 C11 (mock .v15-trk margin-right -14, M:1609; set shell at C10: -16 overlapped the gear by 1 px and cut the heart's reach to 47)
+    expect(cls(byKey(top, 'track'))).toEqual(expect.arrayContaining(['-mr-[14px]']));
     expect(cls(byKey(top, 'title'))).toEqual(expect.arrayContaining(['text-[16px]', 'leading-[20px]', 'font-extrabold']));
     expect([byKey(top, 'title')!.props.numberOfLines, byKey(top, 'title')!.children]).toEqual([1, [{ derived: 'address_short' }]]);
   });

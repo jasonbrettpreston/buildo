@@ -1,0 +1,2 @@
+MF-153 C11 red evidence (task-565), 2026-12-24: set shell at C10 read nf/err open 0 but 34 new rows per option: report-track overlap report-gear 1 px and hit reach 47 (the C9 heart margin -16).
+Golden test on C10 code: Tests: 1 failed, 55 skipped, 56 total. After (the mock's -14, M:1609): phone 91 suites, 1791 tests.
