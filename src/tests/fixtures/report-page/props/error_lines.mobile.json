@@ -451,7 +451,7 @@
             "props": {
               "key": "retry",
               "testID": "report-retry",
-              "className": "min-h-[44px] rounded-[12px] border border-report-line bg-transparent px-[18px] h-auto shadow-none opacity-100 active:bg-report-line",
+              "className": "min-h-[48px] rounded-[12px] border border-report-line bg-transparent px-[18px] h-auto shadow-none opacity-100 active:bg-report-line",
               "accessibilityRole": "button",
               "onPress": {
                 "action": "retry"

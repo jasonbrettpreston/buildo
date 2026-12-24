@@ -175,6 +175,8 @@ export function shellStylesOf(z: ReportSizing, category: CardCategory = 'new'): 
     away: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 1 },
     bubbleTitleRow: { height: b.titleRow },
     bubbleFigs: { columnGap: b.colGap },
+    // task-565 C7 (G-C7-shell-rows items 4, 5): the i's 48 hit box takes no more height than the sized label line (prior: a fixed -15 in the class)
+    bubbleInfo: { marginVertical: r2(-(SIZING.bar.hit - b.label.line) / 2) },
     bubbleTitle: fs(b.title), bubbleFig: fs(b.fig), bubbleUnit: fs(b.unit), bubbleLabel: fs(b.label), bubbleNyeLine: fs(b.nye),
     wordmark: { position: 'absolute', left: z.wordmark.left, bottom: z.wordmark.bottom, fontSize: z.wordmark.size, lineHeight: z.wordmark.line, letterSpacing: z.wordmark.spacing, color: z.wordmark.color, opacity: z.wordmark.opacity },
     wordmarkAccent: { color: z.wordmark.accent },

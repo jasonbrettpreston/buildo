@@ -109,18 +109,21 @@ export const ELEMENT_MAP = Object.freeze({
   toast: ['report-toast'],
   costnote: ['report-cost-note'],
   wordmark: ['report-wordmark'],
+  // task-565 C7 (plan 8 'green at close: ... card'): the picture card itself, beside concepts (the gallery, ruled open)
+  card: ['report-card'],
 });
 
 /** task-565 (plan 8): the shell groups and, for each, where the mock draws it and the scene it is measured in. state names a box of the mock's
  *  __v12.state() (rect [left, top, right, bottom] in page px; the wordmark's is relative to the card, v12.card); dom names a mock selector (the bar, #gear
  *  and #set, which state() does not hold, and the Tracked strip, whose state() entry has no rect). press is the mock control and the app testID the scene
  *  presses first; the toast is drawn on the app from the input (the harness route is stateless); the units scene loads both sides in m2. */
-export const SHELL_GROUPS = Object.freeze(['topbar', 'gear', 'settings', 'topbubble', 'toast', 'costnote', 'wordmark']);
+export const SHELL_GROUPS = Object.freeze(['topbar', 'gear', 'settings', 'topbubble', 'toast', 'costnote', 'wordmark', 'card']);
 export const SHELL_MOCK = Object.freeze({
   topbar: { scene: 'rest', dom: 'header.v4-top' },
   gear: { scene: 'rest', dom: '#gear' },
   topbubble: { scene: 'rest', state: 'bubble.page' },
   wordmark: { scene: 'rest', state: 'wmk.rect', relTo: 'v12.card' },
+  card: { scene: 'rest', state: 'v12.card' },
   costnote: { scene: 'costnote', state: 'v12.cnote.rect', press: { mock: '#bI', app: 'report-cost-info' } },
   settings: { scene: 'settings', dom: '#set .v4-set-panel', press: { mock: '#gear', app: 'report-gear' } },
   toast: { scene: 'toast', dom: '#save', press: { mock: '#trk', app: null } },
@@ -164,6 +167,9 @@ export const RULED_OPEN = Object.freeze({
   blueprints: 'task-567', bubble: 'task-567',
   concepts: 'task-575',
 });
+/** task-565 C7 (grounder ruling G-C7-shell-rows item 8): the hit rows of controls other cards draw (group null), by app testID: the option's size, cost and how
+ *  openers (task-579, as MF-161 recorded) and the options opener (task-566, the nearest owner; weaker, for the orchestrator to confirm). */
+export const HIT_RULED_OPEN = Object.freeze([[/^report-o\d+-(size-open|cost-open|how)(>|$)/, 'task-579'], [/^report-options-open(>|$)/, 'task-566']]);
 export const LOADER_PAIRED = Object.freeze(['topbar', 'gear']);
 export const LOADER_CARD = 'task-576';
 export const CAMERA_LINE = 'the opening camera (mock M:7836-7856) is not measured: ruled open, closes with task-576';
@@ -173,9 +179,25 @@ export const ruledOpenOf = (row, layout, set = 'shell') => {
   if (set !== 'shell') return null;
   const g = row.group ?? null;
   if (layout.state === 'slow') return g !== null && LOADER_PAIRED.includes(g) ? null : LOADER_CARD;
+  if (row.kind === 'hit') { const hit = HIT_RULED_OPEN.find(([re]) => re.test(String(row.testID ?? ''))); return hit ? hit[1] : null; }
   if (g === null || SHELL_GROUPS.includes(g)) return null;
   return RULED_OPEN[g] ?? null;
 };
+/** task-565 C7 (grounder ruling G-C7-shell-rows items 1, 2, 3, 7): the ruled differences of the shell rows from the mock, each with its ruling. A failed or
+ *  unpaired shell row an entry matches (its key, its states, the start of its unpaired reason, when given) keeps its row with ruledDiff and counts in
+ *  header.ruledDiff, not in open. Set shell only. */
+export const RULED_DIFF = Object.freeze([
+  { key: 'costnote', ruling: 'RR-1367 item 1; G-C7-shell-rows item 1', why: 'the note reads "The cost is an estimate." (shorter than the mock text); the mock draws it 44 px lower than its code intends (bubble bottom + 6 set in viewport px inside the frame that starts at 44, M:7267), the app 6 under the bubble (plan T-W4)' },
+  { key: 'settings', ruling: 'RR-1367 item 2; G-C7-shell-rows item 2', why: 'title and Units only (no more-preferences line); the header holds the close X in a 48 hit box; the grab bar is the sheet handle outside the box; both bottoms meet' },
+  { key: 'topbar#heart', ruling: 'plan T-B6; G-C7-shell-rows item 3', why: 'the bar heart is a 48 hit box (each hit box 48) around the same centre as the mock 44 box' },
+  { key: 'gear', states: ['nf', 'err', 'off'], reason: 'mock element not drawn', ruling: 'plan C4 and T-B4; G-C7-shell-rows item 7b (a plan-level deviation)', why: 'the app draws the gear on every state; the mock hides it on its state screens (M:2067)' },
+  { states: ['nf', 'err', 'off'], reason: 'app testID absent', ruling: 'plan 5.10 and T-N1; G-C7-shell-rows item 7a', why: 'the state screen replaces the page; the mock keeps the page rects behind its state screen' },
+]);
+export const ruledDiffOf = (row, layout, set = 'shell') => {
+  if (set !== 'shell' || row.tier !== 'shell') return null;
+  return RULED_DIFF.find((d) => (d.key === undefined || d.key === row.key) && (d.states === undefined || d.states.includes(layout.state)) && (d.reason === undefined || String(row.reason ?? '').startsWith(d.reason))) ?? null;
+};
+
 /** mcadopt-standard rule 2 (RR-1263 item 2, RR-1198; grounder ruling G-C6-ruled-open item 6): at text 200 cut text is accepted; such a cut row counts in
  *  header.acceptedCut, not in open. Whether a cut added a line is not measured (UNVERIFIED). */
 export const acceptedCutOf = (row, layout, set = 'shell') => set === 'shell' && row.kind === 'cut' && layout.text === '200';
@@ -401,7 +423,7 @@ export const NO_OVERRIDE_LINE = 'measured, no override applied (page carries non
 export const tableFor = (option, set, results, header, tol = TOLERANCES, ruledEntries) => {
   const rows = []; const notPaired = [];
   const counts = { byMap: 0, byText: 0, unpaired: 0, failed: 0, unpairedReasons: {} };
-  const ruledOpen = {}; let acceptedCut = 0; const lines = [...(header.lines ?? [])];
+  const ruledOpen = {}; const ruledDiff = {}; let acceptedCut = 0; const lines = [...(header.lines ?? [])];
   if (set === 'shell' && results.some((r) => r.layout.state === 'slow' && !r.notPaired)) lines.push(CAMERA_LINE);
   const failedBy = { group: {}, tier: {}, measure: {} };
   const textMeasured = new Set(); const textImitated = new Set();
@@ -426,16 +448,23 @@ export const tableFor = (option, set, results, header, tol = TOLERANCES, ruledEn
       out.failed = fails;
       if (r.noOverride) out.override = NO_OVERRIDE_LINE;
       const ro = fails.length > 0 ? ruledOpenOf(row, r.layout, set) : null;
-      const ac = fails.length > 0 && ro === null && acceptedCutOf(row, r.layout, set);
+      const rd = fails.length > 0 && ro === null ? ruledDiffOf(row, r.layout, set) : null;
+      const ac = fails.length > 0 && ro === null && rd === null && acceptedCutOf(row, r.layout, set);
       if (ro !== null) { out.ruledOpen = ro; bump(ruledOpen, ro); }
+      if (rd !== null) { out.ruledDiff = rd.ruling; bump(ruledDiff, rd.ruling); }
       if (ac) { out.accepted = 'rule 2: cut text accepted at text 200'; acceptedCut += 1; }
-      if (fails.length > 0 && ro === null && !ac) { counts.failed += 1; bump(failedBy.tier, row.tier ?? row.kind); if (row.group) bump(failedBy.group, row.group); for (const f of fails) bump(failedBy.measure, f); }
+      if (fails.length > 0 && ro === null && rd === null && !ac) { counts.failed += 1; bump(failedBy.tier, row.tier ?? row.kind); if (row.group) bump(failedBy.group, row.group); for (const f of fails) bump(failedBy.measure, f); }
       rows.push(out);
     }
-    for (const u of r.unpaired) { const ro = ruledOpenOf(u, r.layout, set); if (ro !== null) bump(ruledOpen, ro); rows.push({ layout: lay, kind: 'unpaired', tier: u.tier, key: u.key, group: u.group, testID: null, reason: u.reason, ...(ro === null ? {} : { ruledOpen: ro }) }); }
+    for (const u of r.unpaired) {
+      const ro = ruledOpenOf(u, r.layout, set); const rd = ro === null ? ruledDiffOf(u, r.layout, set) : null;
+      if (ro !== null) bump(ruledOpen, ro);
+      if (rd !== null) bump(ruledDiff, rd.ruling);
+      rows.push({ layout: lay, kind: 'unpaired', tier: u.tier, key: u.key, group: u.group, testID: null, reason: u.reason, ...(ro === null ? {} : { ruledOpen: ro }), ...(rd === null ? {} : { ruledDiff: rd.ruling }) });
+    }
   }
   // task-565: a row ruled open or accepted is out of the --ruled count and out of open
-  const applied = ruledEntries === undefined ? null : applyRuled(option, rows.filter((x) => x.ruledOpen === undefined && x.accepted === undefined), ruledEntries);
+  const applied = ruledEntries === undefined ? null : applyRuled(option, rows.filter((x) => x.ruledOpen === undefined && x.ruledDiff === undefined && x.accepted === undefined), ruledEntries);
   const ruled = applied === null ? header.ruled ?? [] : applied.ruled;
   const open = applied === null ? counts.failed - ruled.length : applied.open;
   const mockCounts = results.find((r) => r.mockCounts)?.mockCounts ?? null;
@@ -448,6 +477,7 @@ export const tableFor = (option, set, results, header, tol = TOLERANCES, ruledEn
       caveats: ['interior means the mock default lot, not a captured lot', 'page_all_null is the nearest page to empty, not an equal one', 'cut, overlap and hit are measured on the app side'],
       ...(lines.length > 0 ? { lines } : {}),
       ...(Object.keys(ruledOpen).length > 0 ? { ruledOpen } : {}),
+      ...(Object.keys(ruledDiff).length > 0 ? { ruledDiff } : {}),
       ...(acceptedCut > 0 ? { acceptedCut } : {}),
       verdict: open === 0 ? 'green: open 0' : `open ${open}`,
     },

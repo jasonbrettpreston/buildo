@@ -39,8 +39,9 @@ const rj = (p: string): Record<string, unknown> => JSON.parse(fs.readFileSync(pa
 
 /** The host's content, as the phone tests build it (reportPage.behaviour.test.tsx:47): the lifecycle words and the screen's own content file. */
 const content = (): Record<string, string> => {
-  const pres = rj('scripts/surfaces/_schema/report-presentation.json') as { states: { lifecycle: Record<string, string> } };
-  return { ...Object.fromEntries(Object.entries(pres.states.lifecycle).map(([k, v]) => [`states.lifecycle.${k}`, v])), ...(rj('scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json') as Record<string, string>) };
+  const pres = rj('scripts/surfaces/_schema/report-presentation.json') as { states: { lifecycle: Record<string, string>; null_value: string } };
+  // task-565 (C5 grounder ruling G-C5-null-mark): + the page's null mark, as the slice and reportPage.behaviour build it (the bubble's dash)
+  return { ...Object.fromEntries(Object.entries(pres.states.lifecycle).map(([k, v]) => [`states.lifecycle.${k}`, v])), 'states.null_value': pres.states.null_value, ...(rj('scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json') as Record<string, string>) };
 };
 
 /** The harness input: the test page's fields under the host's own prop names (plan section 5). A page with no lifecycle reads loading. task-574: + the
@@ -74,7 +75,9 @@ const collectAppShell = (): Array<{ testID: string | null; text: string; box: Bo
   .map((e) => { const r = e.getBoundingClientRect(); return { testID: e.getAttribute('data-testid'), text: '', box: { x: r.left, y: r.top, w: r.width, h: r.height } }; }).filter((e) => e.box.w > 0 && e.box.h > 0);
 
 /** In the mock page: apply the mock's own attributes, then every data-el element with own text that belongs to the option (no data-opt, its own, or lot). */
-const collectMock = (mockId: string): { container: Box | null; els: unknown[]; counts: Record<string, number> } => {
+// task-565 C7 (grounder ruling G-C7-shell-rows item 7c): on a host state (the miss and error screens) the mock's container is its app frame (.v4-app, the box
+// the app's report-host pairs with), not the option article behind the state screen. Prior: the article always.
+const collectMock = ({ mockId, hostState }: { mockId: string; hostState: boolean }): { container: Box | null; els: unknown[]; counts: Record<string, number> } => {
   const w = window as unknown as { __v31k?: { apply: () => number } };
   if (w.__v31k) w.__v31k.apply();
   const bx = (r: DOMRect): Box => ({ x: r.left, y: r.top, w: r.width, h: r.height });
@@ -83,7 +86,7 @@ const collectMock = (mockId: string): { container: Box | null; els: unknown[]; c
   const els = [...document.body.querySelectorAll('[data-el]')].filter((e) => !e.closest('script, style, .fld') && own(e).length > 0).filter((e) => { const o = e.getAttribute('data-opt'); return !o || o === mockId || o === 'lot'; });
   const drawn = (e: Element): boolean => { const r = e.getBoundingClientRect(); return e.getClientRects().length > 0 && r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
   const anchor = els.find((e) => drawn(e) && ['title', 'bylaw_specs', 'concepts'].includes(e.getAttribute('data-el') ?? ''));
-  const art = (anchor ? anchor.closest('article.opt') : null) ?? [...document.querySelectorAll('article.opt')].find((a) => drawn(a)) ?? null;
+  const art = hostState ? document.querySelector('.v4-app') : (anchor ? anchor.closest('article.opt') : null) ?? [...document.querySelectorAll('article.opt')].find((a) => drawn(a)) ?? null;
   const out = els.map((e) => ({ key: e.getAttribute('data-key'), el: e.getAttribute('data-el'), text: own(e).map((n) => n.nodeValue).join(' '), box: bx(e.getBoundingClientRect()), drawn: drawn(e), textWidth: textWidth(e) }));
   return { container: art ? bx(art.getBoundingClientRect()) : null, els: out, counts: { withText: out.length, keyed: out.filter((e) => e.key).length, bypass: out.filter((e) => !e.key).length, drawn: out.filter((e) => e.drawn).length, groups: new Set(out.map((e) => e.el)).size } };
 };
@@ -178,7 +181,7 @@ for (const job of plan.jobs) {
     const mp = await mockCtx.newPage();
     await mp.goto(`file://${plan.mock}${job.mockQuery}`, { waitUntil: 'load' });
     await mp.waitForTimeout(1500);
-    const mock = await mp.evaluate(collectMock, (job.mockQuery.match(/at=([^&]+)/) ?? [])[1] ?? '');
+    const mock = await mp.evaluate(collectMock, { mockId: (job.mockQuery.match(/at=([^&]+)/) ?? [])[1] ?? '', hostState: !PAGE_STATES.has(job.appPage.page) });
     // task-565: the mock's drawn address (in memory only), fed to the app; then the mock's shell scenes for a shell job
     const address = await mp.evaluate(() => document.querySelector('.v4-addr b')?.textContent ?? null);
     const tool = await loadTool();
@@ -230,7 +233,7 @@ for (const job of plan.jobs) {
         const appShell: Record<string, unknown[]> = { rest: await ap.evaluate(collectAppShell) };
         const tap = async (id: string): Promise<boolean> => ap.locator(`[data-testid="${id}"]`).first().click({ timeout: 3000 }).then(() => true, () => false);
         if (mockShell.costnote && (await tap('report-cost-info'))) { await ap.waitForTimeout(600); appShell.costnote = await ap.evaluate(collectAppShell); await tap('report-cost-info'); await ap.waitForTimeout(300); }
-        if (mockShell.settings && (await tap('report-gear'))) { await ap.waitForTimeout(800); appShell.settings = await ap.evaluate(collectAppShell); await tap('report-settings-close'); }
+        if (mockShell.settings && (await tap('report-gear'))) { await ap.waitForTimeout(1500); appShell.settings = await ap.evaluate(collectAppShell); await tap('report-settings-close'); }
         const fresh = async (shell: ShellInput): Promise<Page> => {
           const ctx = await browser.newContext({ viewport: job.viewport, reducedMotion: reduce });
           const pg = await ctx.newPage();

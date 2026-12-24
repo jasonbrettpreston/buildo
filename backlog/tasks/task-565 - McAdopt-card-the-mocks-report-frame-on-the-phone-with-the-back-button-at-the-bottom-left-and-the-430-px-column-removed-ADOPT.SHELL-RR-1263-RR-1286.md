@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcshell565'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-24T01:39:00Z'
+updated_date: '2026-12-24T01:40:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -732,4 +732,6 @@ Dated note 2026-12-23 (size overrun; RR-1369, the orchestrator decision on Size-
 2026-12-23 C7 Files line widened by src/tests/fixtures/report-page/props/error.mobile.json (grounder ruling G-C7-files-error-golden, text unchanged at the lane's grounders/G-C7-files-error-golden.md; RR-0570): the Retry hit box fix to 48 (G-C7-shell-rows item 8) changes one className in lifecycleProps('error'), so the error props golden's props member is rewritten by hand (the capture keeps props). This supersedes plan 5.10's 'lifecycleProps is unchanged, so no props golden moves'. Undo: revert the Files line edit, the className and this note (or revert the 48 fix).
 
 2026-12-23 C7 Files line widened by src/tests/fixtures/report-page/props/error_lines.mobile.json (grounder ruling G-C7-files-error-lines-golden, text unchanged at the lane's grounders/; RR-0570): the checked-state error golden holds the same Retry className, so its one class is rewritten too; the earlier ruling's 'no other reader moves' missed it. Undo: revert the Files line edit, the className and this note.
+
+2026-12-23 C7 fixes from the first shell comparison (o1, 42 layouts; grounder ruling G-C7-shell-rows, text unchanged at the lane's grounders/G-C7-shell-rows.md): the bubble's i is a 48 hit box with its vertical margin derived from the sized label line (shell.bubbleInfo; it no longer holds the bubble 3 px taller at k below 1); the wordmark's BLD tail carries 13/16 and -0.39 px (the Text default 16/24 won on the nested Text); Retry is 48. The tool: the picture card pairs as a shell row (card); RULED_DIFF records the ruled differences (cost note RR-1367 and the mock's own 44 px offset; settings RR-1367 and the 48 X; the bar heart's 48 hit box, T-B6; the state screens replacing the page; the gear on every state, a plan-level deviation); HIT_RULED_OPEN names the option openers' cards (task-579; the options opener task-566, weaker, for the orchestrator to confirm); the measure compares a host state against the mock's app frame, not the option article behind it (the 900 px rows were the tool's), and waits 1500 ms for the settings sheet. Found in passing: the C5 null mark was missing from the measure's content (every harness draw threw); fixed in this commit. Undo per item in the ruling text.
 <!-- SECTION:NOTES:END -->

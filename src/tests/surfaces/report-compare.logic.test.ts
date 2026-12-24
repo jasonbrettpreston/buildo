@@ -24,7 +24,7 @@ import path from 'node:path';
 import {
   DEFAULT_LAYOUT, OPTION_IDS, appPageOf, homeRel, lotsSet, STOREYS_MAP, testPagesOf, triplesSet, TOLERANCES, drawnSha, fullSet, judge, layoutProblems, mockQuery, notPairedReason, pair, ruledProblems, run, sha256, shaRefusal, subset,
   STATE_PAGE, tableFor, tableName, viewportOf, writeRun,
-  CAMERA_LINE, ELEMENT_MAP, LOADER_LT, RULED_OPEN, SHELL_GROUPS, SHELL_MOCK, layoutsOf, parseArgs, shellPairs, shellSet,
+  CAMERA_LINE, ELEMENT_MAP, HIT_RULED_OPEN, LOADER_LT, RULED_DIFF, RULED_OPEN, ruledDiffOf, ruledOpenOf, SHELL_GROUPS, SHELL_MOCK, layoutsOf, parseArgs, shellPairs, shellSet,
 } from '../../../scripts/analysis/report-compare.mjs';
 
 const ROOT = process.cwd();
@@ -547,5 +547,25 @@ describe('task-565 the shell rows (T-H1 to T-H5)', () => {
     // outside set shell nothing is ruled open or accepted: the other sets keep their MF-147 and MF-148 form
     const sub = tableFor('o1', 'subset', [{ layout: { ...DEFAULT_LAYOUT, state: 'slow' }, pairs: [failed('chips', 'chips')], unpaired: [], cut: [], overlap: [], hit: [] }] as never, header as never) as { header: Record<string, unknown> };
     expect([sub.header.open, sub.header.ruledOpen, sub.header.lines]).toEqual([1, undefined, undefined]);
+  });
+  // task-565 C7 (grounder ruling G-C7-shell-rows): the ruled differences of the shell rows, the hit rows of other cards' controls, the card pair; set shell only.
+  it('T-H5b ruled differences (cost note, settings, bar heart, state screens) and other cards hit rows count apart from open; the card pairs', () => {
+    const t = tableFor('o1', 'shell', [
+      { layout: { ...DEFAULT_LAYOUT }, pairs: [{ ...failed('costnote', 'costnote'), tier: 'shell' }, { ...failed('topbar', 'topbar#heart'), tier: 'shell' }, { ...failed('wordmark', 'wordmark'), tier: 'shell' }], unpaired: [], cut: [], overlap: [],
+        hit: [{ kind: 'hit', testID: 'report-o1-cost-open', group: null, w: 30, h: 30 }, { kind: 'hit', testID: 'report-options-open>c1', group: null, w: 30, h: 30 }, { kind: 'hit', testID: 'report-cost-info', group: null, w: 44, h: 44 }] },
+      { layout: { ...DEFAULT_LAYOUT, state: 'nf' }, pairs: [], unpaired: [{ tier: 'shell', key: 'wordmark', group: 'wordmark', reason: 'app testID absent (report-wordmark)' }, { tier: 'shell', key: 'gear', group: 'gear', reason: 'mock element not drawn' }], cut: [], overlap: [], hit: [] },
+    ] as never, header as never) as { header: Record<string, unknown>; rows: Array<Record<string, unknown>> };
+    expect(t.rows.map((r) => [r.key ?? r.testID, r.ruledDiff ?? r.ruledOpen ?? null])).toEqual([
+      ['costnote', 'RR-1367 item 1; G-C7-shell-rows item 1'], ['topbar#heart', 'plan T-B6; G-C7-shell-rows item 3'], ['wordmark', null],
+      ['report-o1-cost-open', 'task-579'], ['report-options-open>c1', 'task-566'], ['report-cost-info', null],
+      ['wordmark', 'plan 5.10 and T-N1; G-C7-shell-rows item 7a'], ['gear', 'plan C4 and T-B4; G-C7-shell-rows item 7b (a plan-level deviation)'],
+    ]);
+    expect(t.header.open).toBe(2);
+    expect(ruledDiffOf({ tier: 'shell', key: 'wordmark', reason: 'app testID absent (x)' }, { ...DEFAULT_LAYOUT }, 'shell')).toBeNull();
+    expect(ruledDiffOf({ tier: 'shell', key: 'costnote' }, { ...DEFAULT_LAYOUT }, 'lots')).toBeNull();
+    expect(ruledOpenOf({ kind: 'hit', testID: 'report-o1-cost-open', group: null }, { ...DEFAULT_LAYOUT }, 'lots')).toBeNull();
+    expect([RULED_DIFF.length, HIT_RULED_OPEN.length, ELEMENT_MAP.card, SHELL_MOCK.card]).toEqual([5, 2, ['report-card'], { scene: 'rest', state: 'v12.card' }]);
+    const src = stripComments(fs.readFileSync(path.join(ROOT, 'tests/e2e/report-compare.measure.ts'), 'utf8'));
+    expect(src).toContain("hostState ? document.querySelector('.v4-app')");
   });
 });

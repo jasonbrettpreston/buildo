@@ -79,13 +79,16 @@ export const REPORT_PAGE_LAYOUT = {
   cardFill: 'absolute left-0 right-0 top-0 bottom-0',
   cardPicture: 'absolute left-0 right-0 top-0 bottom-0',
   cardWordmark: 'font-extrabold',
-  cardWordmarkTail: 'font-extrabold text-report-wordmark',
+  // task-565 C7 (grounder ruling G-C7-shell-rows item 6): the BLD tail carries the wordmark's own 13/16 and -0.39 px, as the Text default text-base would
+  // win over the inherited sizes on the nested Text (16/24 measured); precedent :530. Prior: 'font-extrabold text-report-wordmark'.
+  cardWordmarkTail: 'text-[13px] leading-[16px] tracking-[-0.39px] font-extrabold text-report-wordmark',
   chipBand: 'justify-center',
   shellState: 'items-stretch justify-center',
   lifecycle: 'flex-1 items-center justify-center gap-[12px] bg-report-page px-[16px] py-[56px]',
   lifecycleText: 'text-center text-[16px] leading-[24px] font-normal text-report-muted',
   // MF-48 Stage B (B-4 b; nav audit #3 / review F-11): the error state's Retry and the screen's Back, in the existing hide / cancel button styles
-  retry: 'min-h-[44px] rounded-[12px] border border-report-line bg-transparent px-[18px] h-auto shadow-none opacity-100 active:bg-report-line',
+  // task-565 C7 (grounder ruling G-C7-shell-rows item 8): the Retry hit box is 48 (the mock's .v23-sb min-height 48, M:2066). Prior: min-h-[44px].
+  retry: 'min-h-[48px] rounded-[12px] border border-report-line bg-transparent px-[18px] h-auto shadow-none opacity-100 active:bg-report-line',
   retryText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
   top: 'bg-report-page',
   back: 'min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-transparent px-0 h-auto shadow-none opacity-100 active:bg-report-line',
@@ -140,7 +143,9 @@ export const REPORT_PAGE_LAYOUT = {
   bubbleUnit: 'text-[13px] leading-[18px] font-semibold text-report-soft',
   bubbleLabelRow: 'flex-row items-center',
   bubbleLabel: 'text-[11px] leading-[14px] font-semibold tracking-[0.11px] text-report-soft',
-  bubbleInfo: 'min-h-[44px] h-[44px] w-[44px] -my-[15px] -ml-[13px] -mr-[16px] items-center justify-center bg-transparent px-0 shadow-none opacity-100',
+  // task-565 C7 (grounder ruling G-C7-shell-rows items 4 and 5): the i is a 48 hit box around the same drawn icon (2 more each side: -15 and -18 across); its
+  // vertical margin is derived from the sized label line (shell.bubbleInfo), so it scales with k as the mock's does. Prior: 44 box, fixed -my-[15px], -13 and -16.
+  bubbleInfo: 'min-h-[48px] h-[48px] w-[48px] -ml-[15px] -mr-[18px] items-center justify-center bg-transparent px-0 shadow-none opacity-100',
   bubbleNye: 'text-center text-[10.5px] leading-[10px] font-medium tracking-[0.1px] text-report-soft',
   costNote: 'rounded-[10px] bg-report-ink px-[12px] py-[6px] shadow-report-small',
   costNoteText: 'text-[12.5px] leading-[16px] font-medium text-report-card',

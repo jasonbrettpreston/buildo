@@ -313,6 +313,20 @@ describe('T-B the bar and the lot heart on the route (red: Track this lot was a 
     fireEvent.press(screen.getByTestId('report-o1-size-open'));
     expect(screen.getByTestId('report-detail-back').findAll((n) => n.props.size !== undefined)[0]?.props.size).toBe(22);
   });
+  // task-565 C7 (dated 2026-12-23; grounder ruling G-C7-shell-rows items 4, 5, 6, 8; plan section 8 'the hit rows of back, heart, gear, i and Undo'): the
+  // T-B6 list gains the bubble's i (a 48 hit box, its vertical margin derived from the sized label line so it scales with k) and the error Retry (48); the
+  // wordmark's BLD tail carries the wordmark's own sizes. Red before C7: the i was a 44 box with a fixed -15 margin, Retry 44, the tail 16/24.
+  it('T-B6b the i is a 48 hit box whose vertical margin follows the label line (k 1 and k below 1); Retry is 48; the BLD tail is 13/16', () => {
+    const { REPORT_PAGE_LAYOUT: PL } = require('@/constants/reportPage') as typeof import('@/constants/reportPage');
+    expect([PL.bubbleInfo.match(/(?:^| )h-\[(\d+)px\]/)?.[1], PL.bubbleInfo.match(/w-\[(\d+)px\]/)?.[1], /-my-/.test(PL.bubbleInfo)]).toEqual(['48', '48', false]);
+    const at = (w: number, h: number) => { const z = reportSizing({ slot: null, window: { w, h }, fontScale: 1 }); return [shellStylesOf(z).bubbleInfo?.marginVertical, z.bubble.label.line]; };
+    const [m1, l1] = at(390, 844); const [m2, l2] = at(390, 667);
+    expect([m1, l1]).toEqual([-17, 14]);
+    expect(m2).toBe(Math.round((-(48 - (l2 as number)) / 2) * 100) / 100);
+    expect(l2 as number).toBeLessThan(14);
+    expect(PL.retry).toContain('min-h-[48px]');
+    expect(PL.cardWordmarkTail.split(' ')).toEqual(expect.arrayContaining(['text-[13px]', 'leading-[16px]', 'tracking-[-0.39px]']));
+  });
   it('T-B7 the pill: 48 high, the address without the city part in 800 16/20 on one line, the heart inside, labelled with the full address', () => {
     drawn();
     render(<Screen />);

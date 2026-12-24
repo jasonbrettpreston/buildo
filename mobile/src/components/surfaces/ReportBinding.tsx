@@ -998,7 +998,7 @@ export function bubbleProps(b: BubbleShape, heart: HeartState | null): PropsNode
       b.costDash ? dash('bubble-cost-dash') : node('Text', { key: 'bubble-cost-value', testID: 'report-bubble-cost', className: L.bubbleFigText, style: { derived: 'shell.bubbleFig' } }, [{ derived: 'bubble.cost' }]),
       node('View', { key: 'bubble-cost-label-row', className: L.bubbleLabelRow }, [
         node('Text', { key: 'bubble-cost-label', testID: 'report-bubble-cost-label', className: L.bubbleLabel, style: { derived: 'shell.bubbleLabel' } }, [{ content: 'tile.cost.label' }]),
-        node('Button', { key: 'bubble-cost-info', testID: 'report-cost-info', className: L.bubbleInfo, accessibilityRole: 'button', accessibilityLabel: { content: 'shell.about_total_build_cost' }, accessibilityState: { expanded: b.noteOpen }, onPress: { action: 'toggle_cost_note' } }, [
+        node('Button', { key: 'bubble-cost-info', testID: 'report-cost-info', className: L.bubbleInfo, style: { derived: 'shell.bubbleInfo' }, accessibilityRole: 'button', accessibilityLabel: { content: 'shell.about_total_build_cost' }, accessibilityState: { expanded: b.noteOpen }, onPress: { action: 'toggle_cost_note' } }, [
           node('Icon', { key: 'bubble-cost-info-icon', icon: 'Info', size: BUBBLE.info, color: BUBBLE.infoColor, 'aria-hidden': true }),
         ]),
       ]),
