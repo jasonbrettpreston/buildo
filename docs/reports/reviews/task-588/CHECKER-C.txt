@@ -1,0 +1,138 @@
+Old-Card-Checker-C report: task-378, task-395, task-372, task-374, task-384 (read-only; I ran nothing).
+
+Method note. The lane folders for 378, 395 and 374 hold 325, 129 and 162 untriaged lens findings. I could not rule every finding one by one. I ruled the named and recurring ones by class against today's code. The classes I did not rule individually are listed under UNVERIFIED.
+
+Retro files outside the repo. These exist and are not in the lane folders: ~/Buildo-scratch/lanes-20261119/inc1b/retro/BL-FIXTUNE/GROUNDER.md, BL-REPORTOWN/GROUNDER.md, BL-FIXFOOT/RETRO-374.md and BL-FIXPROJ/RETRO-372-373.md. I used them only as pointers. Every ruling below rests on today's code.
+
+All commits are ancestors of origin/wf1/mb-rulings. That covers d5f239cec, 25bc874c7, ef93041bf, 4ad8c840e, 29912ef52, 0b7d64336, bf8d21794, 2744b12df, ba0892689, b01c90e60, 49fb1bd92, ec063fd58, 86087f7bc, ab40b8ecb, 0913e3f21 and c8121a5e3. TRUEUP.md lists c9c60948c and c20a2551d for 372 and 374. They are "board edits" docs commits, also ancestors, not the code commits.
+
+## task-378 SOUND WITH OPEN ITEMS
+1. Landed: d5f239cec, 25bc874c7, ef93041bf. Folds 25bc874c7 and ef93041bf are `fix(...)` commits; the merge-base check passes for all three. The card still reads OPERATOR.
+2. Review outputs: the lane has FINDINGS.md (untriaged) and 25 lens output files. The only independent ruling is the retro GROUNDER.md in scratch (125 findings). My rulings on today's code:
+   - UNRESEARCHED slice value crashes bundle load: CONFIRMED, latent. See the shared defect section below.
+   - Rule 3 gap (no registration, bounds or on_invalid for continue_wait_ms, stale times, retry): FIXED by task-395 and task-454. scripts/seeds/logic_variables.json holds `maxbld_page_continue_wait_ms 60000 min 1000 max 600000`, plus the stale, retry and debounce rows. Slices carry `bounds` (mobile/src/generated/surfaces/mobile_parcel_semi_question.json).
+   - continue_wait_ms accepted 0 (error-paths#1): FIXED. min is now 1000, clamp.
+   - entitlement_stale_ms had no maximum (error-paths#2): FIXED. max is 600000.
+   - Phone area-factor copies still typed: FIXED. mobile/src/lib/leadDetailFormat.ts:14-15 reads "no conversion factor lives on the phone"; parcelCostFormat.ts:84 reads the same. The card says this moved to task-411.
+   - Semi-question "answers logic_variables" wording (LOW): descriptor line 280 was not re-read; I treat it as folded into the task-395 registration. Not individually settled.
+   - Entitlement contract cite: the contract cites useParcelLookup.ts:362, the `useParcelEntitlement` function line. The staleTime read is at :368, so the cite has drifted slightly (LOW). The cite is stale, not wrong.
+   - Test pins text (fix-tune.logic.test.ts:33, :76): CONFIRMED, LOW. The test file is still present and was last touched by later cards.
+   - red.out and commit.out not in the lane folder: CONFIRMED. The lane holds only red2.out and red3.out, so round-1 red is not on file.
+   - Fingerprint-recapture HIGH findings: REJECTED. These were about the web goldens being edited by hand; ReportPage.tsx and the phone files are not in FP_FILES (scripts/surfaces/report-checks.mjs:22-28).
+3. Acceptance lines:
+   - #1 Each defect confirmed with file:line: met. The plan text cites file:line, for example semiQuestion.ts:16-17 and useParcelLookup.ts:137.
+   - #2 Tests red first, then green, no value change: partly met. Values are unchanged today (slice config is 60000, 0, 3, 60000). Red is proven only for rounds 2 and 3, not round 1.
+   - #3 Lens per rule list and a separate grounder verdict on file: not met in the lane folder. The only verdict is the scratch GROUNDER.md.
+   - Behaviour today: sliceNumber (mobile/src/lib/sliceConfig.ts:13) holds each read to its bounds. semiQuestion.ts:18 reads `sliceNumber(slice, 'continue_wait_ms')`. useParcelLookup.ts:63-66 reads the retry count, both stale times and the minimum query length.
+4. The lookup contract field_whitelist has 120 names and no "semi". src/lib/parcels/geometry.ts:8 reads `pinnedSetting(seed,'parcels_m_to_ft')`. The massing formatter now takes the factor as an argument (src/lib/massing/geometry.ts:113). sliceNumber was rewritten by task-395 and task-454; the hooks and the slice are in the shape this card made.
+5. Open items:
+   - MED: UNRESEARCHED crash (shared defect below).
+   - LOW: wording and cite drift above.
+   - LOW: the sliceNumber key is a plain string, so a mistyped key throws only at module load. CONFIRMED.
+   - Phone-test green was never proven locally and I cannot tell it by reading (UNVERIFIED).
+
+## task-395 SOUND WITH OPEN ITEMS
+1. Landed: 4ad8c840e, 29912ef52, fold 0b7d64336, bf8d21794 (test pins). The card still reads OPERATOR.
+2. The lane has FINDINGS.md (325 findings, no grounder, no TRIAGE.md) and many lens files. No independent ruling exists in the repo or in scratch for this lane (no retro/BL-CFGBOUNDS folder). By class:
+   - Round-1 design findings (bounds in the schema, d.ts typing, `d.config.bounds` unguarded, census duplicates): REJECTED as moot. The operator superseded that design with "yes follow the rules register them." Bounds are now registered seed rows (scripts/seeds/logic_variables.json, `maxbld_page_*` rows) and the emitter checks them (scripts/surfaces/emit-mobile-surfaces.mjs:68-86, pageSettingBounds). A config of only UNRESEARCHED keys gives `{}` and no problem, and a test pins that (src/tests/surfaces/surface-conformance.logic.test.ts:1332).
+   - HIGH out-error-paths#1 and out-ux#1, an UNRESEARCHED value crashes the reader: CONFIRMED, still open. See the shared defect.
+   - out-error-paths#4, a clamp used silently: FIXED. sliceConfig.ts:21-26 `console.warn`s with the key and both values.
+   - out-code-review#2, a null bounds entry throws a TypeError: FIXED. sliceConfig.ts:17 checks `typeof b !== 'object'` and null and names the key.
+   - out-ux-gen-census#1, min_query_len range 3 to 120: met. It matches the server range, and the seed row reads 3/3/120.
+   - Clamping lookup_stale_ms below 0 up to 0 (always refetch): CONFIRMED, LOW. The seed min is 0; this is a design choice under the operator's "register them".
+   - Compliance findings that cite out-of-scope scripts/ edits, test-file type, "no pasted context", 137 trailer or status line, or Spec 96 §11 targets: REJECTED. These are misapplied lists or process points. The queue-137 "status line in same commit" finding is a record-keeping point, not code.
+3. The card has no acceptance criteria, so I judged against its plan:
+   - Six page settings registered with bounds and on_invalid: met. The seed carries the eight `maxbld_page_*` rows, six at the time plus task-454's candidate_cap and recent_max. The emitter refuses a missing or mismatched row (emit-mobile-surfaces.mjs:75-81).
+   - One reader: met. sliceNumber is used at useParcelLookup.ts:63-66, semiQuestion.ts:18, recentSearchesStore.ts:58 and SearchBinding.tsx:36-41.
+   - Dead second copy of the debounce removed: met. mobile/src/constants/parcelSearch.ts has no 400 debounce.
+   - Spec 128 Rule 3 dated note: met. docs/specs/02-web-admin/128_surface_standard_policy.md:45 carries the 2026-11-20 task-395 note.
+   - mobile/__tests__/sliceConfig.test.ts exists. Phone test run is UNVERIFIED.
+   - "Refuse UNRESEARCHED for a registered setting with a planted-defect test" (card note): NOT met. See the shared defect.
+4. Files still exist and have been extended by task-454 (candidate_cap, recent_max). task-411 took the area factor.
+5. Open item: MED, the UNRESEARCHED gap (shared). The defect is not live in any slice today.
+
+Shared defect for 378 and 395: a slice value UNRESEARCHED crashes bundle load. It is still unfixed in code, and no instance is live today.
+- Cause: the schema still allows UNRESEARCHED for every page-setting key (scripts/surfaces/_schema/surface.schema.json, keys carry `anyOf [{const UNRESEARCHED},{integer min 0}]`; debounce_ms at about :2605 and continue_wait_ms at about :2631).
+- The validator test blesses it: surface-conformance.logic.test.ts:1275, `u.config.lookup_stale_ms = 'UNRESEARCHED' ... expect(v(u)).toBe('')`.
+- The emitter skips non-numbers: emit-mobile-surfaces.mjs:68-69, `if (typeof v !== 'number' || ...) continue`. It writes the string into the slice with no bounds.
+- The phone then throws at module scope. sliceNumber (sliceConfig.ts:15) reads `surface config "..." is missing or not a finite number`. It is called at module scope in useParcelLookup.ts:63-66, semiQuestion.ts:18 and SearchBinding.tsx:36-41.
+- Not live today: no generated slice under mobile/src/generated/surfaces carries UNRESEARCHED. The only mobile descriptor holding it for debounce_ms and min_query_len is overlay_search_permits_sheet (scripts/surfaces/estate_other/F92/surfaces/overlay_search_permits_sheet.descriptor.json). It has no generated slice, so I take it as unconverted (I did not read the converted manifest).
+- Severity: MED, because one descriptor edit would make a bundle-load crash for every importing screen. It is a latent gate gap, not a live crash. The card's "Add: ... planted-defect test" line was never done.
+
+## task-372 SOUND WITH OPEN ITEMS
+1. Landed: 2744b12df, 83f7dc9e3, ba0892689. The last is the fold, which the later notes call ba0892689. Also bddcb8257 (the 2026-12-22 note commit, records only). All are ancestors.
+2. Lane outputs: FINDINGS.md (5 lines, a count list by id, no verdicts), TRIAGE.md, review/plan-lens and out-lens, D1-OPERATOR-DRAFT.md. TRIAGE.md is lane-authored, not independent. The independent file is the retro RETRO-372-373.md in scratch. By class:
+   - D1, the freshness compare omits settings sha and evaluator version: FIXED. src/lib/report-projection/project.ts:618-621 (`recordMoved`) moves "evaluator" and "settings" on a stamp difference, and :639 applies it. This is task-265 ST.P1, as the card's 2026-12-22 note says. The compare is applied when a record is passed; rows read without a record still compare only layer2, catalogue and switchboard (:636-638). I did not trace whether the route always passes a record (UNVERIFIED). D1 is not live.
+   - D2, the factor typed in the formatter: FIXED. src/lib/report-projection/format.ts:11 takes `sqftPerM2` as an argument. The registered pinned row `parcels_sqm_to_sqft` 10.7639/10.7639/10.7639 sits in the seed.
+   - D9, the window typed: FIXED. project.ts:167 reads `pinnedWindow(seed,'maxbld_report_lot_size_implausible_min_sqm','..._max_sqm')`. src/lib/report-projection/pinned-settings.ts throws when a row is absent, unpinned or the window inverted (the TRIAGE KEEP-fixed items).
+   - D6, the rounding property test: met. src/tests/property/report-sqft-rounding.property.test.ts (fast-check; whole number within 0.5 of n x 10.7639; monotonic; grouping; refuses a negative, NaN or infinity).
+   - Retro defect (2), seed text "migration owed": FIXED by task-454. The seed rows at scripts/seeds/logic_variables.json:8200-8215 now say "No DB mirror row is owed" and cite decision-37.
+   - Retro defect (5), src/components/admin/lead-inspector/CoaClassificationPanel.tsx:280 types `10.764`: CONFIRMED, still live. The line reads `Math.round(modeled_gfa_sqm * 10.764)`. It is outside the card's D-scope, display-only, in the admin panel. LOW.
+   - Other typed 10.7639 copies today: src/lib/parcels/display-rules.ts:8 is a comment, mobile/src/constants/buildAnimation.ts:61 `sampleSqftPerM2: 10.7639`, and scripts/lib/units.js:32 and write.js:312 (scripts, not UI). The first is a sample constant, not read on the card path. Not ruled further.
+   - Lane's typed 10.7639 in the property test: REJECTED. It is the intentional independent reference.
+3. Acceptance lines:
+   - #1 defects confirmed with file:line: met (plan and lane notes).
+   - #2 red first: met. red.out and red2.out exist and the TRIAGE records the red.
+   - #3 lens per rule list and a separate grounder verdict on file: not met in the lane folder. The retro file is the nearest and sits in scratch.
+   - #4 no golden moves: met per the lane note. I could not run the goldens (UNVERIFIED).
+4. The files stand: format.ts, project.ts, pinned-settings.ts. project.ts has been extended heavily by later cards. D1's compare lives in task-265's code.
+5. The operator ruling (RR-1270 item 2) says mark BUILT. The work is sound. The card status was never changed (the close check refused it).
+
+## task-374 SOUND WITH OPEN ITEMS
+1. Landed: b01c90e60 (D7 route links), e47f3d9c8 (lane report), 49fb1bd92 (44 px wide as well as tall). The fold sha in the grounder note is 205f67424; the board form is 49fb1bd92. All ancestors.
+2. Lane outputs: FINDINGS.md (129 findings), lens/ (29 files), no GROUNDER.md, no TRIAGE.md. The independent file is the retro RETRO-374.md in scratch, which says the code is sound. By class:
+   - D7, plain anchor instead of a route link: FIXED. src/components/report/ReportPage.tsx:14 imports `Link from 'next/link'`; :695 `case 'Button': return <Link key={key} href=...>`.
+   - D8, no 44 px target: FIXED. ReportPage.tsx:684 `link: 'inline-flex min-h-11 min-w-11 items-center justify-center ...'`. This covers the HIGH eng-s1#1 and Deepseek width findings.
+   - HIGH fingerprint and golden-recapture findings (surface-126-p1, plan-surface-127/128): REJECTED. FP_FILES in scripts/surfaces/report-checks.mjs:22-28 holds five schema JSONs; ReportPage.tsx is not among them.
+   - HIGH Deepseek "external or undefined href breaks under next/link": REJECTED. The test pins `HREFS = ['/terms','/privacy','/help']` (src/tests/surfaces/site-footer-route.ui.test.tsx).
+   - HIGH "min-h-11 is 2.75rem not 44px": a design note only; the repo uses `min-h-11` throughout the report file.
+   - Process HIGHs (no 375px viewport test, "red means a commit attempt", no compliance lens in plan, G5 doc-4): REJECTED as plan-round process points, not code defects. Whether red.out shows the 2-failed run was not independently opened beyond the card note.
+   - Comments contradict the code (retro defect 5): partly CONFIRMED, LOW. ReportPage.tsx:679 and footerNode.ts:7 still say "drawn with plain tags (the report renders without a Mantine provider)". The footer now renders `next/link`. The phrase is partly true (no Mantine) and partly stale.
+   - The 44 px test pins class tokens only: CONFIRMED, LOW. The planned static-footer control was not seen.
+3. Acceptance lines:
+   - #1: met. The plan cites ReportPage.tsx:251 and :240, matching the pre-fix lines.
+   - #2 red first: met per note and red.out. I did not open red.out.
+   - #3 lens per list and a separate grounder verdict on file: not met in the lane folder (the card says so itself, retro defect 4).
+   - #4 shared footer builder and its three users in parity: met by inspection. src/components/surfaces/web/footerNode.ts is the one builder, used by StaticBinding, SearchBinding and ReportPage. The parity tests were not run (UNVERIFIED).
+4. The files stand. ReportPage.tsx has been changed many times since (MF-119, MF-141 and others), but the footer code at :682-715 is the task's.
+5. Open items are LOW only: the stale "plain tags" comments, the class-token-only test, and the Files line omitting site-footer-route.ui.test.tsx.
+
+## task-384 SOUND WITH OPEN ITEMS
+1. Landed (two lanes): ec063fd58, 86087f7bc, 6379a82e3 (BL-REPORTOWN part one); ab40b8ecb, d17fc7499, e9e3e8deb (REPORTOWN2 part two, rebased from b1fff68cd); 0913e3f21 and merge c8121a5e3 (R-18 auth_class_parity fix). The card note says part one's "owned and under the surface checks" claim was untrue until part two. All are ancestors.
+2. Lane outputs: BL-REPORTOWN and BL-REPORTOWN2 each have FINDINGS.md (229 and 359 lines), untriaged. The independent files are the retro BL-REPORTOWN/GROUNDER.md in scratch (part one) and the "grounder read" in the card's notes (part two). Rulings:
+   - Part-one defect, "no check judges the three files": FIXED by part two. The files are listed in scripts/surfaces/_schema/bindings.json:29-31 and judged by C-12 (surface-conformance.logic.test.ts:1096-1130).
+   - Descriptor lacked an auth_class_parity check (the push-station failure): FIXED. scripts/surfaces/platform_shared/F14/surfaces/binding_web_report.descriptor.json:127-128 `binding_web_report_auth_class_parity`.
+   - The three shrink-only pin holes (grounder read item 1; carried to task-285 on 2026-12-22): CONFIRMED, still open. The pin compares counts only (reportRendererProblems, :1105-1117). The display-text check looks only at lines matching "JSX text" or "string child" (isDisplayText, :1100). Text inside a ternary or template literal is therefore unseen, and an attribute swap leaves the count equal. MED. task-285 is WAITS and carries a note owing these holes, so the card holding them is real but unfixed.
+   - No test asserts the "Details" text (item 4): CONFIRMED, LOW. The meta line is covered by the parity golden (src/tests/surfaces/parity.golden.test.ts:72-73) but I found nothing asserting the details label.
+   - Five lists with no output review, so the output lenses ran on a reduced diff (item 2): CONFIRMED as history; I cannot settle it by reading what those lenses would find. UNVERIFIED.
+   - Trailer MF-57 versus MF-14 (item 3): the card records it as the lane's own choice under RR-0332, not a ruling. A record point, not code.
+   - The 197 and 105-golden restamp collision with task-411 (item 5): not checkable by reading, UNVERIFIED.
+   - Compliance HIGHs about missing grounder file, "plan lens before code", "Spec 137 status line" and "spec not updated": REJECTED as process points. The out-of-scope-files (scripts/) HIGHs are REJECTED because the card's plan and the protected-path ruling at MORNING-DECISIONS.md:1421-1422 name those files.
+3. Acceptance lines:
+   - #1 rule-lists resolve lists surface-136/126/127/128/135 for the three files: met by inspection of src/tests/backlog/rule-lists-table.logic.test.ts:304 (`FILES` = the three files) and mcbylaws/protected-paths.json:30 `"src/components/report/**"` in `frontend`. I did not run `resolve`.
+   - #2 listed as web REPORT modules and judged by C-2b and C-8, display text 0, pins per file and kind: met. REPORT_RENDERER_PIN at :42 holds per-file counts; they were re-measured by later cards (task-484, -497, -518, -522, -519, -521, -485, -132 comments at :44-90), each with a dated comment. The pin is now well above the original 92/13/0 and 171/41/1 baseline. The current values were not run.
+   - #3 ReportView's strings are content: met. scripts/surfaces/_schema/report-presentation.json `states.view` = `{"details":"Details","meta":"confidence: {confidence} · provenance: {provenance}"}`; src/components/report/ReportView.tsx:10-13 `const UI = presentation.states.view`. Whether exactly 105 goldens moved is not checkable now.
+   - #4 push gate asks y on mcbylaws/protected-paths.json and bindings.json: met. bindings.json is at mcbylaws/protected-paths.json:73; protected-paths.json guards itself through its own `frontend` and protected lists (I read the $comment, not the rule's enforcement code).
+4. The files stand and are heavily extended. The pin is now much larger because ReportPage.tsx grew; this card's structure is intact.
+5. Per RR-1270 item 2 the card is to be marked BUILT; the status was never changed (the close check refused).
+
+## Summary
+- task-378: SOUND WITH OPEN ITEMS. The work landed and holds. Open: the UNRESEARCHED crash (MED, latent, not closed by task-395), plus LOW wording and cite drift.
+- task-395: SOUND WITH OPEN ITEMS. The work landed and holds. Open: the same UNRESEARCHED crash (MED, latent). The card's own "refuse UNRESEARCHED with a planted-defect test" line is unbuilt.
+- task-372: SOUND WITH OPEN ITEMS. D1 is fixed by task-265 (project.ts:618-639), D2, D6 and D9 are met, and the seed text was fixed by task-454. Open: CoaClassificationPanel.tsx:280 types `10.764` (LOW).
+- task-374: SOUND WITH OPEN ITEMS. D7 and D8 are met in ReportPage.tsx. Open: stale "plain tags" comments and a class-token-only test (LOW).
+- task-384: SOUND WITH OPEN ITEMS. The three report files are judged by C-2b and C-8 and ReportView strings are content. Open: the three shrink-only pin holes (MED, owed to task-285 which is WAITS) and no test asserting the Details label (LOW).
+
+No card is NOT SOUND or SUPERSEDED. No confirmed HIGH defect is live today.
+
+The UNRESEARCHED crash on 378 and 395 is open as a gate gap, not a live crash. No converted slice carries the string, but nothing refuses it.
+
+## UNVERIFIED
+- Whether the phone tests, the Mobile CI, the push-station suite, the goldens, the surface checks or any "resolve" command pass today. I ran nothing.
+- Each of the 325 (task-395), 129 (task-374) and about 150 (task-378, task-384 lane two) lens findings: ruled by class and by the named ones only. The remaining compliance findings cite process or rule-list context. I judged them process-only without opening every output file.
+- Whether the task-372 freshness compare (recordMoved) is always supplied a record by the route today.
+- Whether overlay_search_permits_sheet is outside the converted manifest (I inferred it from there being no generated slice).
+- red.out contents for 374 and for 378 round 1; round-1 red for 378 is not on file.
+- Task-378: the semi descriptor answer-cell wording (LOW) at semi descriptor line 280 was not re-read.
+- Task-384: that exactly 105 goldens moved, the five lists with no output review, and the MF-57 versus MF-14 trailer question.
+- The current REPORT_RENDERER_PIN counts against the real files.

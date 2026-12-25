@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-11-20T16:34:00Z'
-updated_date: '2026-11-24T18:41:00Z'
+updated_date: '2026-12-25T03:53:00Z'
 labels:
   - dead
 milestone: m-1
@@ -39,4 +39,6 @@ Validated before writing by a separate read-only grounder (2026-11-20; verdict r
 
 <!-- SECTION:NOTES:BEGIN -->
 Operator, 2026-11-20, verbatim: "I dont want to rule on every single fold." So: grounder files for every task named here; no per-task acceptance is asked of him.
+
+Dated note 2026-12-25 (M-246, prior text kept; task-405 · Backlog card · task-588 · lane mcold588; RR-1403, operator, verbatim: 'need to review the 15 of the 22 old cards with a seperate checker', first clause of his message): RR-1403 had three separate checkers rule 15 of the folded cards; the texts are under docs/reports/reviews/task-588 (CHECKER-A.txt, CHECKER-B.txt and CHECKER-C.txt, saved unchanged); the per-task GROUNDER.md files are not made; the card stays open for the operator's word. Status unchanged.
 <!-- SECTION:NOTES:END -->

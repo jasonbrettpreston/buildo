@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-11T16:47:00Z'
-updated_date: '2026-12-23T10:08:00Z'
+updated_date: '2026-12-25T03:55:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -68,6 +68,7 @@ Text: drafter Sonnet-Draft-PhonePages (read-only), ~/Buildo-scratch/lanes-202612
 - [ ] #12 Tracked Lots: the title carries tracking -0.22 px and the top bar has the --sh-1 shadow (tracked-lots.html:97, :89); the rest equals the mock by test; at default Text Size the page equals the mock by screenshot at 390.
 - [ ] #13 Account layout-only items per table 5 are built and golden-tested; the rows that need data or a ruling are not drawn.
 - [ ] #14 Every golden and generated file on the Files line equals its writer's output. Each commit carries red evidence and goes through the real hooks; the full suite and phone tests pass.
+- [ ] #15 A converted surface whose descriptor declares the mobile platform cannot carry the placeholder word UNRESEARCHED in any config page setting: the refusal that already exists (scripts/surfaces/screen-checks.mjs SV-DESC through unresearchedCount, which counts config) is proved for a page setting by a planted-defect test that is red with the word in debounce_ms, min_query_len or lookup_stale_ms of a converted mobile descriptor and green without it, and the emitter (scripts/surfaces/emit-mobile-surfaces.mjs, converted ids only) refuses the same case unless the planner shows the screen checks always run first; draft descriptors keep the word (Spec 126:398) and the two validator tests in src/tests/surfaces/surface-conformance.logic.test.ts that pin the draft case (:1273 and :1333) are not changed; owed from task-378 and task-395 (MED, latent: no generated slice carries the word today and mobile/src/lib/sliceConfig.ts throws at module load if one did); RR-1018; its planner adds the schema, emitter and test paths to the Files line at its plan, and the line may wait long because this card's subject is matching the phone pages to their mocks.
 <!-- AC:END -->
 
 ## Definition of Done

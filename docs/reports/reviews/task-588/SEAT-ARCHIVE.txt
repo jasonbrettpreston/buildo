@@ -1,0 +1,225 @@
+SEAT-INTEGRATION-ARCHIVE REPORT (read-only; nothing written except scripts and outputs in /private/tmp/claude-501/s/271690984821/scratchpad/)
+
+Method: worktree /Users/brettpreston_macmini/Buildo-wt-board, branch wf2/board, HEAD e35115740. HEAD is 43 commits ahead of origin/wf1/mb-rulings and 0 behind. I did not enter Buildo-wt-mcnav578. I ran no tests, no Python, no database, no writing card command. I read only the help text of the card tool at node_modules/backlog.md-darwin-arm64/backlog (v1.55.3). It is not on PATH. I ran one read-only script, scripts/analysis/backlog-next.mjs, for a baseline.
+
+Scratch artefacts:
+- dead-scan.mjs, dead-scan2.mjs, live-lines.mjs
+- dead-scan2.json (per card data)
+- dead-225-table.tsv (one row per dead card, every column of part B)
+- live-lines.json
+- next-before.txt
+- dead-labels.json
+
+FACTS VERIFIED (script dead-scan.mjs)
+- 587 card files in backlog/tasks. 225 carry the label dead.
+- Status split: MERGED 20, DONE 53, BUILT 55, DROPPED 46, WAITS 4, LATER 26, RUNNING 1 (task-236), OPERATOR 20. Your counts are exact.
+- 70 live cards have a dead card in their dependencies list. One more reader: backlog/drafts/draft-15 depends on task-139. Drafts are live and have no dead label, so I count it.
+- backlog/archive/tasks is empty today. backlog/archive/drafts holds draft-20, and backlog/archive/milestones is empty.
+
+======================================================================
+A. READERS
+======================================================================
+What the card tool does (help text): `backlog task archive <id>` "moves the task off the board into the archive. Its ID stays reserved, and its record, dependencies, and references are kept; no other task is changed." `task restore` moves it back with the same ID and status. Per its help text, "Archived tasks are read-only, so restore a task before editing it." `task delete` is permanent and releases the ID; never use it. Nothing in the help says config or milestones change. `backlog doctor` and `cleanup` also touch the archive, and no script or hook calls them.
+
+Nothing here pins a card count. I found no 587, no "N cards" pin, and no count pin in scripts/hooks/pin-tests.mjs, which has no backlog entry. src/tests/backlog/fixtures/expected.json:230 (tasksMin 72) belongs to the plan-import fixtures, not the live board.
+
+The one shared reader of card files:
+- scripts/analysis/backlog-lib.mjs:75-88 readItems() reads only backlog/tasks and backlog/drafts (:77). It never reads backlog/archive.
+- Every script below that uses readItems therefore stops seeing an archived card.
+
+Script by script:
+- backlog-next.mjs
+  - :21 builds byId from tasks plus drafts. :28-31 isDone(undefined) is false, so it does not throw. :39-40 ready() needs every dependency isDone. :34 ref() is used for `when:` ids.
+  - A dependency on an archived card reads as unknown, which counts as not done. A live dependent is blocked even if the archived card was DONE or MERGED-into-DONE.
+  - For DROPPED, LATER and WAITS cards nothing changes, because they were never "done".
+  - :44 `open` drops DONE, DROPPED and MERGED. Archived LATER cards leave the READY, OVERDUE and DUE lists.
+  - Baseline from my run (--today 2026-12-24), next-before.txt: READY 85, OVERDUE 195, DUE 0, OPERATOR 30. 11 dead LATER cards sit in READY now: 379, 385, 403, 404, 405, 409, 428, 429, 434, 443, 447. task-72 sits in OVERDUE.
+  - `--lanes` goes through readItems and the LANE-* labels. None of the 83 passing cards carry a LANE-* label as a LATER or WAITS card.
+- backlog-lane.mjs:66-67 finds the launching card with readItems(board).find. It refuses with "not found under backlog/tasks" and also reads it again at :229. This only matters for the card being launched. A dead card is never launched (:68-70 allows LATER and WAITS only).
+- backlog-fold.mjs
+  - :56 liveLanes covers RUNNING and BUILT cards that carry a lane.
+  - :177 rule R3 counts cards holding @lane-X in RUNNING, BUILT or DONE.
+  - :811 waitingCards covers LATER and WAITS cards that have a GROUNDER-PLAN at HEAD. No passing card has docs/reports/reviews/<id>/GROUNDER-PLAN.md. Only task-317 and task-371 have a review folder at all.
+  - :483 sees backlog/tasks/ paths in a fold diff. A lane branch that edits a card the board has since archived gives a modify/delete conflict. A lane that never touched the card merges clean.
+- backlog-status-check.mjs
+  - :69-77 check (a), "BUILT or DONE with no Task trailer", reads readItems. An archived card simply leaves the check, so there is no new failure.
+  - :56-63 statusAt() reads `<sha>:backlog/tasks` at that commit's own tree. Check (b), :80-91, covers only the range merge-base..HEAD. Old commits still see the card in their own tree, so an old `Task: task-N` trailer does not break. A NEW commit whose trailer names an archived id would FAIL b ("names no task file").
+- backlog-brief.mjs
+  - :36 reads the own card.
+  - :172-176 reads dependencies from tasks plus drafts. A dependency on an archived card prints "- task-N: (no such task or draft file)" and goes on. No failure.
+- backlog-decision.mjs:55-58 runs `task edit <id> --append-notes` on each id named by --tasks. A failure there is fatal after the decision file is written ("decision written, but the dated note on X failed"). An archived card is read-only, so any future ruling that names an archived card needs restore, edit, archive again.
+- plan-readers.mjs:328-329 and rule-lists.mjs:977 and :1662 read the own card only.
+- rule-lists.mjs
+  - :871-873 check-tasks walks every open card (not BUILT, DONE, MERGED or DROPPED). Archiving open dead LATER cards only removes rows from it.
+  - :1004 and check-lane-close.mjs:1179 and :1570 taskOf(): backlog/tasks at HEAD only. It is used by the outcome form `task:task-N` (check-lane-close.mjs:346-352). An archived target gives "has no task file".
+  - The `page` generator (:902-925) is keyed by kind of work, not by card, so docs/reports/generated/rule-lists-by-kind.md does not change.
+- Hooks (.husky/commit-msg:5-7)
+  - check-backlog-task.mjs:21 returns 0 when backlog/tasks is absent. :27-34 refuses only when cards under backlog/tasks/ are staged with --diff-filter=AM under a Task trailer that does not name them. Archive moves are D plus an add under backlog/archive/, so they do not match. :36 returns early when no code is staged. :39 wants the own card to be staged.
+  - check-task-files.mjs:46 and :54 are code-commit only.
+  - check-lane-close.mjs:176 isOwnTaskFile accepts both backlog/ and backlog/archive/. :1293 and :1304-1306 (S9) treat an archived file staged with the same status as HEAD:backlog/tasks/<same name> as "no move". MERGED is a finished status (rule-lists.json:31 lists BUILT, DONE, MERGED), so a MERGED card goes through the S9 path and passes only if the archive tool leaves the status line unchanged. Archive moves of DROPPED, LATER or WAITS cards are not finished and are skipped at :1301.
+  - check-lane-close.mjs:1446-1453 (H10) greps the BOARD ref (refs/heads/wf2/board, :169) for @lane-X cards. Archived cards drop out of that grep, so it cannot newly fire.
+- The auto-board jobs, scripts/board/
+  - board-commit.zsh:9-13 runs every 10 minutes on ~/Buildo-wt-board: `git add backlog`, then a commit through the real hooks with no trailer.
+  - board-ff.zsh:13 refuses to fast-forward while backlog/ is dirty.
+  - The browser job (6421) serves the card files from that worktree.
+  - ~/Buildo-scratch/backlog-pilot/auto-board.zsh is a separate pilot copy built from queue status lines. It reads no repo card.
+- scripts/analysis/mcbylaws/mcbylaws-queue-check.mjs and scripts/analysis/mcbylaws-promises/*: no reads of cards. The only "task-" hits there are comments (queue-check:13, :251) and prereg "task" fields that hold MB or MF ids (cite-arms.mjs:156). Queue rows name task-N only in prose.
+- generate-programme-backlog.mjs, scripts/hooks/pin-tests.mjs, .husky/pre-commit-checks.sh and pre-push-checks.sh: no card read, no backlog path. A backlog-only commit selects no related tests and no pin tests (pre-commit-checks.sh:50-55). The full suite runs only at the push (.husky/pre-push-checks.sh:14, `npm run test`).
+
+Tests that read the LIVE card directory or live card ids:
+- src/tests/proof-slice.logic.test.ts:46-55 requires every notbuilt.blockedBy id in scripts/analysis/proof-slices.json to have a file in backlog/tasks and to not be DONE. The ids are task-123, 265, 266, 267, 287. task-123 and task-266 are dead BUILT, so both must stay. No card of the 83 is named.
+- src/tests/surfaces/report-page.logic.test.ts
+  - TG2 (:169-181) needs a card file in backlog/tasks for every id in a tag of scripts/surfaces/_schema/report-page.json. The ids are 134, 135, 186, 262, 276, 277, 288, 300. None is dead.
+  - TG3 (:237-260) needs the owners to be LATER, WAITS or RUNNING with no dead label, and pins them to exactly [135, 262, 276, 277, 288]. It pins ids, not a card count.
+  - A dead card in a tag would already fail TG3.
+- src/tests/surfaces/mcadopt-cards.logic.test.ts:50 is the ONLY reader of backlog/archive/tasks. :80-82 and :91-94 need task-559 to task-569 to be in backlog/tasks. None of them is dead.
+- src/tests/backlog/rule-lists.logic.test.ts
+  - :998 and :1060 read the Files line of task-419 and task-412 (both dead BUILT; they stay).
+  - :1450 reads task-547.
+  - :479-481 runs check-tasks over the real board and wants exit 0. Removing open dead cards cannot add a failure.
+  - The `page --check` test is unaffected.
+- All other src/tests/backlog/* tests build a temp project (helpers.ts makeProject, mkdtemp) or read fixed past revisions. A grep of every src/tests, scripts and .husky hit for "backlog/tasks" found no other live reader. Hits like 'backlog/tasks/task-9 - card.md' (mcbylaws-loop-*.test.ts) are fixture strings.
+
+Other questions:
+- ids ledger ~/Buildo-scratch/ids: kinds are MB, MF, FE, mig, round, round-loop1, M, D and S. There is no task kind. check-lane-close.mjs:1139-1181 (planIdErrors) reads only the owner file text of those folders (it may name a task id as a string). Archiving does not affect it.
+- Weekly snapshot: I found none. I looked in scripts/ and .cursor/. There are 8 com.maxbld.* launchd plists (board-browser, board-browser-6421, board-commit, board-ff, board-fold, board-rebuild; none is a snapshot job). It is UNVERIFIED whether the operator means some other job.
+- Old `Task: task-N` trailers are never re-read by a hook on old commits. backlog-status-check (b) reads the tree at that commit, where the card still exists.
+- A dependency on an archived card is not rewritten by the tool ("dependencies... are kept").
+- backlog/decisions (359 files), backlog/docs (2 + 15 in increments) and docs/ only name task-N as text. No script parses them for card existence, except that backlog-decision.mjs and check-lane-close `task:` forms read live cards at the time of a future ruling or close.
+- Ruling RR-0447 (backlog/decisions/decision-232) says "Label only, nothing archived". RR-1405 is not found anywhere in the repo, so it needs a decision record. It must be entered BEFORE archiving, because a dated note on an archived card is blocked.
+
+======================================================================
+B. PER CARD DATA FOR THE 225
+======================================================================
+The full table, one row per dead card, is /private/tmp/claude-501/s/271690984821/scratchpad/dead-225-table.tsv. The columns are:
+- status, Task-trailer commits on origin/wf1/mb-rulings (exact trailer line and `-F` substring), live-card dependents, draft dependents, dead-card dependents;
+- live-card bodies naming it, dead-card bodies naming it;
+- counts per place: src/tests, src/other, scripts/hooks, scripts/other, .husky, docs/specs, MCFRONTEND queue, MCBYLAWS queue, other .cursor, backlog/decisions, backlog/docs, drafts+archive, other backlog, docs/reports, docs/other, repo-other;
+- cond1, cond2, cond3 and verdict.
+
+The matcher is word-bounded: task-12 does not match task-123, and task-12.1 is ignored. Place counts are hits, not files. The `-F` column counts task-10 as 11 and task-13 as 111 because it also matches task-100.. and task-13x. Use the exact column.
+
+Aggregates over all 225, by number of ids named in each place:
+- docs/reports 225 (93,001 hits in total)
+- src/tests 89
+- backlog/decisions 80
+- scripts/other 66
+- docs/specs 56
+- queue-MCFRONTEND 39
+- repo-other (mobile/) 35
+- src/other 18
+- queue-MCBYLAWS 13
+- scripts/hooks 11
+- drafts+archive 6
+- backlog/other (milestones) 4
+- backlog/docs 4
+- docs/other 3
+- .husky 1 (task-424)
+
+Per-place counts for the cards that matter (the 83 that pass condition 1) are in the C(2) table below. For the other 142 the table file gives them.
+
+Trailers: every one of the 83 that are LATER has a count of 0 apart from those listed under C(3).1. No trailer names any of the 83 on any other ref. Unpushed HEAD commits name only OPERATOR cards (task-90, 366, 368, 372, 373, 374, 375, 376, 377, 378, 381, 383, 384, 387, 389, 395, 396, 406, 407, 411).
+
+Dead cards used as dependents of other dead cards are harmless (never READY).
+
+======================================================================
+C. RESULT
+======================================================================
+Condition 1 passes for 83 cards: MERGED 20, DROPPED 46, LATER 17 (the 9 other LATER and all 4 WAITS cards have a Task-trailer commit).
+Condition 2 removes 5 of those 83: task-179, 187, 215, 217 (live card dependents) and task-139 (draft-15). So 78 pass conditions 1 and 2.
+Of the 78, 29 are named nowhere outside dead cards and old commits, and 49 are named somewhere.
+
+C(1) SAFE LIST: 29 ids, sorted (MERGED 14, DROPPED 5, LATER 10).
+task-10, 13, 103, 106, 107, 108, 109, 145, 158, 159, 166, 169, 171, 206, 261, 379, 385, 398, 400, 403, 405, 408, 409, 413, 415, 416, 417, 426, 428
+- MERGED: 10, 103, 106, 107, 108, 109, 145, 158, 159, 166, 169, 171, 206, 261
+- DROPPED: 13, 398, 400, 408, 416
+- LATER: 379, 385, 403, 405, 409, 413, 415, 417, 426, 428
+
+What "named nowhere" means here: no hit in src, scripts, .husky, docs/specs, either queue, other .cursor, backlog/decisions, backlog/docs, drafts, milestones, mobile; no live card or draft body names them. They are all still named in docs/reports, as old lane and review records. One file, docs/reports/lanes/2026-12-09/mcrecords534/DEAD-CHECK.md, names every one of them as "removable". If you count docs/reports as naming, the safe list is empty. I count it as history because nothing reads it by card existence.
+- Effect of archiving all 29: backlog/tasks 587 to 558. READY 85 to 79 (379, 385, 403, 405, 409, 428 leave it). OVERDUE unchanged.
+- None has a review folder, a lane TASK file, a ledger folder or a pin.
+
+C(2) PASS CONDITIONS 1 AND 2 BUT NAMED: 49 ids, sorted
+task-2, 6, 7, 9, 65, 67, 72, 75, 76, 77, 98, 110, 112, 125, 127, 128, 129, 131, 133, 144, 148, 149, 165, 189, 210, 211, 212, 218, 219, 220, 255, 317, 349, 370, 371, 380, 382, 386, 397, 402, 404, 420, 425, 427, 429, 434, 443, 447, 455
+
+Where each is named (hits; "dec" = backlog/decisions; "live" = live card bodies):
+- Live card bodies only (11):
+  - 110, 112 (live 3 each: task-311, 312, 313 "Grounded" notes)
+  - 125 (2: task-485 plan, task-502 notes with a line cite ":12-17")
+  - 144 (1: task-487), 212 (3), 218 (3), 219 (3), 220 (2), 349 (2), 371 (1), 382 (1)
+- backlog/decisions only (12):
+  - 6, 65, 148, 149, 165, 397 (1 each)
+  - 386 (4), 425 (4), 427 (14), 429 (2), 443 (2), 447 (4)
+  - Every one of these is a dated ruling that names the card.
+- docs/specs only, plus live notes (3):
+  - 255 (spec 135, and 5 live cards: task-256, 260, 288, 290, 536)
+  - 402 (08_agents.md, 1), 404 (08_agents.md, 1)
+- Queue row prose (rows keep their own status; no tool parses the task id) (7):
+  - 72 (MCFRONTEND 1)
+  - 75 (2), 76 (2), 133 (1; also one prereg json)
+  - 455 (1)
+  - 420 (MCBYLAWS 1, plus dec 3)
+  - 434 (MCFRONTEND 2, docs/specs 22, test 1 comment)
+- Code, test or data text, no reader (13):
+  - 2: tests 17, scripts 1 (backlog-decision.mjs help text). Fixture strings such as 'backlog/tasks/task-2 - x.md'.
+  - 7: tests 75. Fixture names such as 'backlog/tasks/task-7 - Lane work.md' in check-lane-close.logic.test.ts:15.
+  - 9: tests 82 (fold, loop, lane tests: fixture ids).
+  - 67: test comment proof-slice.logic.test.ts:274, queue 1, dec 5, prereg comment.
+  - 77, 98: queue, specs or scripts text and prereg json comments.
+  - 127, 128, 129, 189, 210, 211: report-page.logic and related tests, ReportPage.tsx, project.ts (comments), prereg json comments, spec 135/136 prose.
+  - 317 (DROPPED): 5 tests, 19 scripts (data_story strings in census json), 13 in mobile/, 4 spec, 4 queue, 3 dec, 1 milestone m-1, 6 live cards.
+  - 370 (dec 4, one test comment).
+  - 380 (dec 2, task-265 plan "task-380 waits on it").
+  - 131 (dec 2, task-132 note, draft-19).
+
+Classification of that naming:
+- HARMLESS HISTORY (all 49): dated notes, rulings, "joined into" notes, comments and fixture strings. No test, tool or hook reads any of these 49 cards by id from the live directory (I checked the full list of live readers in A).
+- LIVE READERS among the 49: none found.
+- Watch items that a record lane should know:
+  - A live card citing a path:line into a candidate's card file, for example task-502 citing task-125 ":12-17", would point at backlog/tasks/, which no longer holds it. 8 old seat reports cite candidate card paths: reviews of task-130 (task-77), 345 (task-67, 455), 484 (task-128, 455), 486 (task-127), 412 (task-413), 387/370 and 534/98. All belong to BUILT cards. Nothing re-runs them unless the card is reopened.
+  - The `task:task-N` deferral form is read at a closing lane (check-lane-close.mjs:346-352). No open review folder uses it for a candidate (only task-426 in the closed BL-GAPS419 lane).
+  - Spec text that names a card as owner (spec 135, 126, 128, 100, 78, 08_agents) will point at a card in the archive.
+- Safer reading if the operator wants the decision-named and spec-named ones left until a ruling: take only C(1) plus the 11 live-body-only ones (110, 112, 125, 144, 212, 218, 219, 220, 349, 371, 382) first.
+
+C(3) MUST STAY, BY REASON
+1. Condition 1 fails, 142 cards:
+   - DONE 53, BUILT 55, OPERATOR 20, RUNNING 1 (task-236; task-237 depends on it). 20 of these 142 also have a live dependent. The rest have none, but the status does not qualify.
+   - WAITS 4: task-80, 81, 190, 390.
+   - LATER 9 with a Task trailer on origin: task-216 (2), 357, 391, 392, 393, 394, 401, 414, 504 (3).
+   - Note on the 13 trailer cases: the commits for task-80, 81, 190, 216, 357, 391, 392, 393, 394, 401, 414, 504 are records-only (no src, scripts, mobile or migrations file; commit 7cff35795, c85f7728b, 366b359cf and similar). Only task-390 has built code (cf3f0bf5a, 8dba70e8e; 8 commits, 6 with code files). If the operator reads "landed commit" as "landed code", the 12 records-only cards pass condition 1. Of those: 80, 81, 391, 392, 393, 394 are named only in live card bodies or nowhere else (391, 393, 394 are named by nothing at all); 190, 216, 357, 401, 414, 504 are named in tests, specs or queues. BUT 357, 391, 392, 393, 394 carry the label McAdopt-SwitchOn, applied on 2026-12-24 under RR-1377 (commit c85f7728b). They are planned work, not abandoned. Keep them regardless of the reading.
+   - Specific live blockers: task-123 and task-266 are named in proof-slices.json blockedBy and read by proof-slice.logic.test.ts:46-55. task-419 and task-412 are read by rule-lists.logic.test.ts:998, :1060.
+2. Condition 2 fails (DROPPED): task-179 (live dependents 197, 221, 297, 299), task-187 (196, 202, 221, 295), task-215 (221, 233), task-217 (221), task-139 (draft-15). Archiving does not change their effect, because a DROPPED dependency never counts as done; but it removes the card a dependent points at. Re-pointing the dependents is a separate edit.
+3. The rest of the 225 are in 1.
+
+======================================================================
+D. WHAT MAKES ARCHIVE UNSAFE, AND THE ORDER OF STEPS
+======================================================================
+Nothing makes archiving unsafe as a whole for the C(1) list. What does need care:
+- A pinned count: none. A tool that fails on an unknown dependency: none of the scripts (backlog-next and backlog-brief tolerate it). The card tool's own handling of an archived dependency (`task list --ready`, `view`, the browser) is not in its help. UNVERIFIED.
+- The 10-minute board-commit job (scripts/board/board-commit.zsh:9-13) commits whatever sits in backlog/ in ~/Buildo-wt-board, through the real hooks. A run of 29 separate archive calls on that checkout could be committed in pieces. Do the archive in a lane worktree, where that job does not act, then fold.
+- An archived card is read-only. Any dated note (M-246), decision (`backlog-decision.mjs --tasks`) or edit that names these cards must happen BEFORE the move. After it, a ruling that names one needs restore, edit, archive.
+- HEAD vs origin: the worktree is 43 commits ahead, so recompute at the time of the move. The earlier DEAD-CHECK.md (2026-12-09) already differs from today (task-76 was LATER and is now DROPPED; 179, 187, 215, 217 were RUNNING and are now DROPPED).
+
+Steps for a records lane:
+1. Enter the RR-1405 decision (RR-0447 says "label only, nothing archived"), and any dated notes first.
+2. Recompute the list with dead-scan2.mjs against fresh origin/wf1/mb-rulings.
+3. Baselines, read-only: `node scripts/analysis/backlog-next.mjs --today <date>` (today: READY 85, OVERDUE 195, DUE 0, OPERATOR 30); `node scripts/analysis/backlog-status-check.mjs`; `node scripts/analysis/rule-lists.mjs check-tasks`; `node scripts/analysis/rule-lists.mjs page --check`; `backlog doctor` without --fix.
+4. In the lane worktree: `backlog task archive <id>` for each id. Check `git status` shows only moves from backlog/tasks to backlog/archive/tasks, with the status line of each MERGED file unchanged (S9 depends on it).
+5. Commit once. A message with no Task trailer, or one naming only the lane's own card, passes check-backlog-task. The MERGED moves go through check-lane-close S9 as "no move".
+6. After the commit, re-run step 3 and compare. Expected: backlog/tasks 558 files; READY 79; OVERDUE, DUE and OPERATOR unchanged; check-tasks still exit 0; doctor reports no new duplicate ids.
+7. Run these before the push (a backlog-only commit selects none at commit time): all of src/tests/backlog/**, src/tests/proof-slice.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts (TG2 and TG3), src/tests/surfaces/mcadopt-cards.logic.test.ts. The push runs the full suite (`npm run test`).
+8. Fold onto wf2/board. Check backlog-fold's modify/delete case (backlog-fold.mjs:483) for any lane that touched one of these cards.
+9. To undo one: `backlog task restore <id>`. Never `task delete`.
+
+======================================================================
+UNVERIFIED
+======================================================================
+- How the card tool itself treats an archived dependency (`task list --ready`, `task view`, board, browser, `search`). The help text does not say. I did not run it.
+- That `backlog task archive` leaves the file name and the whole file text unchanged (the S9 path for MERGED cards depends on the status line staying the same). Help says "record kept". Not run.
+- Whether the tool touches config.yml or milestones (help says no other task is changed; says nothing of milestones).
+- The text of RR-1405 (not in the repo) and whether Spec 137 needs a dated note for archiving. Spec 137:20 names backlog/tasks as the home and is silent on backlog/archive.
+- The weekly snapshot: no job found; I cannot say what it reads.
+- Whether a plan or close gate re-verifies path:line cites into a candidate's card file in the 8 old seat reports listed in C(2). It only matters if one of those cards is reopened.
+- Trailer counts are for origin/wf1/mb-rulings (7,988 commits) plus the 43 unpushed commits; commits on other worktrees' unmerged branches were checked only for the 83 (`git log --all --not origin/wf1/mb-rulings`: none).
+- docs/reports (93,001 hits) is treated as history; I did not read every hit. I read only the file lists for the 29 safe ids.
+- Whether the 11 dead LATER cards now in the READY list (379, 385, 403, 404, 405, 409, 428, 429, 434, 443, 447) were being used by anyone as ready work.

@@ -4,11 +4,11 @@ title: >-
   OLDCARDS.RECORD: the separate checker's verdicts on the 15 old cards put on
   record, task-377 and task-496 trued up, and 22 safe dead cards archived
   (records only; RR-1403, RR-1405, RR-0998, RR-1404)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcold588'
 created_date: '2026-12-25T02:36:00Z'
-updated_date: '2026-12-25T03:36:00Z'
+updated_date: '2026-12-25T04:18:00Z'
 labels:
   - McQueue
   - records
@@ -25,6 +25,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-25/mcold588/REPORT.md
+  - docs/reports/lanes/2026-12-25/mcold588/GROUNDER.md
+  - docs/reports/lanes/2026-12-25/mcold588/TRIAGE.md
 priority: medium
 type: build
 ordinal: 254220
@@ -87,30 +90,30 @@ It is one card by the operator's word (RR-1405, RR-0544).
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The three checker texts and the reader check text are in the repo unchanged under docs/reports/reviews/task-588/, each with its sha256 (b5077c9bf0ba, b210856a4b75, ca01d31c9051, 271370f2df94) in the final summary; an unreadable or empty source stopped the run before the first commit; exception none.
-- [ ] #2 Each of the 15 cards carries one dated note in the E1 form: verdict, every open item with severity and path:line as read at the lane head, what the checker could not settle, the by-class clause with its count, the items of E3, the sentence on the task-583 separate-grounder text; the status of none moves to BUILT or DONE; exceptions: task-377 and task-496 by line 4, and a count the lane FINDINGS file cannot give reads UNVERIFIED.
-- [ ] #3 Every medium open item has an owner or an operator line: the UNRESEARCHED crash has one acceptance line on task-545 (text H2) or a recorded reason it was not added; the renderer pin holes are confirmed on task-285 and named long-lived; the two task-90 points are on the operator list as policy wording with no code owner (RR-1018).
-- [ ] #4 task-377 reads DROPPED with its ruling line, rewritten Grounded: and Recommendation: lines and the true basis of F1, or stays OPERATOR with the reason (F3); task-496 reads OPERATOR with the G2 lines and a dated note quoting RR-1404, and the content of 8594b9d84 is on the board.
-- [ ] #5 RR-1405 and RR-1403 are entered as decision records on the board before launch; the safe list is recomputed at the lane head with the saved scripts before any other card edit, under the four conditions of A3; any card that fails, or that a ruling keeps, places or leaves owed, is left and named; the final list is 22 and is a subset of the reader check's 29.
-- [ ] #6 The three open cards on the list are DROPPED first with a ruling line (A5); the 22 are archived with the card tool in the lane worktree in one commit of moves only, each file's text unchanged, nothing deleted; the undo is written in the final summary.
-- [ ] #7 Before and after figures are recorded as in A4 (cards 588 to 566, READY 85 to 83, OVERDUE 195, DUE 0, OPERATOR 30), with the status check (8 FAIL b before; about 22 more after, advisory), check-tasks exit 0, page --check unchanged, doctor with no new duplicate ids, and the tests that read live cards (proof-slice, report-page TG2 and TG3, mcadopt-cards, the backlog tests) green in the one station run.
-- [ ] #8 The cards not archived are listed once for the operator: the 7 taken off the list with reasons, the 49 named somewhere with where, the 5 with dependents, the 12 records-only cards, and the 203 stay-cards counted by reason; this asks for less than RR-1405's 29 and says so (Operator point 1).
-- [ ] #9 The final list is a subset of the list the reader check passed; the diff is printed.
-- [ ] #10 Every one of the 15 notes carries the by-class clause; this asks for less than RR-1403 read as finding by finding and says so (Operator point 2).
-- [ ] #11 The three proof commands are re-run at the final tip and after any board merge and printed in the final summary; the separate output grounder lists the commands it re-ran.
+- [x] #1 The three checker texts and the reader check text are in the repo unchanged under docs/reports/reviews/task-588/, each with its sha256 (b5077c9bf0ba, b210856a4b75, ca01d31c9051, 271370f2df94) in the final summary; an unreadable or empty source stopped the run before the first commit; exception none.
+- [x] #2 Each of the 15 cards carries one dated note in the E1 form: verdict, every open item with severity and path:line as read at the lane head, what the checker could not settle, the by-class clause with its count, the items of E3, the sentence on the task-583 separate-grounder text; the status of none moves to BUILT or DONE; exceptions: task-377 and task-496 by line 4, and a count the lane FINDINGS file cannot give reads UNVERIFIED.
+- [x] #3 Every medium open item has an owner or an operator line: the UNRESEARCHED crash has one acceptance line on task-545 (text H2) or a recorded reason it was not added; the renderer pin holes are confirmed on task-285 and named long-lived; the two task-90 points are on the operator list as policy wording with no code owner (RR-1018).
+- [x] #4 task-377 reads DROPPED with its ruling line, rewritten Grounded: and Recommendation: lines and the true basis of F1, or stays OPERATOR with the reason (F3); task-496 reads OPERATOR with the G2 lines and a dated note quoting RR-1404, and the content of 8594b9d84 is on the board.
+- [x] #5 RR-1405 and RR-1403 are entered as decision records on the board before launch; the safe list is recomputed at the lane head with the saved scripts before any other card edit, under the four conditions of A3; any card that fails, or that a ruling keeps, places or leaves owed, is left and named; the final list is 22 and is a subset of the reader check's 29.
+- [x] #6 The three open cards on the list are DROPPED first with a ruling line (A5); the 22 are archived with the card tool in the lane worktree in one commit of moves only, each file's text unchanged, nothing deleted; the undo is written in the final summary.
+- [x] #7 Before and after figures are recorded as in A4 (cards 588 to 566, READY 85 to 83, OVERDUE 195, DUE 0, OPERATOR 30), with the status check (8 FAIL b before; about 22 more after, advisory), check-tasks exit 0, page --check unchanged, doctor with no new duplicate ids, and the tests that read live cards (proof-slice, report-page TG2 and TG3, mcadopt-cards, the backlog tests) green in the one station run.
+- [x] #8 The cards not archived are listed once for the operator: the 7 taken off the list with reasons, the 49 named somewhere with where, the 5 with dependents, the 12 records-only cards, and the 203 stay-cards counted by reason; this asks for less than RR-1405's 29 and says so (Operator point 1).
+- [x] #9 The final list is a subset of the list the reader check passed; the diff is printed.
+- [x] #10 Every one of the 15 notes carries the by-class clause; this asks for less than RR-1403 read as finding by finding and says so (Operator point 2).
+- [x] #11 The three proof commands are re-run at the final tip and after any board merge and printed in the final summary; the separate output grounder lists the commands it re-ran.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
 - [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
@@ -627,4 +630,28 @@ regression#10 MED folded the by-class count c
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-25 taken on the board at lane launch (lane mcold588, worktree /Users/brettpreston_macmini/Buildo-wt-mcold588, branch wf2/mcold588), RR-0240
+
+Pre-registration 2026-12-25 (lane mcold588, commit 0, records only; heads printed at launch: board wf2/board 75455b5c5, lane HEAD 75455b5c5, origin wf1/mb-rulings 53cee2dbf; decision records on the board at the branch point: decision-373 (RR-1405) and decision-374 (RR-1403), board commit 34a749bd4, entered by the orchestrator; the lane runs no decision tool). Sources read and copied byte for byte into docs/reports/reviews/task-588/: CHECKER-A.txt sha256 b5077c9bf0ba, CHECKER-B.txt b210856a4b75, CHECKER-C.txt ca01d31c9051, SEAT-ARCHIVE.txt 271370f2df94 (all four equal the plan's hashes); context-r2.md sha256 882bc34a6e01 committed with them. Scan scripts present: dead-scan.mjs bd7969e2da80, dead-scan2.mjs 9993bc08e013. Baselines at launch (backlog-next --today 2026-12-24): cards 588, archive 0, READY 85, OVERDUE 195, DUE 0, OPERATOR 30; status check 8 findings (FAIL b), 123 warnings; rule-lists check-tasks exit 0; rule-lists page --check current; doctor no duplicate ids. Expected moves, all through the card tool, in the plan's order: C1 RECOMPUTE.md frozen; C2 cherry-pick of 8594b9d84 (task-496 stays RUNNING); C3 three LATER cards set DROPPED with a ruling line; C4 exactly 22 moves to backlog/archive/tasks, no card edit; C5 ARCHIVE-PROOF.md; C6a and C6b one dated note on each of the 15 old cards, pointer notes on task-405 and task-428, task-377 DROPPED, task-496 OPERATOR, one acceptance line on task-545; C7 OLDCARDS.md and the after figures. No label, title, type or assignee changes; no queue file, spec rule or code changes.
+
+Dated note 2026-12-25 (M-246, prior text kept; task-588 · Backlog card · task-588 · lane mcold588; RR-1403 and RR-1405, operator, verbatim, quoted in the description): the work of C0 to C6b is landed in lane mcold588: C0 e75926366 (the four source texts, sha256 b5077c9bf0ba, b210856a4b75, ca01d31c9051, 271370f2df94), C1 95ee4852c (RECOMPUTE.md: 29 pass conditions 1 to 3, the same 29 as the reader check; 22 after condition 4, a subset), C2 2917ffb90 (cherry-pick of 8594b9d84, same patch id), C3 d6aeb2caa (task-385, 403, 413 DROPPED with the rulings quoted), C4 99e044fd1 (22 R100 moves to backlog/archive/tasks, nothing deleted), C5 fb0039071 (ARCHIVE-PROOF.md, blob equal 22 of 22), C6a b0f213156 and C6b 4b37d1b37 (dated notes on the 15 old cards, pointer notes on task-405 and task-428, task-377 DROPPED, task-496 OPERATOR, acceptance line #15 on task-545). Archive note: the 22 archived cards carry no note; a later ruling that names one needs backlog task restore, the edit, and archive again; the id list is on this card and in docs/reports/reviews/task-588/RECOMPUTE.md. No hook checks the archive; equal blob ids prove it. Figures before and after (backlog-next --today 2026-12-24): cards 588 to 566, READY 85 to 83, OVERDUE 195, DUE 0, OPERATOR 30; status check 8 findings before and after (the Task lines of these messages sit before a separate Co-Authored-By paragraph, so git's trailer parser does not read them, as for task-583); check-tasks exit 0; page --check current; doctor no duplicate ids. Size of the review diff after C6b: 94,504, under the stop of 100,000 and above 80,000, so the review runs in two parts by commit (C0 to C5, then C6a to C7). The five operator points are applied at their defaults and listed in docs/reports/reviews/task-588/OLDCARDS.md section 7; deviations from the plan text are in its section 9.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+BUILT by lane mcold588 on 2026-12-25 (records only). Commits: C0 e75926366 (source texts, pre-registration), C1 95ee4852c (recompute, RECOMPUTE.md), C2 2917ffb90 (cherry-pick of 8594b9d84, patch-ids equal), C3 d6aeb2caa (task-385, 403, 413 DROPPED, RR-0998 and RR-1405 quoted), C4 99e044fd1c97d1ab280e5871da64deb989b90d39 (22 archived, moves only), C5 fb0039071 (ARCHIVE-PROOF.md), C6a b0f213156, C6b 4b37d1b37 (15 verdict notes, two pointer notes, task-377 DROPPED, task-496 OPERATOR, task-545 line 15), C7 bf3027ecd (OLDCARDS.md), 57665c6a2 (review input), 771c5938b (GROUNDER.md, TRIAGE.md). Station PASS on bf3027ecd, run 1 (2026-12-25T04:11:11Z), every step rc=0.
+Source texts sha256: CHECKER-A b5077c9bf0ba, CHECKER-B b210856a4b75, CHECKER-C ca01d31c9051, SEAT-ARCHIVE 271370f2df94 (all equal to the plan's hashes).
+Review-diff size: C2 3,322; C3 13,644; C5 15,668; C6a 60,072; C6b and C7 94,504 (under the 100,000 stop; reviewed in two parts, K1).
+Archived (22): task-10, 13, 103, 106, 107, 108, 109, 145, 158, 159, 166, 169, 171, 206, 261, 385, 398, 400, 403, 408, 413, 416. The recompute at the lane head passed 29, the same 29 as the reader check; condition 4 kept task-379, 405, 409, 415, 417, 426, 428. Diff to the 29: none added, those seven left out. Undo: node_modules/.bin/backlog task restore task-N per card (the file moves back unchanged); for task-385, 403 and 413 also set the status back as recorded in their 2026-12-25 notes.
+Proofs re-run at 771c5938b and printed in ARCHIVE-PROOF.md form: 22 of 22 blob pairs equal (before, C4, HEAD); git diff --find-renames=100% --name-status on C4 shows 22 R100 and 0 other lines; 22 files in backlog/archive/tasks and none of the old paths at HEAD, git status clean. ARCHIVE-PROOF.md sha256 5016a831bcb7. The output reviewer re-ran all three and listed them.
+Figures, before at 75455b5c5 and after at 4b37d1b37: cards 588 to 566 on the board (archive 0 to 22), READY 85 to 83, OVERDUE 195, DUE 0, OPERATOR 30 (task-377 left, task-496 joined). Status check 8 FAIL b and 123 warnings both times (not about 22 more: the Task lines sit before a separate Co-Authored-By paragraph, so git's trailer parser at backlog-status-check.mjs:32 does not read them; review#2 confirms). check-tasks exit 0, page --check current, doctor clean, both times.
+Decision records: decision-373, decision-374 (entered by the orchestrator before launch).
+task-496: reads OPERATOR with the G2 lines and a dated note quoting RR-1404 '2. done.'; the content of 8594b9d84 is on this branch through C2.
+Dead cards still READY after the archive (15, the plan listed 9): task-379, 390, 391, 392, 393, 394, 401, 404, 405, 409, 428, 429, 434, 443, 447.
+Operator points, defaults applied: 1 archive 22, not RR-1405's 29 (stay list in OLDCARDS.md section 7: the 7, the 49, the 5, the 12 and the 203 by reason); 2 the by-class clause on every note, less than RR-1403 read finding by finding; 3 task-377 DROPPED on the 2026-11-20 approval; 4 task-496 OPERATOR; 5 the two task-90 points are policy wording with no code owner (RR-1018).
+Principles served: observable (the board matches the work done), accurate (verdicts and cites as read at the lane head), understandable (one note form per card), standardized (card tool moves only).
+Correction from review#1 (piled, not written on the card): the task-395 note cites the UNRESEARCHED pin as surface-conformance.logic.test.ts:1331-1333; the test opens at :1332, its first expect at :1333.
+Deviations: the task-377 Recommendation names the 2026-12-25 note (the plan said 2026-12-24, which does not hold the old line; review#3 confirms); the C3 RR-0447 trailer has no date; the archived files total 95,694 bytes, not 92,984 (measured before C3). UNVERIFIED: the N counts for task-354 and task-90; the 69a A-ST5b wording.
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 4 pile; grounder docs/reports/lanes/2026-12-25/mcold588/GROUNDER.md; triage docs/reports/lanes/2026-12-25/mcold588/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->

@@ -3,10 +3,10 @@ id: TASK-385
 title: >-
   GATE.B-EXT Typed behaviour numbers refused in routes and server libs as on the
   phone (Gate B widened)
-status: LATER
+status: DROPPED
 assignee: []
 created_date: '2026-11-20T15:08:00Z'
-updated_date: '2026-11-24T18:41:00Z'
+updated_date: '2026-12-25T03:44:00Z'
 labels:
   - dead
 milestone: m-1
@@ -19,6 +19,7 @@ ordinal: 85012
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Plan section C; after task-367 and task-378. Plan grounder: Gate B (scripts/analysis/gates/mobile-literals.mjs:64-68, U1-U4) scans mobile only. Add roots src/app/api, src/lib/parcels, src/lib/report-projection, src/components/surfaces and the by-value conversion-factor class; shrink-only dated baseline only after task-378. State, do not hide: exact zero is allowed (Spec 128); arithmetic forms such as 60 * 1000 are not seen. Rule: Spec 126 P4 (:189), Spec 128 Rule 3 (:30). Operator 2026-11-20 (verbatim): "1. yes. add the tasks to incr 1b and remove the ones we dont need 2. fold ... d. just add the review enforcement not the others. e. fine". Plan: ~/Buildo-scratch/lanes-20261119/inc1b/enforce/PLAN-3-ONE-PLAN.md; reviewer evidence in ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md entries of 2026-11-20 (plan grounder; page-runner measurement; page-by-page schema check). Each gate or scan: a committed planted-defect test, red first through the real hooks; a separate agent attacks it, results reported as refused or STILL OPEN. Lens set with the rule lists whole and the rulings pasted; grounder launched by the orchestrator, never the lane. Files: scripts/analysis/gates/mobile-literals.mjs, src/tests/gate-mobile-compliance.infra.test.ts
+ruling: 'For those labelled dead - I beleive they are all dead and can be removed from teh board with limited review' (operator, RR-0998, 2026-12-09, MORNING-DECISIONS.md:5293); 'yes' (operator, RR-1405, 2026-12-24, MORNING-DECISIONS.md:7619, to 'Do you want me to add the archive of the safe dead cards to that records card, after a reader check?'); 'approved' (operator, 2026-11-20, to 'Record 385, 397, 400 and 404 as dropped, and 371 and 377 as closed superseded. Recommended yes.'; MORNING-DECISIONS.md:1609-1610, which overtakes the 1·B entry at :1385).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Definition of Done
@@ -43,4 +44,6 @@ McFix V2 review 2026-11-20 (orchestrator recommendation, not a ruling; status no
 2026-11-20 operator ruling (M-246, prior text kept), ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1610, verbatim: "approved", to the list he pasted back; the item for this task as put to him: "Record 385, 397, 400 and 404 as dropped, and 371 and 377 as closed superseded. Recommended yes.". The decision record tool holds one record per quote and cite (decision-126, RR-0341, carries the same approval), so this note is the record on this task. No status is moved by hand.
 
 Dated note 2026-11-22 (M-246, prior text kept; RR-0386 · Backlog): the gates of task-367 this card builds on exist only on branch wf1/inc1b-gates and are PARKED (task-443); this card waits on that decision.
+
+Dated note 2026-12-25 (M-246, prior text kept; task-385 · Backlog card · task-588 · lane mcold588; RR-0998, operator, verbatim, quoted in the ruling line): status DROPPED set before archive under RR-0998 and RR-1405, route-rs1209 section D; archived in the same lane; restore with backlog task restore task-385.
 <!-- SECTION:NOTES:END -->

@@ -7,7 +7,7 @@ status: OPERATOR
 assignee:
   - '@lane-BL-FIXFOOT'
 created_date: '2026-11-20T13:33:00Z'
-updated_date: '2026-12-24T22:42:00Z'
+updated_date: '2026-12-25T03:54:00Z'
 labels:
   - dead
 milestone: m-1
@@ -73,4 +73,6 @@ Retro review by a separate grounder 2026-11-20 (task-405), work as on the board:
 Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1270, operator, verbatim: "1-4 yes" (item 2: task-372, 374 and 384 marked built rather than dropped); RR-1267, operator, verbatim: "2. yes"): BUILT, closing note. No lane runs this card and branch wf1/inc1b-fixfoot holds no commit that is not on the board (git rev-list --count wf2/board..wf1/inc1b-fixfoot = 0 at b80c87129). Its work is on the board in 49fb1bd92 (report footer links reach 44 px wide as well as tall).
 
 Correction 2026-12-22 (board record by the orchestrator): the status was not changed. The close check refused BUILT for this card in the adoption batch, because a build or fix card closes only with its lane close evidence. The note above stands as the record of where the work landed. The status correction (RR-1270 item 2) is owed and its route is to be ruled by a grounder.
+
+Dated note 2026-12-25 (M-246, prior text kept; task-374 · Backlog card · task-588 · lane mcold588; RR-1403, operator, verbatim: 'need to review the 15 of the 22 old cards with a seperate checker', first clause of his message): separate checker Old-Card-Checker-C (read-only, ran no test, 2026-12-24; text unchanged at docs/reports/reviews/task-588/CHECKER-C.txt, sha256 ca01d31c9051) rules SOUND WITH OPEN ITEMS, LOW. Open: the stale plain-tags comments, LOW (src/components/report/ReportPage.tsx:679, src/components/surfaces/web/footerNode.ts:7); the 44 px test pins class tokens only, LOW; the Files line omits src/tests/surfaces/site-footer-route.ui.test.tsx, LOW. The HIGH that min-h-11 is 2.75rem and not 44px is a design note; the process HIGHs were rejected as plan-round points; the fingerprint HIGHs were rejected. Fixed or met: D7, the route link (ReportPage.tsx:14, :695); D8, the 44 px target (:684); AC1, AC2 and AC4 by inspection. Not settled by the checker: red.out not opened; the parity tests not run. Ruled by class, not one by one: the checker ruled the named, HIGH, MED and code-level findings against today's code; the other N lens findings of this card were ruled by class or not read (N = 129, docs/reports/lanes/2026-11-20/BL-FIXFOOT/FINDINGS.md; the checker's section says 129 and its method note 162). Earlier review outside the repo: ~/Buildo-scratch/lanes-20261119/inc1b/retro/BL-FIXFOOT/RETRO-374.md. Cites read at board head 75455b5c5 (lane head fb0039071; no code file changed between); drift marked where a line moved. Status unchanged; this note does not mark the card BUILT or DONE.
 <!-- SECTION:NOTES:END -->
