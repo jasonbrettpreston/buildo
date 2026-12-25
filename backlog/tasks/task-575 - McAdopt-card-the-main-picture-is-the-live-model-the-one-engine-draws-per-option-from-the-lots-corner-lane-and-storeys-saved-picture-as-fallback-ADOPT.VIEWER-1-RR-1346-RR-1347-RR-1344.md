@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-23T14:50:00Z'
-updated_date: '2026-12-25T01:09:00Z'
+updated_date: '2026-12-25T14:10:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -92,6 +92,8 @@ Known failure points: the plan goes stale after the previous fold, so every cite
 - [ ] #33 Owed from the task-586 build (lane ruling RULING-RR1398-SHAPE.md under RR-1398): the pressed roof chip is read from roof_forms.<option>.title (flat or pitched, the roof word the page draws), not from shown; shown reads flat, pitched or none, and none means a pitched B lot: the phone draws the page's own section and picture under the marked Pitched roof chip and the Flat roof chip is pressable. Read with this line, the no-member list of the line that begins Owed from the task-586 plan ruling no longer includes a pitched B headline.
 - [ ] #34 Owed from task-578 (lane mcnav578, Rail-Rulings-Grounder; RR-1398): Under RR-1398 a pitched B lot gets the flat form's own section and scene from task-586, so the Flat roof chip at o3 and o4 must become pressable when that form is present. This needs a per-form presence signal in scenes (not scenes[to].roof equal to the target roof). Flip the P6 pitched and null cases and the o4 pitched and null cases in mobile/__tests__/reportNav.behaviour.test.tsx (describes 'P5 the New Build rail' o4 test and 'P6 the Rental Build rail' first test), and retire the unconditional soon rule in railModelOf. The presence signal is the roof_forms key task-586 sends (stored per form, title for the drawn roof word).
 - [ ] #35 Owed from task-578 (RR-1018; orchestrator routing, RR-1401): at width 360 and normal text the heart in the address pill sits 8.8 px left of the mock's, because the mock shrinks the address and its padding at narrow widths (mock lines 1692 to 1694) and the app bar does not. This card makes the bar match the mock at width 360, alongside its other width 360 lines, and closes that comparison row. Also owed here: the rail bottom at option 3 with text at 130 per cent is 3 px off the mock and has no owner; this card closes it or brings it for a ruling.
+- [ ] #36 Owed from task-578 (RR-1409, decision-375): the bar heart reads centred against the mock at width 390 with large text (text 130, l height; 10 comparison rows) and the long-state heart at width 768 at text 100 (4 rows), on top of the width 360 row already owed; each row green or ruled by the operator.
+- [ ] #37 Owed from task-578 (RR-1409, decision-375): the Rental Build (o3) card height matches the mock at text 130 to 200 at widths 390 and 768 (the card reads 3 to 10 px short; 112 comparison rows) with its rail bottom; each row green or ruled by the operator.
 <!-- AC:END -->
 
 ## Definition of Done
