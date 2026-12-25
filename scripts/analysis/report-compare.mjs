@@ -24,7 +24,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 export const TOOL_VERSION = 'report-compare 2 (MF-153, the shell rows; prior: report-compare 1, MF-147)';
-export const ELEMENT_MAP_VERSION = 'element-map 2 (MF-153, the shell groups and concepts to the picture card; prior: element-map 1, MF-147, mock v32 data-el groups to app testIDs at section and role level)';
+export const ELEMENT_MAP_VERSION = 'element-map 3 (MF-165, + the category chips and the option rail, cats and rail, with each chip probed by key; prior: element-map 2, MF-153, the shell groups and concepts to the picture card; element-map 1, MF-147, mock v32 data-el groups to app testIDs at section and role level)';
 
 /** The seven switches (plan 3a; read in the mock: the host reads w and ph, the report page reads st, lot, lane, tsz and stt). Default first. */
 export const SWITCHES = Object.freeze([
@@ -111,13 +111,16 @@ export const ELEMENT_MAP = Object.freeze({
   wordmark: ['report-wordmark'],
   // task-565 C7 (plan 8 'green at close: ... card'): the picture card itself, beside concepts (the gallery, ruled open)
   card: ['report-card'],
+  // task-578 P8 (MF-165, #22 'the map gains cats, rail'): the category chip loop and the option rail (their chips: SHELL_PROBES)
+  cats: ['report-cats'],
+  rail: ['report-rail'],
 });
 
 /** task-565 (plan 8): the shell groups and, for each, where the mock draws it and the scene it is measured in. state names a box of the mock's
  *  __v12.state() (rect [left, top, right, bottom] in page px; the wordmark's is relative to the card, v12.card); dom names a mock selector (the bar, #gear
  *  and #set, which state() does not hold, and the Tracked strip, whose state() entry has no rect). press is the mock control and the app testID the scene
  *  presses first; the toast is drawn on the app from the input (the harness route is stateless); the units scene loads both sides in m2. */
-export const SHELL_GROUPS = Object.freeze(['topbar', 'gear', 'settings', 'topbubble', 'toast', 'costnote', 'wordmark', 'card']);
+export const SHELL_GROUPS = Object.freeze(['topbar', 'gear', 'settings', 'topbubble', 'toast', 'costnote', 'wordmark', 'card', 'cats', 'rail']);
 export const SHELL_MOCK = Object.freeze({
   topbar: { scene: 'rest', dom: 'header.v4-top' },
   gear: { scene: 'rest', dom: '#gear' },
@@ -127,6 +130,16 @@ export const SHELL_MOCK = Object.freeze({
   costnote: { scene: 'costnote', state: 'v12.cnote.rect', press: { mock: '#bI', app: 'report-cost-info' } },
   settings: { scene: 'settings', dom: '#set .v4-set-panel', press: { mock: '#gear', app: 'report-gear' } },
   toast: { scene: 'toast', dom: '#save', press: { mock: '#trk', app: null } },
+  // task-578 P8: state().chipsRect (the chip strip, M:10229) and state().rail.rect (null while the rail is off, M:10226)
+  cats: { scene: 'rest', state: 'chipsRect' },
+  rail: { scene: 'rest', state: 'rail.rect' },
+});
+/** task-578 P8 (plan: 'Compare: __v12 state().cats {cat, dup, on, rect, text}' and '__v12 rail {rect, scroll, shift, max, fl, fr, chips, words}'): the chips
+ *  measured one by one in the rest scene. list names a state() array, key the field that names a chip, box its rect (a rail chip's drawn pill, vis), skip a
+ *  field whose true value leaves the chip out (the loop's two outer copies); app the testID ({k} the chip key). Each becomes the row <group>#<key>. */
+export const SHELL_PROBES = Object.freeze({
+  rail: { list: 'rail.chips', key: 'key', box: 'vis', app: 'report-rail-{k}-in' },
+  cats: { list: 'cats', key: 'cat', box: 'rect', skip: 'dup', app: 'report-cat-{k}' },
 });
 /** The scenes of a shell job, in the order the measure runs them (the toast after the presses: it tracks the mock lot); units repeats the bubble in m2. */
 export const SHELL_SCENES = Object.freeze(['rest', 'costnote', 'settings', 'toast', 'units']);
@@ -149,12 +162,29 @@ export const shellPairs = (mock, app) => {
     if (m === undefined || a === undefined) continue;
     const rows = groupsOf(scene).map((g) => ({ g, key: scene === 'units' ? `${g}@units` : g, ids: ELEMENT_MAP[g], mBox: m[g] ?? null }));
     if (scene === 'rest') rows.push({ g: 'topbar', key: 'topbar#heart', ids: ['report-track'], mBox: m.heart ?? null });
+    // task-578 P8: each probed chip by key, the mock's (rows <group>#<key> in the mock scene) and then any the app draws that the mock does not
+    if (scene === 'rest') {
+      for (const [g, p] of Object.entries(SHELL_PROBES)) {
+        const [pre, post] = p.app.split('{k}');
+        const keys = Object.keys(m).filter((k) => k.startsWith(`${g}#`)).map((k) => k.slice(g.length + 1));
+        const appKeys = a.map((e) => String(e.testID ?? '')).filter((id) => id.startsWith(pre) && id.endsWith(post)).map((id) => id.slice(pre.length, id.length - post.length));
+        for (const k of [...keys, ...appKeys.filter((k) => !keys.includes(k))]) rows.push({ g, key: `${g}#${k}`, ids: [`${pre}${k}${post}`], mBox: m[`${g}#${k}`] ?? null });
+      }
+    }
     for (const r of rows) {
       const aBox = appBox(a, r.ids);
       if (r.mBox === null && aBox === null) continue;
       if (aBox === null) { unpaired.push({ tier: 'shell', key: r.key, group: r.g, reason: `app testID absent (${r.ids.join(' ')})` }); continue; }
       if (r.mBox === null) { unpaired.push({ tier: 'shell', key: r.key, group: r.g, reason: 'mock element not drawn' }); continue; }
-      pairs.push({ kind: 'pair', tier: 'shell', key: r.key, group: r.g, testID: r.ids.join('+'), mock: { ...r.mBox }, app: { ...aBox } });
+      // task-578 P8 (M2-Open-Rows-Grounder A): a rail chip the app draws Coming soon (appSoon), and a chip right of an app soon chip (afterSoon)
+      const flags = {};
+      if (scene === 'rest' && r.g === 'rail' && r.key.includes('#')) {
+        const own = r.ids[0].replace(/-in$/, '-soon');
+        const soons = a.filter((e) => /^report-rail-.+-soon$/.test(String(e.testID ?? '')));
+        if (soons.some((e) => e.testID === own)) flags.appSoon = true;
+        if (soons.some((e) => e.testID !== own && e.box.x < aBox.x)) flags.afterSoon = true;
+      }
+      pairs.push({ kind: 'pair', tier: 'shell', key: r.key, group: r.g, testID: r.ids.join('+'), mock: { ...r.mBox }, app: { ...aBox }, ...flags });
     }
   }
   return { pairs, unpaired };
@@ -165,15 +195,14 @@ export const shellPairs = (mock, app) => {
  *  bar and the gear (the gear and Skip swap) is the loader's: task-576, with the opening camera (M:7836-7856). Other and the shell groups are judged. */
 export const RULED_OPEN = Object.freeze({
   loader: 'task-576', above_side: 'task-576',
-  chips: 'task-578',
   title: 'task-566', ad: 'task-566',
   size: 'task-579', cost: 'task-579', bigger_projects: 'task-579', lot_size: 'task-579', lot_details: 'task-579', variances: 'task-579', bylaw_specs: 'task-579',
   blueprints: 'task-567', bubble: 'task-567',
   concepts: 'task-575',
 });
 /** task-565 C7 (grounder ruling G-C7-shell-rows item 8): the hit rows of controls other cards draw (group null), by app testID: the option's size, cost and how
- *  openers (task-579, as MF-161 recorded) and the options opener (task-566, the nearest owner; weaker, for the orchestrator to confirm). */
-export const HIT_RULED_OPEN = Object.freeze([[/^report-o\d+-(size-open|cost-open|unit-open|how)(>|$)/, 'task-579'], [/^report-options-open(>|$)/, 'task-566']]);
+ *  openers (task-579, as MF-161 recorded). task-578 P8: the options opener entry (task-566) is gone with the opener (#20). */
+export const HIT_RULED_OPEN = Object.freeze([[/^report-o\d+-(size-open|cost-open|unit-open|how)(>|$)/, 'task-579']]);
 export const LOADER_PAIRED = Object.freeze(['topbar', 'gear']);
 export const LOADER_CARD = 'task-576';
 export const LOADER_JUDGED_ID = /^report-(back|track|gear|title|bar)(-|>|$)/;
@@ -203,7 +232,8 @@ export const RULED_DIFF = Object.freeze([
   { key: 'topbar#heart', fails: ['left', 'right'], centred: true, ruling: 'plan T-B6; G-C7-shell-rows item 3', why: 'the bar heart is a 48 hit box (each hit box 48) around the same centre as the mock 44 box' },
   { key: 'gear', states: ['nf', 'err', 'off'], reason: 'mock element not drawn', ruling: 'plan C4 and T-B4; G-C7-shell-rows item 7b (a plan-level deviation)', why: 'the app draws the gear on every state; the mock hides it on its state screens (M:2067)' },
   // review#1 (G-R1-FOLD item 1): the page groups only, so a missing bar or heart on a state screen stays open
-  { keys: ['card', 'toast', 'topbubble', 'topbubble@units', 'wordmark'], states: ['nf', 'err', 'off'], reason: 'app testID absent', ruling: 'plan 5.10 and T-N1; G-C7-shell-rows item 7a', why: 'the state screen replaces the page; the mock keeps the page rects behind its state screen' },
+  // task-578 P8: + the chip strip, the rail and their chips (the mock keeps them hidden and covered behind its state screens; lane probe at nf and err)
+  { keys: ['card', 'toast', 'topbubble', 'topbubble@units', 'wordmark', 'cats', 'rail', 'cats#nb', 'cats#ren', 'cats#rent', 'rail#flat', 'rail#suite', 'rail#rear', 'rail#six'], states: ['nf', 'err', 'off'], reason: 'app testID absent', ruling: 'plan 5.10 and T-N1; G-C7-shell-rows item 7a', why: 'the state screen replaces the page; the mock keeps the page rects behind its state screen' },
   { keys: ['topbubble', 'topbubble@units'], texts: ['130', '160', '200'], fails: ['bottom'], centred: true, ruling: 'G-M2-SHELL-REMAINDER item 2 (open question for the operator)', why: 'OS text scaling at k=1 grows the bubble; the mock tsz holds it' },
   // task-565 C10 (acceptance #27; grounder ruling G-C9-NF-REMAINDER): the state screens' rows where the mock and the rulings differ; sets: lots and shell
   { keys: ['back_to_search.text', 'retry.text'], texts: ['100'], states: ['nf', 'err'], sets: ['lots', 'shell'], fails: ['left', 'right', 'text width'], centred: true, ruling: 'RR-1191 (9) precedent (M:1903, M:1905); G-M2-SHELL-REMAINDER item 3; G-C9-NF-REMAINDER item 1', why: 'the mock button draws 400: .v4-app button{font:inherit} (M:915) beats .v23-sb font:700 16px/20px (M:2066), the trap RR-1191 (9) fixed for .v4-adddet; the app draws the declared 700' },
@@ -213,6 +243,17 @@ export const RULED_DIFF = Object.freeze([
   { kinds: ['cut'], testIDs: ['report-title>t0'], texts: ['130'], states: ['nf'], widths: ['390'], sets: ['lots'], fails: ['cut'], ruling: 'RR-1373 item 4, an orchestrator decision (stays as built pending the operator; task-575 takes a cap); G-R1-FOLD item 8', why: 'the app address follows the phone text size and ellipsizes in the pill beside the heart; the mock caps it at x1.15 and wraps it in two lines (M:1936)' },  // the 58-layout shell run (grounder ruling G-R1-SHELL58 addendum 2): the heart box on a page at 360, text 130 to 200 (both hearts at the pill end; 26 box,
   // margin 0 in the mock, M:1963, M:1979); the heart on the state screens at 768, text 130 to 200 (the mock text-size mode, M:1935, M:1963, M:1965, M:1979)
   { key: 'topbar#heart', texts: ['130', '160', '200'], states: ['0', 'part', 'rm', 'long'], widths: ['360'], fails: ['left', 'right'], centreMax: 4, ruling: 'plan T-B6; G-C7-shell-rows item 3; G-R1-SHELL58 addendum 2; G-R1-HEART360; M:1963, M:1979', why: 'the mock heart box is 26 wide with margin 0 at a grown text size; the app keeps its 48 hit box with -14; the centre differs by about 3 px' },
+  // task-578 P8 (M2-Open-Rows-Grounder A; RR-1382, RR-1388 item 3, M:934-935): the app draws an option Coming soon (rent on six, a roof the stored scene
+  // does not hold) as a wider chip with its tag; the chip and every chip right of it shift; at 360 and the l height the card row moves the rail too
+  { keys: ['rail#flat', 'rail#suite', 'rail#rear', 'rail#six'], flags: ['appSoon'], fails: ['left', 'right', 'text width'], ruling: 'RR-1382; RR-1388 item 3; M:934-935; M2-Open-Rows-Grounder A', why: 'the app draws the chip Coming soon with its tag (wider); the mock draws it plain' },
+  { keys: ['rail#flat', 'rail#suite', 'rail#rear', 'rail#six'], flags: ['afterSoon'], fails: ['left', 'right'], ruling: 'RR-1382; RR-1388 item 3; M:934-935; M2-Open-Rows-Grounder A', why: 'a chip left of it is drawn Coming soon (wider), so it shifts right' },
+  { keys: ['rail#flat', 'rail#suite', 'rail#rear', 'rail#six'], flags: ['appSoon'], widths: ['360'], fails: ['left', 'top', 'right', 'bottom', 'text width'], ruling: 'RR-1382; RR-1388 item 3; M:934-935; M2-Open-Rows-Grounder A', why: 'drawn Coming soon, under the card row of width 360 (task-575 #26)' },
+  { keys: ['rail#flat', 'rail#suite', 'rail#rear', 'rail#six'], flags: ['afterSoon'], widths: ['360'], fails: ['left', 'top', 'right', 'bottom'], ruling: 'RR-1382; RR-1388 item 3; M:934-935; M2-Open-Rows-Grounder A', why: 'right of a Coming soon chip, under the card row of width 360 (task-575 #26)' },
+  { keys: ['rail#flat', 'rail#suite', 'rail#rear', 'rail#six'], flags: ['appSoon'], heights: ['l'], fails: ['left', 'top', 'right', 'bottom', 'text width'], ruling: 'RR-1382; RR-1388 item 3; M:934-935; M2-Open-Rows-Grounder A', why: 'drawn Coming soon, under the card row of the l height (task-575 #27)' },
+  { keys: ['rail#flat', 'rail#suite', 'rail#rear', 'rail#six'], flags: ['afterSoon'], heights: ['l'], fails: ['left', 'top', 'right', 'bottom'], ruling: 'RR-1382; RR-1388 item 3; M:934-935; M2-Open-Rows-Grounder A', why: 'right of a Coming soon chip, under the card row of the l height (task-575 #27)' },
+  // task-578 P8 (M2-Open-Rows-Grounder F): the bar heart on a page at 768, text 130 to 200, as the state screens' entry below; P8g (M2-Remaining-Rows-Grounder
+  // H1): centreMax 160 as that entry (measured 158.7, 135.4 and 104.3 px). Prior: centreMax 10, from the 360 text-100 heart's figure.
+  { key: 'topbar#heart', texts: ['130', '160', '200'], states: ['0', 'long', 'part', 'rm'], widths: ['768'], fails: ['left', 'right'], centreMax: 160, ruling: 'RR-1373 item 4, an orchestrator decision (stays as built pending the operator; task-575 takes a cap); M:1936-1938; M2-Open-Rows-Grounder F', why: 'at a grown text size the mock gives the address flex 1 and the heart a 26 box at the pill end; the app keeps the address and the heart centred' },
   { key: 'topbar#heart', texts: ['130', '160', '200'], states: ['nf', 'err'], widths: ['768'], fails: ['left', 'right'], centreMax: 160, ruling: 'G-R1-HEART360; RR-1373 item 4, an orchestrator decision (stays as built pending the operator; task-575 takes a cap); G-R1-SHELL58 addendum 2; M:1963, M:1965, M:1979', why: 'at a grown text size the mock gives the address flex 1 and the heart a 26 box at the pill end; the app keeps the address and the heart centred' },
   // the 58-layout shell run (G-R1-SHELL58 B and the lane probe): at text 200 and width 360 the mock's cost note (nowrap, 512 wide, M:1471) scrolls the mock frame
   // 11 px and the frame keeps it through the settings and toast scenes
@@ -229,16 +270,27 @@ export const failedMeasuresOf = (row, tol = TOLERANCES) => {
 };
 const centredOf = (row, tol) => Math.abs(row.app.x + row.app.w / 2 - (row.mock.x + row.mock.w / 2)) <= tol.edgePx;
 /** task-565 output review round 1, the 58-layout shell run (grounder ruling G-R1-SHELL58 addendum 2 item 1; task-575 #27 at board 1239aea85): narrow rows of
- *  the shell groups another card closes, matched as RULED_DIFF entries are (keys, texts, states, widths, heights, every failed measure in fails); offCentre:
+ *  the shell groups another card closes, matched as RULED_DIFF entries are (keys, texts, states, widths, heights, task-578 P8 options (the table option) and flags (row marks), every failed measure in fails); offCentre:
  *  only a row whose centre moved (a centred heart stays the ruled 48 hit box, plan T-B6); centreMax: the most the centre may move (G-R1-HEART360). */
 export const RULED_OPEN_ROWS = Object.freeze([
-  { key: 'topbar#heart', texts: ['100'], states: ['0', 'part', 'rm', 'long'], fails: ['left', 'right'], offCentre: true, card: 'task-578', why: 'the options button (flex-1, title and chevron) fills the pill, so the heart sits at its end; the mock centres address and heart (M:924, M:6492); task-578 #20 removes the options sheet from the address' },
-  { keys: ['card', 'wordmark'], heights: ['l'], fails: ['top', 'bottom'], card: 'task-575', why: 'the model-bottom table captures widths 360, 390 and 768 only; the l height is 430 wide (task-575 #27)' },
+  // task-578 P8 (Harness-Fidelity-Grounder Q3): at width 360 the rail sits under the picture card, whose height there is task-575 #26's (the card row at 360)
+  { keys: ['rail', 'rail#flat', 'rail#suite', 'rail#rear', 'rail#six'], widths: ['360'], fails: ['top', 'bottom'], card: 'task-575', why: 'the rail sits under the picture card, which differs at width 360 (task-575 #26: the model-bottom table captures window heights 667, 740, 844 and 932 only)' },
+  // task-578 P8 (M2-Open-Rows-Grounder C): + the rail and its chips, which sit under the card
+  { keys: ['card', 'wordmark', 'rail', 'rail#flat', 'rail#suite', 'rail#rear', 'rail#six'], heights: ['l'], fails: ['top', 'bottom'], card: 'task-575', why: 'the model-bottom table captures widths 360, 390 and 768 only; the l height is 430 wide (task-575 #27)' },
+  // task-578 P8 (M2-Open-Rows-Grounder G): the card row at width 360 (task-575 #26)
+  { keys: ['card', 'wordmark'], widths: ['360'], fails: ['top', 'bottom'], card: 'task-575', why: 'the model-bottom table captures window heights 667, 740, 844 and 932 only (task-575 #26)' },
+  // task-578 P8, orchestrator routing (RR-1401, RR-1018; row 3, an acceptance line on task-575): open, owned by task-575, no ruling (RR-1379 L5)
+  { key: 'topbar#heart', widths: ['360'], texts: ['100'], fails: ['left', 'right'], offCentre: true, centreMax: 10, card: 'task-575', why: 'the bar heart about 9 px left of the mock centre at width 360 (routed to task-575, RR-1401)' },
+  { keys: ['rail'], options: ['o3'], texts: ['130'], fails: ['bottom'], card: 'task-575', why: 'the rail bottom about 3 px off at option 3, text 130 (routed to task-575, RR-1401)' },
+  // task-578 P8 (M2-Open-Rows-Grounder D; orchestrator routing RR-1401 row 2, an acceptance line on task-585): the renovation pages draw no rail chips and no
+  // category chips in the comparison (the renovation fixture has no counts); open, owned by task-585, no ruling (RR-1379 L5)
+  { keys: ['rail', 'cats', 'cats#nb', 'cats#ren', 'cats#rent', 'rail#option-r1', 'rail#option-r2', 'rail#option-r3', 'rail#option-r4', 'rail#option-r5', 'rail#option-r6'], options: ['o7', 'o9', 'o10', 'o11', 'o12', 'o13'], reason: 'app testID absent', card: 'task-585', why: 'the renovation fixture carries no counts, so the comparison draws no chips there (task-585 acceptance: the fixture gets the counts as the server sends them)' },
 ]);
 const entryHolds = (d, row, layout, tol) => (d.keys ? d.keys.includes(row.key) : d.key === undefined || d.key === row.key)
   && (d.testIDs === undefined || d.testIDs.includes(row.testID)) && (d.kinds === undefined || d.kinds.includes(row.kind))
   && (d.texts === undefined || d.texts.includes(layout.text)) && (d.states === undefined || d.states.includes(layout.state)) && (d.widths === undefined || d.widths.includes(layout.width))
   && (d.heights === undefined || d.heights.includes(layout.height))
+  && (d.options === undefined || d.options.includes(layout.option)) && (d.flags === undefined || d.flags.every((f) => row[f] === true))
   && (d.reason !== undefined
     ? row.reason !== undefined && String(row.reason).startsWith(d.reason)
     : row.reason === undefined && d.fails !== undefined && failedMeasuresOf(row, tol).every((f) => d.fails.includes(f)) && (d.centred !== true || centredOf(row, tol)) && (d.offCentre !== true || !centredOf(row, tol))
@@ -506,8 +558,8 @@ export const tableFor = (option, set, results, header, tol = TOLERANCES, ruledEn
       if (row.kind === 'hit') out.reach = [r2(row.w), r2(row.h)];
       out.failed = fails;
       if (r.noOverride) out.override = NO_OVERRIDE_LINE;
-      const ro = fails.length > 0 ? ruledOpenOf(row, r.layout, set) : null;
-      const rd = fails.length > 0 && ro === null ? ruledDiffOf(row, r.layout, set) : null;
+      const ro = fails.length > 0 ? ruledOpenOf(row, { ...r.layout, option }, set) : null;
+      const rd = fails.length > 0 && ro === null ? ruledDiffOf(row, { ...r.layout, option }, set) : null;
       const ac = fails.length > 0 && ro === null && rd === null && acceptedCutOf(row, r.layout, set);
       if (ro !== null) { out.ruledOpen = ro; bump(ruledOpen, ro); }
       if (rd !== null) { out.ruledDiff = rd.ruling; bump(ruledDiff, rd.ruling); }
@@ -516,7 +568,7 @@ export const tableFor = (option, set, results, header, tol = TOLERANCES, ruledEn
       rows.push(out);
     }
     for (const u of r.unpaired) {
-      const ro = ruledOpenOf(u, r.layout, set); const rd = ro === null ? ruledDiffOf(u, r.layout, set) : null;
+      const ro = ruledOpenOf(u, { ...r.layout, option }, set); const rd = ro === null ? ruledDiffOf(u, { ...r.layout, option }, set) : null;
       if (ro !== null) bump(ruledOpen, ro);
       if (rd !== null) bump(ruledDiff, rd.ruling);
       rows.push({ layout: lay, kind: 'unpaired', tier: u.tier, key: u.key, group: u.group, testID: null, reason: u.reason, ...(ro === null ? {} : { ruledOpen: ro }), ...(rd === null ? {} : { ruledDiff: rd.ruling }) });

@@ -51,7 +51,8 @@
 // and hides Tracked after toastHoldMs (the fade over toastFadeMs; 0 under Reduce Motion); a new toast clears the pending timer first; a failure line stays
 // until the next press. The pill shows the address without the city part; the heart label and the spoken address keep the full address.
 import * as React from 'react';
-import { BackHandler, Platform, View, type LayoutChangeEvent } from 'react-native';
+import { BackHandler, LayoutAnimation, Platform, View, type LayoutChangeEvent } from 'react-native';
+import { SIZING } from '@/lib/reportSizing';
 import BottomSheet, { BottomSheetBackdrop, BottomSheetScrollView, BottomSheetView, useBottomSheetTimingConfigs, type BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { lightImpact } from '@/lib/haptics';
 import type { Units } from '@/store/unitsStore';
@@ -59,11 +60,15 @@ import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceT
 import { BuildAnimation } from '@/components/surfaces/BuildAnimation';
 import { markXmlOf, readyParts } from '@/lib/buildFrame';
 import { openMaxbldPage } from '@/lib/maxbldHelp';
-import { backProps, bubbleProps, settingsProps, categoryChipsProps, toastProps, type ToastKind, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, HOUSE_UI_EMPTY, type HouseBasementChoice, type HouseUi, storyAddressOf, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type PageSide, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
-import { shortAddressOf, useReportShell } from '@/hooks/useReportShell';
-import { REPORT_DETAIL as DETAIL, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_SHEET as SHEET } from '@/constants/reportPage';
+import { backProps, bubbleProps, settingsProps, categoryLoopProps, railNoteProps, railProps, REPORT_SLICE, toastProps, type ToastKind, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, HOUSE_UI_EMPTY, type HouseBasementChoice, type HouseUi, storyAddressOf, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type PageSide, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
+import { categoryOfShown, openTargetOf, railModelOf, rearWordOf, shortAddressOf, useChipLoop, useRail, useReportShell, type RailList } from '@/hooks/useReportShell';
+import { REPORT_DETAIL as DETAIL, REPORT_HEX as H, RAIL_SOON_WHEN_HIDDEN, REPORT_PAGE_LAYOUT as L, REPORT_SHEET as SHEET } from '@/constants/reportPage';
 import type { WallView } from '@/hooks/useWallState';
 
+/** task-578 (MF-165 P3): the rail list of the slice (report-page.json rail, the mock's own map as data; RS-17 checks it). */
+const RAIL = (REPORT_SLICE as unknown as { rail: RailList }).rail;
+/** task-578 P4: the category order of the loop, the rail list's open order (CAT_ORDER M:6454). */
+const CAT_ORDER = RAIL.open.map((o) => o.category);
 const COMPONENTS = { View, SurfaceRenderer, BottomSheet, BottomSheetView, BottomSheetScrollView, BottomSheetBackdrop, BuildAnimation };
 import type { HouseForm, HouseOutcome } from '@/hooks/useHouseDetails';
 const NO_DATA = { contract: {}, derived: {} };
@@ -156,7 +161,7 @@ export type StoryStage = {
   skip?: () => void; skipped?: boolean; storyDone?: boolean; elapsedMs?: number;
 };
 
-export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall, screen, checked, lineElapsedMs = 0, address = null, onOpen, track = null, heart = null, story = null, house = null, motion = null, units, onUnits }: {
+export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall, screen, checked, lineElapsedMs = 0, address = null, onOpen, track = null, heart = null, story = null, house = null, motion = null, units, onUnits, lotKey = null }: {
   view: PageView | null; lifecycle: LifecycleState; content: Record<string, string>; onRetry: () => void; onBack: () => void; wall?: WallView | null;
   /** task-267: the loading screen the route picked (reportScreenState), the server's checked view (null: no lines), the line clock and the lot's address. */
   screen?: ReportScreen; checked?: CheckedView | null; lineElapsedMs?: number; address?: string | null; onOpen?: () => void;
@@ -173,7 +178,13 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   /** task-565 (MF-153 C4; plan 2 U6, 5.3): the phone's Units choice (unitsStore, read by the route) and its setter; with no onUnits the host keeps its own
    *  choice (the harness route, which may hold no hook). */
   units?: Units; onUnits?: (u: Units) => void;
+  /** task-578 (MF-165 P3; Design ruling L1): the lot this page is of (the route's parcel id); a change resets the shown option, the chip and the card. */
+  lotKey?: string | null;
 }) {
+  // task-578 P3 (Design ruling L1): the shown option the chips chose, with the lot it was chosen on; it counts only on that lot, so a new lot starts at the
+  // first drawn option and a re-sent page or a null view during the same lot's reload keeps it. Screen state, never persisted; ui gains no key.
+  const [chosen, setChosen] = React.useState<{ lot: string | null; id: string } | null>(null);
+  const chosenId = chosen !== null && chosen.lot === lotKey ? chosen.id : null;
   // task-565 C4: the settings sheet's open flag (screen state, never persisted) and the Units fallback when the route passes no setter
   const [settingsOpen, setSettingsOpen] = React.useState(false);
   const [ownUnits, setOwnUnits] = React.useState<Units>(units ?? 'imperial');
@@ -182,8 +193,6 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   const [ui, setUi] = React.useState<ReportUi>(REPORT_UI_CLOSED);
   const leaving = React.useRef(false);
   const [sheetOpen, setSheetOpen] = React.useState(false);
-  // task-521 (MF-126): the options sheet's open flag: screen state, set by the bar's address, cleared by any close and whenever the view is null; never persisted.
-  const [optionsOpen, setOptionsOpen] = React.useState(false);
   // task-485 (MF-130; fe.54, plan section 3 "onError removes the Image and its caption chip"): the options whose picture failed to load on this screen
   // (screen state, never persisted). The host hands the binding and the renderer the view without them, so the Image, its caption and its tiles go.
   const [broken, setBroken] = React.useState<ReadonlySet<string>>(() => new Set());
@@ -215,7 +224,29 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   // task-510: the cover's address (the page's once it is in, else the stored match address) and the host slot's measured height
   const storyAddress = React.useMemo(() => storyAddressOf(story?.page) ?? story?.address ?? '', [story?.page, story?.address]);
   const [slotH, setSlotH] = React.useState<number | null>(null);
-  const shell = useReportShell(shown, view !== null && track !== null ? track.state.tracked : null, motion, shownUnits, content['states.null_value']);
+  const shell = useReportShell(shown, view !== null && track !== null ? track.state.tracked : null, motion, shownUnits, content['states.null_value'], chosenId);
+  // task-578 P3 (Design ruling L1; choose M:6951-6972): the one press path of the chips and the rail. A target that is not drawn, or the one already shown
+  // (the re-sync, M:7031-7032), changes nothing. Marked place: task-576 (the hint and the hold) and task-585 (the panel to rest, the page cross-fade) add
+  // their effects here.
+  // task-578 P4 (syncChips M:6861): the pressed category chip is the shown option's category; the loop slides it to the centre.
+  const shownCat = categoryOfShown(shown, RAIL, shell.shownOption);
+  const loop = useChipLoop(shownCat, shell.sizing.motion.loopMs, H.inner);
+  // task-578 P5 (railModel M:6766-6783; lockNote M:6855): the rail of the shown option, its centring, and the lock note (screen state: the sentence key; a
+  // new locked tap restarts the hold, the hold ends in the fade; the timer is cleared on a new note, a lot change and unmount).
+  const railModel = React.useMemo(() => railModelOf(shown, RAIL, shell.shownOption, RAIL_SOON_WHEN_HIDDEN), [shown, shell.shownOption]);
+  const rail = useRail(railModel, shell.shownOption, shell.sizing.motion.railMs, H.inner, shell.sizing.motion.railFadeMs);
+  const [note, setNote] = React.useState<{ why: string } | null>(null);
+  React.useEffect(() => { setNote(null); }, [lotKey]);
+  const noteHold = SIZING.rail.noteHoldMs, noteFade = shell.sizing.motion.noteFadeMs;
+  React.useEffect(() => {
+    if (note === null) return undefined;
+    const id = setTimeout(() => { if (noteFade > 0) LayoutAnimation.configureNext({ duration: noteFade, delete: { type: LayoutAnimation.Types.easeOut, property: LayoutAnimation.Properties.opacity } }); setNote(null); }, noteHold);
+    return () => clearTimeout(id);
+  }, [note, noteHold, noteFade]);
+  const chooseOption = (id: string | null): void => {
+    if (id === null || id === shell.shownOption) return;
+    setChosen({ lot: lotKey, id });
+  };
   // task-565 C5 (plan 5.6; openCostNote M:7267-7268, M:7012-7013, M:6961): the cost note's open flag (screen state): the (i) toggles it; an outside tap,
   // Back (first) and an option change close it.
   const [costNoteOpen, setCostNoteOpen] = React.useState(false);
@@ -232,11 +263,20 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
     toggle_panel: (option, panel) => setUi((u) => REPORT_UI.togglePanel(u, option, panel)),
     toggle_how: (option) => setUi((u) => REPORT_UI.toggleHow(u, option)),
     select_chip: (option, category) => setUi((u) => REPORT_UI.selectChip(u, option, category)),
+    // task-578 P3, P4: the category chip press opens its category (chooseOption) and never writes ui.chip; the loop reports its scroll and layout
+    // review#1 (Outcome-Grounder-R1; M:7029): a press that opens the option already shown only re-syncs the loop (the rail keeps its last chip)
+    open_category: (category) => {
+      const target = openTargetOf(shown, RAIL, category);
+      if (target !== null && target === shell.shownOption) { loop.resync(); return; }
+      rail.forget(); chooseOption(target);
+    },
+    open_rail: (chip, option) => { rail.tapped(chip); chooseOption(option); },
+    rail_lock: (chip) => { const why = railModel?.chips.find((c) => c.key === chip)?.why ?? null; if (why !== null) setNote({ why }); },
+    strip_scroll: (strip, x) => { if (strip === 'cats') loop.scroll(x); else if (strip === 'rail') rail.scroll(x); },
+    strip_layout: (strip, part, x, w) => { if (strip === 'cats') loop.layout(part, x, w); else if (strip === 'rail') rail.layout(part, x, w); },
     open_sheet: () => setSheetOpen(true),
     close_sheet: () => setSheetOpen(false),
     close_detail: () => setUi((u) => REPORT_UI.closeDetail(u)),
-    open_options: () => setOptionsOpen(true),
-    close_options: () => setOptionsOpen(false),
     retry: onRetry,
     back: () => { if (leaving.current) return; leaving.current = true; onBack(); },
     submit: () => onOpen?.(), // task-267: View report
@@ -280,10 +320,10 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
     return false;
   };
   React.useEffect(() => {
-    if (!costNoteOpen && !settingsOpen && !optionsOpen && !sheetOpen && !detailOpen) return undefined;
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (closeTop()) return true; if (optionsOpen) setOptionsOpen(false); else if (sheetOpen) setSheetOpen(false); else setUi((u) => REPORT_UI.closeDetail(u)); return true; });
+    if (!costNoteOpen && !settingsOpen && !sheetOpen && !detailOpen) return undefined;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (closeTop()) return true; if (sheetOpen) setSheetOpen(false); else setUi((u) => REPORT_UI.closeDetail(u)); return true; });
     return () => sub.remove();
-  }, [costNoteOpen, settingsOpen, optionsOpen, sheetOpen, detailOpen]); // eslint-disable-line react-hooks/exhaustive-deps -- closeTop reads only these
+  }, [costNoteOpen, settingsOpen, sheetOpen, detailOpen]); // eslint-disable-line react-hooks/exhaustive-deps -- closeTop reads only these
   // output review round 1 review#7 (grounder ruling G-R1-ESC; M:7042; acceptance #11, #23): where key events arrive (web), Escape runs the chain head:
   // the cost note, else the settings sheet; an open detail sheet ignores it; the panel step is task-578's. Native has no key event and gets no listener.
   React.useEffect(() => {
@@ -293,7 +333,6 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
     doc.addEventListener('keydown', onKey);
     return () => doc.removeEventListener('keydown', onKey);
   }, [costNoteOpen, settingsOpen, detailOpen]); // eslint-disable-line react-hooks/exhaustive-deps -- closeTop reads only these
-  React.useEffect(() => { if (view === null) setOptionsOpen(false); }, [view]);
   const backdrop = React.useCallback((p: BottomSheetBackdropProps) => (
     <Backdrop {...p} appearsOnIndex={0} disappearsOnIndex={-1} pressBehavior="close" opacity={1} style={[p.style, { backgroundColor: H.scrim }]} />
   ), [Backdrop]);
@@ -310,7 +349,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   const ending = view === null && (failed || (!(checked && screen && screen !== 'view') && lifecycle !== 'loading'));
   const top = (
     <Box style={shell.styles.column}>
-      <Renderer tree={backProps(Boolean(address), (view !== null || ending) && track !== null ? track.state : null, Boolean(trees?.options), showSkip, !showSkip) as SurfaceTree} content={content} data={screenData} actions={actions} />
+      <Renderer tree={backProps(Boolean(address), (view !== null || ending) && track !== null ? track.state : null, showSkip, !showSkip) as SurfaceTree} content={content} data={screenData} actions={actions} />
     </Box>
   );
   // task-565 C4 (plan 5.3; the mock's settings sheet M:6503-6506, 1046-1057): mounted only while open (the options-sheet pattern), on every state screen
@@ -384,12 +423,17 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   const data = { ...NO_DATA, derived: { shell: shell.data, bubble: shell.bubbleText, mark: markXmlOf(), house: shown?.house ?? null, images: withSources(shown?.images ?? {}), concepts: conceptSources(shown?.concepts), sides: withSources(Object.fromEntries(Object.entries(shown?.sides ?? {}).flatMap(([o, p]) => (p.src !== undefined && p.asset_id !== undefined ? [[o, { ...p, src: p.src, asset_id: p.asset_id, labels: labelStyles(p.labels) }]] : [])))) }, page: shown ?? undefined };
   // task-564 (MF-152 C4; PLAN-564-v2 section 2.5): the three category chips, a third Renderer between the bar and the page, drawn only here in the view
   // branch (the loading branch has returned above, so no chip tree mounts while it shows); the words are the server's counts, passed as derived data.
-  const cats = shown === null ? null : categoryChipsProps(shown, ui);
+  // task-578 P4: the loop of the three category chips (categoryLoopProps), its server items by category id, its ref and mask and the shell styles
+  const cats = shown === null ? null : categoryLoopProps(shown, shownCat, CAT_ORDER);
+  const railTree = railProps(railModel);
+  const railTreeWithNote = railTree === null || note === null ? railTree : { ...railTree, children: [...railTree.children, railNoteProps(note.why)] };
+  const railData = { contract: {}, derived: { rail: { ref: rail.ref, mask: rail.mask, rear: rearWordOf(RAIL, railModel, content) }, shell: shell.styles } };
+  const catsData = { contract: {}, derived: { cats: Object.fromEntries((shown?.counts ?? []).map((c) => [c.category, c])), loop: { ref: loop.ref, mask: loop.mask }, shell: shell.styles } };
   return (
     <Box className={L.host} style={shell.styles.host} testID="report-host" onLayout={onSlot}>
       {top}
       <Box testID="report-chip-band" className={L.chipBand} style={shell.styles.chipBand}>
-        {cats ? <Renderer tree={cats as SurfaceTree} content={content} data={{ contract: {}, derived: { counts: shown?.counts ?? [] } }} actions={actions} /> : null}
+        {cats ? <Renderer tree={cats as SurfaceTree} content={content} data={catsData} actions={actions} /> : null}
       </Box>
       {/* task-565 C5 (plan 5.5, 5.6): the card and the bubble over its top in one box; with the cost note open, a layer under the box closes it on a tap. */}
       {costNoteOpen ? <Box testID="report-cost-note-away" style={shell.styles.away} onTouchEnd={actions.toggle_cost_note} /> : null}
@@ -402,6 +446,8 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
           />
         ) : null}
       </Box>
+      {/* task-578 P5: the option rail under the card (its top follows the card height), with the lock note over it */}
+      {railTreeWithNote ? <Renderer tree={railTreeWithNote as SurfaceTree} content={content} data={railData} actions={actions} /> : null}
       <Renderer tree={trees.page as SurfaceTree} content={content} data={data} actions={actions} />
       {toastTree}
       {trees.detail ? (
@@ -438,23 +484,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
           </SheetBody>
         </Sheet>
       ) : null}
-      {/* task-521 (MF-126): the options sheet, mounted only while open (the detail-sheet pattern); its list scrolls inside 60 % of the screen height. */}
-      {optionsOpen && trees.options ? (
-        <Sheet
-          index={0}
-          enablePanDownToClose
-          onClose={actions.close_options}
-          backdropComponent={backdrop}
-          backgroundStyle={{ backgroundColor: H.inner }}
-          handleIndicatorStyle={{ backgroundColor: H.buttonBorder }}
-        >
-          <Box testID="report-options" className={L.optionsCap}>
-            <SheetScroll>
-              <Renderer tree={trees.options as SurfaceTree} content={content} data={data} actions={actions} />
-            </SheetScroll>
-          </Box>
-        </Sheet>
-      ) : null}
+      {/* task-578 P7 (MF-165, dated 2026-12-24): the options sheet is gone; the rail and the category chips choose the one option page. */}
       {settings}
     </Box>
   );

@@ -29,7 +29,9 @@
 // the title); the glance three across on the page (summaryItems' page form; the options sheet keeps the row form); the option title row (label, title,
 // heart) above the picture; the icon-only Back; the footer links (the closed open_page action) before change, sources and copyright; and, with
 // details_view sheet, the See details bar as its own tree (detailBar: Back to close_detail, the option title part, the panel heading part).
-import { BUILD_STAGE_LAYOUT, REPORT_BACK as BACK, REPORT_BAR_BACK as BAR_BACK, REPORT_BUBBLE as BUBBLE, REPORT_BAR_CHEVRON as CHEVRON, REPORT_CARD as CARD, REPORT_GLANCE as GLANCE, REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
+import { BUILD_STAGE_LAYOUT, REPORT_BACK as BACK, REPORT_BAR_BACK as BAR_BACK, REPORT_BUBBLE as BUBBLE, REPORT_CARD as CARD, REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING, REPORT_RAIL_ICON as RAIL_ICON, SHOW_CATEGORY_COUNTS } from '@/constants/reportPage';
+import type { RailModel } from '@/hooks/useReportShell';
+import { LOOP_COPIES } from '@/lib/reportSizing';
 import slice from '@/generated/surfaces/mobile_parcel_detail.json';
 // task-499 W: types only from the phone's frame library (erased at build), so the root tests that load this binding need no further mobile mock
 import { areaSplitOf, type ListWords, type StoryRow } from '@/lib/buildFrame';
@@ -54,7 +56,7 @@ export type PageConcept = { asset_id: string; alt: string; src: string; expires_
 // task-564 (MF-152 C4; PLAN-564-v2 section 2.4): + counts, the server's chip data (task-557: lookup-flow.ts copies it onto the page; schemas.ts reads it
 // leniently, a bad item drops the whole value). The chip row draws the word and the lock from it, never the number; task-572 C5: the loading closing
 // (BuildAnimation) draws each count's integer as its text, with no grouping or sum (FE-05: the server's figure as sent).
-export type PageView = { target: string; layout: { details: string; details_view?: string }; sections: PageSection[]; images?: Record<string, PageImage>; concepts?: Record<string, PageConcept[]>; sides?: Record<string, PageSide>; house?: PageHouse; counts?: PageCount[] };
+export type PageView = { target: string; layout: { details: string; details_view?: string }; sections: PageSection[]; images?: Record<string, PageImage>; concepts?: Record<string, PageConcept[]>; sides?: Record<string, PageSide>; house?: PageHouse; counts?: PageCount[]; scenes?: Record<string, { corner: boolean; lane: boolean; storeys: number | null; roof: string | null }> }; // task-578 P3: + scenes (schemas.ts ReportScenes)
 /** task-564 (MF-152): one category chip's data as the server sent it (schemas.ts PageCountSchema): the category id, its word, the count and the lock. */
 export type PageCount = { category: string; word: string; count: number; locked: boolean };
 /** task-556 (MF-144, PLAN-556-v5 section 3.5): the stepper as a server list (each label the server's own text), the start index, the footprint minimum (a value
@@ -97,21 +99,28 @@ export type HeartState = { favourite: string | null; busy: boolean; failed: stri
 const EXPANDED = 'expanded';
 const DETAILS = [EXPANDED, 'collapsed']; // report-layout.json closed.details
 const DETAIL_VIEWS = ['inline', 'sheet']; // report-layout.json closed.details_view (MF-83, FE-43)
-/** task-532 (MF-131): the section kinds drawn inside the cover card (B5 .rc-cover: the title, the address and the options at a glance). */
-const COVER_KINDS = ['title', 'address', 'summary'];
+/** task-532 (MF-131): the section kinds drawn inside the cover card (B5 .rc-cover: the title, the address). task-578 P7 (MF-165, dated 2026-12-24; prior list
+ *  + summary): the glance is gone with the one-option page; the summary section is skipped at the section loop (its data stays for storyRowsOf and
+ *  shownOptionOf). */
+const COVER_KINDS = ['title', 'address'];
+/** task-578 P7 (MF-165; RR-1386; Design ruling E1): an option's ad run: the ad sections named ad_ plus the option id, or that plus _p and a position
+ *  (ad_oN, ad_oN_pK). A prefix test on the id from the page; ad_reno (no option key) is in no run. One switch, ad_position_1, serves every option. */
+export const inAdRun = (adId: string, option: string): boolean => adId === `ad_${option}` || adId.startsWith(`ad_${option}_p`);
+/** task-578 P7: the kinds that draw after the shown option's ad run on every option page (task-579 #13 moves them), then the page's trailing kinds. */
+const AFTER_RUN = ['lot_size', 'lot_size_entered'];
 /** Parts the v21 page does not show, by section kind and role, with when (web parity, ReportPage.tsx): the count chip while its count is pending;
  * the sheet's input error until the input exists (MF-19). */
 // task-519 (MF-122; dated 2026-12-08, prior list: option size.count only): + nbr.scroll, the strip's pointer word (Scroll): the phone is a touch screen and
 // draws Swipe only.
 // task-521 (MF-126; dated 2026-12-08): + summary lot.heading, lot.label, lot.value and lot.all, the This lot box parts: the box is wide web only (v3 :270);
-// the phone's options sheet draws the list heading, the items and Close (optionsBody).
+// the phone's options sheet draws the list heading, the items and Close (optionsBody). task-578 P7 (dated 2026-12-24): the summary row is deleted; the
+// summary section is never drawn on the phone.
 export const UNSHOWN: Record<string, { role: string; whenPending: boolean }[]> = {
 // task-525 C4 ruling 1 (grounder Sonnet-C4-G525, dated 2026-12-11; prior list: size.count, nbr.scroll): + bp.back, the web blueprint sheet's Back words; the
 // phone's blueprint sheet closes with its own detail bar Back (detail.back), so the part is placed by gallery() and drawn on the web only.
 // task-525 C7 (dated 2026-12-11; plan C7): + view.picture, the From the side picture part: its words are the face label's own (lotview.side.label, drawn
 // once by the face), so neither surface draws its text; faces() draws the side picture itself from the host's sides (a derived ref), never the part.
   option: [{ role: 'size.count', whenPending: true }, { role: 'nbr.scroll', whenPending: false }, { role: 'bp.back', whenPending: false }, { role: 'view.picture', whenPending: false }],
-  summary: [{ role: 'lot.heading', whenPending: false }, { role: 'lot.label', whenPending: false }, { role: 'lot.value', whenPending: false }, { role: 'lot.all', whenPending: false }],
   sheet: [{ role: 'error', whenPending: true }],
   // task-556 (MF-144; PLAN-556-v5 section 3.6): the house details form's eight lines; one is drawn only after a submit (the host's line key), so a page
   // state shows none of them; houseDetails() places the shown one.
@@ -803,25 +812,6 @@ function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boo
     case 'address':
       out = node('View', { key: s.id }, P.line(P.at('address'), `${s.id}-address`, L.address)); // task-484: number, space, street, city
       break;
-    case 'summary': {
-      // MF-83 (FE-41): options at a glance; every text is a part ref (the option's own built part). Mobile shows text only: no jump yet (no scroll host).
-      const ids = [...new Set(s.parts.flatMap((p) => (p.option === undefined ? [] : [p.option])))];
-      const cell = (o: string, role: string, cls: string, extra: Record<string, unknown> = {}): PropsNode[] => {
-        const i = s.parts.findIndex((p) => p.option === o && p.role === role);
-        if (i < 0) return [];
-        P.used.add(i);
-        return [node('Text', { key: `${s.id}-${o}-${role}`, className: isPending(s.parts[i]) ? `${cls} ${REPORT_PENDING}` : cls, ...extra }, [P.ref(i)])];
-      };
-      // task-532 (MF-131; B5 :371-383): the page form, three across in one wrapping list (the sheet keeps the row form, optionsBody).
-      out = node('View', { key: s.id, testID: `report-${s.id}`, className: L.summary }, [
-        ...P.text('heading', `${s.id}-heading`, L.summaryHeading, { role: 'header' }),
-        node('View', { key: `${s.id}-list`, className: L.glanceList }, summaryItems(s, P, ids, cell, 'page', pictured)),
-      ]);
-      // task-521 (MF-126): the list heading and Close are placed by the options sheet tree (optionsBody), not on the page.
-      P.mark('list.heading');
-      P.mark('close');
-      break;
-    }
     case 'house_details': // task-556 (MF-144): the house details form, in place of the six renovation options while house_details_open
       out = houseDetails(s, P, house, ui.house ?? HOUSE_UI_EMPTY);
       break;
@@ -874,52 +864,6 @@ function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boo
   }
   P.done();
   return out;
-}
-
-/** MF-83 (FE-41): the summary's option items, one View per option, its label, title and size line (the cells the caller places). task-521 (MF-126; fe.31)
- *  and task-532 (MF-131, dated 2026-12-09; prior text: ONE item form, drawn on the page and in the options sheet): one set of parts, two class sets. The
- *  page form (B5 :371-383) is a tile of the three-across glance: label, title on two lines over a reserved 32, max, then value and unit in one bold block;
- *  the sheet form keeps the row (label, title, then max, value and unit on one line). */
-type Cell = (o: string, role: string, cls: string, extra?: Record<string, unknown>) => PropsNode[];
-// task-485 (MF-130; RR-1004, RR-1018; the card's RR-1017 note; B5 :294-295, :375): every option item carries a tile: on the page a full-width 56 px tile
-// above the label (BUILD_STAGE_LAYOUT.cellThumb, the loading cover's own class, by reference), in the options sheet a 72 x 52 tile at the row's left. A
-// tile holds the option's picture when the server sent one; with none it is the tile's empty background, with no words.
-const thumb = (o: string, at: string, cls: string, pictured: Set<string>): PropsNode =>
-  node('View', { key: `${at}-${o}-thumb`, testID: `report-${at}-${o}-thumb`, className: cls }, pictured.has(o) ? [pictureNode(o, `${at}-${o}-thumb-image`, `report-${at}-${o}-thumb-image`, L.thumbImage)] : []);
-function summaryItems(s: PageSection, P: ReturnType<typeof picker>, ids: string[], cell: Cell, form: 'page' | 'sheet', pictured: Set<string>, at = s.id): PropsNode[] {
-  if (form === 'page') return ids.map((o) => node('View', { key: `${at}-${o}`, testID: `report-${at}-${o}`, className: L.glanceItem }, [
-    thumb(o, at, BUILD_STAGE_LAYOUT.cellThumb, pictured),
-    ...cell(o, 'item.label', L.glanceLabel), ...cell(o, 'item.title', L.glanceTitle, { numberOfLines: GLANCE.titleLines }), ...cell(o, 'item.max', L.glanceMax),
-    node('View', { key: `${at}-${o}-size`, className: L.glanceValueRow }, [...cell(o, 'item.value', L.glanceValue), ...cell(o, 'item.unit', L.glanceValue)]),
-  ]));
-  // the sheet row (prior class kept as text: summaryItem, the texts directly in the item): the tile, then the texts beside it
-  return ids.map((o) => node('View', { key: `${at}-${o}`, testID: `report-${at}-${o}`, className: L.sheetRow }, [
-    thumb(o, at, L.sheetThumb, pictured),
-    node('View', { key: `${at}-${o}-text`, className: L.sheetText }, [
-      ...cell(o, 'item.label', L.summaryLabel), ...cell(o, 'item.title', L.summaryTitle),
-      node('View', { key: `${at}-${o}-size`, className: L.summarySize }, [...cell(o, 'item.max', L.summaryMax), ...cell(o, 'item.value', L.summaryValue), ...cell(o, 'item.unit', L.summaryMax)]),
-    ]),
-  ]));
-}
-
-/** task-521 (MF-126; RR-0867 item 3, RR-0794: draft v3 B-current.html:2079-2085): the phone options sheet body, from the summary's own parts: the list heading
- *  ("8 Possibilities"), the drawn option items in the summary's item form (text rows, no jump: Question 2, ruled) and Close. None when the summary holds no
- *  list heading. Its other parts (the heading and the box parts) are placed by the page tree or are web only. */
-function optionsBody(s: PageSection, pictured: Set<string>): PropsNode | null {
-  const P = picker(s);
-  if (!P.has('list.heading')) return null;
-  const ids = [...new Set(s.parts.flatMap((p) => (p.option === undefined ? [] : [p.option])))];
-  const cell = (o: string, role: string, cls: string): PropsNode[] => {
-    const i = s.parts.findIndex((p) => p.option === o && p.role === role);
-    if (i < 0) return [];
-    return [node('Text', { key: `options-${o}-${role}`, className: isPending(s.parts[i]) ? `${cls} ${REPORT_PENDING}` : cls }, [P.ref(i)])];
-  };
-  return node('View', { key: 'options', testID: 'report-options-body', className: L.sheet }, [
-    ...P.text('list.heading', 'options-heading', L.sheetTitle, { role: 'header' }),
-    node('View', { key: 'options-list', className: L.summary }, summaryItems(s, P, ids, cell, 'sheet', pictured, 'options')),
-    node('Button', { key: 'options-close', testID: 'report-options-close', className: L.cancel, accessibilityRole: 'button', onPress: { action: 'close_options' } },
-      P.text('close', 'options-close-label', L.cancelText)),
-  ]);
 }
 
 /** The Add lot size sheet body (H0). MF-19 plan v3 (operator 2026-11-15, amendment "b"): the lot width (frontage) and depth, one ft / m switch and the link to the
@@ -1044,7 +988,7 @@ export function cardProps(picture: PropsNode | null): PropsNode {
 /** The page tree and the sheet body tree of one view, for the given UI state. task-565 (MF-153 C2): with shown (the option the host shows; null: none) the
  *  picture card tree (card) is built and that option's picture moves into it; with shown undefined (the goldens, the default) card is null and every
  *  picture stays in its section. */
-export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, heart: HeartState | null = null, shown?: string | null): { page: PropsNode; sheet: PropsNode | null; detail: PropsNode | null; detailBar: PropsNode | null; options: PropsNode | null; card: PropsNode | null } {
+export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, heart: HeartState | null = null, shown?: string | null): { page: PropsNode; sheet: PropsNode | null; detail: PropsNode | null; detailBar: PropsNode | null; card: PropsNode | null } {
   if (!DETAILS.includes(view.layout.details)) throw new Error(`ReportBinding: unknown layout details ${String(view.layout.details)}`); // OUTPUT fold CR LOW-1
   if (view.layout.details_view !== undefined && !DETAIL_VIEWS.includes(view.layout.details_view)) throw new Error(`ReportBinding: unknown layout details_view ${String(view.layout.details_view)}`);
   const expanded = view.layout.details === EXPANDED;
@@ -1058,11 +1002,24 @@ export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, hea
   // task-484 round 1 fix (grounder G7-2, dated 2026-12-01; plan fold 10 and Question 10 "one content line"): a failed Tracked Lots read draws the
   // heart.unloaded line once, on the first option section; every other section gets no heart state, so it draws nothing.
   const firstOption = view.sections.find((s) => s.kind === 'option')?.id;
-  const heartOf = (s: PageSection): HeartState | null => (heart !== null && heart.unloaded && s.id !== firstOption ? null : heart);
+  // task-578 P7 (MF-165, dated 2026-12-24; prior key: the first option): the line is drawn on the shown option's page (the first option without a shown one).
+  const heartAt = shown === undefined || shown === null ? firstOption : shown;
+  const heartOf = (s: PageSection): HeartState | null => (heart !== null && heart.unloaded && s.id !== heartAt ? null : heart);
   // task-532 (MF-131; B5 :366-383, :1088): the title, address and summary sections are drawn inside one cover card at the head of the column, under the
   // wordmark (the screen content build.wordmark, BLD in the wordmark amber through accentTail); the other sections follow in table order.
   const cardPics: PropsNode[] | undefined = shown === undefined ? undefined : [];
-  const drawn = view.sections.filter((s) => s.kind !== 'sheet').map((s) => ({ kind: s.kind, n: section(s, ui, expanded, sheetMode, details, heartOf(s), pictured, view.concepts, view.sides, view.house, cardPics, shown) }));
+  // task-578 P7 (MF-165; RR-1350, RR-1386; card #20 to #24): with shown given, the one-option page: the cover, the shown section (an option, or the house
+  // details question), its ad run, the lot size boxes, then the trailing sections in table order; no other option, ad or question is drawn. Without shown
+  // (the goldens) every section keeps table order. The summary is never drawn on the phone.
+  const onPage = view.sections.filter((s) => s.kind !== 'sheet' && s.kind !== 'summary');
+  const pageOrder = shown === undefined ? onPage : [
+    ...onPage.filter((s) => COVER_KINDS.includes(s.kind)),
+    ...onPage.filter((s) => s.id === shown && (s.kind === 'option' || s.kind === 'house_details')),
+    ...(shown === null ? [] : onPage.filter((s) => s.kind === 'ad' && inAdRun(s.id, shown))),
+    ...onPage.filter((s) => AFTER_RUN.includes(s.kind)),
+    ...onPage.filter((s) => !COVER_KINDS.includes(s.kind) && !AFTER_RUN.includes(s.kind) && !['option', 'house_details', 'ad'].includes(s.kind)),
+  ];
+  const drawn = pageOrder.map((s) => ({ kind: s.kind, n: section(s, ui, expanded, sheetMode, details, heartOf(s), pictured, view.concepts, view.sides, view.house, cardPics, shown) }));
   const inCover = drawn.filter((d) => COVER_KINDS.includes(d.kind)).map((d) => d.n);
   const cover = inCover.length === 0 ? [] : [node('View', { key: 'cover', testID: 'report-cover', className: L.cover }, [
     node('Text', { key: 'cover-wordmark', className: L.coverWordmark, accentTail: L.coverWordmarkTail, 'aria-hidden': true }, [{ content: 'build.wordmark' }]),
@@ -1071,9 +1028,7 @@ export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, hea
   const page = node('ScrollView', { key: 'report', testID: 'report-page', className: L.scroll }, [
     node('View', { key: 'report-column', className: L.column, ...(shown === undefined ? {} : { style: { derived: 'shell.column' } }) }, [...cover, ...drawn.filter((d) => !COVER_KINDS.includes(d.kind)).map((d) => d.n)]),
   ]);
-  // task-521 (MF-126): the options sheet body, from the summary (none with no summary: no drawn option).
-  const summary = view.sections.find((s) => s.kind === 'summary');
-  return { page, sheet: sheets[0] ? sheetBody(sheets[0]) : null, detail: details[0]?.detail ?? null, detailBar: details[0]?.bar ?? null, options: summary ? optionsBody(summary, pictured) : null, card: cardPics === undefined ? null : cardProps(cardPics[0] ?? null) };
+  return { page, sheet: sheets[0] ? sheetBody(sheets[0]) : null, detail: details[0]?.detail ?? null, detailBar: details[0]?.bar ?? null, card: cardPics === undefined ? null : cardProps(cardPics[0] ?? null) };
 }
 
 /** A lifecycle state (no page view): the approved text, never a blank or the dash; loading adds a spinner. No new copy (D-6).
@@ -1304,21 +1259,18 @@ export function settingsProps(units: 'imperial' | 'metric'): PropsNode {
   ]);
 }
 
-/** task-521 (MF-126; v3 B-current.html:1079): with options (a drawn page whose summary holds the list heading) the bar's address Text sits, unchanged, in a
- *  Button that opens the options sheet (spoken hint options.hint), with the down chevron. Without it, or with no address, the address is the plain Text.
+/** task-521 (MF-126): the bar's address Text. task-578 P7 (MF-165, dated 2026-12-24; prior text: with options it sat in the Button that opened the options
+ *  sheet, spoken hint options.hint, with the down chevron): the address is always the plain Text.
  *  task-572 C6 (MF-159; PLAN-572-v2 2.4; RR-1163, RR-1166): skip adds the loading story's Skip pill at the bar's end (the server's checked.skip.text, spoken
  *  as shell.skip_loading_animation, the closed skip action).
  *  task-565 (MF-153 C3, dated 2026-12-23; plan 5.1; the mock's header M:6493-6497): the bar is the mock's: Back (topBackProps), the address pill (the address
  *  without the city part, data.derived.address_short, 800 16/20 on one line cut with an ellipsis; the lot heart inside it on a drawn page), then the gear
  *  (C4) or, while the story plays, Skip in its place (never both, ldUi M:7991-7994). With no address and no heart the pill is an empty spacer. */
-export function barProps({ title = false, track = null, options = false, skip = false, gear = false }: { title?: boolean; track?: TrackState | null; options?: boolean; skip?: boolean; gear?: boolean }): PropsNode {
+export function barProps({ title = false, track = null, skip = false, gear = false }: { title?: boolean; track?: TrackState | null; skip?: boolean; gear?: boolean }): PropsNode {
   const titleText = node('Text', { key: 'title', testID: 'report-title', className: L.barTitle, numberOfLines: 1, role: 'heading', accessibilityLabel: { derived: 'address' } }, [{ derived: 'address_short' }]);
-  const titleNodes = !title ? [] : options
-    ? [node('Button', { key: 'options-open', testID: 'report-options-open', className: L.barOptions, accessibilityRole: 'button', accessibilityHint: { content: 'options.hint' }, onPress: { action: 'open_options' } }, [
-      titleText,
-      node('Icon', { key: 'options-chevron', icon: 'ChevronDown', size: CHEVRON.size, color: CHEVRON.color, 'aria-hidden': true }),
-    ])]
-    : [titleText];
+  // task-578 P7 (MF-165, dated 2026-12-24; card #27, E14): the options button and its chevron are gone with the options sheet; the pill holds the address
+  // and the lot heart only, centred together (.v4-addr justify-content center, M:924).
+  const titleNodes = title ? [titleText] : [];
   const inPill = [...titleNodes, ...(track === null ? [] : [lotHeart(track, title)])];
   return node('SafeAreaView', { key: 'report-top', className: L.top, edges: { top: 'additive' } }, [
     node('View', { key: 'report-bar', testID: 'report-bar', className: L.bar }, [
@@ -1332,8 +1284,8 @@ export function barProps({ title = false, track = null, options = false, skip = 
 }
 
 /** The bar in its earlier call form, kept as a thin call for its readers (the host and the goldens). */
-export function backProps(title = false, track: TrackState | null = null, options = false, skip = false, gear = false): PropsNode {
-  return barProps({ title, track, options, skip, gear });
+export function backProps(title = false, track: TrackState | null = null, skip = false, gear = false): PropsNode {
+  return barProps({ title, track, skip, gear });
 }
 
 /** task-499 W (MF-114; PLAN-499-v4 sections 4 W and 5): the story's words, all content of this screen (mobile_parcel_detail.content.json): the eight
@@ -1442,46 +1394,93 @@ export const LIFECYCLE_CONTENT_KEYS = ['states.lifecycle.loading', 'states.lifec
 // task-572 (MF-159; scope ruling Q4): + the Skip pill's spoken label (shell.skip_loading_animation, the mock's key).
 // task-565 (MF-153 C3): + the bar and toast keys (the mock label table M:3284; untrack.failed and untrack.address_not_published copied from F17, grounder ruling G-C3-already-and-wording 2).
 const SHELL_CONTENT_KEYS = ['footer.terms', 'footer.privacy', 'footer.help', 'detail.back', 'shell.skip_loading_animation', 'shell.undo', 'shell.track.track_named', 'shell.track.tracked_named', 'untrack.failed', 'untrack.address_not_published', 'shell.preferences', 'summary.close', 'bylaw.cat.units', 'shell.unit_m2', 'states.null_value', 'report.existing_house', 'shell.heart.save_named', 'shell.heart.saved_named', 'shell.about_total_build_cost', 'tile.size.label', 'tile.cost.label', 'shell.cost_estimate_from_sample'];
-export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded', 'options.hint', 'house.form_h', ...NOTE_MARKER_KEYS, ...STORY_CONTENT_KEYS, ...SHELL_CONTENT_KEYS]; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106); task-499 W: + the story's words (STORY_CONTENT_KEYS); task-522 round 1 fix: + the six note markers (NOTE_MARKER_KEYS); task-564 C4: + house.form_h (the locked chip's hint)
+// task-578 (MF-165 P2; RR-1350, RR-1382, RR-1388 item 3): the words of the category nav, the option rail, its two lock sentences and the Coming soon tag,
+// in the approved mock v34 words (LABELS M:3284; shell.categories M:6495; report.rear_pitched_only the rearFlat literal M:6761 with a {rear} placeholder).
+const NAV_CONTENT_KEYS = ['report.flat_roof', 'report.6_units', 'report.secondary_suite', 'report.garden_suite', 'report.laneway_suite', 'report.add', 'report.inside', 'report.back_up', 'report.envelope', 'report.gut_job', 'row.basement', 'report.underpinning', 'report.flat_rear_not_offered', 'report.rear_pitched_only', 'shell.options', 'shell.categories', 'soon.h'];
+export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded', 'house.form_h', ...NOTE_MARKER_KEYS, ...STORY_CONTENT_KEYS, ...SHELL_CONTENT_KEYS, ...NAV_CONTENT_KEYS]; // task-578 P2: + NAV_CONTENT_KEYS; task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106); task-499 W: + the story's words (STORY_CONTENT_KEYS); task-522 round 1 fix: + the six note markers (NOTE_MARKER_KEYS); task-564 C4: + house.form_h (the locked chip's hint)
 
-/** task-564 (MF-152 C4; PLAN-564-v2 section 2.4; FE-45 device state): the select_chip option key of the category chip row (not an option id). */
-export const CATEGORY_CHIP = 'report';
-/** task-564 (MF-152 C4; D1, interim until task-565): the one place the pressed category chip is decided. The stored choice (ui.chip.report) counts only when
- *  that category's chip is there with a count above 0; otherwise the first chip in the server's order with a count above 0, so one chip is always pressed
- *  (at first view New Build, as the mock presses the shown Option 1's category). Comparisons only (FE-05); null only when every count is 0 or there is none. */
-export function chipSelected(counts: readonly PageCount[] | undefined, ui: ReportUi): string | null {
-  const live = (counts ?? []).filter((c) => c.count > 0);
-  const stored = ui.chip?.[CATEGORY_CHIP];
-  return live.find((c) => c.category === stored)?.category ?? live[0]?.category ?? null;
-}
-/** task-564 (MF-152 C4; PLAN-564-v2 sections 2.4 and 13; RR-1254 "6 with a lock like the mock", RR-1326, RR-1327, RR-1329): the three category chips as
- *  their own tree, from the server's counts only (no counts, or an empty list: no row, null). The row is the By-laws chip row's form (a horizontal
- *  ScrollView and a View row); each chip a Button in the server's order holding the word (counts.<i>.word, never the number). A zero chip (count 0, whatever
- *  its lock: zero wins over locked, D3) is dimmed and disabled with no hint and no icon (the trackButton disabled form); a locked chip with a count draws the
- *  Lock icon beside the word (the closed Icon kind, the Back chevron's node form) and the hint house.form_h (the options button's hint form). A press is the
- *  select_chip action under CATEGORY_CHIP: it selects, it opens nothing (task-565 owns the opening). */
-export function categoryChipsProps(view: PageView, ui: ReportUi): PropsNode | null {
+/** task-578 (MF-165 P4; catChip and the three-copy row M:6454-6456, syncChips M:6857-6880; Design rulings B1, E2, E8, H1; RR-1356 item 2): the three
+ *  category chips as the mock's loop, replacing task-564's row (chipSelected, CATEGORY_CHIP and the stored ui.chip.report are retired: the pressed chip
+ *  is the shown option's category, pressed, from the host). The chips run in order (the rail list's open order, CAT_ORDER M:6454) three times in one
+ *  row; the left and right copies are hidden from the screen reader and never focused, and only the middle copy carries the report-cat-<category> ids.
+ *  Each chip reads its server item by category id (derived cats.<id>, never an index); a category with no item or a count of 0 is dimmed, disabled and
+ *  opens nothing (B1, zero over locked); a locked chip keeps the hint house.form_h. The Lock glyph and the digit count are drawn only with
+ *  SHOW_CATEGORY_COUNTS (E2). A press is open_category (the host's chooseOption). The ScrollView carries its ref (derived loop.ref), its name
+ *  (shell.categories), onScroll and onLayout; every chip and the row report their layout; the edge mask is an SvgXml over the loop (derived loop.mask).
+ *  No numbers and no text in the tree (traps 16 and 18). No counts, or an empty list: no loop, null. */
+export function categoryLoopProps(view: PageView, pressed: string | null, order: readonly string[], showCounts: boolean = SHOW_CATEGORY_COUNTS): PropsNode | null {
   const counts = view.counts ?? [];
   if (counts.length === 0) return null;
-  const selected = chipSelected(counts, ui);
-  const chips = counts.map((c, i) => {
-    const zero = c.count === 0;
-    const on = !zero && c.category === selected;
-    const lock = c.locked && !zero;
+  const chip = (copy: string, cat: string): PropsNode => {
+    const c = counts.find((x) => x.category === cat);
+    const zero = c === undefined || c.count === 0;
+    const on = !zero && cat === pressed;
+    const lock = c !== undefined && c.locked && !zero;
+    const mid = copy === LOOP_COPIES[1];
+    const id = mid ? `report-cat-${cat}` : `report-cat-${copy}-${cat}`;
     return node('Button', {
-      key: `report-cat-${c.category}`, testID: `report-cat-${c.category}`, className: zero ? L.catChipOff : on ? `${L.catChip} ${L.chipOn}` : L.catChip,
+      key: id, ...(mid ? { testID: id } : { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', focusable: false }),
+      className: zero ? L.catChipOff : on ? `${L.catChip} ${L.chipOn}` : L.catChip,
       accessibilityRole: 'button', accessibilityState: { selected: on, disabled: zero }, disabled: zero,
       ...(lock ? { accessibilityHint: { content: 'house.form_h' } } : {}),
-      onPress: zero ? null : { action: 'select_chip', option: CATEGORY_CHIP, category: c.category },
+      onPress: zero ? null : { action: 'open_category', value: cat },
+      onLayout: { action: 'strip_layout', id: 'cats', value: `${copy}:${cat}` },
     }, [
-      node('Text', { key: `report-cat-${c.category}-word`, className: zero ? L.catTextOff : on ? L.catTextOn : L.catText }, [{ derived: `counts.${i}.word` }]),
-      ...(lock ? [node('Icon', { key: `report-cat-${c.category}-lock`, icon: 'Lock', size: BACK.size, color: on ? H.card : H.ink, 'aria-hidden': true })] : []),
+      node('Text', { key: `${id}-word`, className: zero ? L.catTextOff : on ? L.catTextOn : L.catText }, [{ derived: `cats.${cat}.word` }]),
+      ...(showCounts && !zero ? [node('Text', { key: `${id}-count`, className: on ? L.catTextOn : L.catText }, [{ derived: `cats.${cat}.count` }])] : []),
+      ...(showCounts && lock ? [node('Icon', { key: `${id}-lock`, icon: 'Lock', size: BACK.size, color: on ? H.card : H.ink, 'aria-hidden': true })] : []),
     ]);
-  });
-  return node('ScrollView', { key: 'report-cats', testID: 'report-cats', horizontal: true, showsHorizontalScrollIndicator: false, className: L.strip }, [
-    node('View', { key: 'report-cats-row', className: L.catRow }, chips),
+  };
+  const chips = LOOP_COPIES.flatMap((copy) => order.map((cat) => chip(copy, cat)));
+  return node('View', { key: 'report-cats-loop' }, [
+    node('ScrollView', {
+      key: 'report-cats', testID: 'report-cats', horizontal: true, showsHorizontalScrollIndicator: false,
+      accessibilityLabel: { content: 'shell.categories' }, ref: { derived: 'loop.ref' },
+      onScroll: { action: 'strip_scroll', id: 'cats' }, onLayout: { action: 'strip_layout', id: 'cats', value: 'view' },
+    }, [node('View', { key: 'report-cats-row', className: L.catRow, onLayout: { action: 'strip_layout', id: 'cats', value: 'row' } }, chips)]),
+    node('SvgXml', { key: 'report-cats-mask', testID: 'report-cats-mask', xml: { derived: 'loop.mask' }, style: { derived: 'shell.loopMask' } }),
   ]);
 }
+
+/** task-578 (MF-165 P5; railModel M:6766-6783, chipHTML M:6784-6789, the .oc CSS M:1395-1402, .v4-chip.soon M:934-935; RR-1382, RR-1388 item 3): the option
+ *  rail of the shown option (railModelOf) under the card: one ScrollView named shell.options, its row and a 44 hit Button per chip holding the 36 high
+ *  pill. A live chip opens its target (open_rail, the host's chooseOption); a locked chip is dimmed with the Lock glyph and its press shows the lock note
+ *  (rail_lock); a soon chip is the Coming soon form with the soon.h tag and opens nothing. A chip that is on is pressed (the amber look, checked) with the
+ *  Check glyph unless locked. The ref, the offset and the layouts reach the host as in the loop (derived rail.ref; strip_scroll and strip_layout id rail);
+ *  the edge fades are an SvgXml over the rail (derived rail.mask). No numbers and no text in the tree (traps 16 and 18). No model: no rail, null. */
+export function railProps(model: RailModel | null): PropsNode | null {
+  if (model === null) return null;
+  const chips = model.chips.map((c) => {
+    const id = `report-rail-${c.key}`, live = c.state === 'live', lock = c.state === 'lock', soon = c.state === 'soon';
+    const pill = lock ? L.railInLock : c.on ? L.railInOn : soon ? L.railInSoon : L.railIn;
+    return node('Button', {
+      key: id, testID: id, className: L.railChip, accessibilityRole: 'togglebutton', accessibilityState: c.unsure ? { disabled: true } : { checked: c.on, disabled: !live },
+      onPress: live ? { action: 'open_rail', value: c.key, option: c.to } : lock ? { action: 'rail_lock', value: c.key } : null,
+      onLayout: { action: 'strip_layout', id: 'rail', value: c.key },
+    }, [
+      node('View', { key: `${id}-in`, testID: `${id}-in`, className: pill }, [
+        ...(lock ? [node('Icon', { key: `${id}-lock`, icon: 'Lock', size: RAIL_ICON.lock, color: RAIL_ICON.lockColor, 'aria-hidden': true })]
+          : c.on ? [node('Icon', { key: `${id}-check`, icon: 'Check', size: RAIL_ICON.check, color: RAIL_ICON.checkColor, 'aria-hidden': true })] : []),
+        node('Text', { key: `${id}-word`, className: soon && !c.on ? L.railTextSoon : L.railText }, [{ content: c.text }]),
+        ...(soon ? [node('View', { key: `${id}-soon`, testID: `${id}-soon`, className: L.soonTag }, [node('Text', { key: `${id}-soon-text`, className: L.soonTagText }, [{ content: 'soon.h' }])])] : []),
+      ]),
+    ]);
+  });
+  return node('View', { key: 'report-rail-box', testID: 'report-rail-box', style: { derived: 'shell.rail' } }, [
+    node('ScrollView', {
+      key: 'report-rail', testID: 'report-rail', horizontal: true, showsHorizontalScrollIndicator: false, accessibilityLabel: { content: 'shell.options' },
+      ref: { derived: 'rail.ref' }, onScroll: { action: 'strip_scroll', id: 'rail' }, onLayout: { action: 'strip_layout', id: 'rail', value: 'view' },
+    }, [node('View', { key: 'report-rail-row', className: L.railRow, onLayout: { action: 'strip_layout', id: 'rail', value: 'row' } }, chips)]),
+    node('SvgXml', { key: 'report-rail-mask', testID: 'report-rail-mask', xml: { derived: 'rail.mask' }, style: { derived: 'shell.railMask' } }),
+  ]);
+}
+/** task-578 P5 (lockNote M:6855, .v11-lk M:1406; E6): the lock note, a white pill 46 above the rail top, spoken politely (role status): the locked chip's
+ *  sentence with the lot's rear word ({rear}, derived rail.rear). */
+export const railNoteProps = (why: string): PropsNode => node('View', { key: 'report-rail-note', style: { derived: 'shell.railNote' } }, [
+  node('View', { key: 'report-rail-note-pill', testID: 'report-rail-note', className: L.railNote, role: 'status', accessibilityLiveRegion: 'polite' }, [
+    node('Text', { key: 'report-rail-note-text', className: L.railNoteText }, [{ text: { content: why }, vars: { rear: { derived: 'rail.rear' } } }]),
+  ]),
+]);
 
 /** The screen's stable signals (Spec 99 §6.5: never isFetching). `data` is the report read's answer (the page), `checked` the fast read's view (null: no
  *  lines), `elapsedMs` the time since the pick mark, `gaveUp` the 60 s give-up, `answeredThisVisit` whether `data` was answered since this visit (or

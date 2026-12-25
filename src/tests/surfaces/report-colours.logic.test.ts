@@ -34,13 +34,15 @@ const MAP: Record<string, [string, string]> = {
   // radial-gradient #fbf9f4 0%, #f2ede4 48%, #e6dfd2 100%), each with its phone twin.
   'stage-hi': ['#fbf9f4', 'b5:.pic stop 0% (new name)'], 'stage-mid': ['#f2ede4', 'b5:.pic stop 48% (new name)'], 'stage-lo': ['#e6dfd2', 'b5:.pic stop 100% (new name)'],
   band: [LANDING.band, 'landing:band (new name; the band behind the figures and the footer, src.html:265, :331)'], wordmark: [LANDING.wm, 'landing:wm (new name; BLD of the wordmark, large text only, src.html:91-92)'], 'amber-hi': [LANDING['amber-hi'], 'landing:amber-hi (new name; the main button hover, src.html:100)'],
+  // task-578 P5 (dated 2026-12-24; MF-165): the option rail's pressed look, the phone mock v34's own literals (.oc.on .oc-in M:1398, .oc-ck M:1400).
+  'rail-on': ['#fcebd0', 'derived:v34 .oc.on fill #FCEBD0 (new name; M:1398)'], 'rail-ring': ['#c9821e', 'derived:v34 .oc.on ring #C9821E (new name; M:1398)'], 'rail-check': ['#9a5a0a', 'derived:v34 .oc-ck #9a5a0a (new name; M:1400)'],
 };
 
 const lum = (h: string): number => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!; };
 const ratio = (a: string, b: string): number => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p) as [number, number]; return (x + 0.05) / (y + 0.05); };
 
 describe('MF-83 1b the Daylight B report colours (D-1 a, "the same result")', () => {
-  it('the web keys are exactly the mapped keys (31 re-valued + 4 new: amber-ink, amber-soft, stage, field; task-474 + 3: band, wordmark, amber-hi), each at its mapped value', () => {
+  it('the web keys are exactly the mapped keys (31 re-valued + 4 new: amber-ink, amber-soft, stage, field; task-474 + 3: band, wordmark, amber-hi; task-578 + 3: rail-on, rail-ring, rail-check), each at its mapped value', () => {
     const w = web();
     expect(Object.keys(w).sort()).toEqual(Object.keys(MAP).sort());
     for (const [k, [v]] of Object.entries(MAP)) expect([k, w[k]]).toEqual([k, v]);

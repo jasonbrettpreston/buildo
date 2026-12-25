@@ -1,0 +1,14 @@
+# p1 red: a commit attempt with only the two test files and the task file staged; the pre-commit related run refused it (exit 1). RS-17 does not exist yet and the slice has no rail list:
+ Test Files  1 passed (1)
+   × task-578 the slice rail list (P1) > P1 the slice carries rail exactly as the page table declares it 2ms
+   × RS-17 the rail list (MF-165 P1, task-578) > T1 the committed tree: RS-17 PASS with nothing failing 38ms
+     → no gate RS-17
+   × RS-17 the rail list (MF-165 P1, task-578) > T2 a target that names no option section FAILs, and so does a target in another category 29ms
+   × RS-17 the rail list (MF-165 P1, task-578) > T3 a roof form outside the section roof_forms FAILs: a roof on a one-form section, none or an unknown word on a two-form section 30ms
+   × RS-17 the rail list (MF-165 P1, task-578) > T4 a category outside categories FAILs, in a press and in a row 29ms
+   × RS-17 the rail list (MF-165 P1, task-578) > T5 the converse: a ready option with no state FAILs, one with two FAILs; a hidden option (o5) needs none 28ms
+   × RS-17 the rail list (MF-165 P1, task-578) > T6 a toggle state whose to does not name exactly the row chips, or whose on names a chip the row lacks, FAILs; a press per category 29ms
+   × RS-17 the rail list (MF-165 P1, task-578) > T7 the press question names a section that exists 29ms
+   × RS-17 the rail list (MF-165 P1, task-578) > T8 the gate table row RS-17 is on the schema page after --write 65ms
+AssertionError: expected undefined to be defined
+ Test Files  2 failed (2)

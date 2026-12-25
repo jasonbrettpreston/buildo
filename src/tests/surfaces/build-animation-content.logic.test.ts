@@ -211,3 +211,14 @@ describe('task-574 the slice scene facts (T11, T35)', () => {
     expect(JSON.stringify(table.scene_facts)).not.toMatch(/"(min|max)"/);
   });
 });
+
+// task-578 (MF-165 P1, ADOPT.NAV; RR-1350, RR-1382; the mock's railModel and REN_GROUPS, M:6763-6783): the page table's rail list (the category presses,
+// the toggle rows of New Build and Rental Build and the one-of rows of Renovate Existing) reaches the phone slice exactly as the table declares it, so
+// input_sha covers it; the binding reads it there, no list in code. RS-17 (report-schema.mjs) checks its shape.
+describe('task-578 the slice rail list (P1)', () => {
+  it('P1 the slice carries rail exactly as the page table declares it', () => {
+    const table = rj('scripts/surfaces/_schema/report-page.json') as { rail?: unknown };
+    expect(table.rail).toBeDefined();
+    expect((rj('mobile/src/generated/surfaces/mobile_parcel_detail.json') as { rail?: unknown }).rail).toEqual(table.rail);
+  });
+});

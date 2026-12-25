@@ -16,6 +16,10 @@
 // shown toast is an input, not a press). story is the host's loading story with a no-op onFailed; frozenAt (the measure's frozen clock) is its startAt.
 // inset draws the host between the mock's status strip and bottom tabs (44 and 83, SIZING.frame, M:1604), the room the mock's app frame leaves.
 // openSettings is taken out here and acted on by the measure spec, which presses the gear (the host owns the sheet's open state).
+//
+// task-578 (MF-165 P8): option, the option the measure compares. The one-option page draws only the shown option, and the shown option starts at the first
+// option the page draws in summary order (shownOptionOf), so that option's summary part is moved first and its section ahead of the other option sections:
+// the host then draws the page it draws when that option is shown (the page order follows the shown option, never the section order). An option the page does not carry changes nothing.
 import * as React from 'react';
 import { Text, View } from 'react-native';
 import { Redirect } from 'expo-router';
@@ -37,11 +41,17 @@ export default function ReportCompare(): React.ReactElement {
     type Scene = { corner: boolean; lane: boolean; storeys: number | null; roof: string | null };
     type ShellIn = { track?: { tracked: boolean | null; toast?: { kind: 'tracked' | 'track_failed' | 'untrack_failed'; key: string } | null }; story?: Omit<NonNullable<Props['story']>, 'onFailed' | 'startAt'>; frozenAt?: number; inset?: boolean; openSettings?: boolean };
     const { SIZING } = require('@/lib/reportSizing') as typeof import('@/lib/reportSizing');
-    const { override, track: trackIn, story: storyIn, frozenAt, inset, openSettings: _openSettings, ...f } = (globalThis.__REPORT_COMPARE__ ?? {}) as Omit<Partial<Props>, 'track' | 'story'> & { override?: Override } & ShellIn;
+    const { option: at, override, track: trackIn, story: storyIn, frozenAt, inset, openSettings: _openSettings, ...f } = (globalThis.__REPORT_COMPARE__ ?? {}) as Omit<Partial<Props>, 'track' | 'story'> & { override?: Override; option?: string } & ShellIn;
     const track: Props['track'] = trackIn === undefined ? undefined : { state: { tracked: trackIn.tracked, busy: false }, onTrack: NOOP, onUntrack: NOOP, toast: trackIn.toast ?? null, onToastDone: NOOP };
     const story: Props['story'] = storyIn === undefined ? undefined : { ...storyIn, startAt: frozenAt ?? 0, onFailed: NOOP };
     const frame = inset === true ? { flex: 1, paddingTop: SIZING.frame.statusH, paddingBottom: SIZING.frame.tabsH } : { flex: 1 };
     let view = f.view ?? null, checked = f.checked, shown: string | null = null;
+    if (view !== null && at !== undefined && view.sections.some((s) => s.id === at && s.kind === 'option')) {
+      const lead = view.sections.filter((s) => s.id === at), rest = view.sections.filter((s) => s.id !== at);
+      const first = rest.findIndex((s) => s.kind === 'option');
+      const sections = first < 0 ? [...rest, ...lead] : [...rest.slice(0, first), ...lead, ...rest.slice(first)];
+      view = { ...view, sections: sections.map((s) => (s.kind === 'summary' ? { ...s, parts: [...s.parts.filter((q) => q.option === at), ...s.parts.filter((q) => q.option !== at)] } : s)) };
+    }
     if (override !== undefined) {
       const page = view as (NonNullable<Props['view']> & { scenes?: Record<string, Scene> }) | null;   // the page view (the server page, ReportPageViewSchema)
       if (!checked && page === null) throw new Error('report-compare: an override was requested and neither a checked view nor a page carries it');

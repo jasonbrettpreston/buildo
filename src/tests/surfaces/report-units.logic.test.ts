@@ -49,6 +49,8 @@ const PHONE = [
   // building demo's sample constants, not the Units conversion; metric drawing size.m2 as sent is pinned by T-W1c in reportShell.behaviour). Prior: five files.
   'mobile/src/lib/reportSizing.ts',
   'mobile/src/constants/shellModelBottom.ts',
+  // task-578 (MF-165 P4, trap 6): + the rail text-fit table
+  'mobile/src/constants/railFit.ts',
 ];
 const FACTOR = /SQFT_PER_M2|SQM_TO_SQFT|M_TO_FT|parcels_m_to_ft|sqft_per_m2|10\.76|0\.0929|3\.28/;
 const factorProblems = (files: Record<string, string>): string[] => Object.entries(files).filter(([, s]) => FACTOR.test(stripComments(s))).map(([f]) => f);

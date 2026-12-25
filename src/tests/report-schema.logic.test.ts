@@ -9,7 +9,8 @@
 //            scripts/surfaces/_schema/report-page.json (task-345, MF-120: the Report gaps by section table is printed from the page table);
 //            docs/specs/02-web-admin/mcadopt-standard.md (MF-148, task-560: the standard element set, ready, accepted, RS-13 and RS-15;
 //            MF-149, task-561: RS-14 the mock manifest, scripts/surfaces/_schema/report-mock-manifest.json;
-//            MF-145, task-557: RS-16 the category gate, the categories list and the category and roof_forms of every option section).
+//            MF-145, task-557: RS-16 the category gate, the categories list and the category and roof_forms of every option section;
+//            MF-165, task-578: RS-17 the rail list, the category presses and the option rail targets).
 //
 // Logic locks for scripts/analysis/report-schema.mjs — the generator that checks the v2 lot report's field names so the
 // prototype, the API and the app cannot drift. Every gate is proven red on a mutated copy of the real inputs, and
@@ -768,6 +769,68 @@ describe('RS-16 the category gate (MF-145 C1)', () => {
     const stateOf = (id: string): string | undefined => /RS-15 (\w+)$/.exec(lines.find((l) => l.startsWith(`${id} `)) ?? '')?.[1];
     for (const id of ['o1', 'o2', 'o3', 'o4', 'o7', 'o9', 'o10', 'o11', 'o12', 'o13']) expect(stateOf(id), id).toBe('stale');
     for (const id of ['o5', 'o6', 'o8']) expect(stateOf(id), id).toBe('stub');
+  });
+});
+
+describe('RS-17 the rail list (MF-165 P1, task-578)', () => {
+  // task-578 (MF-165 P1; RR-1350, RR-1382; the mock's railModel and REN_GROUPS, M:6763-6783, and chipOpen, M:6260): the page table's rail list.
+  // A target names an existing option section of the row's category, with a roof form only when the section has two (one of the scene_facts forms);
+  // the converse: every option section not hidden by the ready list is the target of exactly one rail state or one-of chip, per roof form.
+  const failing = (inp: Json): string[] => gate(inp, 'RS-17').failing;
+  const row = (inp: Json, cat: string): Json => inp.page.rail.rows.find((r: Json) => r.category === cat);
+  it('T1 the committed tree: RS-17 PASS with nothing failing', () => {
+    const g = gate(fresh(), 'RS-17');
+    expect(g.failing).toEqual([]);
+    expect(g.state).toBe('PASS');
+  });
+  it('T2 a target that names no option section FAILs, and so does a target in another category', () => {
+    const inp = fresh();
+    row(inp, 'nb').states[0].to.flat = { option: 'zz' };
+    row(inp, 'ren').groups[0].chips[0] = { option: 'o3', text: 'report.back_up' };
+    expect(failing(inp)).toEqual(expect.arrayContaining(['rail nb state o1 flat: zz is not an option section', 'rail ren chip o3: o3 is not an option section of ren']));
+  });
+  it('T3 a roof form outside the section roof_forms FAILs: a roof on a one-form section, none or an unknown word on a two-form section', () => {
+    const inp = fresh();
+    row(inp, 'nb').states[0].to.flat = { option: 'o2', roof: 'flat_or_shallow_roof' };
+    row(inp, 'rent').states[0].to.flat = { option: 'o3' };
+    row(inp, 'rent').states[1].to.flat = { option: 'o3', roof: 'mansard' };
+    expect(failing(inp)).toEqual(expect.arrayContaining([
+      'rail nb state o1 flat: o2 has one roof form, so the target names none',
+      'rail rent state o3/pitched flat: o3 has two roof forms, so the target names one of pitched, flat_or_shallow_roof',
+      'rail rent state o3/flat_or_shallow_roof flat: o3 has two roof forms, so the target names one of pitched, flat_or_shallow_roof']));
+  });
+  it('T4 a category outside categories FAILs, in a press and in a row', () => {
+    const inp = fresh();
+    inp.page.rail.open[0].category = 'zz';
+    row(inp, 'rent').category = 'yy';
+    expect(failing(inp)).toEqual(expect.arrayContaining(['rail open zz: not a category of the categories list', 'rail row yy: not a category of the categories list']));
+  });
+  it('T5 the converse: a ready option with no state FAILs, one with two FAILs; a hidden option (o5) needs none', () => {
+    const inp = fresh();
+    row(inp, 'nb').states = row(inp, 'nb').states.filter((s: Json) => s.at.option !== 'o2' && s.at.option !== 'o5');
+    row(inp, 'ren').groups[1].chips.push({ option: 'o11', text: 'report.gut_job' });
+    expect([...failing(inp)].sort()).toEqual(['o11: the target of 2 rail states or chips, not exactly one', 'o2: the target of 0 rail states or chips, not exactly one']);
+  });
+  it('T6 a toggle state whose to does not name exactly the row chips, or whose on names a chip the row lacks, FAILs; a press per category', () => {
+    const inp = fresh();
+    delete row(inp, 'rent').states[0].to.six;
+    row(inp, 'rent').states[1].on = ['flat', 'zz'];
+    inp.page.rail.open.pop();
+    expect(failing(inp)).toEqual(expect.arrayContaining([
+      'rail rent state o3/pitched: to must name exactly the chips six, flat',
+      'rail rent state o3/flat_or_shallow_roof: on names zz, not a chip of the row',
+      'rail open: exactly one press per category (rent has 0)']));
+  });
+  it('T7 the press question names a section that exists', () => {
+    const inp = fresh();
+    expect(inp.page.rail.open.find((o: Json) => o.category === 'ren').question).toBe('house_details');
+    inp.page.rail.open.find((o: Json) => o.category === 'ren').question = 'zz';
+    expect(failing(inp)).toContain('rail open ren: question zz is not a section');
+  });
+  it('T8 the gate table row RS-17 is on the schema page after --write', () => {
+    const md = RS.render(fresh(), RS.evaluate(fresh()))['docs/reference/maxbld-report-v2-schema.md'] as string;
+    expect(md).toMatch(/^\| RS-17 \| PASS \| /m);
+    expect(fs.readFileSync(path.join(ROOT, 'docs/reference/maxbld-report-v2-schema.md'), 'utf8')).toMatch(/^\| RS-17 \| PASS \| /m);
   });
 });
 

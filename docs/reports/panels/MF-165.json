@@ -1,0 +1,30 @@
+{
+  "task": "MF-165",
+  "item": "task-578: McAdopt card ADOPT.NAV, the three category chips as the centred three-copy loop, the New Build and Rental Build option rail with the Coming soon roof chips and the lock note, the shown option as host state driven by the chips, the one-option page replacing the scrolling list, the options sheet and the phone glance removed, the heart centred, the rail list in the page table with gate RS-17, and the comparison rows cats and rail.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-24",
+  "head": "P0 prereg-MF-165-1 (round 308), this record, the card file, the lane records and the review context (records only); P1 rail data; P2 words; P3 shown option; P4 category loop; P5 New Build rail; P6 Rental Build rail; P7 one-option page; P8 comparison; close C0 to C5; a fix commit only if the output review finds one",
+  "cards": [
+    "Operator, verbatim (RR-1350): \"When you press rental build, two chips appear 6 Units and Flat roof and we you press them the animation changes depending on the option.\"",
+    "Operator, verbatim (RR-1349): \"also ensure the settings button is capture and the chips for Rental Build, New Build and Renovate Existing\"",
+    "Operator, verbatim (RR-1382): \"2.\"",
+    "Operator, verbatim (RR-1386): \"each have their own swipe pull up like the mock each with the siwtchable ad slots\"",
+    "Operator, verbatim (RR-1347): \"the app should mirror the mock 100%\"",
+    "Operator, verbatim (RR-1329): \"yes re-use existing components and never build any component from scratch unless no alternatives exist\"",
+    "Operator, verbatim (RR-1354): \"its an incredibly easy guide to getting this right the first time\""
+  ],
+  "plan": "The task-578 Implementation Plan (folded at board head ab620c72e), reviewed by the repo review tool on docs/reports/reviews/task-578/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-578/GROUNDER-PLAN.md and TRIAGE-PLAN.md (123 folded).",
+  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff) after the station pass; its text saved as GROUNDER.md in docs/reports/lanes/2026-12-24/mcnav578/ before any fix.",
+  "seats": [
+    "DeepSeek plan lens set (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "separate output reviewer, single form (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [],
+  "evidence": "docs/reports/lanes/2026-12-24/mcnav578/",
+  "notes": []
+}

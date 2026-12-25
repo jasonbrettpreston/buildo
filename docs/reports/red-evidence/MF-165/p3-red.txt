@@ -1,0 +1,14 @@
+# p3 red (phone): npx jest __tests__/reportNav.behaviour.test.tsx in mobile/ with the P3 cases on disk and no shown-option host state (exit 1). The guard that pressing the shown chip changes nothing passes before the change (named a guard, no red claimed); the start-value and ReportUi cases are guards too:
+Tests:       6 failed, 3 passed, 9 total
+  ● P3 the shown option is host state, driven by the chips (chipOpen M:6260, click M:7029-7032) › a press opens the category first option: Rental Build o3 (#26), New Build o1; the pressed chip follows the shown option; ui.chip is never written
+    Expected: "o3"
+  ● P3 the shown option is host state, driven by the chips (chipOpen M:6260, click M:7029-7032) › Renovate Existing opens o7 once house details are entered (#26), the question before (the house_details section, Renovate pressed), and nothing with entry off
+    Expected: "o7"
+  ● P3 the shown option is host state, driven by the chips (chipOpen M:6260, click M:7029-7032) › the lot key: lot A to lot B with no null view between resets the shown option; the same lot re-sent (re-signed pictures) and a null view during its reload keep it
+    Expected: "o3"
+  ● P3 the shown option is host state, driven by the chips (chipOpen M:6260, click M:7029-7032) › closing a detail sheet moves neither the shown option nor the pressed chip
+    Expected: "o3"
+  ● P3 the shown option is host state, driven by the chips (chipOpen M:6260, click M:7029-7032) › openTargetOf: the rail press of each category, a target that is not drawn is inert (null), the question when it is drawn
+    TypeError: (0 , _useReportShell.openTargetOf) is not a function
+  ● P3 the shown option is host state, driven by the chips (chipOpen M:6260, click M:7029-7032) › shownPairOf: the shown option is the id plus the roof form read from scenes (null where none is stored or the section has none)
+    TypeError: (0 , _useReportShell.shownPairOf) is not a function

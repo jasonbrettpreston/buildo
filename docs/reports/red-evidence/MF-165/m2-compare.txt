@@ -1,0 +1,63 @@
+M2 compare, task-578 (MF-165), sets shell, lots, triples and subset. Summary lines only; the run output is in ~/Buildo-scratch/lanes-20261224/mcnav578/compare/.
+Tool: report-compare 2, element-map 3 (+ cats and rail, each chip probed by key). Mock: report-phone-v34.html, sha 156fcf35...d076. Tolerance: edgePx 2.
+Runs:
+- Shell, all 13 options at 3e75c7da5: 580 jobs passed in 110 min, 58 layouts. o5, o6 and o8 are stubs (page null).
+- Shell, limited to o1, o3 and o9 at d63a3ef7f: 58 layouts, 35 min. This run follows the one change after 3e75c7da5, the F centreMax correction, under M2-Remaining-Rows-Grounder H1 (iii). The rows are the same at every page option and at every renovation option.
+- Lots at d63a3ef7f: 1320 jobs passed in 58 min, 132 layouts.
+- Triples at d63a3ef7f: 12 layouts, 7 min. Subset at d63a3ef7f: 6 layouts, 3 min.
+No owner and no ruling below was decided by the lane. "Open" means the row counts as open, and its owner is the named card or person. A ruling names the rule cited in the tool (RULED_DIFF). No ruling was written for the three routed rows (RR-1401; RR-1379 L5).
+
+Shell open by option.
+- At d63a3ef7f, measured: o1 77, o3 214, o9 1.
+- At 3e75c7da5, before the correction: o1 89, o2 89, o3 226, o4 89, o7 and o9-o13 7 each.
+- Expected for o2, o4 and the other renovation options at d63a3ef7f, by the same per-option drop: o2 and o4 77; o7 and o10-o13 1 each.
+- At o1, width 390, text 100, state 0: every cats and rail row pairs within 2 px except cats#rent, whose right edge is 2.72 px off (row 1 below).
+- nf and err: 0 open in the cats and rail groups. Those rows are hidden behind the state screen: ruled under plan 5.10 and T-N1 (G-C7-shell-rows item 7a).
+
+Open rows left in the shell set, with their owners (counts at 3e75c7da5 for all 13 options; the limited run matches them per option):
+1. Category chips, 325 rows. cats#nb, cats#ren and cats#rent at o1-o4, texts 100-200, widths 360, 390 and 768.
+   - Largest edge: 2.2 to 4.4 px.
+   - At o1, 390, text 100, width mock against app: nb 109.02 / 109.69, ren 163.95 / 165.23, rent 122.42 / 123.33.
+   - Cause: the app font is Inter (tailwind sans) and the mock uses system-ui, so each chip is 0.7 to 1.3 px wider and the outer chips drift. The rail pills match.
+   - Owner: OPEN, for the operator (RR-1401 item 1). The font is unchanged. No ruling.
+2. Renovation pages, no chips, all unpaired (app testID absent). Per renovation option (o7, o9-o13): cats 38, cats#nb/ren/rent 114, rail 38, rail#option-r1 to r6 228.
+   - Cause: the renovation fixture page_renovation carries no counts, so the comparison draws no chips there.
+   - Owner: OPEN, task-585 (RR-1401 item 2, the acceptance line on task-585).
+3. Routed to task-575, OPEN (RR-1401 item 3, the acceptance line on task-575):
+   - the bar heart 8.8 px left of the mock centre at width 360, text 100: 3 rows per page option, 2 per renovation option;
+   - the rail bottom 3 px off at o3, text 130: 8 rows.
+4. Card offset at o3, 112 rows. o3, texts 130/160/200, widths 390 and 768, states 0, long, part and rm.
+   - The card is 3 / 6 / 10 px shorter at its bottom: 24 rows.
+   - The wordmark moves by the same amount: 24 rows.
+   - The rail is 4/8 px off at text 160 and 8/12 px at text 200: 16 rows.
+   - rail#six and rail#flat are drawn Coming soon. Their left and right are ruled by RR-1382 and RR-1388 item 3. Their top and bottom move with the card: 24 rows each.
+   - Owner: OPEN, task-575 (the card height; M2-Remaining-Rows-Grounder O3). No new entry was added (the size ruling leaves it unpriced).
+   - The orchestrator decides whether task-575 takes the card offset at 390 and 768.
+5. Bar heart on the long state at 768, text 100: 4 rows (o1-o4), centre 85.2 px off.
+   - Cause: the mock's long address.
+   - Owner: OPEN, for the operator (no rule; M2-Remaining-Rows-Grounder H2).
+   - At texts 130-200 the long-state rows (99.1 / 62.5 / 13.3 px) fall under F once corrected.
+6. Bar heart at width 390, height l (430 wide), text 130: 10 rows (1 per option), centre 13.7 px off. The mock box is 26; the app box is a 48 hit box.
+   - Owner: OPEN, the orchestrator to assign (M2-Remaining-Rows-Grounder H3). The 360 entry (centreMax 4) covers width 360 only.
+
+Owned by other cards in the tool (RULED_OPEN_ROWS, header.ruledOpen):
+- the rail and its chips at the l height, with the card and the wordmark: task-575 #27;
+- the card and the wordmark at width 360 (bottom 40 px): task-575 #26;
+- the rail and its chips at 360, where only top and bottom fail: task-575 #26.
+Per page option at 3e75c7da5, task-575 holds: card 10, wordmark 10, rail 10 (o3 18), rail chips 10 to 30, heart 3.
+
+Ruled in the tool (RULED_DIFF, set shell):
+- A: the rail chips the app draws Coming soon (rent on six; a roof the stored scene does not hold), and the chips right of them, which shift. Their left and right are ruled, with 360 and l-height twins. Ruling: RR-1382; RR-1388 item 3; M:934-935. Rows: o2 100, o3 52.
+- F: the bar heart on a page at 768, texts 130-200. Centre off 158.7 / 135.4 / 104.3 px, as the nf and err row. Ruling: RR-1373 item 4, an orchestrator decision (stays as built pending the operator; task-575 takes a cap). The P8g correction set centreMax 160; the prior 10 was the 360 heart's figure. The correction took 12 rows off o1 and o3 and 6 off o9, as expected.
+- The state screens: the cats and rail rows are hidden behind them (7a, above).
+
+Lots, triples and subset: no row of this card's groups is open.
+- Lots open by option, identical in every group to task-565's close table: o1 4056, o2 4140, o3 3948, o4 3492, o7 2988, o9 1872, o10 2916, o11 2820, o12 2832, o13 2832.
+- Triples: o1 420, o2 432, o3 408, o4 360, o7 372, o9 240, o10 372, o11-o13 360.
+- Subset: o1 209, o2 215, o3 203, o4 179, o7 186, o9 116, o10 181, o11 175, o12 176, o13 176.
+- Every open row in these sets is in a report-page group of another card: above_side task-576; title and ad task-566; size, cost, bylaw_specs, variances and the lot rows task-579; concepts task-575; bubble task-567.
+Disclosure:
+- The first shell run of this sitting (at e87977b4e) was replaced by the 3e75c7da5 run.
+- A lots run started at e87977b4e and was stopped after about 100 jobs. A second, at 3e75c7da5, was stopped after about 100 jobs. Neither was used.
+- No app source changed during any run used here.
+UNVERIFIED: nothing was seen on a device. The comparison draws on react-native-web with an imitated text size.

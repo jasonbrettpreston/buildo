@@ -1,0 +1,121 @@
+{
+ "$comment": "Pre-registration, task MF-165 (task-578, McAdopt card ADOPT.NAV: the three category chips as the centred three-copy loop, the New Build and Rental Build option rail with the Coming soon roof chips and the lock note, the shown option as host state driven by the chips, the one-option page that replaces the scrolling list, the options sheet and the phone summary glance removed, the heart centred in the bar pill, the rail list in the page table with gate RS-17, and the comparison harness rows cats and rail; regular path; lane mcnav578; the folded Implementation Plan of the card, parts P0 to P8), prereg 1, round 308 (claimed in ~/Buildo-scratch/ids/round-308 for this card), committed alone with the panel record, the card file, the lane records and the review context (commit 0) before any frontend path of task-578 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-165-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves; one page table key is added (the rail list, P1) and no stored row moves. Every CoA total is copied by script from prereg-MB-122-2.json (round 313, the newest prereg round on this tip), not typed. rules[] holds the RULED Spec 135 rows the plan rests on (FE-02, FE-05, FE-06, FE-18, FE-41, FE-44, FE-63, FE-75, FE-76), each read RULED at the commit 0 parent dba49d228 by cite-parse.mjs isRuled. The rows FE-45 (client is glass, the deviations rows), FE-47 (tunables as data) and FE-48 (no mock page text in the repo) read OWED at this parent and are named in words only; FE-45 and FE-41 gain dated notes at C1 (RR-1385 item 2, Design ruling K1), so no FE id is claimed.",
+ "schema": "coa-round-prereg-v1",
+ "round": 308,
+ "task": "MF-165",
+ "rules": [
+  "FE-02",
+  "FE-05",
+  "FE-06",
+  "FE-18",
+  "FE-41",
+  "FE-44",
+  "FE-63",
+  "FE-75",
+  "FE-76"
+ ],
+ "rulings": [
+  "RR-1350 (\"When you press rental build, two chips appear 6 Units and Flat roof and we you press them the animation changes depending on the option.\"): the Rental Build rail draws both chips; the chips drive the shown option and the page",
+  "RR-1349 (\"also ensure the settings button is capture and the chips for Rental Build, New Build and Renovate Existing\"): the three category chips in the mock order",
+  "RR-1382 (\"show both chips (6 Units, Flat roof) as the mock draws them, marked\" Coming soon \"and not pressable, until their data exists\"): the Rental Build chips are drawn in the Coming soon form",
+  "RR-1388 item 3 (\"the roof toggles with no stored second roof form show Coming soon\"): the stored roof form chip pressed with the tag, the other form soon",
+  "RR-1386 (\"each have their own swipe pull up like the mock each with the siwtchable ad slots\"): each option page carries its own ad run",
+  "RR-1356 item 1 (\"where an option is hidden in the app, its chip is hidden, because it would do nothing\"): the rear chip is not offered while o5 and o6 are hidden",
+  "RR-1352 and RR-1354: every mock behaviour of the area is a row of the M8 table with its test; the comparison harness gains cats and rail",
+  "RR-1347 (\"the app should mirror the mock 100%\"), RR-1329 (\"yes re-use existing components and never build any component from scratch unless no alternatives exist\"), RR-1221 and RR-1238: nothing cut, no split after the plan",
+  "RR-1357, RR-1381, RR-1385 and Plan-Grounder-W8 Design rulings A1 to L1: the card set, the panel move to task-585 and the plan fold decisions, each reversible",
+  "RR-1242: the plan carries checklist stages A to F"
+ ],
+ "plan_ref": "backlog task-578 Implementation Plan (folded at board head ab620c72e), plan review round 1 ruled by docs/reports/reviews/task-578/GROUNDER-PLAN.md with TRIAGE-PLAN.md and the integration, reality-check and regression seat files",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "RS-17 and its converse src/tests/report-schema.logic.test.ts the rail list names existing option sections, roof forms and categories; every option section not hidden by the ready list is the target of exactly one press or toggle (P1)",
+  "rail slice src/tests/surfaces/build-animation-content.logic.test.ts the slice carries rail exactly as the table declares it (P1)",
+  "content keys mobile/__tests__/reportScreens.golden.test.ts SCREEN_CONTENT_KEYS holds each new rail and shell key with its mock value, options.hint gone (P2)",
+  "shown option mobile/__tests__/reportNav.behaviour.test.tsx start value, chipOpen, the o3 and o7 rows, lot key reset, roof form from scenes, inert presses, entry_off, ReportUi unchanged (P3)",
+  "category loop mobile/__tests__/reportNav.behaviour.test.tsx and mobile/__tests__/surfaceRenderer.smoke.test.tsx three copies, aria-hidden copies, shorter way, hand settle, Reduce Motion, zero rule, SHOW_CATEGORY_COUNTS, onScroll action, 375 layout (P4)",
+  "rail property src/tests/property/report-rail.property.test.ts shorter way at most half the loop, centring clamps, fit rows monotone (P4)",
+  "New Build rail mobile/__tests__/reportNav.behaviour.test.tsx railModel targets, stored roof form pressed with the tag, lock note timing, rail top, lastChip, 380 ms centring, fades, hides, 375 layout; reportSizing.logic pins railFit to rail-fit.mock.json; report-colours MAP (P5)",
+  "Rental Build rail mobile/__tests__/reportNav.behaviour.test.tsx the two chips, the Coming soon tag, 6 units never on, the press guard (P6)",
+  "one-option page mobile/__tests__/reportNav.behaviour.test.tsx and mobile/__tests__/reportPage.behaviour.test.tsx the ad run prefix, ad_reno in no run, summary skipped, heartOf keyed, press-path walk, no glance and no options sheet, heart centred (P7)",
+  "comparison src/tests/surfaces/report-compare.logic.test.ts and src/tests/property/report-compare.property.test.ts ELEMENT_MAP rows cats and rail, the removed open entries (P8)"
+ ],
+ "expected_repin": [
+  "reportScreens.golden.test.ts colour count 43 to 46 (P5), UNSHOWN.summary and golden:547 (P7), the backProps callers 309 to 324 and 656 (P7); report-schema.logic and report-categories.logic page table pins (P1); report-compare.logic open entries (P8); each with a dated prior-pin comment"
+ ],
+ "expected_other_moves": [
+  "no engine value and no stored row moves; the page table gains the rail list (P1); the 40 report-page goldens and web_landing.sample.json move by report-page-capture --write (fingerprint line); the eight page props goldens move by REPORT_PROPS_WRITE=1; the mobile slice gains rail and the new content keys; docs/reference/maxbld-report-v2-schema.md gains the RS-17 row; the registry, system map, theme.generated.json and Spec 136 are regenerated; dated notes on FE-45 and FE-41 (C1)"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ }
+}

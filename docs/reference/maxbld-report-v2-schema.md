@@ -41,6 +41,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | RS-14 | PASS | every binding of the 12 standard elements has a manifest row of its kind that is not mock_only; the manifest pins the key extract of the signed field table and has its closed shape (report-mock-manifest.json) | — | 0 |
 | RS-15 | PASS | every accepted option has green comparison evidence at the current drawn sha (newest subset table, verdict green: open 0) | — | 0 |
 | RS-16 | PASS | every option section has exactly one category of the categories list and a roof_forms of 1 or more (equal to its roof form flags when it has any); every category has an id, a page text, a known unlock flag and an option section | — | 0 |
+| RS-17 | PASS | every rail target names an option section of its category (a roof form only where it has two, one of the scene_facts forms); one press per category; every ready option section is the target of exactly one rail state or chip | — | 0 |
 
 ## Report gaps by section
 

@@ -1,0 +1,12 @@
+task-578 P7 red (2026-12-24): the P7 tests against the 1c17fc969 sources (before the rail ruling fix cc58785c9, which touches no P7 path; the P7 build patch not applied).
+cd mobile && npx jest reportNav.behaviour -t P7
+  ● P7 the one-option page › the run: ad_<id> and ad_<id>_p<K> by prefix; ad_o10 is not in the o1 run; ad_reno is in no run
+  ● P7 the one-option page › o1 shown on the v21 page: the cover, o1, ad_o1, lot_size, then legal, lot, footer; no other option, ad or summa
+  ● P7 the one-option page › the lot size boxes follow the run at o1, o4 and a renovation option; o9 (not evaluated, no creative) draws no a
+  ● P7 the one-option page › a shown option with no creative draws no ad (page_no_ad); a not_evaluated option draws none (page_not_evaluated
+  ● P7 the one-option page › house_details draws only as the question page; the summary is never drawn, with or without shown
+  ● P7 the one-option page › the heart line follows the shown option: with heart.unloaded and o4 shown it is drawn once, on o4
+  ● P7 the one-option page › no options tree; backProps(title, track, skip, gear): skip and gear land on their own props; no options button 
+  ● P7 the one-option page › the host: no options button, no glance; the pill holds the address and the heart only; a rail press changes the
+  ● P7 the one-option page › the press paths: from option 1 the rail and the category chips reach o1, o2, o3 and o4 on the v21 page (lane 0 
+Tests:       9 failed, 32 skipped, 41 total

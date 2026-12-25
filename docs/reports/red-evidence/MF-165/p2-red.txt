@@ -1,0 +1,45 @@
+# p2 red (phone): the test commit 45622a4d1 landed because the pre-commit related run covers src/ and scripts/ only (no mobile test runs there), so red is shown by the mobile jest run of the new describe on that commit, as the task-565 lane did (MF-153 c1-red.txt): npx jest __tests__/reportScreens.golden.test.ts -t 'task-578 P2' in mobile/ (exit 1). No key is a screen content key and the slice holds none of them:
+Tests:       2 failed, 56 skipped, 58 total
+    - Expected  -  1
+    + Received  + 19
+
+    - Array []
+    + Array [
+    +   "report.flat_roof",
+    +   "report.6_units",
+    +   "report.secondary_suite",
+    +   "report.garden_suite",
+    +   "report.laneway_suite",
+    +   "report.add",
+    +   "report.inside",
+    +   "report.back_up",
+    +   "report.envelope",
+    +   "report.gut_job",
+    +   "row.basement",
+    +   "report.underpinning",
+    +   "report.flat_rear_not_offered",
+    +   "report.rear_pitched_only",
+    +   "shell.options",
+    +   "shell.categories",
+    +   "soon.h",
+    + ]
+    - Expected  -  1
+    + Received  + 16
+
+    - Array []
+    + Array [
+    +   "report.flat_roof",
+    +   "report.secondary_suite",
+    +   "report.garden_suite",
+    +   "report.laneway_suite",
+    +   "report.rear_pitched_only",
+    +   "report.flat_rear_not_offered",
+    +   "report.add",
+    +   "report.back_up",
+    +   "report.envelope",
+    +   "report.inside",
+    +   "report.gut_job",
+    +   "row.basement",
+    +   "report.underpinning",
+    +   "report.6_units",
+    + ]

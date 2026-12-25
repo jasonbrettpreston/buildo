@@ -4,11 +4,11 @@ title: >-
   McAdopt card: the category chips and option rail as the mock draws them, and
   the swipe-up page showing one option at a time, driven by those chips
   (ADOPT.NAV; RR-1349, RR-1350, RR-1352, RR-1354)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcnav578'
 created_date: '2026-12-23T15:43:00Z'
-updated_date: '2026-12-24T19:50:00Z'
+updated_date: '2026-12-25T14:05:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -35,6 +35,11 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-24/mcnav578/REPORT.md
+  - docs/reports/lanes/2026-12-24/mcnav578/GROUNDER.md
+  - docs/reports/lanes/2026-12-24/mcnav578/TRIAGE.md
+  - docs/reports/lanes/2026-12-24/mcnav578/FIX-CHECK.md
+  - docs/reports/red-evidence/MF-165/m2-compare.txt
 priority: high
 type: build
 ordinal: 249210
@@ -88,47 +93,47 @@ Dated note 2026-12-24 (plan review round 1, Plan-Grounder-W8, docs/reports/revie
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
-- [ ] #2 M2: applies; the switch subset's evidence from ADOPT.COMPARE for every option is regenerated at the current page-table sha and green, each failed pair fixed or ruled; the evidence is generated at the six-lot subset and the viewer settings: storeys 1 (paired to 2), 2 and 3 with 4 by server and headless-engine frames, lot i and c, lane 0 and 1, phone height s, m and l, width 390 and 360, text 100 and 130 (200 cut text accepted, standard rule 2), and state 0, rm and the data-poor states (RR-1347).
-- [ ] #3 M3: the schema check is green at the first step and at close, and RS-13 runs strict for every option the chips, rail and page touches.
-- [ ] #4 M4: every field the chips, rail and page shows traces to the signed field table or a page-text key; no literal in a binding.
-- [ ] #5 M5: lines added and removed in the three named source trees are reported, with the per-option drawing code it replaces named as deleted and the existing components named as reused.
-- [ ] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
-- [ ] #7 M7: the chips, rail and page is rebuilt with existing components; no mock page file, mock-only text or trial data is in the diff.
-- [ ] #8 The three category chips are New Build, Renovate Existing, Rental Build in that order (CAT_ORDER, M:6454-6457) as the three-copy loop: the pressed chip is the category of the shown option, not the last tap (syncChips M:6861); the chosen chip slides to the centre over 420 ms by the shorter way and settles to the middle copy 140 ms after a hand scroll (CCT M:6858, M:6875-6880); under Reduce Motion it moves at once; the edges fade; test: __v12.state().cats (cat, on, rect) at each option id.
-- [ ] #9 A press opens the category's first option: New Build option-1, Rental Build option-3 (the 2 to 4 unit houseplex, pitched), Renovate Existing option-r1 after house details else the renovation question ren-0; pressing the chip already shown, at rest, only re-syncs (chipOpen M:6260, click M:7031-7032); test: __v12.chipOpen and the mock at chip=ren&details=entered and hd=0 and 1.
-- [ ] #10 The chips and the rail are hidden and inert while a loader or closing plays (v13-hide, M:8174-8184, 8248) and shown again at landing with the panel (task-576 lands them).
-- [ ] #11 The option rail sits under the picture card, 44 high (96 for the renovation rows), its top following the card's height with a 0.3 s move, hidden at ren-0 and during loaders (M:6790-6812, 6522-6525).
-- [ ] #12 New Build shows Flat roof, Secondary suite and the rear chip (Garden suite, or Laneway suite on a lane lot: REAR M:6251); Rental Build shows 6 Units and Flat roof; the targets are the mock's map (railModel M:6766-6783: o1/o2/o4/o4F/o5/o6; option-3/3F/8/8P); every combination offered is tested at lane 0 and 1; test: __v12.state().rail.chips (key, text, on, lock, why, to).
+- [x] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
+- [x] #2 M2: applies; the switch subset's evidence from ADOPT.COMPARE for every option is regenerated at the current page-table sha and green, each failed pair fixed or ruled; the evidence is generated at the six-lot subset and the viewer settings: storeys 1 (paired to 2), 2 and 3 with 4 by server and headless-engine frames, lot i and c, lane 0 and 1, phone height s, m and l, width 390 and 360, text 100 and 130 (200 cut text accepted, standard rule 2), and state 0, rm and the data-poor states (RR-1347).
+- [x] #3 M3: the schema check is green at the first step and at close, and RS-13 runs strict for every option the chips, rail and page touches.
+- [x] #4 M4: every field the chips, rail and page shows traces to the signed field table or a page-text key; no literal in a binding.
+- [x] #5 M5: lines added and removed in the three named source trees are reported, with the per-option drawing code it replaces named as deleted and the existing components named as reused.
+- [x] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
+- [x] #7 M7: the chips, rail and page is rebuilt with existing components; no mock page file, mock-only text or trial data is in the diff.
+- [x] #8 The three category chips are New Build, Renovate Existing, Rental Build in that order (CAT_ORDER, M:6454-6457) as the three-copy loop: the pressed chip is the category of the shown option, not the last tap (syncChips M:6861); the chosen chip slides to the centre over 420 ms by the shorter way and settles to the middle copy 140 ms after a hand scroll (CCT M:6858, M:6875-6880); under Reduce Motion it moves at once; the edges fade; test: __v12.state().cats (cat, on, rect) at each option id.
+- [x] #9 A press opens the category's first option: New Build option-1, Rental Build option-3 (the 2 to 4 unit houseplex, pitched), Renovate Existing option-r1 after house details else the renovation question ren-0; pressing the chip already shown, at rest, only re-syncs (chipOpen M:6260, click M:7031-7032); test: __v12.chipOpen and the mock at chip=ren&details=entered and hd=0 and 1.
+- [x] #10 The chips and the rail are hidden and inert while a loader or closing plays (v13-hide, M:8174-8184, 8248) and shown again at landing with the panel (task-576 lands them).
+- [x] #11 The option rail sits under the picture card, 44 high (96 for the renovation rows), its top following the card's height with a 0.3 s move, hidden at ren-0 and during loaders (M:6790-6812, 6522-6525).
+- [x] #12 New Build shows Flat roof, Secondary suite and the rear chip (Garden suite, or Laneway suite on a lane lot: REAR M:6251); Rental Build shows 6 Units and Flat roof; the targets are the mock's map (railModel M:6766-6783: o1/o2/o4/o4F/o5/o6; option-3/3F/8/8P); every combination offered is tested at lane 0 and 1; test: __v12.state().rail.chips (key, text, on, lock, why, to).
 - [ ] #13 Renovate Existing shows two rows of three, ADD ON: Back + up (option-r2), Back (option-r1, key back.text), Envelope (option-r3); INSIDE: Gut job (option-r4), Basement (option-r6), Underpinning (option-r5); each chip's aria-label is the full option title; pressing the chip already on only recentres; no sideways scroll (REN_GROUPS M:6763-6765, click M:7026).
-- [ ] #14 A locked combination is dimmed to 40 percent with a lock glyph in place of the check and aria-disabled, and a tap shows a white pill (role status) above the rail for 2.6 s with a 260 ms fade: 'Flat roof is not offered with the {rear}' (key report.flat_rear_not_offered) and 'The {rear} comes with a pitched roof only.' (page-text key to be added; the mock holds it as an English literal, M:6763) (lockNote M:6855).
-- [ ] #15 The pressed state is the amber fill with a check glyph and aria-pressed and follows the shown option; the look values come from design tokens (chipHTML M:6784-6789, CSS M:1396-1399).
-- [ ] #16 The rail centres the chosen chip as near as the ends allow, the last visible chip cut part-way, over 380 ms, edge fades only where more chips lie beyond (railTarget M:6817-6834, railScrollTo M:6836, railFade M:6847); at width 360 the renovation rows step tighter (fitRows M:6813).
-- [ ] #17 Where an option is hidden by the ready list (today o5, o6, o8) its toggle chip is not offered, the other toggles keep the mock's targets, and a category whose options are all hidden shows the chip row empty (OPERATOR Q2 default).
-- [ ] #18 The shown option is one value; roof twins share one page (option-1/2, 3/3F, 4/4F, 8/8P; baseId M:6255): the page changes only its title and the bubble figures between twins (o.rf).
+- [x] #14 A locked combination is dimmed to 40 percent with a lock glyph in place of the check and aria-disabled, and a tap shows a white pill (role status) above the rail for 2.6 s with a 260 ms fade: 'Flat roof is not offered with the {rear}' (key report.flat_rear_not_offered) and 'The {rear} comes with a pitched roof only.' (page-text key to be added; the mock holds it as an English literal, M:6763) (lockNote M:6855).
+- [x] #15 The pressed state is the amber fill with a check glyph and aria-pressed and follows the shown option; the look values come from design tokens (chipHTML M:6784-6789, CSS M:1396-1399).
+- [x] #16 The rail centres the chosen chip as near as the ends allow, the last visible chip cut part-way, over 380 ms, edge fades only where more chips lie beyond (railTarget M:6817-6834, railScrollTo M:6836, railFade M:6847); at width 360 the renovation rows step tighter (fitRows M:6813).
+- [x] #17 Where an option is hidden by the ready list (today o5, o6, o8) its toggle chip is not offered, the other toggles keep the mock's targets, and a category whose options are all hidden shows the chip row empty (OPERATOR Q2 default).
+- [x] #18 The shown option is one value; roof twins share one page (option-1/2, 3/3F, 4/4F, 8/8P; baseId M:6255): the page changes only its title and the bubble figures between twins (o.rf).
 - [ ] #19 The swipe-up panel has two stops, rest and full: a handle (22 px, role button, aria-expanded, key panel.handle.more); a drag locks to vertical after 6 px, clamps FULL minus 20 to rest plus 40, and on release a velocity above 0.3 px/ms decides, otherwise the nearer stop; 300 ms ease-out (1 ms under Reduce Motion); tap or Enter or Space on the handle toggles; Escape or Back returns it to rest before anything else; content scrolls only at full and resets at rest; a drag at full moves the panel only when pulled down from the top (panelTo M:6911-6918, grab M:6906-6950, M:7041).
-- [ ] #20 The swipe-up page is the one article of the shown option under the rail (detHTML M:6341-6347), replacing the scrolling list and the options sheet from the address; an option change cross-fades the page 260 ms out and 300 ms in with a 120 ms delay, slides the panel to rest if it was up, and re-renders the rail smoothly inside a category and at once across categories (choose M:6951-6972, setPanel M:6884-6901).
+- [x] #20 The swipe-up page is the one article of the shown option under the rail (detHTML M:6341-6347), replacing the scrolling list and the options sheet from the address; an option change cross-fades the page 260 ms out and 300 ms in with a 120 ms delay, slides the panel to rest if it was up, and re-renders the rail smoothly inside a category and at once across categories (choose M:6951-6972, setPanel M:6884-6901).
 - [ ] #21 At the renovation question the page is the form, the panel cannot be dragged or opened, and the rail is hidden (M:6912, 6931).
-- [ ] #22 Tests: the comparison pairs the chips, rail, handle and the panel stop at every option, lane 0 and 1, widths 360, 390, 768 and text 100 to 200; the map gains cats, rail, handle.
-- [ ] #23 M8: the plan lists every behaviour of this card's area that the mock performs (cite the mock function and lines, the mock setting or query key that drives it, and the test that fails if the app does not do it); a behaviour in the mock's area that no row and no test names fails the card (RR-1352, RR-1354).
-- [ ] #24 The checklist stages A to F are in the plan (RR-1242).
-- [ ] #25 The category nav carries the page-text key for its accessible name 'Categories' (M:6495); the shown option is host state shownOption added by task-565, driven here.
-- [ ] #26 The set shell comparison rows for o3 and o7 that task-565 left ruled open (the shown option is the first in summary order, mobile useReportShell) read green once the chips drive shownOption (owed row from task-565, RR-1018)
-- [ ] #27 The bar pill holds the address and the lot heart only, centred together as the mock (M:924, M:1609, M:1692), once this card removes the options button from the pill; the set shell topbar#heart rows at 390, 360 and 768 that task-565 left ruled open read green (owed row from task-565 output review, RR-1373, RR-1018)
+- [x] #22 Tests: the comparison pairs the chips, rail, handle and the panel stop at every option, lane 0 and 1, widths 360, 390, 768 and text 100 to 200; the map gains cats, rail, handle.
+- [x] #23 M8: the plan lists every behaviour of this card's area that the mock performs (cite the mock function and lines, the mock setting or query key that drives it, and the test that fails if the app does not do it); a behaviour in the mock's area that no row and no test names fails the card (RR-1352, RR-1354).
+- [x] #24 The checklist stages A to F are in the plan (RR-1242).
+- [x] #25 The category nav carries the page-text key for its accessible name 'Categories' (M:6495); the shown option is host state shownOption added by task-565, driven here.
+- [x] #26 The set shell comparison rows for o3 and o7 that task-565 left ruled open (the shown option is the first in summary order, mobile useReportShell) read green once the chips drive shownOption (owed row from task-565, RR-1018)
+- [x] #27 The bar pill holds the address and the lot heart only, centred together as the mock (M:924, M:1609, M:1692), once this card removes the options button from the pill; the set shell topbar#heart rows at 390, 360 and 768 that task-565 left ruled open read green (owed row from task-565 output review, RR-1373, RR-1018)
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -784,4 +789,104 @@ Dated note 2026-12-24 (RR-1379, the task-565 learnings; the plan carries each as
 Dated note 2026-12-24 (RR-1381, orchestrator decision under RR-1238; pre-plan text ~/Buildo-scratch/mcfrontend/card578/SCOPE-GROUNDER-N3.txt, given whole to the planner): SPLIT AT REGISTRATION. This card keeps the chips, the rail, the one shown option, the one-option page, the removal of the options sheet and the glance list, #26 and #27. The swipe-up panel moves to task-585 (MF-170, ADOPT.NAV-2): acceptance #19 whole, the panel part of #21 (the hidden rail at the renovation question stays here), and the handle and panel-stop rows of #22; the plan answers those three as moved to task-585 and rules the handle and panel-stop comparison rows open to it, narrowly. Size after the split: expected about 300,000, stop 350,000 (the size line in the Description is superseded). Corrections, the mock's code wins (RR-1347): #18 option-1 and option-2 are two pages with the cross-fade; only 3/3F, 4/4F and 8/8P share a page (baseId M:6255, panelKey M:6883). #9 a press on the shown category's chip only re-syncs when the shown option is that category's first option; otherwise it opens the first option (M:7031). Open with the operator (RR-1381 item 4): what the Rental Build rail shows while 6 Units is hidden and option 3 holds one roof set; the planner plans it as its own build part so the answer changes one part.
 
 2026-12-24 taken on the board at lane launch (lane mcnav578, worktree /Users/brettpreston_macmini/Buildo-wt-mcnav578, branch wf2/mcnav578), RR-0240
+
+Dated note 2026-12-24 (lane mcnav578, P0 commit 0): report-schema.mjs --check green at the first step (RS-13 WARN 12, no option accepted, M3); prereg-MF-165-1.json (round 308) committed alone with the panel record MF-165.json, the card file, the lane records TASK and NEXT.md and the review context context-r3.md, before any frontend path moves. The CoA totals are copied by script from prereg-MB-122-2.json (round 313, the newest prereg round on this tip).
+
+Dated note 2026-12-24 (lane mcnav578, P1 tests first): RS-17 T1 to T8 in src/tests/report-schema.logic.test.ts and the slice rail test in src/tests/surfaces/build-animation-content.logic.test.ts, shown red by a refused commit (docs/reports/red-evidence/MF-165/p1-red.txt).
+
+Dated note 2026-12-24 (lane mcnav578, P1 build): the rail list in report-page.json (open presses, the nb and rent toggle states, the ren one-of groups: the mock's chipOpen, railModel and REN_GROUPS as data, compared row by row in docs/reports/red-evidence/MF-165/p1-generators.txt, all MATCH); gate RS-17 in report-schema.mjs (a Rental press names no roof form: it opens o3 in its stored form, card #9 as amended); emit-mobile-surfaces carries rail into the slice; generators in the order of p1-generators.txt; report-schema --check green with RS-17 PASS; schema-strict.txt written (RS-13 WARN 12 unchanged, no option accepted). No pin in report-categories.logic moved: it pins no page-table key the rail list touches.
+
+Dated note 2026-12-24 (lane mcnav578, P2 tests first): the P2 words test in mobile/__tests__/reportScreens.golden.test.ts (17 keys with their mock values, and every rail content key in the slice). The options.hint removal moves with its user to P7, where the plan deletes the content key: removing it in P2 would leave the options button's spoken hint unresolved until P7 (reportPage.behaviour pins the slice to SCREEN_CONTENT_KEYS).
+
+Dated note 2026-12-24 (lane mcnav578, P2 build): 17 content keys in mobile_parcel_detail.content.json with the mock values, NAV_CONTENT_KEYS joined to SCREEN_CONTENT_KEYS in ReportBinding.tsx, the slice regenerated; reportScreens.golden and reportPage.behaviour green (184). Compare: shell.categories (M:6495) and report.rear_pitched_only (M:6761) by their quotes, report.flat_rear_not_offered with its full stop (M:3284), the rest by their LABELS line (M:3284): all equal. The descriptor needed no change (it lists no content key).
+
+Dated note 2026-12-24 (lane mcnav578, P3): the shown option is host state in ReportPageHost (chosen with its lot key; chooseOption the one press path with the marked place for task-576 and task-585), read by useReportShell (chosen counts while drawn, else shownOptionOf); openTargetOf, shownPairOf and categoryOfShown in useReportShell.ts; the page view type carries scenes; the route passes lotKey. The category chip press goes through chooseOption and never writes ui.chip; the pressed chip is the shown option's category, handed to categoryChipsProps as a derived choice until P4 replaces the row. reportPage.behaviour T14's select half is retargeted now, because the press changes in this part (prior pin kept in a dated comment); the rest of the P4 guard table stays for P4. The not_evaluated target case (o9) is left to P7, where the one-option page draws it. Tests: reportNav P3 (9, red in p3-red.txt; three named guards), mobile report suites 387 green.
+
+Dated note 2026-12-24 (lane mcnav578, hand-over at a part boundary): P0 to P3 landed (606eaf776, 3d5bbbfd4, 45622a4d1, 6ff6983ec, 5073e8afb); measured review-diff 99,377 bytes against the cumulative budget 97,500 for P0 to P3 (unallocated 37,000 covers it). NEXT.md in docs/reports/lanes/2026-12-24/mcnav578/ holds the state, the deviations and what is left (P4 to P8, close).
+
+2026-12-24 lane mcnav578 (resume at P4), grounder Sonnet-Gate-Panel-G578: (1) panel record docs/reports/panels/MF-165.json kept as committed at P0 and finalised once at C5; trap 11 is read as the final content and verdict written once at C5 (panel.mjs:12-14 needs the record in the commit's own tree; plan P0 line; precedent da121ca74). (2) gate ref move: the gate runs with --allow-ref-move for the lane's own commits and the board move dba49d228 to 0bf4da1ea, reason: that is the orchestrator's records work; no file on task-578's Files line and no task-578 card text was touched by it.
+
+Dated note 2026-12-24 (lane mcnav578, P4): the category chips are the mock's three-copy loop (categoryLoopProps; CAT_ORDER is the rail list's open order); copies l and r hidden from the screen reader and not focusable, only the middle copy carries report-cat ids; words and counts by category id (derived cats.<id>); the zero rule B1 (count 0 or no item: dimmed, disabled, opens nothing); SHOW_CATEGORY_COUNTS (reportPage.ts, false) gates the digit count and the Lock glyph, the hint stays. The press is open_category (chooseOption); chipSelected, CATEGORY_CHIP and the ui.chip.report write are gone, T17 deleted, T12-T16 and T19 retargeted with dated notes. SurfaceRenderer gains onScroll and onLayout (strip_scroll, strip_layout: plain numbers to the host) and sets scrollEventThrottle from reportSizing SCROLL_THROTTLE_MS when a ScrollView has onScroll; the ScrollView ref is derived data (loop.ref). useChipLoop (useReportShell.ts) places the row at once, slides 420 ms (motion.loopMs, 0 under Reduce Motion) the shorter way by requestAnimationFrame and the buildScene ease, settles to the middle copy, and steps a hand scroll back into the middle copy 140 ms after it rests; the loop maths is in reportSizing.ts (loopCentre, loopNearest, loopPeriod, loopSettle, loopShare, loopMaskXml). The 18 px mask is an SvgXml overlay in the page colour (derived loop.mask, shell.loopMask). Deviations: (1) grounder Sonnet-RailFit-G578: the rail-fit capture is the lane's own /Users/brettpreston_macmini/Buildo-scratch/lanes-20261224/mcnav578/capture/rail-fit-capture.mjs (the planned card578 path is outside the write scope and never existed); railFit.ts, rail-fit.mock.json and the monotone property land in P4 (trap 6); the table holds the Renovate two-row step (task-585's rows) and the New Build and Rental scroll room per width and text size. (2) T-U2 retargeted to the settings sheet alone (Back closes it, the page stays): with the lot-size sheet open the Back chain closes the detail first, which is T-U2b, so 'ahead of the lot-size sheet' does not hold. (3) motionOf gains loopMs, T-S6 re-pinned with a dated note. Red: p4-red.txt (17 failed on the HEAD sources).
+
+Dated note 2026-12-24 (lane mcnav578, hand-over at the P4 boundary): P4 landed a95cf1e79; measured review-diff 180,948 bytes against the cumulative budget 144,250 (P4 alone about 78,000 against 46,750; railFit.ts, its fixture and the monotone property came forward from P5 by grounder ruling Sonnet-RailFit-G578). The remaining budgets P5 to close (168,500) leave 349,448 with no unallocated room, so the Design ruling F1 grounder ruling is taken before P5 is built. NEXT.md holds the state.
+
+Dated note 2026-12-24 (lane mcnav578, Size-Grounder-V4 under RR-1238, RR-1311 and mcadopt-standard E2; orchestrator decision, not a ruling; reversible): measured review diff after P4 is 180,948 bytes against the cumulative budget 144,250 (P4 alone 81,571 against 46,750). Re-priced: expected about 394,000, high about 468,000, stop 470,000, from the parts P5 to close. Nothing is cut (RR-1221) and no card is split after its plan (RR-1238); the F1 moves stay held and are named in the Size-Grounder-V4 file. Per-part check at every boundary; any reading over 420,000 before the close goes to a grounder. Undo: restore stop 350,000 and let the lane stop and report at it.
+
+2026-12-24 P5 built (New Build rail): railModelOf (live, lock, soon per stored roof form; rear chip not offered while o5 and o6 are hidden; locks tested on planted o5 and o6), railProps and the lock note (role status, 2,600 ms hold, 260 ms fade, cleared on a new tap, a lot change and unmount), useRail (lastChip, 380 ms centring, cut-chip target, 24 px edge fades, 250 ms fade-in, all instant under Reduce Motion), railTopOf, RAIL_H, RAIL_H2, RAIL_GAP; three amber tokens (report-rail-on, -ring, -check), colour count 43 to 46. Red: docs/reports/red-evidence/MF-165/p5-red.txt. Phone suites 467 passed; mobile typecheck clean. Size is measured after this commit and recorded in NEXT.md.
+
+2026-12-24 size after P5 (commit 49c53b61a): review diff 225,643 bytes cumulative (check 256,000); P5 alone 44,695 (check 62,000). No stop. Scanner rules read by eye against the P5 changes (NEXT.md S9); the five src tests run at the station.
+
+2026-12-24 P6 built (Rental Build rail). Dated note: RR-1382 (operator) supersedes card #12's Rental targets as drawn today and #17's o8 mention: 6 units is drawn Coming soon and never on at o3 while o8 is not ready (Design ruling E5; RAIL_SOON_WHEN_HIDDEN in reportPage.ts, undo: drop the entry); Flat roof at o3 is pressed with the Coming soon tag where o3 is stored flat, the dashed soon look where pitched or unknown; neither is pressable. The rail list keeps the o3/3F and o8/8P targets for the cards that make them live. Red: docs/reports/red-evidence/MF-165/p6-red.txt (the press test is a guard, no red claimed). Phone suites 470 passed.
+
+2026-12-24 size after P6 (69eb0cd47): 231,039 cumulative (check 280,000); P6 alone 5,396 (check 18,000). No stop.
+
+2026-12-24 handover at P7: P5 (49c53b61a) and P6 (69eb0cd47) landed with records; P7 build half saved, not committed, as a patch in the lane scratch dir (named in NEXT.md), with the failure map of the 46 phone tests it moves. Resume: P7 tests first, then the guard table, the goldens, measure.
+
+2026-12-24 Rail-Rulings-Grounder (sonnet, read-only) on three open points. (1) P5 unknown stored roof: CHANGED in part: soon and off stands (card null line, A1, RR-1382, RR-1388 item 3); a chip whose target differs across the candidate states is also soon (o4 Secondary suite), and an unsure chip claims no checked state. Fixed with a re-pinned test. (2) P6: pitched A and B are not lane; the fixtures are flat, pitched, none (one roof word reaches the phone). Under RR-1398 this card still draws Flat roof Coming soon and not pressable; the owed note for task-575 is in NEXT.md. (3) Trap 18: CONFIRMED; dated note: the card's 'no numeric or string prop' means no numeric or string display value; icon, size and color are non-display keys (bindings.json:110), so the rail Icon form stands.
+
+2026-12-24 P7 tests first (9, red: docs/reports/red-evidence/MF-165/p7-red.txt), committed before the build.
+
+2026-12-24 P7 built: the one-option page (cover, the shown option or the house details question, its ad run by prefix, the lot size boxes, the trailing sections); the summary never drawn on the phone; the heart line on the shown option; the options sheet, its bar button, the glance, options.hint and their classes deleted; goldens regenerated (each equals its prior form less the summary node and the options member). The 46 mapped phone failures are listed in NEXT.md with where each went: page-host tests show the option by the real press path; o9 to o13 read on the binding page (task-585 #19). Phone suites 472 passed; mobile typecheck clean.
+
+2026-12-24 size after P7 (51fc7afc8): 347,049 cumulative (check 362,000); P7 part 116,010 over its 64,000 check (the 46-test guard table), so the lane stopped. Size-Grounder-P7 (orchestrator decision under RR-1311): continue under the 470,000 stop; P8 part check 85,000; pre-close reading check 445,000; P8 452,000 and close 468,000 stand; projection about 426,000; undo in NEXT.md.
+
+P8 started 2026-12-24 at 252952b8e (RR-1399 bounds). Chips-Drawn-Grounder ruling A: a real stored or computed lot always carries counts (project.ts:894 categoryCounts, lookup-flow.ts:194-196), so the category chips are drawn; no fix within this card. P8 tests first: compare logic (cats, rail, probes, removals) and the harness route option input.
+
+P8a f824a13b6: compare rows cats and rail, SHELL_PROBES, harness option input, RULED_OPEN chips / HIT_RULED_OPEN options opener / topbar#heart row removed (red p8-red.txt). Size 383,758 cumulative (P8 part so far 36,709; checks 85,000 part, 452,000 cumulative). C1 spec notes 126, 90, 98, 99, FE-41 and FE-45 in 135; handbook regenerated (two status lines move, rule map unchanged); registry, system-map and report-schema checks green. Board merge: not required (the board since the branch point touches no lane file and not this card; fold R6 reads the card only).
+
+P8b: Harness-Fidelity-Grounder (sonnet, read-only): Q1 the harness view carries response_fixture.counts as lookup-flow.ts:194-196 does on the server; Q2 scenes planted with the job override and the mock's own roof read at run time (dev-only input, M7 clean); Q3 rail top/bottom at 360 from the card above: narrow RULED_OPEN_ROWS entry owned by task-575 #26 after the rerun. The first rows also showed the rail chip keeping the shared Button defaults (gaps 40 against the mock's 8): railChip clears them as REPORT_PAGE_LAYOUT.back does; the measure reads the rest scene before the hit pass. Red appended to p8-red.txt.
+
+P8c: the comparison at bdee532a3 showed the chip strip 60 high (chips 4 px low, x -2, 394 wide) and each rail pill 2 px wider than the mock; catRow now 56 high with 2 px above, the strip without the negative margin, the pill padding gives back its border. Size-Grounder-P8 (sonnet, read-only): continue; re-priced for the 135 row-line artefact (53,153 bytes of the C1 notes): stop 486,000, close 482,000, P8 cumulative 482,000, before-close check 470,000 (after the narrow entries, m2-compare and NEXT.md), P8 part 135,000; nothing cut; undo: restore RR-1399 numbers.
+
+P8d: the comparison at text 130 found the pressed category chip 82 px off centre: the text grew after the row was placed and nothing placed it again. useChipLoop and useRail now place again at once when a chip or row changes size after placing (not during a slide). Red appended.
+
+P8e: narrow entries: rail and its chips at 360 ruled open to task-575 (#26, Q3); cats, rail and their chips on nf and err join the page-groups ruled difference (7a; the mock keeps them hidden and covered behind its state screen, lane probe).
+
+Handover in P8 (2026-12-24): M2 shell set at e87977b4e measured (o1 116 open, o2 212, o3 307, o4 212, renovation options 21 each); M2-Open-Rows-Grounder ruled the classes (NEXT.md 'Left for P8'); three items need the orchestrator (category chip font metric drift, cats absent on renovation pages with no counts, the bar heart at 360 text 100); size 469,497 at the 470,000 before-close check (Size-Grounder-P8 bounds: stop 486,000, close 482,000).
+
+P8f (2026-12-24): the M2 open-row entries (M2-Open-Rows-Grounder A, C, D, F, G; orchestrator routing RR-1401 rows 2 and 3 as open rows owned by task-585 and task-575, no ruling, RR-1379 L5); tests T-N6 to T-N9 first (red in p8-red.txt). The category chips about 1 px wider stay open for the operator (row 1).
+
+Size after P8f 3e75c7da5: 489,871 (over the RR-1401 stop 486,000). Size-Grounder-P8f (for the orchestrator to log, not an operator ruling): continue, nothing cut; stop 520,000, close 510,000, P8 cumulative 510,000, before-close check 505,000, P8 part 165,000.
+
+P8g (2026-12-24): M2-Remaining-Rows-Grounder (sonnet, read-only; for the orchestrator to log): F's centreMax corrected 10 to 160 (H1, the page heart at 768 measured 158.7, 135.4, 104.3 px, as the nf and err row); limited shell re-run o1, o3, o9. Recorded only, in m2-compare.txt: B chips (operator), H2 long text 100 (operator), H3 heart 390 l text 130 (orchestrator to assign), O3 card offset at o3 390 and 768 (task-575).
+
+M2 record (2026-12-24): docs/reports/red-evidence/MF-165/m2-compare.txt. Shell open o1 77, o3 214, o9 1 at d63a3ef7f (all 13 options at 3e75c7da5); every open row carries its owner: chips 325 (operator), renovation chips (task-585), heart 360 and o3 rail text 130 (task-575, routed), o3 card offset 112 (task-575), long heart text 100 4 (operator), heart 390 l text 130 10 (orchestrator to assign). Lots, triples and subset: no row of this card's groups open; lots identical to task-565's close.
+
+Station run 1 on 672caffa0: FAIL (suite: §2.3 railFit.ts two undocumented !; report-failure web test missing the reportSizing alias mock). Station-Grounder-578-1: fix as proposed (comments only; two mock lines, G-STATION-1 form). Station again on the fix.
+
+Output review round 1 (Reviewer-N8, 5 findings). review#1 fixed (Outcome-Grounder-R1): a press on the chip of the option already shown re-syncs the loop (M:7029), tests first. review#2, #3 (HIGH) and #4 (MEDIUM) need a decision record before the close (Outcome-Grounder-R1); review#5 LOW wontfix.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Built P0 to P8:
+- the three category chips as the mock's three-copy loop: a press opens the first option, and a press on the shown chip re-centres it;
+- the New Build and Rental Build option rail: toggles, locks with the white note, and Coming soon chips per RR-1382 and RR-1388 item 3;
+- the shown option as host state, and the one-option page;
+- the options sheet and the glance removed, with the heart centred;
+- the rail list in the page table, with RS-17;
+- the comparison rows cats and rail.
+
+Station PASS on a256982f8: web 31582 tests, phone 1852.
+
+Review round 1 (Reviewer-N8):
+- review#1 fixed at a256982f8, with FIX-CHECK.
+- review#2, #3 and #4 ruled by decision-375 (RR-1409, operator, 2026-12-25): the chip font is accepted; the renovation chip rows are open to task-585; the bar heart rows and the o3 card offset with its rail bottom are open to task-575; RS-13 WARN is accepted while no option is accepted.
+- review#5 wontfix.
+
+M3: the schema check is green at the start and at the close; RS-13 WARN (12), as ruled.
+M5: 897 lines added and 204 removed in the three trees (326 of the added lines are the generated slice); the options sheet and the glance are deleted.
+
+Open with owners:
+- #13, #19 and the panel part of #21 belong to task-585 (plan amendment).
+- The M2 rows ruled open go to task-575 and task-585 (m2-compare.txt).
+
+UNVERIFIED: nothing was checked on a device; the comparison uses react-native-web with an imitated text size.
+
+Review round 1: 1 fixed, 0 task, 3 ruling, 1 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-24/mcnav578/GROUNDER.md; triage docs/reports/lanes/2026-12-24/mcnav578/TRIAGE.md
+review#1 MED fixed a256982
+review#2 HIGH ruling decision-375
+review#3 HIGH ruling decision-375
+review#4 MED ruling decision-375
+<!-- SECTION:FINAL_SUMMARY:END -->

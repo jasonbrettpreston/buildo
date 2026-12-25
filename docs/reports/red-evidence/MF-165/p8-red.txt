@@ -1,0 +1,72 @@
+# p8 red (2026-12-24, at 252952b8e plus the P8 tests): a commit attempt with the two test files and the task file staged; the pre-commit typecheck refused it (exit 1): the tool has no SHELL_PROBES, no cats or rail map rows, no cats or rail shell spec.
+src/tests/surfaces/report-compare.logic.test.ts(28,24): error TS2724: '"../../../scripts/analysis/report-compare.mjs"' has no exported member named 'SHELL_PROBES'. Did you mean 'SHELL_PRESS'?
+src/tests/surfaces/report-compare.logic.test.ts(697,25): error TS2339: Property 'cats' does not exist on type 'Readonly<{ title: string[]; concepts: string[]; bylaw_specs: string[]; size: string[]; cost: string[]; above_side: string[]; variances: string[]; ad:
+src/tests/surfaces/report-compare.logic.test.ts(697,43): error TS2339: Property 'rail' does not exist on type 'Readonly<{ title: string[]; concepts: string[]; bylaw_specs: string[]; size: string[]; cost: string[]; above_side: string[]; variances: string[]; ad:
+src/tests/surfaces/report-compare.logic.test.ts(699,24): error TS2339: Property 'cats' does not exist on type 'Readonly<{ topbar: { scene: string; dom: string; }; gear: { scene: string; dom: string; }; topbubble: { scene: string; state: string; }; wordmark: { 
+src/tests/surfaces/report-compare.logic.test.ts(699,41): error TS2339: Property 'rail' does not exist on type 'Readonly<{ topbar: { scene: string; dom: string; }; gear: { scene: string; dom: string; }; topbubble: { scene: string; state: string; }; wordmark: { 
+
+# phone red: cd mobile && npx jest __tests__/reportNav.behaviour.test.tsx -t P8 (the harness route has no option input; it draws the first option):
+Tests:       2 failed, 41 skipped, 1 passed, 44 total
+# note: the second phone test was retargeted from o9 to o8 after the red run (page_v21 carries no o9 section; o8 is its Rental Build option); it stays red without the harness input (the route draws o1).
+
+# P8 second red (2026-12-24, after the first M2 rows at o1): the rail chip keeps the shared Button defaults (app chip gaps 40 against the mock's 8; x shifted 12): cd mobile && npx jest __tests__/reportNav.behaviour.test.tsx -t 'clears the Button'
+    - Expected  - 6
+    + Received  + 6
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+# and the compare logic T-N3 source check: the measure reads the rest scene after the hit pass (no restShell before measureHits), with no counts or scenes in the view: red by reading at f824a13b6 (single src files are refused, lane-guard B6; the station runs it).
+
+# P8 third red (2026-12-24, the rows at bdee532a3: strip 60 high from 106, chips at 114, x -2 w 394; pills 2 px wider): cd mobile && npx jest __tests__/reportNav.behaviour.test.tsx -t 'as the mock measures'
+  ● P8 the chip strip and the rail pill as the mock measures them › catRow: 56 high, 2 px above the chips, no 8 px band; the strip spans the column (no negative margin)
+  ● P8 the chip strip and the rail pill as the mock measures them › the rail pills give back their border in the padding: 1 px rings 13, the 1.5 px pressed ring 12.5
+Tests:       2 failed, 45 skipped, 47 total
+
+# P8 fourth red (2026-12-24, the rows at ec2bbcf12, text 130: the app's pressed category chip 82 px off the mock's centred place; the text grows after the row is placed and nothing places it again): cd mobile && npx jest __tests__/reportNav.behaviour.test.tsx -t 'P8 a chip size change'
+  ● P4 the category chip loop › P8 a chip size change after placing (the text grew) centres the pressed chip again at once
+  ● P5 the New Build rail › P8 a chip size change after placing centres the rail again at once
+Tests:       2 failed, 47 skipped, 49 total
+
+# P8 fifth red (2026-12-24, the rows at ec2bbcf12: rail rows at 360 off by the card above; chip strip and rail unpaired on the not-found and error screens, where the mock keeps them hidden and covered): report-compare.logic T-N4 and T-N5 fail by reading at 6f6c96a19 (no entry names cats, rail or rail#<key>; single src files are refused, lane-guard B6; the commit's related run shows them green).
+
+## P8f (2026-12-24): the M2 open-row entries, tests first (T-N6 to T-N9)
+
+Red: the pre-commit related run refused the test-only commit at 8d3b781ff (exit 1), before report-compare.mjs carried the flags, the options match and the entries:
+
+```
+   × task-578 P8 the cats and rail rows > T-N6 shell pairs mark a rail chip the app draws Coming soon (appSoon) and the chips after it (afterSoon) 3ms
+   × task-578 P8 the cats and rail rows > T-N7 the soon chips and the chips after them are ruled (RR-1382; RR-1388 item 3; M:934-935), at 360 and the l height with the card offset too; an unflagged ch
+   × task-578 P8 the cats and rail rows > T-N8 rows owed to other cards: the rail at the l height and card and wordmark at 360 (task-575 #27, #26); the Renovate rail and the chips on the renovation op
+   × task-578 P8 the cats and rail rows > T-N9 the bar heart on a page at 768, text 130 to 200, about 9 px off centre: ruled (RR-1373 item 4, an orchestrator decision; M:1936-1938); the category chips
+      Tests  4 failed | 66 passed (70)
+```
+
+## P8g (2026-12-24): the page heart at 768 (M2-Remaining-Rows-Grounder H1), test first
+
+Red: the pre-commit related run refused the test-only commit at 7f965ef5d (exit 1), while F still held centreMax 10:
+
+```
+   × task-578 P8 the cats and rail rows > T-N9 the bar heart on a page at 768, text 130 to 200, about 9 px off centre: r
+      Tests  1 failed | 69 passed (70)
+```
+
+## Output review round 1, review#1 (2026-12-25; Outcome-Grounder-R1): a press on the shown chip re-syncs the loop, test first
+
+Red: cd mobile && npx jest __tests__/reportNav.behaviour.test.tsx -t "review#1", on the source at d46937a8b (before resync):
+
+```
+  ● P4 the category chip loop › review#1 resync after a hand scroll slides the shown chip back to the centre (420 ms), at once at 0 ms and within the snap distance
+    TypeError: h.result.current.resync is not a function
+  ● P4 the category chip loop › review#1 a press on the chip of the option already shown re-syncs the loop and opens nothing; another category still opens
+    -   "x": 210,
+    +   "x": 76,
+Tests:       2 failed, 49 skipped, 51 total
+```
+Green: the same file, 51 passed, after the fix.

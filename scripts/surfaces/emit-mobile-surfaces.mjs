@@ -136,7 +136,11 @@ export function buildOutputs(root = REPO) {
     checkSceneFacts(id, facts);
     const sets = [...rj(root, REPORT_IMAGES).storey_sets].sort((a, b) => a - b);
     const scene_facts = { ...facts, new_build: { min: sets[0], max: sets[sets.length - 1] }, renovation: { min: facts.renovation_min, max: sets[sets.length - 2] } };
-    const slice = { surface: id, config: {}, content, loader, scene_facts };
+    // task-578 (MF-165 P1; RR-1350, RR-1382): the page table's rail list (the category presses and the option rail, the mock's own map as data) carried
+    // whole so input_sha covers it; RS-17 (report-schema.mjs) checks its shape, the phone binding reads it here, no list in code.
+    const rail = rj(root, REPORT_TABLE).rail;
+    if (!rail || typeof rail !== 'object' || Array.isArray(rail)) throw new Error(`${id}: the page table has no rail list`);
+    const slice = { surface: id, config: {}, content, loader, scene_facts, rail };
     out.set(`${SLICE_DIR}/${id}.json`, text({ $comment: `${COMMENT} (input_sha ${sha(slice)})`, ...slice }));
   }
   return out;

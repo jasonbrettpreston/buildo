@@ -1,0 +1,25 @@
+task-578 P5 red (2026-12-24): the P5 tests against the HEAD 588cca93d sources (the P5 source edits set aside, then restored).
+cd mobile && npx jest reportNav.behaviour reportSizing.logic reportScreens.golden surfaceRenderer.smoke
+FAIL __tests__/reportSizing.logic.test.ts
+  ● task-565 reportSizing against the mock capture › T-S6 every motion value is 0 with Reduce Motion on or unresolved, the mock values other
+FAIL __tests__/reportNav.behaviour.test.tsx
+  ● P5 the New Build rail › o1 and o2 today: Flat roof live both ways; Secondary suite live only to o4 in the form it asks for (o1 asks pitc
+  ● P5 the New Build rail › o4, one fixture per stored form: flat: Flat roof pressed with Coming soon, the suite on and live to o2; pitched:
+  ● P5 the New Build rail › the planted o5 and o6 lot: the rear word by lane (Garden suite, Laneway suite on a lane lot to o6); the locks fl
+  ● P5 the New Build rail › drawn: the pressed chip is the amber look with the Check glyph and checked; a live press opens its target; each 
+  ● P5 the New Build rail › the soon chip: the Coming soon tag, disabled, a press does nothing
+  ● P5 the New Build rail › the lock note: role status, the sentence with the rear word, held 2,600 ms then gone; a second locked tap restar
+  ● P5 the New Build rail › the rail top per category is railTopOf (the card bottom plus 6); the rail box is RAIL_H high under the card; non
+  ● P5 the New Build rail › a 375 wide rail never wraps (row flex-row, chips shrink-0 and 44 high); no numeric or string display prop in the
+  ● P5 the New Build rail › the centring: the last chip tapped when on, else the last chip on (lastChip); 380 ms inside a category, at once 
+FAIL __tests__/reportScreens.golden.test.ts
+  ● MF-48 mobile REPORT props goldens › 16 committed goldens: 8 page states (task-556: + page_house_details_open; prior 15 and 7), the 3 lif
+Tests:       11 failed, 129 passed, 140 total
+Not run here (lane-guard B6 refuses single src files): src/tests/surfaces/report-colours.logic.test.ts (+3 rail keys) runs at the station.
+
+--- appended 2026-12-24 ---
+task-578 ruling fix red (2026-12-24; grounder Rail-Rulings-Grounder points 1 and 2): the re-pinned P5/P6 tests against the HEAD 1c17fc969 sources.
+cd mobile && npx jest reportNav.behaviour -t 'P5|P6'
+  ● P5 the New Build rail › o4, one fixture per stored form: flat: Flat roof pressed with Coming soon, the suite on and live to o2; pitched:
+Tests:       1 failed, 18 skipped, 13 passed, 32 total
+Point 2 is a test rename and a fixture reading only (no source change), so it has no red.

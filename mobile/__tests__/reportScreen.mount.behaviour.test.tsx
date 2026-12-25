@@ -19,6 +19,7 @@ import * as React from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { REPORT_UI_CLOSED, reportProps, type PageView } from '@/components/surfaces/ReportBinding'; // task-578 P7: o3 read on the binding page
 
 // task-556 (MF-144 C2 follow-up, dated 2026-12-21): the route now calls the house-details hook (apiClient and the error reporter behind it); a test-only mock.
 jest.mock('@/hooks/useHouseDetails', () => ({ useHouseDetails: () => jest.fn() }));
@@ -88,8 +89,14 @@ describe('T-B1 the lot route mounts the REPORT host on the lookup query', () => 
     render(<Screen />);
     expect(mockIds).toContain('PIN-777');
     expect(screen.getByTestId('report-page')).toBeTruthy();
-    for (const id of ['o1', 'o2', 'o3']) expect(screen.getByTestId(`report-${id}`)).toBeTruthy();
     expect(within(screen.getByTestId('report-o1-size-tile')).getByText('2,670')).toBeTruthy();
+    // task-578 P7 (MF-165, dated 2026-12-24; prior: o1, o2 and o3 drawn together): each is its own page. o2 is reached by the rail's Flat roof and back; the
+    // golden view carries no category counts, so the route draws no category chip here, and o3 is read on the binding's page with o3 shown.
+    expect(Boolean(screen.getByTestId('report-o1'))).toBe(true);
+    fireEvent.press(screen.getByTestId('report-rail-flat'));
+    expect(Boolean(screen.getByTestId('report-o2'))).toBe(true);
+    fireEvent.press(screen.getByTestId('report-rail-flat'));
+    expect(JSON.stringify(reportProps(VIEW as unknown as PageView, REPORT_UI_CLOSED, null, 'o3').page).includes('"testID":"report-o3"')).toBe(true);
     // task-132 review#3 (MF-119, dated 2026-12-19): the served page shows the ruled Sources sentence (RR-1001 item 6), so the guard's one exemption is proven
     // both ways (red on a page without the line).
     expect(screen.getByText(SOURCES)).toBeTruthy();

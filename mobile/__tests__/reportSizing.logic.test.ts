@@ -115,8 +115,30 @@ describe('task-565 reportSizing against the mock capture', () => {
       const m = motionOf(r);
       expect([m.cardEaseMs, m.sheetSlideMs, m.toastFadeMs, m.popMs, ...m.roll]).toEqual([0, 0, 0, 0, 0, 0]);
     }
+    // task-578 P4, P5 (dated 2026-12-24; prior pin without them): + loopMs (CCT 420, M:6858), railMs (380, M:6836), railFadeMs (.25s, M:1388) and noteFadeMs
+    // (260, M:6855), each 0 with Reduce Motion on or unresolved
+    for (const r of [true, null, undefined]) expect([motionOf(r).loopMs, motionOf(r).railMs, motionOf(r).railFadeMs, motionOf(r).noteFadeMs]).toEqual([0, 0, 0, 0]);
     const on = motionOf(false);
-    expect(on).toEqual({ cardEaseMs: 300, sheetSlideMs: 300, toastFadeMs: 220, toastHoldMs: 4000, popMs: 300, popScale: 1.22, roll: [0, 900] });
+    expect(on).toEqual({ cardEaseMs: 300, sheetSlideMs: 300, toastFadeMs: 220, toastHoldMs: 4000, popMs: 300, popScale: 1.22, roll: [0, 900], loopMs: 420, railMs: 380, railFadeMs: 250, noteFadeMs: 260 });
     expect(reportSizing({ slot: null, window: { w: 390, h: 844 }, fontScale: 1, reduceMotion: true }).motion.cardEaseMs).toBe(0);
+  });
+});
+
+// task-578 (MF-165 P4; E7, RR-1381 item 3; grounder Sonnet-RailFit-G578): mobile/src/constants/railFit.ts against the mock's own rail fit, captured in a
+// browser (mobile/__tests__/fixtures/rail-fit.mock.json; the capture stays in scratch, FE-48).
+describe('task-578 railFit against the mock capture', () => {
+  const { RAIL_FIT, RAIL_FIT_MOCK_SHA, railFitOf } = require('@/constants/railFit') as typeof import('@/constants/railFit');
+  type Cap = { step: number; over: boolean; max: number | null; catRows: number };
+  const cap = require('./fixtures/rail-fit.mock.json') as { sha256: string; rows: Array<{ w: number; text: number } & Record<'option-1' | 'option-3' | 'option-r1', Cap>> };
+  it('every captured row is in the table (the Renovate step, the New Build and Rental scroll room), from the same mock sha', () => {
+    expect(RAIL_FIT_MOCK_SHA).toBe(cap.sha256);
+    expect(RAIL_FIT).toEqual(cap.rows.map((r) => ({ w: r.w, text: r.text, ren: r['option-r1'].step, nb: r['option-1'].max, rent: r['option-3'].max })));
+    expect(cap.rows.every((r) => r['option-1'].catRows === 1 && r['option-3'].catRows === 1)).toBe(true); // the mock's loop is one row at every text size
+  });
+  it('the lookup: the widest captured width not above the window, the largest text not above the phone; under the grid, the first row', () => {
+    expect(railFitOf(375, 2)).toEqual({ w: 360, text: 200, ren: 2, nb: 263, rent: 0 });
+    expect(railFitOf(412, 1.3)).toEqual({ w: 390, text: 130, ren: 1, nb: 69, rent: 0 });
+    expect(railFitOf(320, 0.85)).toEqual({ w: 360, text: 100, ren: 0, nb: 33, rent: 0 });
+    expect(railFitOf(1024, 2.5).nb).toBe(0);
   });
 });
