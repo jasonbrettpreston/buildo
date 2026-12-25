@@ -35,3 +35,15 @@ Tests:       2 failed, 45 skipped, 47 total
 Tests:       2 failed, 47 skipped, 49 total
 
 # P8 fifth red (2026-12-24, the rows at ec2bbcf12: rail rows at 360 off by the card above; chip strip and rail unpaired on the not-found and error screens, where the mock keeps them hidden and covered): report-compare.logic T-N4 and T-N5 fail by reading at 6f6c96a19 (no entry names cats, rail or rail#<key>; single src files are refused, lane-guard B6; the commit's related run shows them green).
+
+## P8f (2026-12-24): the M2 open-row entries, tests first (T-N6 to T-N9)
+
+Red: the pre-commit related run refused the test-only commit at 8d3b781ff (exit 1), before report-compare.mjs carried the flags, the options match and the entries:
+
+```
+   × task-578 P8 the cats and rail rows > T-N6 shell pairs mark a rail chip the app draws Coming soon (appSoon) and the chips after it (afterSoon) 3ms
+   × task-578 P8 the cats and rail rows > T-N7 the soon chips and the chips after them are ruled (RR-1382; RR-1388 item 3; M:934-935), at 360 and the l height with the card offset too; an unflagged ch
+   × task-578 P8 the cats and rail rows > T-N8 rows owed to other cards: the rail at the l height and card and wordmark at 360 (task-575 #27, #26); the Renovate rail and the chips on the renovation op
+   × task-578 P8 the cats and rail rows > T-N9 the bar heart on a page at 768, text 130 to 200, about 9 px off centre: ruled (RR-1373 item 4, an orchestrator decision; M:1936-1938); the category chips
+      Tests  4 failed | 66 passed (70)
+```

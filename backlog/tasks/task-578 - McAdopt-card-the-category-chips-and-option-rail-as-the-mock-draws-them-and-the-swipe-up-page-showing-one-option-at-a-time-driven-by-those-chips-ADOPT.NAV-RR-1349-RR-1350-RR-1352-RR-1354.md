@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcnav578'
 created_date: '2026-12-23T15:43:00Z'
-updated_date: '2026-12-25T01:08:00Z'
+updated_date: '2026-12-25T01:14:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -838,4 +838,6 @@ P8d: the comparison at text 130 found the pressed category chip 82 px off centre
 P8e: narrow entries: rail and its chips at 360 ruled open to task-575 (#26, Q3); cats, rail and their chips on nf and err join the page-groups ruled difference (7a; the mock keeps them hidden and covered behind its state screen, lane probe).
 
 Handover in P8 (2026-12-24): M2 shell set at e87977b4e measured (o1 116 open, o2 212, o3 307, o4 212, renovation options 21 each); M2-Open-Rows-Grounder ruled the classes (NEXT.md 'Left for P8'); three items need the orchestrator (category chip font metric drift, cats absent on renovation pages with no counts, the bar heart at 360 text 100); size 469,497 at the 470,000 before-close check (Size-Grounder-P8 bounds: stop 486,000, close 482,000).
+
+P8f (2026-12-24): the M2 open-row entries (M2-Open-Rows-Grounder A, C, D, F, G; orchestrator routing RR-1401 rows 2 and 3 as open rows owned by task-585 and task-575, no ruling, RR-1379 L5); tests T-N6 to T-N9 first (red in p8-red.txt). The category chips about 1 px wider stay open for the operator (row 1).
 <!-- SECTION:NOTES:END -->

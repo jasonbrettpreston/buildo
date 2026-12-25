@@ -620,7 +620,7 @@ describe('task-565 the shell rows (T-H1 to T-H5)', () => {
     expect([ruledDiffOf(cut, nf('390'), 'lots')?.ruling ?? null, ruledDiffOf(cut, nf('360'), 'lots'), ruledDiffOf(cut, nf('390', '100'), 'lots'), ruledDiffOf({ ...cut, testID: 'report-miss>t1' }, nf('390'), 'lots')]).toEqual([expect.stringContaining('RR-1373 item 4'), null, null, null]);
     expect(RULED_DIFF.filter((d) => /G-C9-NF-REMAINDER item (2|3)/.test(d.ruling)).every((d) => d.ruling.includes('RR-1373 item 4'))).toBe(true);
     // task-565 review#11, #12 fold (coordinator 2026-12-24): RR-1373 is an orchestrator decision, not an operator ruling; every row citing it says so
-    expect(RULED_DIFF.filter((d) => d.ruling.includes('RR-1373')).map((d) => [d.ruling.includes('RR-1373 item 4, an orchestrator decision'), d.ruling.includes('task-575')])).toEqual([[true, true], [true, true], [true, true], [true, true]]); // re-pin 2026-12-24 G-R1-SHELL58 addendum 2 (the nf and err heart row at 768). Prior: three rows.
+    expect(RULED_DIFF.filter((d) => d.ruling.includes('RR-1373')).map((d) => [d.ruling.includes('RR-1373 item 4, an orchestrator decision'), d.ruling.includes('task-575')])).toEqual([[true, true], [true, true], [true, true], [true, true], [true, true]]); // re-pin 2026-12-24 G-R1-SHELL58 addendum 2 (the nf and err heart row at 768). Prior: three rows. re-pin 2026-12-24 task-578 P8f (M2-Open-Rows-Grounder F: the page heart row at 768). Prior: four rows.
   });
   // task-565 output review round 1, the 58-layout shell run (grounder ruling G-R1-SHELL58 and its addenda; task-575 #27 at board 1239aea85)
   it('T-R6 the bar heart: at text 100 on a page an off-centre heart is judged (task-578 P8 removed the options button and its ruled-open row); at 360 text 130 to 200 the box differs (ruled); at 768 nf and err the mock text-size mode (ruled, RR-1373 item 4)', () => {
@@ -643,11 +643,11 @@ describe('task-565 the shell rows (T-H1 to T-H5)', () => {
     const rows = [row('costnote', 'report-cost-note', box(-87, 300, 512, 44), box(97, 324, 166, 28)), row('toast', 'report-toast', box(59, 70, 220, 44), box(70, 70, 220, 44)), row('settings', 'report-settings', box(-11, 443, 360, 337), box(0, 598, 360, 182))];
     expect([rows.map((r) => ruledDiffOf(r, at('360'), 'shell')?.ruling.includes('G-R1-SHELL58') ?? null), rows.map((r) => ruledDiffOf(r, at('390'), 'shell'))]).toEqual([[true, true, true], [null, null, null]]);
   });
-  it('T-R8 the card and the wordmark at the l height (430 wide) are ruled open to task-575 (#27); at width 360 they stay counted', () => {
+  it('T-R8 the card and the wordmark at the l height (430 wide) are ruled open to task-575 (#27); at width 360 too (#26, task-578 P8f)', () => {
     const row = (key: string, testID: string, mock: ReturnType<typeof box>, app: ReturnType<typeof box>) => ({ kind: 'pair', tier: 'shell', key, group: key, testID, mock, app });
     const card = row('card', 'report-card', box(16, 100, 398, 422), box(16, 100, 398, 391));
     const wmk = row('wordmark', 'report-wordmark', box(32, 492, 52, 16), box(32, 461, 52, 16));
-    expect([ruledOpenOf(card, { ...DEFAULT_LAYOUT, height: 'l' }, 'shell'), ruledOpenOf(wmk, { ...DEFAULT_LAYOUT, height: 'l' }, 'shell'), ruledOpenOf(card, { ...DEFAULT_LAYOUT, width: '360' }, 'shell')]).toEqual(['task-575', 'task-575', null]);
+    expect([ruledOpenOf(card, { ...DEFAULT_LAYOUT, height: 'l' }, 'shell'), ruledOpenOf(wmk, { ...DEFAULT_LAYOUT, height: 'l' }, 'shell'), ruledOpenOf(card, { ...DEFAULT_LAYOUT, width: '360' }, 'shell')]).toEqual(['task-575', 'task-575', 'task-575']); // re-pin 2026-12-24 task-578 P8f (M2-Open-Rows-Grounder G: the card row at 360 is task-575 #26). Prior: null (counted).
   });
   it('T-R9 the imitated text size scales a letter-spacing in px with the font, as Android does (G-R1-SHELL58 addendum 1)', () => {
     const src = stripComments(fs.readFileSync(path.join(ROOT, 'tests/e2e/report-compare.measure.ts'), 'utf8'));
@@ -684,7 +684,8 @@ describe('task-565 the shell rows (T-H1 to T-H5)', () => {
     // re-pin 2026-12-24 task-565 C10 (G-C9-NF-REMAINDER: three ruled differences). Prior: 6.
     // re-pin 2026-12-24 task-565 review#12 (G-R1-FOLD item 8: the not-found title cut row, RR-1373 item 4). Prior: 9.
     // re-pin 2026-12-24 G-R1-SHELL58 (two heart rows, three text-200 rows at 360). Prior: 10.
-    expect([RULED_DIFF.length, HIT_RULED_OPEN.length /* re-pin 2026-12-24 task-578 P8. Prior: 2 */, ELEMENT_MAP.card, SHELL_MOCK.card]).toEqual([15, 1, ['report-card'], { scene: 'rest', state: 'v12.card' }]);
+    // re-pin 2026-12-24 task-578 P8f (M2-Open-Rows-Grounder A: six soon-chip rows; F: the page heart row at 768). Prior: 15.
+    expect([RULED_DIFF.length, HIT_RULED_OPEN.length /* re-pin 2026-12-24 task-578 P8. Prior: 2 */, ELEMENT_MAP.card, SHELL_MOCK.card]).toEqual([22, 1, ['report-card'], { scene: 'rest', state: 'v12.card' }]);
     const src = stripComments(fs.readFileSync(path.join(ROOT, 'tests/e2e/report-compare.measure.ts'), 'utf8'));
     expect(src).toContain("hostState ? document.querySelector('.v4-app')");
   });
@@ -737,5 +738,41 @@ describe('task-578 P8 the cats and rail rows', () => {
     const at360 = { ...DEFAULT_LAYOUT, width: '360' };
     expect(['rail', 'rail#flat', 'rail#suite', 'rail#rear', 'rail#six'].map((k) => ruledOpenOf(row(k, box(16, 471, 86, 36)), at360, 'shell'))).toEqual(Array(5).fill('task-575'));
     expect([ruledOpenOf(row('rail#flat', box(16, 471, 86, 36)), { ...DEFAULT_LAYOUT }, 'shell'), ruledOpenOf(row('rail#flat', box(26, 471, 86, 36)), at360, 'shell'), ruledOpenOf(row('cats#nb', box(16, 471, 86, 36)), at360, 'shell')]).toEqual([null, null, null]);
+  });
+  // task-578 P8 (M2-Open-Rows-Grounder; orchestrator routing RR-1401 of 2026-12-24 for the rows owed to task-585 and task-575, RR-1379 L5: no ruling on them)
+  it('T-N6 shell pairs mark a rail chip the app draws Coming soon (appSoon) and the chips after it (afterSoon)', () => {
+    const els = (rows: Array<[string, number]>) => rows.map(([id, x]) => ({ testID: id, text: '', box: box(x, 565, 80, 36) }));
+    const r = shellPairs({ rest: { 'rail#flat': box(16, 565, 86, 36), 'rail#suite': box(110, 565, 141, 36), 'rail#rear': box(260, 565, 117, 36) } } as never,
+      { rest: els([['report-rail-flat-in', 16], ['report-rail-suite-in', 110], ['report-rail-suite-soon', 200], ['report-rail-rear-in', 380]]) } as never);
+    expect(r.pairs.map((q) => [q.key, (q as { appSoon?: boolean }).appSoon === true, (q as { afterSoon?: boolean }).afterSoon === true])).toEqual([['rail#flat', false, false], ['rail#suite', true, false], ['rail#rear', false, true]]);
+  });
+  it('T-N7 the soon chips and the chips after them are ruled (RR-1382; RR-1388 item 3; M:934-935), at 360 and the l height with the card offset too; an unflagged chip stays open', () => {
+    const row = (key: string, flag: string | null, mock: ReturnType<typeof box>, app: ReturnType<typeof box>) => ({ kind: 'pair', tier: 'shell', key, group: 'rail', testID: 'x', mock, app, ...(flag ? { [flag]: true } : {}) });
+    const wide = row('rail#suite', 'appSoon', box(130, 565, 141, 36), box(131, 565, 241, 36));
+    const after = row('rail#rear', 'afterSoon', box(280, 565, 135, 36), box(380, 565, 135, 36));
+    const plain = row('rail#rear', null, box(280, 565, 135, 36), box(380, 565, 135, 36));
+    const ruling = (r: unknown, l: Record<string, string>) => ruledDiffOf(r as never, { ...DEFAULT_LAYOUT, ...l }, 'shell')?.ruling ?? null;
+    expect([ruling(wide, {}), ruling(after, {}), ruling(plain, {})].map((x) => (x === null ? null : x.includes('RR-1388 item 3')))).toEqual([true, true, null]);
+    const low = row('rail#rear', 'afterSoon', box(280, 511, 135, 36), box(380, 471, 135, 36));
+    expect([ruling(low, { width: '360' }) !== null, ruling(low, {}) === null, ruling(row('rail#suite', 'appSoon', box(110, 598, 161, 36), box(80, 567, 262, 36)), { height: 'l' }) !== null]).toEqual([true, true, true]);
+  });
+  it('T-N8 rows owed to other cards: the rail at the l height and card and wordmark at 360 (task-575 #27, #26); the Renovate rail and the chips on the renovation options (task-585); the bar heart at 360 text 100 and the o3 rail bottom at text 130 (task-575)', () => {
+    const pairRow = (key: string, mock: ReturnType<typeof box>, app: ReturnType<typeof box>) => ({ kind: 'pair', tier: 'shell', key, group: key.split('#')[0], testID: 'x', mock, app });
+    const un = (key: string) => ({ tier: 'shell', key, group: key.split('#')[0], reason: `app testID absent (${key})` });
+    const at = (l: Record<string, string>) => ({ ...DEFAULT_LAYOUT, ...l });
+    expect(ruledOpenOf(pairRow('rail', box(0, 592, 430, 48), box(0, 563, 430, 44)), at({ height: 'l' }), 'shell')).toBe('task-575');
+    expect([ruledOpenOf(pairRow('card', box(0, 100, 360, 400), box(0, 100, 360, 360)), at({ width: '360' }), 'shell'), ruledOpenOf(pairRow('wordmark', box(16, 500, 60, 16), box(16, 460, 60, 16)), at({ width: '360' }), 'shell')]).toEqual(['task-575', 'task-575']);
+    expect(['rail#option-r1', 'rail#option-r6', 'rail', 'cats', 'cats#nb', 'cats#rent'].map((k) => ruledOpenOf(un(k) as never, at({ option: 'o7' }), 'shell'))).toEqual(Array(6).fill('task-585'));
+    expect(['rail', 'cats', 'cats#nb'].map((k) => ruledOpenOf(un(k) as never, at({ option: 'o1' }), 'shell'))).toEqual([null, null, null]);
+    const heart = (app: ReturnType<typeof box>) => ({ kind: 'pair', tier: 'shell', key: 'topbar#heart', group: 'topbar', testID: 'report-track', mock: box(200, 10, 44, 44), app });
+    expect([ruledOpenOf(heart(box(189.2, 8, 48, 48)), at({ width: '360' }), 'shell'), ruledOpenOf(heart(box(189.2, 8, 48, 48)), {...DEFAULT_LAYOUT}, 'shell'), ruledOpenOf(heart(box(170, 8, 48, 48)), at({ width: '360' }), 'shell')]).toEqual(['task-575', null, null]);
+    const railLow = pairRow('rail', box(0, 489, 390, 48), box(0, 488, 390, 44));
+    expect([ruledOpenOf(railLow, at({ text: '130', option: 'o3' }), 'shell'), ruledOpenOf(railLow, at({ text: '130', option: 'o1' }), 'shell')]).toEqual(['task-575', null]);
+  });
+  it('T-N9 the bar heart on a page at 768, text 130 to 200, about 9 px off centre: ruled (RR-1373 item 4, an orchestrator decision; M:1936-1938); the category chips about 1 px wider each stay open (for the operator, RR-1401)', () => {
+    const heart = (app: ReturnType<typeof box>) => ({ kind: 'pair', tier: 'shell', key: 'topbar#heart', group: 'topbar', testID: 'report-track', mock: box(400, 10, 44, 44), app });
+    expect([ruledDiffOf(heart(box(389.2, 8, 48, 48)), { ...DEFAULT_LAYOUT, text: '130', width: '768' }, 'shell')?.ruling.includes('RR-1373 item 4') ?? null, ruledDiffOf(heart(box(375, 8, 48, 48)), { ...DEFAULT_LAYOUT, text: '130', width: '768' }, 'shell')]).toEqual([true, null]);
+    const chip = { kind: 'pair', tier: 'shell', key: 'cats#rent', group: 'cats', testID: 'report-cat-rent', mock: box(429.36, 110, 122.42, 44), app: box(431.17, 110, 123.33, 44) };
+    expect([ruledOpenOf(chip, { ...DEFAULT_LAYOUT }, 'shell'), ruledDiffOf(chip, { ...DEFAULT_LAYOUT }, 'shell')]).toEqual([null, null]);
   });
 });
