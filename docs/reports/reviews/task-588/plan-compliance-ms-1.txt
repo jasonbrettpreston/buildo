@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-25T02:52:04.389Z file_sha256=b1fcbec9e8078513e41072618d83a4e23018efdd84b5ddb0a55920db04392f97 prompt_sha256=c253f2122454653638d742f5bbd416b31ab1e0209ad85e919c2f65a9577814b5
+🔍 Lens review of docs/reports/reviews/task-588/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — AC#5 "any card that no longer passes all three conditions, or that an operator ruling in the rulings file keeps or places in an increment, is left and named" — plan Part 2 step 2 "It runs both scripts and treats task-588's own body as not naming (it holds the list)." — task-588 is a live card that names the 29, so under condition 3 ("no test, tool, hook, spec, queue row, decision or live card names them") all 29 fail at the lane head; the plan exempts its own body by fiat and no open choice puts that exemption to the grounder — add the self-exemption as an open choice (default leave out, undo archive the 29) or record it in the RR-1405 decision text before C1.
+
+DEFER severity=MED — AC#8 "The cards not archived are listed once for the operator: the 49 named somewhere, with where; the 5 with dependents; and the 12 records-only cards the reader check set apart." — material "The other 196 dead cards stay." against operator list items 1 to 3 (11 + 12 + 3 + 7 + 16 = 49, plus 5, plus 12 = 66) — 29 archived + 66 listed = 95 of the 225 dead cards (dead-225-table.tsv), so 130 cards said to stay are named nowhere; the card text and the plan repeat the inconsistent figure — reconcile 196 against 49 + 5 + 12 before C4 and list the remainder or correct the count on task-588.
+
+DEFER severity=MED — AC#5 "the safe list is recomputed at the lane's head with the saved script" — plan Part 2 step 2 "dead-scan.mjs is not in the saved oldcards folder; see NOTES." against the card "The reader check is ~/Buildo-scratch/mcfrontend/oldcards/SEAT-ARCHIVE.txt, with dead-225-table.tsv and dead-scan2.mjs" — the recompute depends on a script that is not among the saved reader-check files and NOTES is not pasted, so the source and integrity of dead-scan.mjs cannot be seen — name the source path and sha256 of dead-scan.mjs in RECOMPUTE.md, or recompute with the saved dead-scan2.mjs alone.
+
+DEFER severity=LOW — RR-0341 "approved" — plan operator list item 6 "task-385 was approved as dropped on 2026-11-20 but reads LATER. Default: archived as it reads; restore and drop on his word." against the quoted approval "Record 385, 397, 400 and 404 as dropped, and 371 and 377 as closed superseded" — the plan applies the 2026-11-20 approval to task-377 only, archives task-385 (and task-400, also in the 29) without recording the approved drop, and names only 385 on the operator list — record 385 and 400 as DROPPED with the quoted approval before C5, or add both to the operator list.
+
+REJECT — RR-0447 "all tasks that are no longer needed or merged are given the label dead" — the change is accused of archiving 29 cards where the only dead-card ruling pasted is label-only — not a real issue: the pasted card text says "This card carries two operator rulings of 2026-12-24 (RR-1405 adds the archive to the old-cards records card)", so the archive is named by the governing card, and the plan keeps labels unchanged.
+
+MET — AC#1 "The three checker texts and the reader check text are in the repo unchanged under docs/reports/reviews/ for this card, each with its sha256 in the card's final summary." — plan C0 "CHECKER-A.txt, CHECKER-B.txt, CHECKER-C.txt and SEAT-ARCHIVE.txt, copied byte for byte with sha256 recorded".
+
+MET — AC#6 "only moves from backlog/tasks to backlog/archive/tasks, each file's text unchanged; nothing is deleted; the undo (restore) is written in the final summary." — plan Part 2 steps 4 to 6 "For each pair, git hash-object of the new file equals git rev-parse HEAD:backlog/tasks/<same name>" and "Undo: node_modules/.bin/backlog task restore task-N per id".
+
+MET — AC#2 "the status of none is moved to BUILT or DONE" — plan Part 1 "Status: none moves except task-377 (OPERATOR to DROPPED). Nothing moves to BUILT or DONE."
+
+VERDICT: PASS
+Clauses checked: 21   Unmet: 4 (all DEFER, none CRIT or HIGH)
+Rules met: none
+
+---
+⏱  53389ms (53.4s)
+📊 Tokens — total: 29898, input: 16859, output: 13039, reasoning: 11984

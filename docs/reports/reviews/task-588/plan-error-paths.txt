@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-25T02:52:04.390Z file_sha256=b6c03897495d0238a4bc13ffb3af172ce7adb700272791c4b3b956ab642115be prompt_sha256=1b83321e280f1f248988cf35b8c640285d58c5e8d83e4c8aee907783057ab1e8
+🔍 Lens review of docs/reports/reviews/task-588/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=MED — plan, task-496 step "The card is 58,089 bytes. If the -d rewrite changes any other line, the lane restores the file. The card then stays RUNNING with the note only and is listed." — the -s OPERATOR call lands before the -d rewrite, so a -d failure and file restore leaves the card at OPERATOR, not RUNNING as the plan claims, with its state half-changed — include the status in the restore (set -s RUNNING with the file restore) or state the card is left at OPERATOR with the note and listed.
+
+BUG severity=MED — plan, trap request fails "before any retry the lane greps the card for its exact dated-note line and appends only if absent" — the line it greps carries "Cites read at board head <sha>", so a retry after a board merge produces a different line, the exact-line grep misses and a second dated note is appended (AC2 asks for one note per card) — key the guard on the stable prefix (note date, task-588, lane mcold588, CHECKER-X) and refuse the append if any note with that prefix exists.
+
+BUG severity=MED — plan, task-377 step "Route: backlog task edit task-377 -s DROPPED. Then -d with the description from backlog task view --plain, plus one line at the start of a description line: ruling: 'approved'" — three separate mutations guarded only by the note grep: a retry after -d landed re-reads --plain and inserts a second ruling line, and a -d failure after -s leaves a DROPPED card with no quoted ruling line, which the Spec 137:84 word requires — grep for the ruling line before inserting it, and on a -d failure reset -s OPERATOR before listing the card.
+
+DEFER severity=MED — plan "The recompute leaves out this card's own body." against the copied task-377 note text "the parity lock is owed to task-379" — the recompute runs at the lane head in C4, after C2 and C3 have written the checker notes, and task-379 is on the 29, so condition 3 fails for 379 because of this lane's own note rather than a ruling — run the recompute before C2 and C3, or exclude every line this lane appended in C2, C3 and C5 from the naming scan, and record 379's verdict on its ruling only.
+
+DEFER severity=MED — plan "dead-scan.mjs is not in the saved oldcards folder; see NOTES." — the C5 recompute depends on a script that is not saved with the other three, and no rule says the archive stops when it cannot be produced, so the lane can fall back to the un-recomputed 29 (fail open) — state that an unobtainable or failing scan script stops the archive with nothing moved and the 29 listed UNVERIFIED.
+
+DEFER severity=LOW — plan, owners step "The lane adds it with backlog task edit task-545 --ac <text>, then proves with git diff that only one acceptance line and the updated date changed." — a failed diff proof has no stated restore or stop, unlike the task-496 step — add: on any diff beyond the one acceptance line and the date, restore the card file and list it, no retry.
+
+DEFER severity=LOW — plan, trap read error "when a git read, a card or the rulings file cannot be read, the card is left unchanged and listed UNVERIFIED" — the four outside-repo source texts (CHECKER-A.txt, CHECKER-B.txt, CHECKER-C.txt, SEAT-ARCHIVE.txt) are not in that rule, so a missing or empty text is copied byte for byte and its sha recorded as the proof of unchangedness — add the four texts to the rule: an unreadable or empty text stops the run before C0.
+
+REJECT — plan "node_modules/.bin/backlog task archive task-N for each id of the final list." — a re-run over ids already moved looks like it would archive twice or fail mid-list — trap "row absent" reports and skips any id with no card file at the lane head, and a failed call restores what moved or resets the worktree before a grounder is asked, with no automatic retry.
+
+VERDICT: PASS on error-path safety
+Paths walked: card-tool -s/-d/append-notes retry (task-377, task-496, task-545 -ac), dated-note dedup, archive loop and partial-archive undo, recompute scan inputs, decision-record write, source-text copy, merge and fold refusal   Unguarded: 2
+
+---
+⏱  59297ms (59.3s)
+📊 Tokens — total: 47959, input: 33695, output: 14264, reasoning: 13255

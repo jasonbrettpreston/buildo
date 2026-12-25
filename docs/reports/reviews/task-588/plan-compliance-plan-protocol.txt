@@ -1,0 +1,39 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-25T02:52:04.390Z file_sha256=3e18b17920ca837e7a2890724bb3d69b7bd4466cddec4486173db5d814baae7f prompt_sha256=5f16e0924f63b8456c1922e22c6d620e4b64a82f0846dd04ca6f338f1dc7a611
+🔍 Lens review of docs/reports/reviews/task-588/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=MED — AC #6 "only moves from backlog/tasks to backlog/archive/tasks, each file's text unchanged; nothing is deleted; the undo (restore) is written in the final summary." — plan Part 2 step 5 "One commit: the moves plus task-588's own card with a dated note listing the moved ids." and step 6 "lists exactly N R100 lines plus the task-588 card" — the archive commit C5 also carries a modified card, so AC #6's only-moves commit is not met and the plan's own proof step says so — put the task-588 dated note in C6 (or a separate commit after C5) so C5 is exactly the 29 D/A pairs, and change the step 6 proof to N R100 lines and nothing else.
+
+DEFER severity=LOW — AC #5 "the safe list is recomputed at the lane's head with the saved script" — plan Part 2 step 2 "dead-scan.mjs is not in the saved oldcards folder; see NOTES." — the recompute also runs a script that is not the saved reader-check script and whose source is not pasted, so "with the saved script" is only half met — name dead-scan.mjs path and sha256 in RECOMPUTE.md, or run only the saved dead-scan2.mjs and drop the second script.
+
+DEFER severity=LOW — AC #5 "any card that no longer passes all three conditions, or that an operator ruling in the rulings file keeps or places in an increment, is left and named." — plan Part 2 step 2 "treats task-588's own body as not naming (it holds the list)" — the carve-out lets 29 cards be archived although the pasted card body names all 29, and condition 3 names live cards, with no operator word quoted for the carve-out — quote the RR-1405 words that allow the card's own list to be excluded, or carry the carve-out as an open choice for the grounder.
+
+DEFER severity=LOW — AC #2 "every open item with its severity and where it is in today's code" — plan per-card content for task-90 "A-ST5b, the tester's 309 rows (ST-OP4), is unruled." — this medium item carries no path:line, so the dated note cannot give where it is in today's code — read and add the file:line the checker gave for A-ST5b (or state in the note and OLDCARDS.md that the checker gave none).
+
+DEFER severity=LOW — plan-protocol §5.5 "TIME: every task carries an estimate (MEASURED with source, or GUESS labelled); the integration pass shows the critical path to the customer-ready product." — plan "Part 1, the 17 card files: about 55,000 expected, 70,000 high." — the steps C0 to C6 carry byte sizes only, no estimate labelled MEASURED with source or GUESS — add one estimate line per step labelled MEASURED (source) or GUESS.
+
+DEFER severity=LOW — plan-protocol §4.3 "3. BUILD PASS on the artifacts + PUSH REVIEW in advance (each push's contents, suite, gates, commit-msg trailers, ids, operator tty step)." — plan "Station: once, on the finished tip, clean worktree (RR-1379 L1)." — the push review is not given per push and the operator tty step is nowhere named — add a push-review line for C0 to C6 (contents, suite, gates, trailer, and the tty step, or 'none, records only').
+
+MET — AC #1 — plan C0 "CHECKER-A.txt, CHECKER-B.txt, CHECKER-C.txt and SEAT-ARCHIVE.txt, copied byte for byte with sha256 recorded" — the four texts go into docs/reports/reviews/task-588/ with sha256 in the Final Summary.
+
+MET — AC #2 — plan "Status: none moves except task-377 (OPERATOR to DROPPED). Nothing moves to BUILT or DONE." — no card is marked BUILT or DONE against the close check.
+
+MET — AC #2 — plan C2 "notes: task-354, 366, 376, 381, 383, 389, 411, 90, 373." and C3 "notes: task-378, 395, 372, 374, 384" plus task-377 "Plus the one checker note." — all 15 cards get one dated note.
+
+MET — AC #5 — plan Part 2 step 1 "Decision first (C1)" and "The tool writes backlog/decisions/decision-N and appends its M-246 note to task-588 only." — RR-1405 is entered as a decision record at C1, before C2 moves any card.
+
+MET — AC #6 — plan Part 2 step 10 "node_modules/.bin/backlog task restore task-N per id in a lane worktree, or git revert of the C5 commit. Never task delete." — the restore undo is named.
+
+MET — AC #7 — plan step 7 "cards 588 to 559; READY 85 to 79 at launch" and step 8 naming src/tests/backlog/**, proof-slice, report-page TG2/TG3, mcadopt-cards for the station run — before and after figures and the live-card tests are covered.
+
+MET — AC #8 — plan operator list items 1 to 3, the 49 grouped by where, the 5 with dependents, the 12 records-only cards — the not-archived cards are listed once for the operator.
+
+Verification: counts add up (49 named = 11+12+3+7+16, 5 dependents, 12 records-only, 29 archived, 17 card files on the Files line).
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 23   Unmet: 6
+Rules met: none
+
+---
+⏱  61206ms (61.2s)
+📊 Tokens — total: 34333, input: 18625, output: 15708, reasoning: 14396
