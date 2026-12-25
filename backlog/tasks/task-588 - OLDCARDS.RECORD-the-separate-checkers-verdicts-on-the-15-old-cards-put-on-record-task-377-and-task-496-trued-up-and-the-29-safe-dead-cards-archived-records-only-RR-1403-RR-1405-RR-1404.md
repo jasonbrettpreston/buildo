@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcold588'
 created_date: '2026-12-25T02:36:00Z'
-updated_date: '2026-12-25T03:36:00Z'
+updated_date: '2026-12-25T03:39:00Z'
 labels:
   - McQueue
   - records
@@ -627,4 +627,6 @@ regression#10 MED folded the by-class count c
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-25 taken on the board at lane launch (lane mcold588, worktree /Users/brettpreston_macmini/Buildo-wt-mcold588, branch wf2/mcold588), RR-0240
+
+Pre-registration 2026-12-25 (lane mcold588, commit 0, records only; heads printed at launch: board wf2/board 75455b5c5, lane HEAD 75455b5c5, origin wf1/mb-rulings 53cee2dbf; decision records on the board at the branch point: decision-373 (RR-1405) and decision-374 (RR-1403), board commit 34a749bd4, entered by the orchestrator; the lane runs no decision tool). Sources read and copied byte for byte into docs/reports/reviews/task-588/: CHECKER-A.txt sha256 b5077c9bf0ba, CHECKER-B.txt b210856a4b75, CHECKER-C.txt ca01d31c9051, SEAT-ARCHIVE.txt 271370f2df94 (all four equal the plan's hashes); context-r2.md sha256 882bc34a6e01 committed with them. Scan scripts present: dead-scan.mjs bd7969e2da80, dead-scan2.mjs 9993bc08e013. Baselines at launch (backlog-next --today 2026-12-24): cards 588, archive 0, READY 85, OVERDUE 195, DUE 0, OPERATOR 30; status check 8 findings (FAIL b), 123 warnings; rule-lists check-tasks exit 0; rule-lists page --check current; doctor no duplicate ids. Expected moves, all through the card tool, in the plan's order: C1 RECOMPUTE.md frozen; C2 cherry-pick of 8594b9d84 (task-496 stays RUNNING); C3 three LATER cards set DROPPED with a ruling line; C4 exactly 22 moves to backlog/archive/tasks, no card edit; C5 ARCHIVE-PROOF.md; C6a and C6b one dated note on each of the 15 old cards, pointer notes on task-405 and task-428, task-377 DROPPED, task-496 OPERATOR, one acceptance line on task-545; C7 OLDCARDS.md and the after figures. No label, title, type or assignee changes; no queue file, spec rule or code changes.
 <!-- SECTION:NOTES:END -->
