@@ -1,10 +1,10 @@
 ---
 id: TASK-403
 title: FOLD.TABLE Rule-list rows for generated reports and the settings seed
-status: LATER
+status: DROPPED
 assignee: []
 created_date: '2026-11-20T16:34:00Z'
-updated_date: '2026-11-24T18:41:00Z'
+updated_date: '2026-12-25T03:44:00Z'
 labels:
   - dead
 milestone: m-1
@@ -17,6 +17,7 @@ ordinal: 103012
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Validated before writing by a separate read-only grounder (2026-11-20; verdict relayed to the operator; it ran no tests). Operator, 2026-11-20, verbatim: "Add this as Mcfix Z tasks - and show me that it works - ensure to validate it before you build these tasks" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, entry "Operator ORDERS the McFix Z tasks"). Why: on 2026-11-20 eight lane branches were folded onto the board by a raw fast-forward merge with reviews done as messages and no GROUNDER.md; the close check (scripts/hooks/check-lane-close.mjs) runs only when a task moves to finished, so it never ran. Two paths lanes touched on 2026-11-20 match no row of scripts/analysis/rule-lists.json, so a task naming them is refused at launch: docs/reports/generated/** and scripts/seeds/logic_variables.json. Scope: one row each, naming the rule lists that govern them (the generators own specs; Spec 132 core.8 for the seed). Data only. Acceptance: resolveTask no longer refuses those paths; the table test covers both. Files: scripts/analysis/rule-lists.json, src/tests/backlog/rule-lists.logic.test.ts
+ruling: 'For those labelled dead - I beleive they are all dead and can be removed from teh board with limited review' (operator, RR-0998, 2026-12-09, MORNING-DECISIONS.md:5293); 'yes' (operator, RR-1405, 2026-12-24, MORNING-DECISIONS.md:7619, to 'Do you want me to add the archive of the safe dead cards to that records card, after a reader check?').
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Definition of Done
@@ -37,4 +38,6 @@ Validated before writing by a separate read-only grounder (2026-11-20; verdict r
 
 <!-- SECTION:NOTES:BEGIN -->
 McFix V2 review 2026-11-20 (orchestrator recommendation, not a ruling; status not changed by hand): SUPERSEDED by V2.LIST (its rows are part 2 there). Recommend DROPPED once V2.LIST is on the board.
+
+Dated note 2026-12-25 (M-246, prior text kept; task-403 · Backlog card · task-588 · lane mcold588; RR-0998, operator, verbatim, quoted in the ruling line): status DROPPED set before archive under RR-0998 and RR-1405, route-rs1209 section D; archived in the same lane; restore with backlog task restore task-403. The approved cleanup plan's line for this card (MCFIX-CLEANUP-PLAN-v1.md:10, the orchestrator's plan line, not a ruling): '403 and 413 (done by the definitive list, task 406)'; no card is called done here.
 <!-- SECTION:NOTES:END -->
