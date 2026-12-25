@@ -3,11 +3,11 @@ id: TASK-496
 title: >-
   DB card: the task-486 recompute, rehearsed on the test stack then run on dev
   on the operator's typed GO (three fitted rows for every stored lot)
-status: RUNNING
+status: OPERATOR
 assignee:
   - '@lane-mcdb496'
 created_date: '2026-12-03T14:58:00Z'
-updated_date: '2026-12-07T14:21:00Z'
+updated_date: '2026-12-25T03:55:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -58,6 +58,8 @@ Not in scope: production; migration 338 (tasks 142 and 143); the re-runs that ca
 Depends on: task-486 (BUILT and pushed).
 
 Size: a job folder and records; no review-range diff expected.
+Grounded: job MB119-GO2 PASS 2026-12-07 on dev (migration 340); its stored figures were later superseded by the recompute of task-571, which is BUILT; lane mcdb496 was retired by the operator, RR-1404, operator, verbatim: '2. done.'; per the orchestrator's record the four held McBylaws rows were applied unchanged after the retirement; the stage 1 build note and context-r2.md of commit 8594b9d84 are carried onto the board in lane mcold588; the close check refuses BUILT or DONE here at leg 3 because no lane report folder holds a TASK file naming task-496.
+Recommendation: leave at OPERATOR until the close route of RR-1400 point 1 is ruled; nothing is owed by a lane.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Definition of Done
@@ -660,4 +662,6 @@ DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-496-v5 replaces v
 
 2026-12-07 stage 1 build (lane mcdb496): job folder ~/Buildo-scratch/dbjobs/MB119-GO2 built from MB119-RECAP/blocks per PLAN-496-v5 section 3 (form B, no driver); MB119-RECAP read only. New: blocks/p0.zsh, rehearse.zsh, blocks/moves.cjs, blocks/audit-count.sql.txt, the keys files (inc6-517df6c22.json byte copy, pin-cc64627fb.json, new-keys.json 94 a lot, census-want.json, moves-want.tsv, settings-want.json, audit-want.txt). Dry tests on files: 58 PASS, 0 FAIL (dry/out/SUMMARY.txt). Waits on the orchestrator: the two expected audit counts (catalogue :144 and :148) from blocks/audit-count.sql.txt on the test stack post rows; until then audit-want.txt holds a PENDING placeholder that makes keys_ok refuse, and BLOCKS.sha256 is not pinned.
 Deviations from the plan text, recorded: (1) the audit query is one pinned file, blocks/audit-count.sql.txt, used by the orchestrator now and by c3; (2) census.cjs derive takes --want-computed (pin CENSUS_COMPUTED 11526) for idem#1; (3) keys_ok also refuses while audit-want.txt holds a placeholder; (4) the lot 173273 check reads c3-rows.tsv (rear_yard_fit_m at 5 decimal places) so it is testable on files; (5) a marker must name r-restore on both targets, the test-stack drill runs r-restore from step verified with no marker; (6) the warn-row count reads status computed and value above the catalogue bound, a lane reading, recorded only, not pinned.
+
+Dated note 2026-12-25 (M-246, prior text kept; task-496 · Backlog card · task-588 · lane mcold588; RR-1404, operator, verbatim: '2. done.', his report that lane mcdb496 is retired): status OPERATOR set last by lane mcold588 under design rulings G1 to G3 of task-588, not BUILT: the lane that would close this card is retired, and the close check refuses BUILT or DONE at leg 3 (check-lane-close.mjs:841, no lane report folder holds a TASK file naming task-496); task-583 ruling F2 wanted BUILT with task-571 named, which only a lane close can give. The stage 1 build note and docs/reports/reviews/task-496/context-r2.md of commit 8594b9d84 are carried onto the board by cherry-pick (--no-commit, then git commit -C 8594b9d84 through the real hooks) as commit 2917ffb90 in lane mcold588, with the same patch id. Branch wf2/mcdb496 still holds 8594b9d84: do not merge it (it would conflict on the updated_date line and the notes tail) and do not prune it until the operator has seen the fold; deleting the branch is the operator's act. Undo: backlog task edit task-496 -s RUNNING and revert the commits.
 <!-- SECTION:NOTES:END -->
