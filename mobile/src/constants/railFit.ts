@@ -25,7 +25,9 @@ export const RAIL_FIT: readonly RailFitRow[] = [
  *  text size not above the phone's (the smallest under 100); so a narrower window or a larger text never reads a looser row. */
 export const railFitOf = (w: number, fontScale: number): RailFitRow => {
   const widths = [...new Set(RAIL_FIT.map((r) => r.w))];
+  // RAIL_FIT is a non-empty constant table (8 rows), so widths[0] exists (Station-Grounder-578-1)
   const cw = widths.filter((x) => x <= w).pop() ?? widths[0]!;
   const inW = RAIL_FIT.filter((r) => r.w === cw);
+  // inW holds the rows of a width taken from the table, so it is never empty
   return inW.filter((r) => r.text <= fontScale * 100).pop() ?? inW[0]!;
 };

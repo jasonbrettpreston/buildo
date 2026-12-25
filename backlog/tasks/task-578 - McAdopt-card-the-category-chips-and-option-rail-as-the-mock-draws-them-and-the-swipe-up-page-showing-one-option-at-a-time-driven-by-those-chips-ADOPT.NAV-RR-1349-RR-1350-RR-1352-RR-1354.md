@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcnav578'
 created_date: '2026-12-23T15:43:00Z'
-updated_date: '2026-12-25T04:59:00Z'
+updated_date: '2026-12-25T05:15:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -846,4 +846,6 @@ Size after P8f 3e75c7da5: 489,871 (over the RR-1401 stop 486,000). Size-Grounder
 P8g (2026-12-24): M2-Remaining-Rows-Grounder (sonnet, read-only; for the orchestrator to log): F's centreMax corrected 10 to 160 (H1, the page heart at 768 measured 158.7, 135.4, 104.3 px, as the nf and err row); limited shell re-run o1, o3, o9. Recorded only, in m2-compare.txt: B chips (operator), H2 long text 100 (operator), H3 heart 390 l text 130 (orchestrator to assign), O3 card offset at o3 390 and 768 (task-575).
 
 M2 record (2026-12-24): docs/reports/red-evidence/MF-165/m2-compare.txt. Shell open o1 77, o3 214, o9 1 at d63a3ef7f (all 13 options at 3e75c7da5); every open row carries its owner: chips 325 (operator), renovation chips (task-585), heart 360 and o3 rail text 130 (task-575, routed), o3 card offset 112 (task-575), long heart text 100 4 (operator), heart 390 l text 130 10 (orchestrator to assign). Lots, triples and subset: no row of this card's groups open; lots identical to task-565's close.
+
+Station run 1 on 672caffa0: FAIL (suite: §2.3 railFit.ts two undocumented !; report-failure web test missing the reportSizing alias mock). Station-Grounder-578-1: fix as proposed (comments only; two mock lines, G-STATION-1 form). Station again on the fix.
 <!-- SECTION:NOTES:END -->

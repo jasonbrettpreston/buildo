@@ -10,7 +10,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 
-// The binding imports mobile-alias modules (`@/` is the mobile tsconfig's; five with the chain below, prior: two); mocked for this file only, from the real files (the precedent:
+// The binding imports mobile-alias modules (`@/` is the mobile tsconfig's; seven with the chain below, prior: five); mocked for this file only, from the real files (the precedent:
 // admin-lead-schemas.contract.test.ts). The binding is loaded by a dynamic import so the web tsconfig never traces the mobile alias.
 vi.mock('@/constants/reportPage', async () => import('../../../mobile/src/constants/reportPage'));
 // 2026-12-23, task-565 station run 1 (grounder ruling G-STATION-1): C5 made the binding's buildFrame import a value import (areaSplitOf), so buildFrame
@@ -19,6 +19,10 @@ vi.mock('@/constants/reportPage', async () => import('../../../mobile/src/consta
 vi.mock('@/lib/buildFrame', async () => { const f = '../../../mobile/src/lib/buildFrame'; return import(/* @vite-ignore */ f); });
 vi.mock('@/constants/buildAnimation', async () => { const f = '../../../mobile/src/constants/buildAnimation'; return import(/* @vite-ignore */ f); });
 vi.mock('@/lib/buildScene', async () => { const f = '../../../mobile/src/lib/buildScene'; return import(/* @vite-ignore */ f); });
+// 2026-12-25, task-578 station run (grounder ruling Station-Grounder-578-1): P4 made the binding import LOOP_COPIES from reportSizing (a value import), so
+// reportSizing and its one alias import, shellModelBottom (no imports), are mocked from the real files in the same form (the precedent: G-STATION-1, 5ca12b297).
+vi.mock('@/lib/reportSizing', async () => { const f = '../../../mobile/src/lib/reportSizing'; return import(/* @vite-ignore */ f); });
+vi.mock('@/constants/shellModelBottom', async () => { const f = '../../../mobile/src/constants/shellModelBottom'; return import(/* @vite-ignore */ f); });
 vi.mock('@/generated/surfaces/mobile_parcel_detail.json', () => ({
   default: JSON.parse(fs.readFileSync(path.join(process.cwd(), 'mobile/src/generated/surfaces/mobile_parcel_detail.json'), 'utf8')),
 }));
