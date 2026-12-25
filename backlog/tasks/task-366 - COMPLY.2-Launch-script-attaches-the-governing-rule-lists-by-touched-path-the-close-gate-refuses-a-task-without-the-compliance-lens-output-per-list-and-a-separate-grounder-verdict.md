@@ -4,11 +4,11 @@ title: >-
   COMPLY.2 Launch script attaches the governing rule lists by touched path; the
   close gate refuses a task without the compliance lens output per list and a
   separate grounder verdict
-status: RUNNING
+status: OPERATOR
 assignee:
   - '@lane-BL-COMPLY2'
 created_date: '2026-11-20T13:04:00Z'
-updated_date: '2026-11-24T18:41:00Z'
+updated_date: '2026-12-25T03:53:00Z'
 labels:
   - dead
 milestone: m-1
@@ -26,6 +26,9 @@ ordinal: 66012
 Operator 2026-11-20 (verbatim): "Add the tasks to incr 1b - the infa freeze needs to be lifted again - what is the point of building a mess - wasted effort." Record: ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, entry "Operator: compliance tooling tasks into 1·B". Scope now: (1) a data table mapping path globs to rule lists, used whole: pipeline steps, compute and migrations -> Spec 132 handbook, the Airtight V1 to V3 sources, Spec 133 for by-law rows, engineering standards; src/app/api and src/lib -> engineering standards sections 2, 4, 10, 11, McStorage policy when a report is computed or stored, fe.38 and fe.39 on the lookup; scripts/surfaces, content, bindings -> Spec 136 (all 44 rules) and Spec 128; mobile/ -> Specs 90, 98, 99, 100, 96 and Spec 136; queue and records -> Spec 137 and Spec 08. (2) scripts/analysis/backlog-lane.mjs reads the task Files line, attaches the lists to the brief and the lens line; (3) the close refuses BUILT unless a compliance lens output exists per attached list and a grounder verdict file written by an agent that is not the lane; (4) reuse the existing rule maps where they already map file to rule (task-365 reports which do). No hand-picked clauses anywhere. Waits on: task-365 report.
 
 Files: scripts/analysis/rule-lists.json, scripts/analysis/rule-lists.mjs, scripts/analysis/backlog-lane.mjs, scripts/hooks/check-lane-close.mjs, scripts/hooks/check-task-files.mjs, scripts/lib/review-template.js, scripts/deepseek-review.js, .husky/commit-msg, src/tests/backlog/, src/tests/review-template.logic.test.ts, src/tests/hooks-composition.infra.test.ts, docs/specs/00-architecture/08_agents.md, docs/specs/00-architecture/137_mcqueue.md, .claude/review-templates/README.md, .claude/review-templates/lens-compliance.md, src/tests/review-lens-template.infra.test.ts
+
+Grounded: the work is on origin at cb026342c to 8c8e5fe99 (origin/wf1/mb-rulings 53cee2dbf); the close check refuses BUILT or DONE here: legs 2 and 3 pass (launch commit e25d8892d on the board first-parent chain; docs/reports/lanes/2026-11-20/BL-COMPLY2/TASK names task-366), so the refusing leg is not traced (leg 4); carries the label dead, though finished and pushed (RR-0488: a card that finished and was pushed is not labelled dead); no label changed; see the dated note of 2026-12-24 (task-583).
+Recommendation: leave at OPERATOR until task-583 operator point 1 is ruled (UNVERIFIED route, a grounder rules it under RR-0672).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -84,4 +87,8 @@ Files: scripts/analysis/rule-lists.json, scripts/analysis/rule-lists.mjs, script
 2026-11-20 BL-COMPLY2: defect fixed: a --spec launch dropped the generated rule-list block (the given spec replaced the generated one); now a merged copy task.merged.json goes to brief.mjs. One Files reading (rule-lists.mjs filesEntries) used by the launch and check-task-files (inline form accepted). red7.out then green.
 
 McFix V2 review 2026-11-20 (orchestrator recommendation, not a ruling; status not changed by hand): Built; extended by McFix V2 (the same check asked at the fold). Closes with its grounder file under task-405.
+
+Dated note 2026-12-24 (M-246, prior text kept; task-366 · Backlog card · task-583 · lane mctrue583; RR-1377 authorising this card, operator, verbatim: '1 yes 2 yes 3 after.'): the work landed at cb026342c to 8c8e5fe99, on origin. The card read RUNNING. It reads OPERATOR because the close check refuses BUILT or DONE here: legs 2 and 3 pass (launch commit e25d8892d on the board first-parent chain; docs/reports/lanes/2026-11-20/BL-COMPLY2/TASK names task-366), so the refusing leg is not traced (leg 4). Separate grounder owed (no GROUNDER.md in the lane folder). The route is the operator's point 1 on task-583.
+
+Dated note 2026-12-25 (M-246, prior text kept; task-366 · Backlog card · task-588 · lane mcold588; RR-1403, operator, verbatim: 'need to review the 15 of the 22 old cards with a seperate checker', first clause of his message): separate checker Old-Card-Checker-A (read-only, ran no test, 2026-12-24; text unchanged at docs/reports/reviews/task-588/CHECKER-A.txt, sha256 b5077c9bf0ba) rules SOUND WITH OPEN ITEMS, all LOW. Open: the unanchored 'Files:' regex, first match wins, LOW (scripts/analysis/rule-lists.mjs:407 and :412); 'no_files_default.types' unvalidated, LOW, not live because the real table has types (rule-lists.mjs:384 and :619; scripts/analysis/rule-lists.json:271); the silent continue on an unreadable staged blob, LOW, fires only for a staged deletion (scripts/hooks/check-lane-close.mjs:1298); the 'fm.id' fallback, LOW, partly fixed (:1347; the id compare at :1351); the 178 findings never ruled by a separate grounder, LOW; the label dead on a finished pushed card, LOW (RR-0488). Fixed or met: the table read from the working tree (check-lane-close.mjs:1327, :1317, :1289); the git wrapper keeps stderr (:60); the diff-only compliance HIGHs rejected or fixed; AC1 and AC5 met. Not settled by the checker: whether 'verifyResolved' refuses a missing milestone letter (rule-lists.mjs:560-565 and :875-880); AC3 and AC4 red or green today; AC 2, whether the brief text names every list, which backlog-lane.logic.test.ts covers, not run. Ruled by class, not one by one: the checker ruled the named, HIGH, MED and code-level findings against today's code; the other N lens findings of this card were ruled by class or not read (N = 178, the total row of docs/reports/lanes/2026-11-20/BL-COMPLY2/FINDINGS.md; the checker's count is the same; it ruled the 15 final-round code-review and error-paths lines and the HIGH and BUG compliance lines one by one). Earlier review outside the repo: none found. The 'Separate grounder owed' of the task-583 note is answered in part by this separate checker; the close check's own GROUNDER.md is still absent. Cites read at board head 75455b5c5 (lane head fb0039071; no code file changed between); drift marked where a line moved. Status unchanged; this note does not mark the card BUILT or DONE.
 <!-- SECTION:NOTES:END -->

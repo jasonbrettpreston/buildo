@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-24T19:55:31.106Z file_sha256=70da4f860b65aa38db630daf84dc4b6437b896d837830507af70322950b89f7e prompt_sha256=8c02473ac210468e68bdd09578529da2811d6539e30548e5b8b78710392234e0
+🔍 Lens review of docs/reports/reviews/task-586/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card Description "Shares no file with task-578 (planner and Scope-Grounder-E3; the plan repeats the check with plan-readers, generated files included)" — plan Files line "docs/reports/red-evidence/MF-171/, docs/reports/reviews/task-586/, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/" and plan "The folders are also on task-578, which does change them" — the pasted claim of no shared file is contradicted by the plan's own Files line, which names two generated folders task-578 changes, and the Files line is written once at plan-prep (trap 10) — drop the two folders from the Files line, or state in the card Description that they are listed for the readers check only and record the grounder ruling that permits it
+DEFER severity=LOW — AC #4 "the lane reports size at each commit" — plan "The lane reports measured size after C0 and after C1." — the C0b commit, holding the red test at "report-roof-forms.logic.test.ts about 30,000", has no size report — add a measured size line at C0b
+DEFER severity=LOW — AC #2 "The page response carries roof_forms for every option with two roof forms" — plan RF-5 "o8 has roof_forms 2 in the page table (report-page.json section o8) but no scenario, no roof_flat_o8 flag and is not ready, so it is hidden ... o8 gets no member" — o8 is excluded from the AC's literal wording, justified only by fe.41 and project.ts:701-709, neither of which is pasted — record the o8 exclusion in the card text or a grounder note at plan-lock
+DEFER severity=LOW — AC #1 "Tests first, proven red then green" — plan RF-6 "This is a guard and is green on today's tree. Its lock is proven the other way in the red evidence: a scratch edit attaches roof_forms unconditionally, RF-6 turns red" — the not-entitled and read-error part of AC #1 is not red-first, only mutation-proven — keep the scratch mutation and revert in the red evidence and label RF-6 a guard in the plan
+MET — card Description "no page-table, presentation, declaration or contract-whitelist change; no phone file" — plan Design 5 "The contract field_whitelist is not edited" and Rule "a server-added key is stripped (mobile/src/lib/schemas.ts:469-488) ... with no phone file changed" — satisfied
+MET — AC #2 "validated by a closed server schema" — plan Design 3 "validRoofForms ... closed keys; shown in the closed set" and Design 5 "z.object({ shown: z.enum([...]), flat: Form, pitched: Form }).strict()" — satisfied
+MET — AC #2 "with the key removed the response is byte-identical to today's" — plan RF-7 "With roof_forms deleted, its JSON is byte-identical to the page from the same inputs without the forms member" — satisfied
+MET — AC #2 "the 40 report-page goldens and 32 surface goldens do not move" — plan "both capture --check runs and git diff --exit-code on src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/ and web_landing.sample.json at C0 and C1" — satisfied
+MET — AC #3 "The owed row on task-575 ... is confirmed present at close" — plan Commits "At close, confirm that task-575's owed row (AC #3) is present" — satisfied
+MET — AC #4 "the checklist stages A to F are in the plan" — plan "#### Checklist A to F (mcadopt-standard §4)" — satisfied
+MET — "Five principles, keep it simple, no scope creep" — plan "#### Not built (owner)" lists the phone read, the limit work, per-form unit area, per-form by-law list and concept and side pictures per form — satisfied
+MET — "The database exists to service the designed report, details and search page" — card Description "so the roof toggle the mock draws cannot go live (RR-1350)" — the added key serves the designed report page toggle
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 1
+Rules met: none
+
+---
+⏱  27342ms (27.3s)
+📊 Tokens — total: 18062, input: 10467, output: 7595, reasoning: 6611

@@ -1,0 +1,9 @@
+Grounder: Pitched-B-Shape-Grounder (Explore, sonnet, read-only), 2026-12-24, ruling on RR-1398 for task-586
+RULING: On a pitched B lot (fit none, title pitched, flat stored) send the member with shown 'none', a new closed title 'pitched', the flat form's own section, scene and picture, and the pitched form as the all-null stored false entry; the validator and strict schema agree on one rule for that shape, and F1 (stored false implies all null) is unchanged.
+Shape: RoofFormsFacts/RoofFormsEntry { shown: flat|pitched|none; title: flat|pitched; flat; pitched }; ROOF_FORMS_KEYS adds title.
+Rule (validator = schema superRefine): shown none => title pitched, flat stored, pitched not stored; else shown === title and that form stored.
+Condition (roofFormsFactsOf): no member if fit none and title not pitched; on fit none force pitched.stored false; member iff (fit none ? flat.stored : forms[fit].stored).
+report-page: drawn = shown none ? title : shown; other = otherForm(drawn); built = { shown, title, [drawn]: shown none ? NOT_STORED : shownView, [other]: otherView }.
+Tests: RF-5 drops pitched B; RF-1 new pitched B case (o3, o4); RF-2 B with flat not stored (both ways) gives none, B with pitched footprint computed keeps pitched not stored; RF-3b stays flat/pitched A; B flat size equals the flat lot's flat size and not the page's own (gfa_max); Most space false + B1 omissions on the B flat section; title asserted on RF-1/RF-2; RF-8 shown 'x' replaces shown none as bad; good B entry; bad: missing title, title plain, none+flat title, none+pitched stored, none+flat not stored, flat+title pitched, pitched not stored. RF-6 schema bad values re-checked.
+Not changed: roofArmOf, formOf, formCopy, NOT_STORED, F1, second picture call, fast read, other fail-closed cases.
+Off-card (not this lane's to edit): task-575 #31 names shown as the pressed chip; under RR-1398 it is title (orchestrator holds task-575 #32).

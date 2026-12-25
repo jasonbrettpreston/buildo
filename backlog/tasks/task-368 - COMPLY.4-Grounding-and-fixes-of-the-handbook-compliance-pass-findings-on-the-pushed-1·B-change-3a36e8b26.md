@@ -3,11 +3,11 @@ id: TASK-368
 title: >-
   COMPLY.4 Grounding and fixes of the handbook compliance pass findings on the
   pushed 1·B change (3a36e8b26)
-status: RUNNING
+status: OPERATOR
 assignee:
   - '@lane-BL-GROUND'
 created_date: '2026-11-20T13:04:00Z'
-updated_date: '2026-11-24T18:41:00Z'
+updated_date: '2026-12-24T22:42:00Z'
 labels:
   - dead
 milestone: m-1
@@ -26,6 +26,9 @@ ordinal: 68012
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Operator 2026-11-20 (verbatim): "Add the tasks to incr 1b - the infa freeze needs to be lifted again - what is the point of building a mess - wasted effort." Record: ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, entry "Operator: compliance tooling tasks into 1·B". Scope now: a separate grounder (not lane BL-COMPLY) rules on every finding of task-365 against the files; each CONFIRMED finding becomes a fix task or an OPERATOR draft with Grounded and Recommendation lines; conflicts between rule sets (the storage policy compute-on-first-open against the step standard core.10 and the engineering standards data flow) go to the operator, never decided by a lane. The change was pushed before the pass reported. Waits on: task-365 report.
+
+Grounded: landed in part on origin at 65b1d6dce, bdcca8e74; refusing leg: leg 3, no TASK file names the card; carries dead (RR-0488: dead only for absorbed cards), label unchanged; the open part is in the dated note of 2026-12-24 (task-583).
+Recommendation: leave at OPERATOR until task-583 operator point 1 is ruled (UNVERIFIED route, a grounder rules it under RR-0672).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -62,4 +65,6 @@ Operator 2026-11-20 (verbatim): "Add the tasks to incr 1b - the infa freeze need
 2026-11-20 BL-GROUND (grounder): 101 CRIT and HIGH ruled in 24 groups: 22 ids CONFIRMED in 12 defects (D1-D12), 7 ids CONFLICT in 4 groups (C1-C4), 72 REJECTED (33 ruling exists, 22 already enforced, 16 rule does not bind or claim not true, 1 empty); MED sample 2 of 30 confirmed. Scan-scope, the three readings and the two review-tool defects answered in GROUNDER.md. No code fixed, no task created: AC2 (fix tasks and operator drafts) is the orchestrator's. Task left RUNNING.
 
 2026-11-20 BL-GROUND second job (BL-COMPLY3, FINDINGS-2): 154 CRIT/HIGH ids: 22 CONFIRMED (14 extend D3, 3 D13, 5 D14), 3 CONFLICT (C4 again x2, new C5 FE-39 vs LOAD.1 gate), 129 REJECTED (59 enforced, 52 not bound or not true, 17 ruling, 1 empty); sample 20 of 431: 5 confirmed (new D15). Corrects the first report on one point: Spec 126 P4 and Spec 128 Rule 3 do bind phone tunables (D14). No code fixed, no task created. Task left RUNNING.
+
+Dated note 2026-12-24 (M-246, prior text kept; task-368 · Backlog card · task-583 · lane mctrue583; RR-1377 authorising this card, operator, verbatim: '1 yes 2 yes 3 after.'): the landed part is 65b1d6dce, bdcca8e74, on origin; open: AC2, a fix task or an OPERATOR draft for every CONFIRMED finding (its notes say AC2 is the orchestrator's). The card read RUNNING. It reads OPERATOR because the close check refuses a finished word here: leg 3, no lane report folder holds a TASK file naming task-368 (check-lane-close.mjs:841; docs/reports/lanes/2026-11-20/BL-GROUND exists without one); leg 2 passes (launch commit 2ac8ebdd2 on the board first-parent chain). The route is the operator's point 1 on task-583.
 <!-- SECTION:NOTES:END -->

@@ -4,11 +4,11 @@ title: >-
   FIX.TOOLS Review and proof tooling: the lens line passes the rule context, the
   security lens fires for admin and PII, the review template substitutes safely,
   proof-slice reads its limits from settings (D11, D10, two review-tool defects)
-status: RUNNING
+status: OPERATOR
 assignee:
   - '@lane-BL-GATE375'
 created_date: '2026-11-20T13:33:00Z'
-updated_date: '2026-11-24T18:41:00Z'
+updated_date: '2026-12-24T22:42:00Z'
 labels:
   - dead
 milestone: m-1
@@ -34,6 +34,9 @@ ordinal: 75012
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Source: grounder verdicts docs/reports/lanes/2026-11-20/BL-GROUND/VERDICTS-SUMMARY.md and GROUNDER.md (task-368), on the handbook pass of the pushed 1·B change. Operator 2026-11-20 (verbatim): "essential we have a non compliance build again - the entire reason for this approach". Scope now (2026-11-20, PLAN-375-v4 in the Implementation Plan field governs; build exactly that plan, do not re-plan): A the reviewer's context is the task, sized (Implementation Plan and Implementation Notes in the context, one CONTEXT_SECTIONS constant, every lens command passes the committed context, lens-input refuses without it, context-rN.md per round, split at table rows and paragraphs); B the compliance documents are written on each task as references starting "compliance:" and the report, grounder and triage files are referenced at close; C the earlier defects D10 (proof-slice.mjs reads its timeout and buffer from registered tooling_ variables; the DB read needs the operator's DB GO after the MCINC-7 rehearsal, otherwise A, B and D ship and the task is not marked complete) and D11 (the security lens fires for admin and PII paths); D the launch gate: backlog-lane.mjs refuses a build or fix launch whose plan evidence, separate grounder file, required seat reports, outcomes and Plan hash are not on the board. Where the generated brief says to run --plan, do not: the plan is the task text. .claude/review-templates/lens-compliance.md is on the Files line and is NOT edited. docs/specs/00-architecture/08_agents.md takes ONE dated note carrying two points (context-rN.md; the plan-only seats). Files: scripts/analysis/backlog-lane.mjs, scripts/analysis/backlog-brief.mjs, scripts/analysis/rule-lists.mjs, scripts/hooks/check-lane-close.mjs, scripts/deepseek-review.js, scripts/lib/review-template.js, .claude/review-templates/lens-compliance.md, scripts/analysis/proof-slice.mjs, docs/specs/00-architecture/08_agents.md, docs/specs/00-architecture/137_mcqueue.md, .claude/review-templates/README.md, src/tests/backlog/backlog-lane.logic.test.ts, src/tests/backlog/backlog-brief.logic.test.ts, src/tests/backlog/backlog-brief-context.logic.test.ts, src/tests/backlog/rule-lists.logic.test.ts, src/tests/backlog/check-lane-close.logic.test.ts, src/tests/backlog/review-templates.logic.test.ts, src/tests/backlog/rule-lists-table.logic.test.ts, src/tests/proof-slice.logic.test.ts, src/tests/proof-slice.db.test.ts, src/tests/review-template.logic.test.ts
+
+Grounded: landed in part on origin at parts A, B, D and D11b, d9f2143a7 and 01c707bca; refusing leg: leg 4, not traced (legs 2 and 3 pass); carries dead (RR-0488: dead only for absorbed cards), label unchanged; the open part is in the dated note of 2026-12-24 (task-583).
+Recommendation: leave at OPERATOR until task-583 operator point 1 is ruled (UNVERIFIED route, a grounder rules it under RR-0672).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -413,6 +416,8 @@ BL-GATE375 fix round 2 done: g375#11 fixed (0bf6c680d, red15.out failing asserti
 BL-GATE375 suite fix 2026-11-21 (part 1): the full pre-push suite at d9f2143a7 failed ~19 of the launch-gate tests with 'git ls-files failed ... not a git repository'. Cause verified (acc/envcheck.mjs): git ls-files in a non-repository temp dir exits 128 with no GIT_* set, and exits 0 listing the calling repository's 11756 files when GIT_DIR, GIT_INDEX_FILE and GIT_WORK_TREE of a real worktree are set, which is what a commit hook exports; my earlier green was the hook's related-test run, which answered from the real repo, so it was not a true green. PRODUCT DEFECT too: rule-lists.mjs trackedFiles(root) and backlog-lane.mjs sh()/step() inherited ambient GIT_*; a launch run with another repo's GIT_DIR read the wrong board (red16.out: the dry-run refused naming the real repo's files as a dirty board). Fix: gitFreeEnv() (every GIT_* removed, the repo's existing precedent) for trackedFiles and the lane's git spawns. Red: red16.out, 3 failed.
 
 BL-GATE375 suite fix (part 2): with trackedFiles no longer answering from the hook's repository, the commit hook's related run showed the true red (17 failed in check-lane-close.logic.test.ts, c23.out: the planScenario fixture was not a git repository). The fixture is now git init + commit, as the lane-test fixtures are.
+
+Dated note 2026-12-24 (M-246, prior text kept; task-375 · Backlog card · task-583 · lane mctrue583; RR-1377 authorising this card, operator, verbatim: '1 yes 2 yes 3 after.'): the landed part is parts A, B, D and D11b, d9f2143a7 and 01c707bca, on origin; open: D10b and acceptance A8, pending the operator's database GO. The card read RUNNING. It reads OPERATOR because the close check refuses a finished word here: legs 2 and 3 pass (launch commit e8e31b434 on the board first-parent chain; docs/reports/lanes/2026-11-21/BL-GATE375/TASK names task-375), so the refusing leg is not traced (leg 4). The route is the operator's point 1 on task-583.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

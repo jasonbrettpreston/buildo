@@ -50,6 +50,7 @@ B7 Known traps and the failure-path block in the tool's form.
 B8 No cite of the queue file or a card file in the plan or the grounder's brief.
 B9 Every prereg rule id read RULED, not OWED, in Spec 135; an OWED id is named in words.
 B10 A migration brings the step report refresh (paths on the Files line and in the size) and the DB job constants.
+B11 The mock comparison priced in the plan (RR-1402): the jobs of each set counted from the tool, the hours stated, one full run planned; the test rewrites and any long table line a spec note rewrites are in the size.
 C1 The real lens prompt measured before the first run; the bound set once.
 C2 plan-readers, then the plan-prep review dry run, before the real run. Ruling quotes sit under ## RR-NNNN ( headings.
 C3 Seats asked as in section 3; the integration seat is asked for all files and tests that read what the plan moves.
@@ -63,6 +64,8 @@ D4 Name scan of the brief text with the read-only scan function.
 D5 Launch dry run, launch, one Agent call with the BRIEF-FILE line; one Task trailer per card touched.
 E1 The lane copies this checklist into NEXT.md and ticks it in order; a wide related test run at the first edit.
 E2 Off-list path, size over the stop or a contradiction: a grounder rules; the lane goes on; not asked of the operator.
+E2a A narrow mock comparison straight after each part that draws (RR-1402): the baseline set or one or two options with --options and --states, minutes not hours; its faults are fixed before the next part and before any test is rewritten around the part.
+E2b The full comparison sets run once, on the finished code, as the proof (RR-1402); a set is run again only when a fix changed what that set measures, and the lane names which.
 E3 Station before the output review; the reviewer file committed before any fix.
 E4 Reviewer brief with the close rules in full and the fix commit's files from git; a re-issued record takes the next number.
 E5 Close, fold dry run, fold by the tool, queue row BUILT, station on the board, push check, push line.

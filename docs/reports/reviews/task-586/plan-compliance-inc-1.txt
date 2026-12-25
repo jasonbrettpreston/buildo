@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-24T19:55:31.107Z file_sha256=1bdc603d79f0adc1ab7b646811d5e734f4da8d595e58381ee4650b5d8d43ccf3 prompt_sha256=66fc4dbaea687e8ed1146c21a75995bfadea0580c17d9f4d395254d1c977c839
+🔍 Lens review of docs/reports/reviews/task-586/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #2 "The page response carries roof_forms for every option with two roof forms" — Implementation Plan, Red tests, RF-5 "o8 has roof_forms 2 in the page table (report-page.json section o8) but no scenario, no roof_flat_o8 flag and is not ready, so it is hidden" and "neither does o8" — clause unmet: the plan excludes o8 although its page-table section has two roof forms — include o8 in roof_forms or record a written ruling that hidden options are outside the clause
+BUG severity=HIGH — Task What "stored (true when that form's fitted rows are computed)" — Implementation Plan, Design 1 "stored: true when the row of boundFieldOf(id, 'row.footprint') or boundFieldOf(id, 'row.footprint_pitched') (:367) is computed" — clause unmet: the plan checks one row while the clause says the form's fitted rows are computed — read every fitted row for the form, as Open choice 1's undo says, or obtain a ruling
+DEFER severity=MED — Task What "Shares no file with task-578 (planner and Scope-Grounder-E3; the plan repeats the check with plan-readers, generated files included)" — Card Files line "src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/" and plan "The folders are also on task-578, which does change them" — clause unmet: the Files line shares two folders with task-578, although the plan says no byte changes — remove those folders from the Files line or record a written exemption
+DEFER severity=LOW — Task What "the plan repeats the check with plan-readers, generated files included" — Implementation Plan, Checklist B1 "done, except the two generated folders the tool cannot take" — clause unmet: the plan-readers check did not run over the two generated folders — record a grounder or manual readers result for those folders, or the written exemption
+DEFER severity=LOW — Task What "The lane reports size at each commit" — Implementation Plan, Size "The lane reports measured size after C0 and after C1" — clause unmet: C0b is a commit and has no stated size report — report measured size after C0b as well, against the 120,000 stop
+DEFER severity=LOW — Task Ids "Ids: MF-171 and round-315 (claimed)" — Implementation Plan, Checklist A3 "round-315 is still to be claimed" — clause unmet: the card records round-315 as claimed while the plan leaves it unclaimed — claim round-315 before the prereg commit or correct the card
+MET — AC #1 — Implementation Plan, Commits "C0b: the red test and red evidence" then "C1 (build): the five source files, then green evidence" — tests committed red before the build
+MET — AC #2 "with the key removed the response is byte-identical to today's" — Implementation Plan, Red tests RF-7 "With roof_forms deleted, its JSON is byte-identical to the page from the same inputs without the forms member" — additive property covered
+MET — Task What "no new SQL; no page-table, presentation, declaration or contract-whitelist change; no phone file; no catalogue change" — Implementation Plan "Database: adds no table, no migration and no SQL" and Design 5 "The contract field_whitelist is not edited" — scope limits stated
+MET — Task What "The current phone draws exactly what it draws today" — Implementation Plan "The phone page schema is plain, so a server-added key is stripped (mobile/src/lib/schemas.ts:469-488)" — phone unaffected
+MET — RR-1394 "SPLIT BEFORE THE PLAN. This card keeps Part A." — Implementation Plan "Split from the limit work by RR-1394" and Not built "The build size limit, cost refresh and recompute: task-587" — split and owner correct
+MET — AC #3 "The owed row on task-575 (the phone reads roof_forms; the roof chip is pressable when that form is stored; pressing swaps section, scene and picture) is confirmed present at close" — Implementation Plan, Commits "At close, confirm that task-575's owed row (AC #3) is present; if it is missing, write it" — close check named
+MET — AC #4 "The checklist stages A to F are in the plan (RR-1242)" — Implementation Plan "Checklist A to F (mcadopt-standard §4)" — stages present
+MET — RR-1393 "can we combine this will another similar task" and "Let's create the task if the grounder agrees" — Implementation Plan "task-586, ROOF.FORMS, side-lane server card" — side-lane task created, subject to RR-1394 split
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 6
+Rules met: none
+
+---
+⏱  89259ms (89.3s)
+📊 Tokens — total: 40531, input: 14217, output: 26314, reasoning: 25228

@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-25T02:52:04.389Z file_sha256=ed675ababe4b0a2d9b5e407f81b3c77b6f5ffa8899e4f49c2bb8e8632c24c900 prompt_sha256=4888c6961e121e0fb38af239ad5d5e41fc406d96115cb26fc4d489f7f62ca1e9
+🔍 Lens review of docs/reports/reviews/task-588/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — AC5 "the safe list is recomputed at the lane's head with the saved script" — "The lane copies dead-scan.mjs and dead-scan2.mjs into its own scratch folder, never into the repo. It changes only the root constant (to the lane worktree) and the output paths." and "dead-scan.mjs is not in the saved oldcards folder; see NOTES." — the card names only SEAT-ARCHIVE.txt, dead-225-table.tsv and dead-scan2.mjs as saved, and the NOTES that would name dead-scan.mjs's source are not in the pasted plan, so the recompute step rests on a script whose location the plan never gives — fix: name the exact path of dead-scan.mjs in the plan, or drop it and state that dead-scan2.mjs alone recomputes all three conditions.
+DEFER severity=LOW — Description "gives every medium open item an owner on an existing card (RR-1018)" — "The two MED points go on task-588's operator list." — two of the four medium items (A-ST3 ceiling, A-ST5b) get no owner card and the plan does not say why; AC3 allows the operator list so the clause is not unmet, but RR-1018 "When you say not in this card you ned to find an existing card and add" is only half served — fix: add one line saying the two storage points are policy wording that needs an operator ruling, not a code owner, citing RR-1018.
+DEFER severity=LOW — AC2 "every open item with its severity and where it is in today's code" — "MED: the UNRESEARCHED crash, shared with task-395; owner task-545 by this card." — the MED entries of task-378 and task-395 are the only open items in the per-card content with no path:line, although the fixed note form demands "Open: <item, SEVERITY, path:line>" — fix: write the cite in both MED entries, for example mobile/src/lib/sliceConfig.ts:14-16 which the plan already uses in the task-545 acceptance text.
+DEFER severity=LOW — AC7 "the ready, overdue, due and operator counts of the next-card tool" — "READY 85 to 79 at launch (379, 385, 403, 405, 409, 428 leave)" against "task-385 was approved as dropped on 2026-11-20 but reads LATER." — the expected figure counts task-385 as leaving READY while the operator list says it reads LATER, so one of the two statements is wrong — fix: drop 385 from the expected-leavers list or name which reading of its status the recompute will use.
+REJECT — RR-0447 "all tasks that are no longer needed or merged are given the label dead - this should be all McFix labels" — archiving 29 dead cards is accused of breaking the label-only handling of RR-0447 — RR-1405 of 2026-12-24 (operator, verbatim: yes) names the archive explicitly, and the plan enters it as a decision record before any card moves.
+MET — AC1 — plan "C0 records: CHECKER-A.txt, CHECKER-B.txt, CHECKER-C.txt and SEAT-ARCHIVE.txt, copied byte for byte with sha256 recorded" — the four texts land under docs/reports/reviews/task-588/ on the Files line and their sha256 go in the Final Summary.
+MET — AC4 — plan "Route: backlog task edit task-377 -s DROPPED. Then -d with the description from backlog task view --plain, plus one line at the start of a description line: ruling: 'approved' (operator, 2026-11-20 ...)" — the Spec 137 word DROPPED, the quoted 2026-11-20 word and the closed-superseded note are all written.
+MET — AC5 — plan "C1 decision RR-1405." before "C2 notes" and "C5 archive" — the decision record precedes every card move, and cards 379 and 409 kept by ruling are left and named in operator list item 5.
+MET — AC6 — plan "Then git status --porcelain must show exactly the D and A pairs, backlog/tasks to backlog/archive/tasks, and nothing else" — one C5 commit, blob equality per file, "Never task delete", undo "backlog task restore task-N per id".
+MET — AC8 — plan operator list gives 11 + 12 + 3 + 7 + 16 = 49 named cards with where, 5 with dependents, 12 records-only, matching the counts AC8 requires.
+MET — RR-1311 "keep with our decision model - make the decision - inform me and make it reversible" — each of the nine open choices carries an Undo line.
+MET — RR-1379 L1 "the station runs once, on the finished card" — plan "Station: once, on the finished tip, clean worktree (RR-1379 L1)."
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 23   Unmet: 0
+Rules met: none
+
+---
+⏱  51712ms (51.7s)
+📊 Tokens — total: 34010, input: 20609, output: 13401, reasoning: 12264

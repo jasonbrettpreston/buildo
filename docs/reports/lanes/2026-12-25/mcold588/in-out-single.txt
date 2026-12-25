@@ -1,0 +1,557 @@
+diff --git a/backlog/tasks/task-354 - MOBILE.CI-1-Mobile-CI-baseline-on-the-pushed-tip-3-test-files-fail-lot-map-goldens-lot-map-page-behaviour-report-goldens-5-of-777-tests.md b/backlog/tasks/task-354 - MOBILE.CI-1-Mobile-CI-baseline-on-the-pushed-tip-3-test-files-fail-lot-map-goldens-lot-map-page-behaviour-report-goldens-5-of-777-tests.md
+index d2dfff90251db75738612e8ad12fb201fb75bb7d..ec0c344da2214a2ac9e785012b02a6b808f69a05 100644
+--- a/backlog/tasks/task-354 - MOBILE.CI-1-Mobile-CI-baseline-on-the-pushed-tip-3-test-files-fail-lot-map-goldens-lot-map-page-behaviour-report-goldens-5-of-777-tests.md	
++++ b/backlog/tasks/task-354 - MOBILE.CI-1-Mobile-CI-baseline-on-the-pushed-tip-3-test-files-fail-lot-map-goldens-lot-map-page-behaviour-report-goldens-5-of-777-tests.md	
+@@ -7,7 +7,7 @@ status: OPERATOR
+ assignee:
+   - '@lane-BL-MOBILECI'
+ created_date: '2026-11-19T21:37:00Z'
+-updated_date: '2026-12-24T22:41:00Z'
++updated_date: '2026-12-25T03:53:00Z'
+ labels:
+   - McFixReborn
+ milestone: m-1
+@@ -69,4 +69,6 @@ Recommendation: leave at OPERATOR until task-583 operator point 1 is ruled (UNVE
+ 2026-12-01: the status stays RUNNING; the close check refuses BUILT because no lane report folder docs/reports/lanes/<date>/BL-MOBILECI/ names this task. The refusal is not worked around; the status correction is owed through the close path.
+ 
+ Dated note 2026-12-24 (M-246, prior text kept; task-354 · Backlog card · task-583 · lane mctrue583; RR-1377 authorising this card, operator, verbatim: '1 yes 2 yes 3 after.'): the work landed at 247026905, 9ec753794, c35105324, on origin. The card read RUNNING. It reads OPERATOR because the close check refuses BUILT or DONE here: leg 3, no lane report folder holds a TASK file naming task-354 (check-lane-close.mjs:841; docs/reports/lanes/2026-11-20/BL-MOBILECI exists without one); leg 2 passes (launch commit 0fa1e0a64 on the board first-parent chain). Separate grounder owed (no GROUNDER.md in the lane folder). Its AC2 Mobile CI run is recorded in the note of 2026-12-01 (run 46457949621, success, on 70fd0870f). The route is the operator's point 1 on task-583.
++
++Dated note 2026-12-25 (M-246, prior text kept; task-354 · Backlog card · task-588 · lane mcold588; RR-1403, operator, verbatim: 'need to review the 15 of the 22 old cards with a seperate checker', first clause of his message): separate checker Old-Card-Checker-A (read-only, ran no test, 2026-12-24; text unchanged at docs/reports/reviews/task-588/CHECKER-A.txt, sha256 b5077c9bf0ba) rules SOUND, no open item. Fixed or met: K4 and F-1, the props goldens' off-by-default write mode (mobile/__tests__/reportScreens.golden.test.ts:33, task-532); F-2, the legal-line placement replaced in Spec 100 (docs/specs/03-mobile/100_mobile_parcel_cost_tool.md:191, task-389); K1 and K2 present (mobile/__tests__/parcelScreens.golden.test.ts:393 and :127); R1 and R5 rejected; AC1 met. Not settled by the checker: the green Mobile CI run 46457949621 (AC2, UNVERIFIED by reading); whether the old 'min-h-[44px]' literal at mobile/__tests__/reportScreens.golden.test.ts:354 matches the current helper message. Ruled by class, not one by one: the checker ruled the named, HIGH, MED and code-level findings against today's code; the other N lens findings of this card were ruled by class or not read (N UNVERIFIED: the lane folder docs/reports/lanes/2026-11-20/BL-MOBILECI holds no FINDINGS file, only TRIAGE.md with the lane's own KEPT and REJECTED items; the checker stated none). The findings were folded as KEPT or REJECTED by the lane itself, never by a separate checker. The card sits at OPERATOR only because of close-check leg 3 (no TASK file naming it in the lane folder). Earlier review outside the repo: none found. The 'Separate grounder owed' of the task-583 note is answered in part by this separate checker; the close check's own GROUNDER.md is still absent. Cites read at board head 75455b5c5 (lane head fb0039071; no code file changed between); drift marked where a line moved. Status unchanged; this note does not mark the card BUILT or DONE.
+ <!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-366 - COMPLY.2-Launch-script-attaches-the-governing-rule-lists-by-touched-path-the-close-gate-refuses-a-task-without-the-compliance-lens-output-per-list-and-a-separate-grounder-verdict.md b/backlog/tasks/task-366 - COMPLY.2-Launch-script-attaches-the-governing-rule-lists-by-touched-path-the-close-gate-refuses-a-task-without-the-compliance-lens-output-per-list-and-a-separate-grounder-verdict.md
+index 66d004a067bf8eb82273a007a29b064c061cdcde..b6c562efab2231e3b065f754593b3117f7c5eac4 100644
+--- a/backlog/tasks/task-366 - COMPLY.2-Launch-script-attaches-the-governing-rule-lists-by-touched-path-the-close-gate-refuses-a-task-without-the-compliance-lens-output-per-list-and-a-separate-grounder-verdict.md	
++++ b/backlog/tasks/task-366 - COMPLY.2-Launch-script-attaches-the-governing-rule-lists-by-touched-path-the-close-gate-refuses-a-task-without-the-compliance-lens-output-per-list-and-a-separate-grounder-verdict.md	
+@@ -8,7 +8,7 @@ status: OPERATOR
+ assignee:
+   - '@lane-BL-COMPLY2'
+ created_date: '2026-11-20T13:04:00Z'
+-updated_date: '2026-12-24T22:41:00Z'
++updated_date: '2026-12-25T03:53:00Z'
+ labels:
+   - dead
+ milestone: m-1
+@@ -89,4 +89,6 @@ Recommendation: leave at OPERATOR until task-583 operator point 1 is ruled (UNVE
+ McFix V2 review 2026-11-20 (orchestrator recommendation, not a ruling; status not changed by hand): Built; extended by McFix V2 (the same check asked at the fold). Closes with its grounder file under task-405.
+ 
+ Dated note 2026-12-24 (M-246, prior text kept; task-366 · Backlog card · task-583 · lane mctrue583; RR-1377 authorising this card, operator, verbatim: '1 yes 2 yes 3 after.'): the work landed at cb026342c to 8c8e5fe99, on origin. The card read RUNNING. It reads OPERATOR because the close check refuses BUILT or DONE here: legs 2 and 3 pass (launch commit e25d8892d on the board first-parent chain; docs/reports/lanes/2026-11-20/BL-COMPLY2/TASK names task-366), so the refusing leg is not traced (leg 4). Separate grounder owed (no GROUNDER.md in the lane folder). The route is the operator's point 1 on task-583.
++
++Dated note 2026-12-25 (M-246, prior text kept; task-366 · Backlog card · task-588 · lane mcold588; RR-1403, operator, verbatim: 'need to review the 15 of the 22 old cards with a seperate checker', first clause of his message): separate checker Old-Card-Checker-A (read-only, ran no test, 2026-12-24; text unchanged at docs/reports/reviews/task-588/CHECKER-A.txt, sha256 b5077c9bf0ba) rules SOUND WITH OPEN ITEMS, all LOW. Open: the unanchored 'Files:' regex, first match wins, LOW (scripts/analysis/rule-lists.mjs:407 and :412); 'no_files_default.types' unvalidated, LOW, not live because the real table has types (rule-lists.mjs:384 and :619; scripts/analysis/rule-lists.json:271); the silent continue on an unreadable staged blob, LOW, fires only for a staged deletion (scripts/hooks/check-lane-close.mjs:1298); the 'fm.id' fallback, LOW, partly fixed (:1347; the id compare at :1351); the 178 findings never ruled by a separate grounder, LOW; the label dead on a finished pushed card, LOW (RR-0488). Fixed or met: the table read from the working tree (check-lane-close.mjs:1327, :1317, :1289); the git wrapper keeps stderr (:60); the diff-only compliance HIGHs rejected or fixed; AC1 and AC5 met. Not settled by the checker: whether 'verifyResolved' refuses a missing milestone letter (rule-lists.mjs:560-565 and :875-880); AC3 and AC4 red or green today; AC 2, whether the brief text names every list, which backlog-lane.logic.test.ts covers, not run. Ruled by class, not one by one: the checker ruled the named, HIGH, MED and code-level findings against today's code; the other N lens findings of this card were ruled by class or not read (N = 178, the total row of docs/reports/lanes/2026-11-20/BL-COMPLY2/FINDINGS.md; the checker's count is the same; it ruled the 15 final-round code-review and error-paths lines and the HIGH and BUG compliance lines one by one). Earlier review outside the repo: none found. The 'Separate grounder owed' of the task-583 note is answered in part by this separate checker; the close check's own GROUNDER.md is still absent. Cites read at board head 75455b5c5 (lane head fb0039071; no code file changed between); drift marked where a line moved. Status unchanged; this note does not mark the card BUILT or DONE.
+ <!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-372 - FIX.PROJ-Report-projection-freshness-compares-the-whole-stamp-the-sq-ft-factor-and-the-lot-size-window-are-settings-a-property-test-on-rounding-D1-D2-D9-D6.md b/backlog/tasks/task-372 - FIX.PROJ-Report-projection-freshness-compares-the-whole-stamp-the-sq-ft-factor-and-the-lot-size-window-are-settings-a-property-test-on-rounding-D1-D2-D9-D6.md
+index 3ec428d219884ba32576d47abdf215f8bae8f72f..feb9db8c5508df77e5ebb99a9f130e23d9042801 100644
+--- a/backlog/tasks/task-372 - FIX.PROJ-Report-projection-freshness-compares-the-whole-stamp-the-sq-ft-factor-and-the-lot-size-window-are-settings-a-property-test-on-rounding-D1-D2-D9-D6.md	
++++ b/backlog/tasks/task-372 - FIX.PROJ-Report-projection-freshness-compares-the-whole-stamp-the-sq-ft-factor-and-the-lot-size-window-are-settings-a-property-test-on-rounding-D1-D2-D9-D6.md	
+@@ -8,7 +8,7 @@ status: OPERATOR
+ assignee:
+   - '@lane-BL-FIXPROJ'
+ created_date: '2026-11-20T13:33:00Z'
+-updated_date: '2026-12-24T22:42:00Z'
++updated_date: '2026-12-25T03:54:00Z'
+ labels:
+   - dead
+ milestone: m-1
+@@ -74,4 +74,6 @@ Dated note 2026-11-25 (task-454 SEARCHFIX.6, work commit 42b4b7932; findings G2
+ Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1270, operator, verbatim: "1-4 yes" (item 2: task-372, 374 and 384 marked built rather than dropped); RR-1267, operator, verbatim: "2. yes"): BUILT, closing note. No lane runs this card and branch wf1/inc1b-fixproj holds no commit that is not on the board (git rev-list --count wf2/board..wf1/inc1b-fixproj = 0 at b80c87129). Its work is on the board in ba0892689 and 83f7dc9e3; src/lib/report-projection/project.ts:163 carries its FIX.PROJ settings. Its D1, the freshness compare of settings sha and evaluator version, is done by task-265 ST.P1 (project.ts:19), into which task-380 is merged. Its other defects were fixed by task-454 (note of 2026-11-25).
+ 
+ Correction 2026-12-22 (board record by the orchestrator): the status was not changed. The close check refused BUILT for this card in the adoption batch, because a build or fix card closes only with its lane close evidence. The note above stands as the record of where the work landed. The status correction (RR-1270 item 2) is owed and its route is to be ruled by a grounder.
++
++Dated note 2026-12-25 (M-246, prior text kept; task-372 · Backlog card · task-588 · lane mcold588; RR-1403, operator, verbatim: 'need to review the 15 of the 22 old cards with a seperate checker', first clause of his message): separate checker Old-Card-Checker-C (read-only, ran no test, 2026-12-24; text unchanged at docs/reports/reviews/task-588/CHECKER-C.txt, sha256 ca01d31c9051) rules SOUND WITH OPEN ITEMS, LOW. Open: src/components/admin/lead-inspector/CoaClassificationPanel.tsx:280 types 10.764, LOW, display-only in the admin panel, outside the card's D-scope. The other typed 10.7639 copies, mobile/src/constants/buildAnimation.ts:61, scripts/lib/units.js:32 and scripts/lib/step/write.js:312, were not ruled further. Fixed or met: D1 by task-265 (src/lib/report-projection/project.ts:618-621, :639); D2, the factor is an argument of format.ts; D9, the window read from pinned settings; D6, the rounding property test; the seed text by task-454; AC1 and AC2. The operator ruling RR-1270 item 2 says mark BUILT; the status was never changed because the close check refused. Not settled by the checker: whether the route always passes a record to the freshness compare; the goldens (AC4). Ruled by class, not one by one: the checker ruled the named, HIGH, MED and code-level findings against today's code; the other N lens findings of this card were ruled by class or not read (N = 82, the count line of docs/reports/lanes/2026-11-20/BL-FIXPROJ/FINDINGS.md: plan 44, output 38; the checker stated none). Earlier review outside the repo: ~/Buildo-scratch/lanes-20261119/inc1b/retro/BL-FIXPROJ/RETRO-372-373.md. Cites read at board head 75455b5c5 (lane head fb0039071; no code file changed between); drift marked where a line moved. Status unchanged; this note does not mark the card BUILT or DONE.
+ <!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-373 - FIX.SEMI-Semi-page-Continue-goes-through-the-query-layer-the-entitlement-query-key-is-registered-the-report-screen-gate-has-its-stability-test-D5-D4-D12.md b/backlog/tasks/task-373 - FIX.SEMI-Semi-page-Continue-goes-through-the-query-layer-the-entitlement-query-key-is-registered-the-report-screen-gate-has-its-stability-test-D5-D4-D12.md
+index a37f5859019a7cb42587e91c88ffc4578f77a68d..64f884b23e502363d23b34dfed8d0f0c2a64e7fa 100644
+--- a/backlog/tasks/task-373 - FIX.SEMI-Semi-page-Continue-goes-through-the-query-layer-the-entitlement-query-key-is-registered-the-report-screen-gate-has-its-stability-test-D5-D4-D12.md	
++++ b/backlog/tasks/task-373 - FIX.SEMI-Semi-page-Continue-goes-through-the-query-layer-the-entitlement-query-key-is-registered-the-report-screen-gate-has-its-stability-test-D5-D4-D12.md	
+@@ -8,7 +8,7 @@ status: OPERATOR
+ assignee:
+   - '@lane-BL-FIXSEMI'
+ created_date: '2026-11-20T13:33:00Z'
+-updated_date: '2026-12-24T22:42:00Z'
++updated_date: '2026-12-25T03:53:00Z'
+ labels:
+   - dead
+ milestone: m-1
+@@ -68,4 +68,6 @@ Residual for the operator to accept (grounder ruling): the mount-gated storeLook
+ Retro review by a separate grounder 2026-11-20 (task-405; file ~/Buildo-scratch/lanes-20261119/inc1b/retro/BL-FIXPROJ/RETRO-372-373.md), code as on the board: DEFECTS before a push: (1) mobile/app/(app)/parcel-tool/semi-question.tsx:76 storeLookup(id, result) is still a hand cache write in the page (D5 named it; the 'grounder ruling' accepting it exists only as a message): move the write into the mutation or record a ruling: this is also what FE-45 (confirmed by the operator 2026-11-20) forbids. (2) the Files line does not cover three phone test files. No lens output carries a REVIEW header; mobile-96, mobile-98, surface-126/127/128/135, agents, queue-137, inc-S and ux were never run. Phone tests read: none would plainly fail. The pilot branch rewrites this page as table rows and keeps the fix.
+ 
+ Dated note 2026-12-24 (M-246, prior text kept; task-373 · Backlog card · task-583 · lane mctrue583; RR-1377 authorising this card, operator, verbatim: '1 yes 2 yes 3 after.'): the landed part is 87f5889fd, f57c0ad52, 54f7d8a16, on origin; open: the mount-gated storeLookup residual at semi-question.tsx for the operator to accept or move (the retro review of 2026-11-20 also names three phone test files the Files line does not cover). The card read RUNNING. It reads OPERATOR because the close check refuses a finished word here: leg 3, no lane report folder holds a TASK file naming task-373 (check-lane-close.mjs:841; docs/reports/lanes/2026-11-20/BL-FIXSEMI exists without one); leg 2 passes (launch commit 9336f2639 on the board first-parent chain). Separate grounder owed (no GROUNDER.md in the lane folder). The route is the operator's point 1 on task-583.
++
++Dated note 2026-12-25 (M-246, prior text kept; task-373 · Backlog card · task-588 · lane mcold588; RR-1403, operator, verbatim: 'need to review the 15 of the 22 old cards with a seperate checker', first clause of his message): separate checker Old-Card-Checker-B (read-only, ran no test, 2026-12-24; text unchanged at docs/reports/reviews/task-588/CHECKER-B.txt, sha256 b210856a4b75) rules SOUND WITH OPEN ITEMS, LOW. Open: a timed-out fetch is not aborted and Try again sends a second GET, LOW (mobile/src/lib/semiQuestion.ts:28-36); the residual named in the task-583 note survives only as the mount gate, LOW (mobile/app/(app)/parcel-tool/semi-question.tsx:88-90; mobile/src/hooks/useParcelLookup.ts:314-317, through setQueryData, not a raw page write); the Files line omits three test files (useParcelLookup.test.ts, useAnswerParcelLookup.hook.test.tsx and the gate test file), LOW. Fixed or met: try, catch and finally; retry 0 with networkMode always; the registry row (Spec 99:248); D5 through the query layer; D12 stability test in form. AC2 red not proven through the hooks (only a mobile typecheck); AC3 grounder verdict not in the repo. Not settled by the checker: a server double count; the gate-test module mock (r2-regression#1); AC4 on Mobile CI. Ruled by class, not one by one: the checker ruled the named, HIGH, MED and code-level findings against today's code; the other N lens findings of this card were ruled by class or not read (N = 123 id lines, 121 of them BUG or DEFER, docs/reports/lanes/2026-11-20/BL-FIXSEMI/FINDINGS.md; the checker's count is 121). Earlier review outside the repo: ~/Buildo-scratch/lanes-20261119/inc1b/retro/BL-FIXPROJ/RETRO-372-373.md. The 'Separate grounder owed' of the task-583 note is answered in part by this separate checker; the close check's own GROUNDER.md is still absent. Cites read at board head 75455b5c5 (lane head fb0039071; no code file changed between); drift marked where a line moved. Status unchanged; this note does not mark the card BUILT or DONE.
+ <!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-374 - FIX.FOOTER-Web-report-footer-links-use-the-router-and-meet-the-44-px-target-D7-D8.md b/backlog/tasks/task-374 - FIX.FOOTER-Web-report-footer-links-use-the-router-and-meet-the-44-px-target-D7-D8.md
+index cd60eb34e46b87ab641a32a7995b10ee5c2b6521..293e3bdbcf5c804ae2cefb5597dcd83f3d273756 100644
+--- a/backlog/tasks/task-374 - FIX.FOOTER-Web-report-footer-links-use-the-router-and-meet-the-44-px-target-D7-D8.md	
++++ b/backlog/tasks/task-374 - FIX.FOOTER-Web-report-footer-links-use-the-router-and-meet-the-44-px-target-D7-D8.md	
+@@ -7,7 +7,7 @@ status: OPERATOR
+ assignee:
+   - '@lane-BL-FIXFOOT'
+ created_date: '2026-11-20T13:33:00Z'
+-updated_date: '2026-12-24T22:42:00Z'
++updated_date: '2026-12-25T03:54:00Z'
+ labels:
+   - dead
+ milestone: m-1
+@@ -73,4 +73,6 @@ Retro review by a separate grounder 2026-11-20 (task-405), work as on the board:
+ Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1270, operator, verbatim: "1-4 yes" (item 2: task-372, 374 and 384 marked built rather than dropped); RR-1267, operator, verbatim: "2. yes"): BUILT, closing note. No lane runs this card and branch wf1/inc1b-fixfoot holds no commit that is not on the board (git rev-list --count wf2/board..wf1/inc1b-fixfoot = 0 at b80c87129). Its work is on the board in 49fb1bd92 (report footer links reach 44 px wide as well as tall).
+ 
+ Correction 2026-12-22 (board record by the orchestrator): the status was not changed. The close check refused BUILT for this card in the adoption batch, because a build or fix card closes only with its lane close evidence. The note above stands as the record of where the work landed. The status correction (RR-1270 item 2) is owed and its route is to be ruled by a grounder.
++
++Dated note 2026-12-25 (M-246, prior text kept; task-374 · Backlog card · task-588 · lane mcold588; RR-1403, operator, verbatim: 'need to review the 15 of the 22 old cards with a seperate checker', first clause of his message): separate checker Old-Card-Checker-C (read-only, ran no test, 2026-12-24; text unchanged at docs/reports/reviews/task-588/CHECKER-C.txt, sha256 ca01d31c9051) rules SOUND WITH OPEN ITEMS, LOW. Open: the stale plain-tags comments, LOW (src/components/report/ReportPage.tsx:679, src/components/surfaces/web/footerNode.ts:7); the 44 px test pins class tokens only, LOW; the Files line omits src/tests/surfaces/site-footer-route.ui.test.tsx, LOW. The HIGH that min-h-11 is 2.75rem and not 44px is a design note; the process HIGHs were rejected as plan-round points; the fingerprint HIGHs were rejected. Fixed or met: D7, the route link (ReportPage.tsx:14, :695); D8, the 44 px target (:684); AC1, AC2 and AC4 by inspection. Not settled by the checker: red.out not opened; the parity tests not run. Ruled by class, not one by one: the checker ruled the named, HIGH, MED and code-level findings against today's code; the other N lens findings of this card were ruled by class or not read (N = 129, docs/reports/lanes/2026-11-20/BL-FIXFOOT/FINDINGS.md; the checker's section says 129 and its method note 162). Earlier review outside the repo: ~/Buildo-scratch/lanes-20261119/inc1b/retro/BL-FIXFOOT/RETRO-374.md. Cites read at board head 75455b5c5 (lane head fb0039071; no code file changed between); drift marked where a line moved. Status unchanged; this note does not mark the card BUILT or DONE.
+ <!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-376 - FIX.SPECS-Specs-and-contracts-brought-up-to-the-1·B-rulings-the-entitlement-contract-Spec-100-meter-rule-the-semi-hold-D3.md b/backlog/tasks/task-376 - FIX.SPECS-Specs-and-contracts-brought-up-to-the-1·B-rulings-the-entitlement-contract-Spec-100-meter-rule-the-semi-hold-D3.md
+index 4588945f9ebb299685bfdcdbc59c321d1a709aef..90a4bbeb0f72263c9cb9afd685fced9b410c4600 100644
+--- a/backlog/tasks/task-376 - FIX.SPECS-Specs-and-contracts-brought-up-to-the-1·B-rulings-the-entitlement-contract-Spec-100-meter-rule-the-semi-hold-D3.md	
++++ b/backlog/tasks/task-376 - FIX.SPECS-Specs-and-contracts-brought-up-to-the-1·B-rulings-the-entitlement-contract-Spec-100-meter-rule-the-semi-hold-D3.md	
+@@ -7,7 +7,7 @@ status: OPERATOR
+ assignee:
+   - '@lane-BL-FIXSPECS'
+ created_date: '2026-11-20T13:33:00Z'
+-updated_date: '2026-12-24T22:41:00Z'
++updated_date: '2026-12-25T03:53:00Z'
+ labels:
+   - dead
+ milestone: m-1
+@@ -70,4 +70,6 @@ Plan (BL-FIXSPECS, stage 1). Confirmed on head: D3-a contract_parcels_entitlemen
+ Retro review by a separate grounder 2026-11-20 (task-405), work as on the board: file ~/Buildo-scratch/lanes-20261119/inc1b/retro/BL-FIXSPECS/RETRO-376.md. DEFECTS before a push: (1) Spec 100:127 item (1) ends 'This is the operator's words above' but describes built behaviour (count in the lookup route when page is non-null); where the count sits is ruled at MORNING-DECISIONS.md:1432 (RR-0331): add a dated note, do not edit the old one. (2) contract_parcels_lookup.descriptor.json:6 (and the generated 127 registry, census/contracts.json mirror) says candidates, a miss, a map and a dangling id are logged with the three labels; the route logs meter 'none' for those (route.ts:179-183). (3) Spec 135:53 FE-31 footer note puts orchestrator ruling text under 'operator, verbatim'; his words are only '1. once  -approved' and 'this is a shared component': dated correction. (4) lens files sit in lens/ where the close check does not read; the lane ran inc-1, the table gives inc-S and ms-S; no grounder file: the whole lens set is owed. (5) src/tests/spec-notes-1b.logic.test.ts pins the lane's own prose; nothing ties the notes to route.ts. Quotes, ids, seven entitlement keys checked and correct.
+ 
+ Dated note 2026-12-24 (M-246, prior text kept; task-376 · Backlog card · task-583 · lane mctrue583; RR-1377 authorising this card, operator, verbatim: '1 yes 2 yes 3 after.'): the work landed at 35574d8c7, 70d85f509, on origin. The card read RUNNING. It reads OPERATOR because the close check refuses BUILT or DONE here: legs 2 and 3 pass (launch commit 408ef9bab on the board first-parent chain; docs/reports/lanes/2026-11-20/BL-FIXSPECS/TASK names task-376), so the refusing leg is not traced (leg 4). Separate grounder owed (no GROUNDER.md in the lane folder). The route is the operator's point 1 on task-583.
++
++Dated note 2026-12-25 (M-246, prior text kept; task-376 · Backlog card · task-588 · lane mcold588; RR-1403, operator, verbatim: 'need to review the 15 of the 22 old cards with a seperate checker', first clause of his message): separate checker Old-Card-Checker-A (read-only, ran no test, 2026-12-24; text unchanged at docs/reports/reviews/task-588/CHECKER-A.txt, sha256 b5077c9bf0ba) rules SOUND WITH OPEN ITEMS. The checker's heading says all LOW, but defect 4 is a record gap and AC 3 is not met. Open: defect 1, LOW, the Spec 100 note describes a count made in the lookup route as the operator's words (docs/specs/03-mobile/100_mobile_parcel_cost_tool.md:136, mitigated by the later task-387 note at :134); defect 2, LOW, the lookup descriptor's not_produced, semi_pending or not_evaluated labels (scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json:6 against src/app/api/parcels/lookup/route.ts:124-129, where the meter is 'none' unless the lot is hit); defect 3, LOW, orchestrator ruling text under operator, verbatim in the FE-31 footer note (docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:53); defect 4, record gap: the outputs sit in lens/, the wrong increment list (inc-1, not inc-S), no GROUNDER.md, so AC 3 is not met; defect 5, LOW, src/tests/spec-notes-1b.logic.test.ts pins prose only. Fixed or met: AC1 and AC4; the diff-only lens findings rejected. Not settled by the checker: AC2 red or green today. Ruled by class, not one by one: the checker ruled the named, HIGH, MED and code-level findings against today's code; the other N lens findings of this card were ruled by class or not read (N = 162 id lines in docs/reports/lanes/2026-11-20/BL-FIXSPECS/FINDINGS.md, whose own total line reads 132 lens lines; the other 30 are plan-review lines; the checker's count is 162). Earlier review outside the repo: ~/Buildo-scratch/lanes-20261119/inc1b/retro/BL-FIXSPECS/RETRO-376.md (DEFECTS: 5), re-ruled by the checker against today's files. The 'Separate grounder owed' of the task-583 note is answered in part by this separate checker; the close check's own GROUNDER.md is still absent. Cites read at board head 75455b5c5 (lane head fb0039071; no code file changed between); drift marked where a line moved. Status unchanged; this note does not mark the card BUILT or DONE.
+ <!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-377 - VERIFY.C-Verify-the-four-conflict-recommendations-C1-to-C4-before-the-operator-decides.md b/backlog/tasks/task-377 - VERIFY.C-Verify-the-four-conflict-recommendations-C1-to-C4-before-the-operator-decides.md
+index 5aed2e995dc5b721b57ee4a82fca8e64c7d9329c..05dc1a4bf9265e754c053b47b666d0e3b22e90b6 100644
+--- a/backlog/tasks/task-377 - VERIFY.C-Verify-the-four-conflict-recommendations-C1-to-C4-before-the-operator-decides.md	
++++ b/backlog/tasks/task-377 - VERIFY.C-Verify-the-four-conflict-recommendations-C1-to-C4-before-the-operator-decides.md	
+@@ -3,11 +3,11 @@ id: TASK-377
+ title: >-
+   VERIFY.C Verify the four conflict recommendations C1 to C4 before the operator
+   decides
+-status: OPERATOR
++status: DROPPED
+ assignee:
+   - '@lane-BL-VERIFYC'
+ created_date: '2026-11-20T13:38:00Z'
+-updated_date: '2026-12-24T22:42:00Z'
++updated_date: '2026-12-25T03:54:00Z'
+ labels:
+   - dead
+ milestone: m-1
+@@ -25,8 +25,9 @@ ordinal: 77012
+ <!-- SECTION:DESCRIPTION:BEGIN -->
+ Operator 2026-11-20 (verbatim): "Please verify" on the orchestrator recommendations for conflicts C1 to C4 (docs/reports/lanes/2026-11-20/BL-GROUND/VERDICTS-SUMMARY.md, CONFLICT list). Record: ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, entry "Operator: doubts the enforcement approach". Scope now: test each recommendation against the rule lists whole, the operator rulings, the code and the approved designs; the lens set, then a separate grounder. Nothing built, no spec note written. Files: docs/reports/lanes/2026-11-20/BL-VERIFYC/VERIFY.md
+ 
+-Grounded: landed in part on origin at 9dc3f9ee9 (evidence only); refusing leg: leg 3, no TASK file names the card; carries dead (RR-0488: dead only for absorbed cards), label unchanged; the open part is in the dated note of 2026-12-24 (task-583).
+-Recommendation: leave at OPERATOR until task-583 operator point 1 is ruled (UNVERIFIED route, a grounder rules it under RR-0672).
++ruling: 'approved' (operator, 2026-11-20, to 'Record 385, 397, 400 and 404 as dropped, and 371 and 377 as closed superseded. Recommended yes.'; MORNING-DECISIONS.md:1609-1610; decision-126 holds the same quote and cite for the loading-screen item).
++Grounded: closed by that ruling; the landed part is 9dc3f9ee9 (evidence only), on origin; the open part (AC 3, a separate grounder verdict) was overtaken by the ruling; status DROPPED set by task-588 (lane mcold588).
++Recommendation: none, closed; the parity lock that the checker names (report-compute.ts:146) is owed to task-379, not to this card; the earlier Recommendation (leave at OPERATOR until the close route is ruled) is prior text kept in the 2026-12-25 note of lane mcold588.
+ <!-- SECTION:DESCRIPTION:END -->
+ 
+ ## Acceptance Criteria
+@@ -67,4 +68,6 @@ Recommendation: leave at OPERATOR until task-583 operator point 1 is ruled (UNVE
+ 2026-11-20 operator ruling (M-246, prior text kept), ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1610, verbatim: "approved", to the list he pasted back; the item for this task as put to him: "Record 385, 397, 400 and 404 as dropped, and 371 and 377 as closed superseded. Recommended yes.". The decision record tool holds one record per quote and cite (decision-126, RR-0341, carries the same approval), so this note is the record on this task. No status is moved by hand.
+ 
+ Dated note 2026-12-24 (M-246, prior text kept; task-377 · Backlog card · task-583 · lane mctrue583; RR-1377 authorising this card, operator, verbatim: '1 yes 2 yes 3 after.'): the landed part is 9dc3f9ee9 (evidence only), on origin; open: AC3, a separate grounder verdict per recommendation; the operator's "approved" of 2026-11-20 (MORNING-DECISIONS.md:1610) to the pasted item "Record 385, 397, 400 and 404 as dropped, and 371 and 377 as closed superseded" is on this card and its status move is owed through the close path. The card read RUNNING. It reads OPERATOR because the close check refuses a finished word here: leg 3, no lane report folder holds a TASK file naming task-377 (check-lane-close.mjs:841; docs/reports/lanes/2026-11-20/BL-VERIFYC exists without one); leg 2 passes (launch commit 39f358286 on the board first-parent chain). Separate grounder owed (no GROUNDER.md in the lane folder). The route is the operator's point 1 on task-583.
++
++Dated note 2026-12-25 (M-246, prior text kept; task-377 · Backlog card · task-588 · lane mcold588; RR-1403, operator, verbatim: 'need to review the 15 of the 22 old cards with a seperate checker', first clause of his message): separate checker Old-Card-Checker-B (read-only, ran no test, 2026-12-24; text unchanged at docs/reports/reviews/task-588/CHECKER-B.txt, sha256 b210856a4b75) rules SUPERSEDED. Consumed by the rulings at MORNING-DECISIONS.md:1397-1404 and by task-387's notes (126:814, 126:1025, 100:134). C1 is still true at src/lib/parcels/report-compute.ts:146 (two of four context keys); the parity lock is owed to task-379, not to this card. The approval covers the pasted text as a whole: 397 was named in it and its keeping was put to him again, so no status of 397 was moved on those words. AC1, AC2 and AC4 met; AC3 (a separate grounder verdict per recommendation) not met, overtaken by the operator's own rulings. Ruled by class, not one by one: the checker ruled the named, HIGH, MED and code-level findings against today's code; the other N lens findings of this card were ruled by class or not read (N = 102, docs/reports/lanes/2026-11-20/BL-VERIFYC/FINDINGS.md; VERIFY.md C2 to C4 were read only through REPORT.md, the rulings and the spec notes). Earlier review outside the repo: none found. Status DROPPED is set by this lane on its true basis: the operator's 'approved' of 2026-11-20 (MORNING-DECISIONS.md:1610) to the item as put to him, quoted in the ruling line; the approved cleanup plan (approved by 'Mcfix cleanup is approved', 2026-11-21, :1797) lists this card under verdict c, closed superseded, with the move to DROPPED; decision-126 (RR-0341) carries the word approved and the cite :1610 for the loading-screen item (task-267) and not the put-to text for this card; Spec 137 has no superseded word and DROPPED is the closed-by-ruling word (137_mcqueue.md:84), skipped by the close check (check-lane-close.mjs:1301); RR-1270 item 2 does not apply, because the three cards it names landed code and this card landed only evidence (9dc3f9ee9), and the operator ruled this exact card closed superseded; task-428 was the registered owner of this move, carried out here and said so in a note on task-428. The earlier claim that task-371 already read DROPPED on this approval is withdrawn: task-371 went DROPPED on its own later move under RR-0385 item 5. Prior text kept, the description lines before this change: Grounded: landed in part on origin at 9dc3f9ee9 (evidence only); refusing leg: leg 3, no TASK file names the card; carries dead (RR-0488: dead only for absorbed cards), label unchanged; the open part is in the dated note of 2026-12-24 (task-583). Recommendation: leave at OPERATOR until task-583 operator point 1 is ruled (UNVERIFIED route, a grounder rules it under RR-0672). The 'Separate grounder owed' of the task-583 note is answered in part by this separate checker; the close check's own GROUNDER.md is still absent. Cites read at board head 75455b5c5 (lane head fb0039071; no code file changed between); drift marked where a line moved. Status DROPPED, set last by this lane; this note does not mark the card BUILT or DONE.
+ <!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-378 - FIX.TUNE-Phone-tunables-are-data-not-code-lookup-and-entitlement-contract-entries-corrected-D14-D15.md b/backlog/tasks/task-378 - FIX.TUNE-Phone-tunables-are-data-not-code-lookup-and-entitlement-contract-entries-corrected-D14-D15.md
+index 40803c360359c251e76eab113f2d771435936020..58837507c9b502ccc7b818233154c6593f259f71 100644
+--- a/backlog/tasks/task-378 - FIX.TUNE-Phone-tunables-are-data-not-code-lookup-and-entitlement-contract-entries-corrected-D14-D15.md	
++++ b/backlog/tasks/task-378 - FIX.TUNE-Phone-tunables-are-data-not-code-lookup-and-entitlement-contract-entries-corrected-D14-D15.md	
+@@ -7,7 +7,7 @@ status: OPERATOR
+ assignee:
+   - '@lane-BL-FIXTUNE'
+ created_date: '2026-11-20T14:00:00Z'
+-updated_date: '2026-12-24T22:42:00Z'
++updated_date: '2026-12-25T03:54:00Z'
+ labels:
+   - dead
+ milestone: m-1
+@@ -70,4 +70,6 @@ FIX.TUNE plan. D14: add optional config keys continue_wait_ms (semi surface, 600
+ Retro review by a separate grounder 2026-11-20 (task-405), code as on the board; GROUNDER.md at ~/Buildo-scratch/lanes-20261119/inc1b/retro/BL-FIXTUNE/GROUNDER.md (sha256 dead04318ac8…, 125 findings: 45 CONFIRMED, 80 REJECTED): DEFECTS before a push: (1) Spec 128 Rule 3 not met for the four page settings: owner task-395 (built, registers them). (2) the four module-scope sliceNumber reads throw at bundle load if a key carries the string UNRESEARCHED, which the schema allows and no gate refuses: a bad slice would crash every screen importing the hook; task-395's check skips non-numbers, so it is NOT closed there. (3) continue_wait_ms accepts 0 and the stale times have no maximum: closed by task-395's bounds. (4) red.out and commit.out cited by the report are not in the lane directory; round-1 red unproven. (5) the 11 web search goldens had a hash replaced by sed, no capture run. (6) behaviour change: a permits payload with no feet_per_metre shows N/A for height. (7) the plan stage was never reviewed (1 file with no REVIEW header); four compliance lists are stale and five outputs missing: the lens set is owed again. (8) src/tests/ui.test.tsx:652 retypes the formatter with 3.28084 (a copy test); scripts/lib/units.js:34 and scripts/seed-parcels.js:36 hold typed copies of the factor.
+ 
+ Dated note 2026-12-24 (M-246, prior text kept; task-378 · Backlog card · task-583 · lane mctrue583; RR-1377 authorising this card, operator, verbatim: '1 yes 2 yes 3 after.'): the landed part is d5f239cec, 25bc874c7, ef93041bf, on origin; open: the UNRESEARCHED slice crash defect named by the retro review of 2026-11-20 (not closed by task-395). The card read RUNNING. It reads OPERATOR because the close check refuses a finished word here: legs 2 and 3 pass (launch commit 5fc7c7670 on the board first-parent chain; docs/reports/lanes/2026-11-20/BL-FIXTUNE/TASK names task-378), so the refusing leg is not traced (leg 4). Separate grounder owed (no GROUNDER.md in the lane folder). The route is the operator's point 1 on task-583.
++
++Dated note 2026-12-25 (M-246, prior text kept; task-378 · Backlog card · task-588 · lane mcold588; RR-1403, operator, verbatim: 'need to review the 15 of the 22 old cards with a seperate checker', first clause of his message): separate checker Old-Card-Checker-C (read-only, ran no test, 2026-12-24; text unchanged at docs/reports/reviews/task-588/CHECKER-C.txt, sha256 ca01d31c9051) rules SOUND WITH OPEN ITEMS. Open: MED, latent: a page setting may hold the placeholder word UNRESEARCHED and the phone would throw at module load (mobile/src/lib/sliceConfig.ts:14-16, throw at :16, drift, checker :15). The lane read at head that the converted gate already refuses it (scripts/surfaces/screen-checks.mjs:215-216) and that the missing part is the planted-defect proof; owner task-545, which gets one acceptance line from this lane. No generated slice carries the word today. LOW: the semi descriptor wording at line 280, not re-read; the entitlement contract cite mobile/src/hooks/useParcelLookup.ts:362 against the staleTime at :368, the checker's own drift; the text pins at src/tests/fix-tune.logic.test.ts:33 and :76; round-1 red.out and commit.out missing (only red2.out and red3.out); the plain-string sliceNumber key, so a mistyped key throws only at module load. Fixed or met: the Rule 3 registration (task-395 and task-454); continue_wait_ms min 1000; entitlement_stale_ms max 600000; the phone area-factor copies (task-411); the fingerprint HIGHs rejected. Not settled by the checker: the phone tests green; the descriptor line 280 wording. Ruled by class, not one by one: the checker ruled the named, HIGH, MED and code-level findings against today's code; the other N lens findings of this card were ruled by class or not read (N = 125, docs/reports/lanes/2026-11-20/BL-FIXTUNE/FINDINGS.md; the checker's own counts differ: its method note says 325 and its UNVERIFIED list about 150). Earlier review outside the repo: ~/Buildo-scratch/lanes-20261119/inc1b/retro/BL-FIXTUNE/GROUNDER.md (125 findings). The 'Separate grounder owed' of the task-583 note is answered in part by this separate checker; the close check's own GROUNDER.md is still absent. Cites read at board head 75455b5c5 (lane head fb0039071; no code file changed between); drift marked where a line moved. Status unchanged; this note does not mark the card BUILT or DONE.
+ <!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-381 - STD.HOOKS-Three-shared-phone-hooks-replace-the-copied-redirect-back-and-debounce-code-in-the-parcel-tool-pages.md b/backlog/tasks/task-381 - STD.HOOKS-Three-shared-phone-hooks-replace-the-copied-redirect-back-and-debounce-code-in-the-parcel-tool-pages.md
+index 27f0b048d9759c7fc7fb76caf2add6225f7fcff9..5ad781efb38287650d3093b0c162175fa47d8339 100644
+--- a/backlog/tasks/task-381 - STD.HOOKS-Three-shared-phone-hooks-replace-the-copied-redirect-back-and-debounce-code-in-the-parcel-tool-pages.md	
++++ b/backlog/tasks/task-381 - STD.HOOKS-Three-shared-phone-hooks-replace-the-copied-redirect-back-and-debounce-code-in-the-parcel-tool-pages.md	
+@@ -7,7 +7,7 @@ status: OPERATOR
+ assignee:
+   - '@lane-BL-HOOKS3'
+ created_date: '2026-11-20T15:08:00Z'
+-updated_date: '2026-12-24T22:41:00Z'
++updated_date: '2026-12-25T03:53:00Z'
+ labels:
+   - dead
+ milestone: m-1
+@@ -61,4 +61,6 @@ Operator ruling 2026-11-20 (same entry, item 1; his words: "yes to all"): the th
+ 2026-11-23 RR-0435: one-line pin fix in src/tests/search-routing.logic.test.ts after the fold (the pin follows the shared hook); path added to the Files line.
+ 
+ Dated note 2026-12-24 (M-246, prior text kept; task-381 · Backlog card · task-583 · lane mctrue583; RR-1377 authorising this card, operator, verbatim: '1 yes 2 yes 3 after.'): the work landed at 5d812e3f7, fold cfc001d3e, on origin. The card read RUNNING. It reads OPERATOR because the close check refuses BUILT or DONE here: legs 2 and 3 pass (launch commit 9618ef26c on the board first-parent chain; docs/reports/lanes/2026-11-20/BL-HOOKS3/TASK names task-381), so the refusing leg is not traced (leg 4). Separate grounder owed (no GROUNDER.md in the lane folder). The route is the operator's point 1 on task-583.
++
++Dated note 2026-12-25 (M-246, prior text kept; task-381 · Backlog card · task-588 · lane mcold588; RR-1403, operator, verbatim: 'need to review the 15 of the 22 old cards with a seperate checker', first clause of his message): separate checker Old-Card-Checker-A (read-only, ran no test, 2026-12-24; text unchanged at docs/reports/reviews/task-588/CHECKER-A.txt, sha256 b5077c9bf0ba) rules SOUND WITH OPEN ITEMS, all LOW. Open: the redirect latch closes before navigation, so a replace that never navigates is never retried, LOW, by design (mobile/src/hooks/useParcelPageHooks.ts:21-22, drift, checker :20-21); no 'isError' input to the redirect, LOW (useSettledRedirect at :16, drift, checker :15); the debounce starts at the first value, LOW, a design note (:35, drift, checker :34); the label dead. Fixed or met: the three hooks exist; the redirect copies are replaced; the background-refetch test (mobile/__tests__/parcelPageHooks.test.tsx:25); the moved Back control and header-cite HIGHs (053599821). Not settled by the checker: the actions-memo deps (code-review#3); the phone tests green; no TRIAGE.md or GROUNDER.md. Ruled by class, not one by one: the checker ruled the named, HIGH, MED and code-level findings against today's code; the other N lens findings of this card were ruled by class or not read (N = 144, docs/reports/lanes/2026-11-20/BL-HOOKS3/FINDINGS.md; the checker stated none). Earlier review outside the repo: none found. The 'Separate grounder owed' of the task-583 note is answered in part by this separate checker; the close check's own GROUNDER.md is still absent. Cites read at board head 75455b5c5 (lane head fb0039071; no code file changed between); drift marked where a line moved. Status unchanged; this note does not mark the card BUILT or DONE.
+ <!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-383 - STD.ROUTE-Thin-lookup-route-the-flow-moves-into-src-lib-parcels-one-shared-parcel-tool-gate-helper-for-lookup-and-lot-size.md b/backlog/tasks/task-383 - STD.ROUTE-Thin-lookup-route-the-flow-moves-into-src-lib-parcels-one-shared-parcel-tool-gate-helper-for-lookup-and-lot-size.md
+index 3d3bc79f49308d02670f4c02f2f932cea148ea94..af05495482db455af9682e78c82da8d5e2fe0e7d 100644
+--- a/backlog/tasks/task-383 - STD.ROUTE-Thin-lookup-route-the-flow-moves-into-src-lib-parcels-one-shared-parcel-tool-gate-helper-for-lookup-and-lot-size.md	
++++ b/backlog/tasks/task-383 - STD.ROUTE-Thin-lookup-route-the-flow-moves-into-src-lib-parcels-one-shared-parcel-tool-gate-helper-for-lookup-and-lot-size.md	
+@@ -7,7 +7,7 @@ status: OPERATOR
+ assignee:
+   - '@lane-BL-THINROUTE'
+ created_date: '2026-11-20T15:08:00Z'
+-updated_date: '2026-12-24T22:41:00Z'
++updated_date: '2026-12-25T03:53:00Z'
+ labels:
+   - dead
+ milestone: m-1
+@@ -68,4 +68,6 @@ Operator 2026-11-20, verbatim: "Let the grounder resolve them all as long as the
+ 2026-11-20 fix round 1 (grounder GROUNDER.md): engine reach owed, written exactly. When wf1/inc1b-gates and wf1/inc1b-thinroute are both on the board, scripts/analysis/gates/compute-reach.mjs ALLOWED_REACHERS must carry: file src/lib/parcels/lookup-flow.ts, since 2026-11-20, reason "STD.ROUTE (task-383): the lookup flow calls report-compute.ts (one hop)"; and the src/app/api/parcels/lookup/route.ts entry reworded to two hops (route -> lookup-flow -> report-compute). Not edited here (the file is on the gates branch only). Declared deviation from engineering standards 10.3 for what remains in the route recorded in the descriptor deviations of contract_parcels_lookup (adjudicated_by the operator "2. y", RR-0331, MORNING-DECISIONS.md:1432).
+ 
+ Dated note 2026-12-24 (M-246, prior text kept; task-383 · Backlog card · task-583 · lane mctrue583; RR-1377 authorising this card, operator, verbatim: '1 yes 2 yes 3 after.'): the work landed at 3ef8a95ac, 26a4a928c, fold 572ebe54a, on origin. The card read RUNNING. It reads OPERATOR because the close check refuses BUILT or DONE here: legs 2 and 3 pass (launch commit 6069bc15c on the board first-parent chain; docs/reports/lanes/2026-11-20/BL-THINROUTE/TASK names task-383), so the refusing leg is not traced (leg 4). Separate grounder owed (no GROUNDER.md in the lane folder). The route is the operator's point 1 on task-583.
++
++Dated note 2026-12-25 (M-246, prior text kept; task-383 · Backlog card · task-588 · lane mcold588; RR-1403, operator, verbatim: 'need to review the 15 of the 22 old cards with a seperate checker', first clause of his message): separate checker Old-Card-Checker-A (read-only, ran no test, 2026-12-24; text unchanged at docs/reports/reviews/task-588/CHECKER-A.txt, sha256 b5077c9bf0ba) rules SOUND WITH OPEN ITEMS, all LOW. Open: src/lib/parcels/lookup-flow.ts:38 imports the lookup route types, LOW; no lot-size gate-order lock, LOW, the code is right today (src/app/api/parcels/lot-size/route.ts:61 runs before :74); the surface-135 compliance output was never produced, a record gap; the tmpdir leak when a plant assertion fails, NIT (src/tests/customer-report-read.logic.test.ts:824); the label dead. The double tap on the semi answer was rejected (the already_counted meter state), not exercised by the checker. Fixed or met: the flow moved out of the route; one shared gate helper used by both routes. Not settled by the checker: whether 'Queryable' is exported by the entitlements module; an empty parcelId rejected with a 400; a later reach gate covering lookup-flow.ts; the T10 libuv sort assumption (src/tests/customer-report-read.logic.test.ts:811, drift, checker :809). Ruled by class, not one by one: the checker ruled the named, HIGH, MED and code-level findings against today's code; the other N lens findings of this card were ruled by class or not read (N = 154, docs/reports/lanes/2026-11-20/BL-THINROUTE/FINDINGS.md, fix round 1; the checker's own count is 70, the re-run output set). Earlier review outside the repo: none found. The 'Separate grounder owed' of the task-583 note is answered in part by this separate checker; the close check's own GROUNDER.md is still absent. Cites read at board head 75455b5c5 (lane head fb0039071; no code file changed between); drift marked where a line moved. Status unchanged; this note does not mark the card BUILT or DONE.
+ <!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-384 - STD.REPORT-OWN-The-web-report-renderer-gets-a-census-owner-and-comes-under-the-existing-text-component-and-44-px-checks.md b/backlog/tasks/task-384 - STD.REPORT-OWN-The-web-report-renderer-gets-a-census-owner-and-comes-under-the-existing-text-component-and-44-px-checks.md
+index 9db0a3a60788e7d3020556894414b60ac3b9f6be..493d1a35c6a0cf797f01b32e05cac9bf0c2d5ff2 100644
+--- a/backlog/tasks/task-384 - STD.REPORT-OWN-The-web-report-renderer-gets-a-census-owner-and-comes-under-the-existing-text-component-and-44-px-checks.md	
++++ b/backlog/tasks/task-384 - STD.REPORT-OWN-The-web-report-renderer-gets-a-census-owner-and-comes-under-the-existing-text-component-and-44-px-checks.md	
+@@ -7,7 +7,7 @@ status: OPERATOR
+ assignee:
+   - '@lane-BL-REPORTOWN2'
+ created_date: '2026-11-20T15:08:00Z'
+-updated_date: '2026-12-24T22:42:00Z'
++updated_date: '2026-12-25T03:54:00Z'
+ labels:
+   - dead
+ milestone: m-1
+@@ -109,4 +109,6 @@ Grounder read of part two 2026-11-20 (branch wf1/inc1b-reportown2, b1fff68cd; re
+ Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1270, operator, verbatim: "1-4 yes" (item 2: task-372, 374 and 384 marked built rather than dropped); RR-1267, operator, verbatim: "2. yes"): BUILT, closing note. No lane runs this card and branches wf1/inc1b-reportown and wf1/inc1b-reportown2 hold no commit that is not on the board (git rev-list --count = 0 for each at b80c87129). Its work is on the board in c8121a5e3 and the commits before it. Carried: the three holes in the shrink-only pin named in this card's grounder read of 2026-11-20 (owed before a close) go to task-285 as an owed line.
+ 
+ Correction 2026-12-22 (board record by the orchestrator): the status was not changed. The close check refused BUILT for this card in the adoption batch, because a build or fix card closes only with its lane close evidence. The note above stands as the record of where the work landed. The status correction (RR-1270 item 2) is owed and its route is to be ruled by a grounder.
++
++Dated note 2026-12-25 (M-246, prior text kept; task-384 · Backlog card · task-588 · lane mcold588; RR-1403, operator, verbatim: 'need to review the 15 of the 22 old cards with a seperate checker', first clause of his message): separate checker Old-Card-Checker-C (read-only, ran no test, 2026-12-24; text unchanged at docs/reports/reviews/task-588/CHECKER-C.txt, sha256 ca01d31c9051) rules SOUND WITH OPEN ITEMS. Open: MED: the three shrink-only pin holes: the pin compares counts only (src/tests/surfaces/surface-conformance.logic.test.ts:1111-1122, drift, checker :1105-1117; the count compare at :1119), and the display-text check sees only JSX text or string child lines (isDisplayText at :1100), so text inside a ternary or template literal is unseen and an attribute swap leaves the count equal. Owed on task-285: WAITS, m-13 Launch gate, priority Low, due 2026-11-19, the report card; it carries them in its dated note of 2026-12-22 and a correction note says the owed line stands (confirmed by reading; nothing edited there). The hole has no date and may stay open a long time. LOW: no test asserts the Details label. Fixed or met: the three files are judged by C-12 (scripts/surfaces/_schema/bindings.json:29-31); the auth_class_parity check (binding_web_report.descriptor.json:127-128); AC1 to AC4 by inspection. RR-1270 item 2 says the card is to be marked BUILT; the status was never changed, because the close check refused. Not settled by the checker: the output lenses on a reduced diff (five lists with no output review); the 105-golden restamp collision with task-411; the MF-57 versus MF-14 trailer; the current pin counts. Ruled by class, not one by one: the checker ruled the named, HIGH, MED and code-level findings against today's code; the other N lens findings of this card were ruled by class or not read (N = 194 and 305 id lines, docs/reports/lanes/2026-11-20/BL-REPORTOWN/FINDINGS.md and BL-REPORTOWN2/FINDINGS.md; the checker's 229 and 359 are the files' line counts). Earlier reviews outside the repo: ~/Buildo-scratch/lanes-20261119/inc1b/retro/BL-REPORTOWN/GROUNDER.md, and the grounder read in this card's notes. Cites read at board head 75455b5c5 (lane head fb0039071; no code file changed between); drift marked where a line moved. Status unchanged; this note does not mark the card BUILT or DONE.
+ <!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-385 - GATE.B-EXT-Typed-behaviour-numbers-refused-in-routes-and-server-libs-as-on-the-phone-Gate-B-widened.md b/backlog/tasks/task-385 - GATE.B-EXT-Typed-behaviour-numbers-refused-in-routes-and-server-libs-as-on-the-phone-Gate-B-widened.md
+deleted file mode 100644
+index 3cd4aed181fd1a33183f307b6dd837b27d51daf4..0000000000000000000000000000000000000000
+--- a/backlog/tasks/task-385 - GATE.B-EXT-Typed-behaviour-numbers-refused-in-routes-and-server-libs-as-on-the-phone-Gate-B-widened.md	
++++ /dev/null
+@@ -1,46 +0,0 @@
+----
+-id: TASK-385
+-title: >-
+-  GATE.B-EXT Typed behaviour numbers refused in routes and server libs as on the
+-  phone (Gate B widened)
+-status: LATER
+-assignee: []
+-created_date: '2026-11-20T15:08:00Z'
+-updated_date: '2026-11-24T18:41:00Z'
+-labels:
+-  - dead
+-milestone: m-1
+-dependencies: []
+-type: build
+-ordinal: 85012
+----
+-
+-## Description
+-
+-<!-- SECTION:DESCRIPTION:BEGIN -->
+-Plan section C; after task-367 and task-378. Plan grounder: Gate B (scripts/analysis/gates/mobile-literals.mjs:64-68, U1-U4) scans mobile only. Add roots src/app/api, src/lib/parcels, src/lib/report-projection, src/components/surfaces and the by-value conversion-factor class; shrink-only dated baseline only after task-378. State, do not hide: exact zero is allowed (Spec 128); arithmetic forms such as 60 * 1000 are not seen. Rule: Spec 126 P4 (:189), Spec 128 Rule 3 (:30). Operator 2026-11-20 (verbatim): "1. yes. add the tasks to incr 1b and remove the ones we dont need 2. fold ... d. just add the review enforcement not the others. e. fine". Plan: ~/Buildo-scratch/lanes-20261119/inc1b/enforce/PLAN-3-ONE-PLAN.md; reviewer evidence in ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md entries of 2026-11-20 (plan grounder; page-runner measurement; page-by-page schema check). Each gate or scan: a committed planted-defect test, red first through the real hooks; a separate agent attacks it, results reported as refused or STILL OPEN. Lens set with the rule lists whole and the rulings pasted; grounder launched by the orchestrator, never the lane. Files: scripts/analysis/gates/mobile-literals.mjs, src/tests/gate-mobile-compliance.infra.test.ts
+-<!-- SECTION:DESCRIPTION:END -->
+-
+-## Definition of Done
+-<!-- DOD:BEGIN -->
+-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+-<!-- DOD:END -->
+-
+-## Implementation Notes
+-
+-<!-- SECTION:NOTES:BEGIN -->
+-McFix V2 review 2026-11-20 (orchestrator recommendation, not a ruling; status not changed by hand): Recommend DROPPED: it extends Gate B, and the operator ruled the gates are accident guards with no further hardening (ruling "a", MORNING-DECISIONS.md:1449). Typed behaviour numbers are now caught by the compliance review with Spec 126 P4 and Spec 128 Rule 3 attached.
+-
+-2026-11-20 operator ruling (M-246, prior text kept), ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1610, verbatim: "approved", to the list he pasted back; the item for this task as put to him: "Record 385, 397, 400 and 404 as dropped, and 371 and 377 as closed superseded. Recommended yes.". The decision record tool holds one record per quote and cite (decision-126, RR-0341, carries the same approval), so this note is the record on this task. No status is moved by hand.
+-
+-Dated note 2026-11-22 (M-246, prior text kept; RR-0386 · Backlog): the gates of task-367 this card builds on exist only on branch wf1/inc1b-gates and are PARKED (task-443); this card waits on that decision.
+-<!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-389 - SRCH.LEGAL-The-legal-line-on-the-phone-search-page-moves-to-the-bottom-C3-ruled-b.md b/backlog/tasks/task-389 - SRCH.LEGAL-The-legal-line-on-the-phone-search-page-moves-to-the-bottom-C3-ruled-b.md
+index 2d471c13ff1f64c513d9b063033395f363976110..78a6ed89f7f6e114afe17d98ca05559725e4774b 100644
+--- a/backlog/tasks/task-389 - SRCH.LEGAL-The-legal-line-on-the-phone-search-page-moves-to-the-bottom-C3-ruled-b.md	
++++ b/backlog/tasks/task-389 - SRCH.LEGAL-The-legal-line-on-the-phone-search-page-moves-to-the-bottom-C3-ruled-b.md	
+@@ -7,7 +7,7 @@ status: OPERATOR
+ assignee:
+   - '@lane-BL-LEGAL'
+ created_date: '2026-11-20T15:16:00Z'
+-updated_date: '2026-12-24T22:41:00Z'
++updated_date: '2026-12-25T03:53:00Z'
+ labels:
+   - dead
+ milestone: m-1
+@@ -73,4 +73,6 @@ BL-LEGAL: legal() moved last in mobile searchProps; 10 mobile goldens + mobile c
+ Retro review by a separate grounder 2026-11-20 (task-405); GROUNDER.md at ~/Buildo-scratch/lanes-20261119/inc1b/retro/BL-LEGAL/GROUNDER.md (sha256 4c815811ba5b…, 195 findings: 37 CONFIRMED, 158 REJECTED). The move is correct: the legal line is present once and last in all 11 phone states; goldens differ only by the moved node; web already had it last. DEFECTS before a push: (1) red never proven (commit 669de1246 skipped the related run). (2) Spec 100: the 2026-11-11 note at :150 still says the line is under the address input; the new note quotes 'Phone retires yes', which answers the retries question, not the legal line; no file:line for the operator words (MORNING-DECISIONS.md:1399, :1409). (3) stale prose saying 'under the input': src/components/surfaces/web/SearchBinding.tsx:132, mobile/src/constants/parcelSearch.ts:160, mobile/__tests__/parcelScreens.golden.test.ts:110, src/tests/surfaces/site-footer.logic.test.ts:8 and :76; src/tests/surfaces/search-parity.golden.test.ts:105 asserts only 'after the input': assert legal is the last key. (4) four compliance outputs stale (surface-126, 135, 136, mobile-100) and inc-S never run. (5) the grounder file is not committed. For task-392: notices, list, tail and a bottom legal row are not named as kinds on its card.
+ 
+ Dated note 2026-12-24 (M-246, prior text kept; task-389 · Backlog card · task-583 · lane mctrue583; RR-1377 authorising this card, operator, verbatim: '1 yes 2 yes 3 after.'): the work landed at c32217704, cd3ba3a50, on origin. The card read RUNNING. It reads OPERATOR because the close check refuses BUILT or DONE here: legs 2 and 3 pass (launch commit 8cb1512e4 on the board first-parent chain; docs/reports/lanes/2026-11-20/BL-LEGAL/TASK names task-389), so the refusing leg is not traced (leg 4). Separate grounder owed (no GROUNDER.md in the lane folder). The route is the operator's point 1 on task-583.
++
++Dated note 2026-12-25 (M-246, prior text kept; task-389 · Backlog card · task-588 · lane mcold588; RR-1403, operator, verbatim: 'need to review the 15 of the 22 old cards with a seperate checker', first clause of his message): separate checker Old-Card-Checker-B (read-only, ran no test, 2026-12-24; text unchanged at docs/reports/reviews/task-588/CHECKER-B.txt, sha256 b210856a4b75) rules SOUND WITH OPEN ITEMS, LOW. Open: stale under-the-input prose, LOW, at src/tests/surfaces/site-footer.logic.test.ts:78, src/tests/surfaces/search-parity.golden.test.ts:51, :81 and :118, and mobile/src/constants/parcelSearch.ts:324; the 2026-11-11 Spec 100 note still states the old placement (the 2026-11-20 note replaces it, prior text kept), LOW. Confirmed as history: red never proven (commit 669de1246 skipped the related run) and stale compliance outputs. Fixed or met: code-review#1 superseded; the legal line is the last child of the screen (mobile/src/components/surfaces/SearchBinding.tsx:266), locked at mobile/__tests__/parcelScreens.golden.test.ts:385-386 (drift, checker :386). Not settled by the checker: the phone tests green; that only the line moved, today. Ruled by class, not one by one: the checker ruled the named, HIGH, MED and code-level findings against today's code; the other N lens findings of this card were ruled by class or not read (N = 201 id lines, 195 of them BUG or DEFER, docs/reports/lanes/2026-11-20/BL-LEGAL/FINDINGS.md; the checker's count is about 200). Earlier review outside the repo: ~/Buildo-scratch/lanes-20261119/inc1b/retro/BL-LEGAL/GROUNDER.md (195 findings: 37 CONFIRMED, 158 REJECTED). The 'Separate grounder owed' of the task-583 note is answered in part by this separate checker; the close check's own GROUNDER.md is still absent. Cites read at board head 75455b5c5 (lane head fb0039071; no code file changed between); drift marked where a line moved. Status unchanged; this note does not mark the card BUILT or DONE.
+ <!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-395 - FIX.CONFIG-BOUNDS-Every-page-setting-carries-bounds-and-a-stated-failure-behaviour-Spec-128-Rule-3.md b/backlog/tasks/task-395 - FIX.CONFIG-BOUNDS-Every-page-setting-carries-bounds-and-a-stated-failure-behaviour-Spec-128-Rule-3.md
+index b79baa644925abd6d430e55bca9ae20147a9eae7..c18989ee65147be3476b470da4332a378b553bef 100644
+--- a/backlog/tasks/task-395 - FIX.CONFIG-BOUNDS-Every-page-setting-carries-bounds-and-a-stated-failure-behaviour-Spec-128-Rule-3.md	
++++ b/backlog/tasks/task-395 - FIX.CONFIG-BOUNDS-Every-page-setting-carries-bounds-and-a-stated-failure-behaviour-Spec-128-Rule-3.md	
+@@ -7,7 +7,7 @@ status: OPERATOR
+ assignee:
+   - '@lane-BL-CFGBOUNDS'
+ created_date: '2026-11-20T15:54:00Z'
+-updated_date: '2026-12-24T22:42:00Z'
++updated_date: '2026-12-25T03:54:00Z'
+ labels:
+   - dead
+ milestone: m-1
+@@ -89,4 +89,6 @@ From the task-378 retro review (2026-11-20): one defect is NOT closed by this ta
+ 2026-11-23 RR-0435: after the fold, two test pins follow this task (six expected setting keys; the seed file in the proof canary copy list); paths added to the Files line.
+ 
+ Dated note 2026-12-24 (M-246, prior text kept; task-395 · Backlog card · task-583 · lane mctrue583; RR-1377 authorising this card, operator, verbatim: '1 yes 2 yes 3 after.'): the landed part is 4ad8c840e, 29912ef52, fold 0b7d64336, on origin; open: the UNRESEARCHED gap (a page setting carrying UNRESEARCHED passes the bounds check), named in its note from the task-378 retro review. The card read RUNNING. It reads OPERATOR because the close check refuses a finished word here: legs 2 and 3 pass (launch commit 670fdda9a on the board first-parent chain; docs/reports/lanes/2026-11-20/BL-CFGBOUNDS/TASK names task-395), so the refusing leg is not traced (leg 4). Separate grounder owed (no GROUNDER.md in the lane folder). The route is the operator's point 1 on task-583.
++
++Dated note 2026-12-25 (M-246, prior text kept; task-395 · Backlog card · task-588 · lane mcold588; RR-1403, operator, verbatim: 'need to review the 15 of the 22 old cards with a seperate checker', first clause of his message): separate checker Old-Card-Checker-C (read-only, ran no test, 2026-12-24; text unchanged at docs/reports/reviews/task-588/CHECKER-C.txt, sha256 ca01d31c9051) rules SOUND WITH OPEN ITEMS. Open: MED, latent: the UNRESEARCHED gap (mobile/src/lib/sliceConfig.ts:14-16, throw at :16, drift, checker :15). The commit that built this card, 4ad8c840e, deliberately kept UNRESEARCHED countable for drafts, pinned today at src/tests/surfaces/surface-conformance.logic.test.ts:1273-1275 and :1331-1333; this card's own line, to refuse it with a planted-defect test, is met for drafts by design and not met for converted mobile surfaces. The lane read at head that the converted gate already refuses it (scripts/surfaces/screen-checks.mjs:215-216) and that the missing part is the planted-defect proof; owner task-545, which gets one acceptance line from this lane. No generated slice carries the word today. LOW: lookup_stale_ms clamps up to 0 (always refetch), a design choice. Fixed or met: the eight maxbld_page_ rows; one reader; the dead debounce copy removed; the Spec 128 Rule 3 note (Spec 128:45); the clamp warns (sliceConfig.ts:21-26); a null bounds entry is named (:18, drift, checker :17). Not settled by the checker: the phone run of mobile/__tests__/sliceConfig.test.ts; whether overlay_search_permits_sheet is outside the converted manifest. Ruled by class, not one by one: the checker ruled the named, HIGH, MED and code-level findings against today's code; the other N lens findings of this card were ruled by class or not read (N = 325, docs/reports/lanes/2026-11-20/BL-CFGBOUNDS/FINDINGS.md; the checker's count is 325). Earlier review outside the repo: none (no retro/BL-CFGBOUNDS folder). The 'Separate grounder owed' of the task-583 note is answered in part by this separate checker; the close check's own GROUNDER.md is still absent. Cites read at board head 75455b5c5 (lane head fb0039071; no code file changed between); drift marked where a line moved. Status unchanged; this note does not mark the card BUILT or DONE.
+ <!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-403 - FOLD.TABLE-Rule-list-rows-for-generated-reports-and-the-settings-seed.md b/backlog/tasks/task-403 - FOLD.TABLE-Rule-list-rows-for-generated-reports-and-the-settings-seed.md
+deleted file mode 100644
+index 05bca86e6c7bbac6f065a583dd458eb18a1c082e..0000000000000000000000000000000000000000
+--- a/backlog/tasks/task-403 - FOLD.TABLE-Rule-list-rows-for-generated-reports-and-the-settings-seed.md	
++++ /dev/null
+@@ -1,40 +0,0 @@
+----
+-id: TASK-403
+-title: FOLD.TABLE Rule-list rows for generated reports and the settings seed
+-status: LATER
+-assignee: []
+-created_date: '2026-11-20T16:34:00Z'
+-updated_date: '2026-11-24T18:41:00Z'
+-labels:
+-  - dead
+-milestone: m-1
+-dependencies: []
+-type: build
+-ordinal: 103012
+----
+-
+-## Description
+-
+-<!-- SECTION:DESCRIPTION:BEGIN -->
+-Validated before writing by a separate read-only grounder (2026-11-20; verdict relayed to the operator; it ran no tests). Operator, 2026-11-20, verbatim: "Add this as Mcfix Z tasks - and show me that it works - ensure to validate it before you build these tasks" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, entry "Operator ORDERS the McFix Z tasks"). Why: on 2026-11-20 eight lane branches were folded onto the board by a raw fast-forward merge with reviews done as messages and no GROUNDER.md; the close check (scripts/hooks/check-lane-close.mjs) runs only when a task moves to finished, so it never ran. Two paths lanes touched on 2026-11-20 match no row of scripts/analysis/rule-lists.json, so a task naming them is refused at launch: docs/reports/generated/** and scripts/seeds/logic_variables.json. Scope: one row each, naming the rule lists that govern them (the generators own specs; Spec 132 core.8 for the seed). Data only. Acceptance: resolveTask no longer refuses those paths; the table test covers both. Files: scripts/analysis/rule-lists.json, src/tests/backlog/rule-lists.logic.test.ts
+-<!-- SECTION:DESCRIPTION:END -->
+-
+-## Definition of Done
+-<!-- DOD:BEGIN -->
+-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+-<!-- DOD:END -->
+-
+-## Implementation Notes
+-
+-<!-- SECTION:NOTES:BEGIN -->
+-McFix V2 review 2026-11-20 (orchestrator recommendation, not a ruling; status not changed by hand): SUPERSEDED by V2.LIST (its rows are part 2 there). Recommend DROPPED once V2.LIST is on the board.
+-<!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-405 - FOLD.RETRO-The-tasks-folded-on-2026-11-20-get-their-grounder-files-or-a-recorded-ruling.md b/backlog/tasks/task-405 - FOLD.RETRO-The-tasks-folded-on-2026-11-20-get-their-grounder-files-or-a-recorded-ruling.md
+index 00f1c62419cc74f1068d90d0b1c1e78a2e03d2f0..91a36e6ddee330e10a76087a4e931b021c3b972e 100644
+--- a/backlog/tasks/task-405 - FOLD.RETRO-The-tasks-folded-on-2026-11-20-get-their-grounder-files-or-a-recorded-ruling.md	
++++ b/backlog/tasks/task-405 - FOLD.RETRO-The-tasks-folded-on-2026-11-20-get-their-grounder-files-or-a-recorded-ruling.md	
+@@ -6,7 +6,7 @@ title: >-
+ status: LATER
+ assignee: []
+ created_date: '2026-11-20T16:34:00Z'
+-updated_date: '2026-11-24T18:41:00Z'
++updated_date: '2026-12-25T03:53:00Z'
+ labels:
+   - dead
+ milestone: m-1
+@@ -39,4 +39,6 @@ Validated before writing by a separate read-only grounder (2026-11-20; verdict r
+ 
+ <!-- SECTION:NOTES:BEGIN -->
+ Operator, 2026-11-20, verbatim: "I dont want to rule on every single fold." So: grounder files for every task named here; no per-task acceptance is asked of him.
++
++Dated note 2026-12-25 (M-246, prior text kept; task-405 · Backlog card · task-588 · lane mcold588; RR-1403, operator, verbatim: 'need to review the 15 of the 22 old cards with a seperate checker', first clause of his message): RR-1403 had three separate checkers rule 15 of the folded cards; the texts are under docs/reports/reviews/task-588 (CHECKER-A.txt, CHECKER-B.txt and CHECKER-C.txt, saved unchanged); the per-task GROUNDER.md files are not made; the card stays open for the operator's word. Status unchanged.
+ <!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-411 - FIX.AREA-FACTOR-The-lead-detail-API-serves-the-area-already-converted-the-two-typed-phone-copies-of-the-factor-are-deleted.md b/backlog/tasks/task-411 - FIX.AREA-FACTOR-The-lead-detail-API-serves-the-area-already-converted-the-two-typed-phone-copies-of-the-factor-are-deleted.md
+index b947eee1c0c549be4199321a220c70aecaa7dc76..4d4012e5b111e39ed8fdb3483ad393156968e0bc 100644
+--- a/backlog/tasks/task-411 - FIX.AREA-FACTOR-The-lead-detail-API-serves-the-area-already-converted-the-two-typed-phone-copies-of-the-factor-are-deleted.md	
++++ b/backlog/tasks/task-411 - FIX.AREA-FACTOR-The-lead-detail-API-serves-the-area-already-converted-the-two-typed-phone-copies-of-the-factor-are-deleted.md	
+@@ -7,7 +7,7 @@ status: OPERATOR
+ assignee:
+   - '@lane-BL-AREAFACTOR'
+ created_date: '2026-11-20T18:27:00Z'
+-updated_date: '2026-12-24T22:41:00Z'
++updated_date: '2026-12-25T03:53:00Z'
+ labels:
+   - dead
+ milestone: m-1
+@@ -64,4 +64,6 @@ Operator ruling 2026-11-20 (MORNING-DECISIONS.md entry 'Operator RULES on five o
+ 2026-11-20 BL-AREAFACTOR: commit 5b58e9ea0 (pre-rebase sha) was filed under MF-83 as the home row of the units ruling, by the lane's choice (RR-0332 allows a McFix task to file under the row that built what it fixes), after the gate refused a commit with no McFrontend task (FAIL:C:no-mf-task, FAIL:P:no-record). It lands only the factor half; the units rule lock stays OWED (src/tests/surfaces/report-units.logic.test.ts is not written here). The units rule id was dropped from the commit message after the gate refused FAIL:C:owed:FE-44 (an owed rule may be cited only when its lock lands with red evidence in the same commit). The fix round 3 restamped 105 goldens fingerprint-only after the formats.area registry rename (docs/reports/red-evidence/task-411/restamp-fingerprint-only.txt: other changes 0); Files line extended through the CLI for the regenerated schema files and goldens. Lenses not re-run since round 2 (by instruction).
+ 
+ Dated note 2026-12-24 (M-246, prior text kept; task-411 · Backlog card · task-583 · lane mctrue583; RR-1377 authorising this card, operator, verbatim: '1 yes 2 yes 3 after.'): the work landed at 6bf322314, fold da49bc702, on origin. The card read RUNNING. It reads OPERATOR because the close check refuses BUILT or DONE here: legs 2 and 3 pass (launch commit 672bc10a8 on the board first-parent chain; docs/reports/lanes/2026-11-20/BL-AREAFACTOR/TASK names task-411), so the refusing leg is not traced (leg 4). Separate grounder owed (no GROUNDER.md in the lane folder). The route is the operator's point 1 on task-583.
++
++Dated note 2026-12-25 (M-246, prior text kept; task-411 · Backlog card · task-588 · lane mcold588; RR-1403, operator, verbatim: 'need to review the 15 of the 22 old cards with a seperate checker', first clause of his message): separate checker Old-Card-Checker-B (read-only, ran no test, 2026-12-24; text unchanged at docs/reports/reviews/task-588/CHECKER-B.txt, sha256 b210856a4b75) rules SOUND WITH OPEN ITEMS, all LOW. Open: the phone schema is looser than the server, LOW, deliberate (mobile/src/lib/schemas.ts:204 against src/app/api/leads/detail/[id]/types.ts:15); no Spec 99 note for the new field, LOW; a later typed factor copy at mobile/src/constants/buildAnimation.ts:61, LOW, illustrative and pinned to the seed, outside this card's two named copies; the phone tests unproven. Confirmed as history: no grounder, red proven only by a refused commit, the phone tests unrun. Fixed or met: the formatSqft input unit and the alt_formatter unit; the fingerprints restamped (f00af29ed); the Build paragraph. Not settled by the checker: the surface_descriptors seed row (surface-126-p5#1); the --check scripts. Ruled by class, not one by one: the checker ruled the named, HIGH, MED and code-level findings against today's code; the other N lens findings of this card were ruled by class or not read (N = 232, docs/reports/lanes/2026-11-20/BL-AREAFACTOR/FINDINGS.md; the checker's count is 232, about 190 of them ruled by class). Earlier review outside the repo: none found. The 'Separate grounder owed' of the task-583 note is answered in part by this separate checker; the close check's own GROUNDER.md is still absent. Cites read at board head 75455b5c5 (lane head fb0039071; no code file changed between); drift marked where a line moved. Status unchanged; this note does not mark the card BUILT or DONE.
+ <!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-413 - GOLDEN.EXEMPT-generated-golden-before-images-are-exempt-from-review-material.md b/backlog/tasks/task-413 - GOLDEN.EXEMPT-generated-golden-before-images-are-exempt-from-review-material.md
+deleted file mode 100644
+index 59fdd11427c54c239f3256313ca662a2f190ebf9..0000000000000000000000000000000000000000
+--- a/backlog/tasks/task-413 - GOLDEN.EXEMPT-generated-golden-before-images-are-exempt-from-review-material.md	
++++ /dev/null
+@@ -1,35 +0,0 @@
+----
+-id: TASK-413
+-title: GOLDEN.EXEMPT generated golden before-images are exempt from review material
+-status: LATER
+-assignee: []
+-created_date: '2026-11-20T23:40:00Z'
+-updated_date: '2026-11-24T18:41:00Z'
+-labels:
+-  - dead
+-milestone: m-1
+-dependencies:
+-  - TASK-410
+-type: build
+-ordinal: 113012
+----
+-
+-## Description
+-
+-<!-- SECTION:DESCRIPTION:BEGIN -->
+-Card opened 2026-11-20 by the orchestrator from the plan of task-399 (section 9), Spec 137 rule 2. Operator approved the item (RR-0336, item 2 of the list put to him: exempt the 36 generated golden before-images). Covers the task-410 findings plan-error-paths#6 and plan-plan-review-deepseek#4 (a single file over the review bound; grounder file docs/reports/lanes/2026-11-20/BL-V2WHOLE/GROUNDER.md). Scope: exempt globs in the table, with its test. Not started; plan and panel before launch. Files: scripts/analysis/rule-lists.json, src/tests/backlog/rule-lists-table.logic.test.ts
+-<!-- SECTION:DESCRIPTION:END -->
+-
+-## Definition of Done
+-<!-- DOD:BEGIN -->
+-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+-<!-- DOD:END -->
+diff --git a/backlog/tasks/task-428 - MCFIX.CLEANUP-The-board-made-to-match-the-operators-rulings-on-finished-and-dropped-McFix-tasks-the-unused-pack-files-removed.md b/backlog/tasks/task-428 - MCFIX.CLEANUP-The-board-made-to-match-the-operators-rulings-on-finished-and-dropped-McFix-tasks-the-unused-pack-files-removed.md
+index e7f3953a036846dcc8cfed56946827dfec5b71ea..d41d31dc800451a0825cac3addb81bc6557816ae 100644
+--- a/backlog/tasks/task-428 - MCFIX.CLEANUP-The-board-made-to-match-the-operators-rulings-on-finished-and-dropped-McFix-tasks-the-unused-pack-files-removed.md	
++++ b/backlog/tasks/task-428 - MCFIX.CLEANUP-The-board-made-to-match-the-operators-rulings-on-finished-and-dropped-McFix-tasks-the-unused-pack-files-removed.md	
+@@ -6,7 +6,7 @@ title: >-
+ status: LATER
+ assignee: []
+ created_date: '2026-11-21T22:41:00Z'
+-updated_date: '2026-11-24T18:41:00Z'
++updated_date: '2026-12-25T03:53:00Z'
+ labels:
+   - dead
+ milestone: m-1
+@@ -34,3 +34,9 @@ Card opened 2026-11-21 by the orchestrator, Spec 137 rule 2, on the operator's a
+ - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+ - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+ <!-- DOD:END -->
++
++## Implementation Notes
++
++<!-- SECTION:NOTES:BEGIN -->
++Dated note 2026-12-25 (M-246, prior text kept; task-428 · Backlog card · task-588 · lane mcold588; RR-1403, operator, verbatim: 'need to review the 15 of the 22 old cards with a seperate checker', first clause of his message): task-588 carries out the drop and closed-superseded part of this card for task-377, task-385, task-400, task-403 and task-413: task-385, task-403 and task-413 were set DROPPED with the rulings quoted and then archived, task-400 was archived as it read (DROPPED), and task-377 is set DROPPED in the next commit of this lane on the operator's 'approved' of 2026-11-20 (MORNING-DECISIONS.md:1609-1610); task-404 is left for the operator (task-588 operator point 3). Part 2 of this card (the 45 unused pack files and the README section) is still owed here. Status unchanged.
++<!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-496 - DB-card-the-task-486-recompute-rehearsed-on-the-test-stack-then-run-on-dev-on-the-operators-typed-GO-three-fitted-rows-for-every-stored-lot.md b/backlog/tasks/task-496 - DB-card-the-task-486-recompute-rehearsed-on-the-test-stack-then-run-on-dev-on-the-operators-typed-GO-three-fitted-rows-for-every-stored-lot.md
+index d445f5be672ead77a165fe0d8ddaa532877e6add..1cd945f9bad99dd75a93e20e814e9bafbec99e8c 100644
+--- a/backlog/tasks/task-496 - DB-card-the-task-486-recompute-rehearsed-on-the-test-stack-then-run-on-dev-on-the-operators-typed-GO-three-fitted-rows-for-every-stored-lot.md	
++++ b/backlog/tasks/task-496 - DB-card-the-task-486-recompute-rehearsed-on-the-test-stack-then-run-on-dev-on-the-operators-typed-GO-three-fitted-rows-for-every-stored-lot.md	
+@@ -3,11 +3,11 @@ id: TASK-496
+ title: >-
+   DB card: the task-486 recompute, rehearsed on the test stack then run on dev
+   on the operator's typed GO (three fitted rows for every stored lot)
+-status: RUNNING
++status: OPERATOR
+ assignee:
+   - '@lane-mcdb496'
+ created_date: '2026-12-03T14:58:00Z'
+-updated_date: '2026-12-07T14:04:00Z'
++updated_date: '2026-12-25T03:55:00Z'
+ labels:
+   - LANE-RECORDS
+   - McBylaws
+@@ -58,6 +58,8 @@ Not in scope: production; migration 338 (tasks 142 and 143); the re-runs that ca
+ Depends on: task-486 (BUILT and pushed).
+ 
+ Size: a job folder and records; no review-range diff expected.
++Grounded: job MB119-GO2 PASS 2026-12-07 on dev (migration 340); its stored figures were later superseded by the recompute of task-571, which is BUILT; lane mcdb496 was retired by the operator, RR-1404, operator, verbatim: '2. done.'; per the orchestrator's record the four held McBylaws rows were applied unchanged after the retirement; the stage 1 build note and context-r2.md of commit 8594b9d84 are carried onto the board in lane mcold588; the close check refuses BUILT or DONE here at leg 3 because no lane report folder holds a TASK file naming task-496.
++Recommendation: leave at OPERATOR until the close route of RR-1400 point 1 is ruled; nothing is owed by a lane.
+ <!-- SECTION:DESCRIPTION:END -->
+ 
+ ## Definition of Done
+@@ -657,4 +659,9 @@ DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-496-v4 replaces v
+ DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-496-v5 replaces v4 after the plan grounder Marlin-Rule-P496 fold-checked v4 and found one new HIGH (N1): the job blocks are always run by absolute path, because the alive check of the long step matches the block path in the running command; three one-sentence points (N2 to N4) are folded with it. Operator rulings today: RR-0861 (storage over the 1,650 line on dev, this job only: yes) and RR-0862 (one read-only look at dev before the rehearsal: yes; run 08:58, start state as the plan assumed, ~/Buildo-scratch/lanes-20261207/mcdb496/dev-read/dev-read.out).
+ 
+ 2026-12-07 taken on the board at lane launch (lane mcdb496, worktree /Users/brettpreston_macmini/Buildo-wt-mcdb496, branch wf2/mcdb496), RR-0240
++
++2026-12-07 stage 1 build (lane mcdb496): job folder ~/Buildo-scratch/dbjobs/MB119-GO2 built from MB119-RECAP/blocks per PLAN-496-v5 section 3 (form B, no driver); MB119-RECAP read only. New: blocks/p0.zsh, rehearse.zsh, blocks/moves.cjs, blocks/audit-count.sql.txt, the keys files (inc6-517df6c22.json byte copy, pin-cc64627fb.json, new-keys.json 94 a lot, census-want.json, moves-want.tsv, settings-want.json, audit-want.txt). Dry tests on files: 58 PASS, 0 FAIL (dry/out/SUMMARY.txt). Waits on the orchestrator: the two expected audit counts (catalogue :144 and :148) from blocks/audit-count.sql.txt on the test stack post rows; until then audit-want.txt holds a PENDING placeholder that makes keys_ok refuse, and BLOCKS.sha256 is not pinned.
++Deviations from the plan text, recorded: (1) the audit query is one pinned file, blocks/audit-count.sql.txt, used by the orchestrator now and by c3; (2) census.cjs derive takes --want-computed (pin CENSUS_COMPUTED 11526) for idem#1; (3) keys_ok also refuses while audit-want.txt holds a placeholder; (4) the lot 173273 check reads c3-rows.tsv (rear_yard_fit_m at 5 decimal places) so it is testable on files; (5) a marker must name r-restore on both targets, the test-stack drill runs r-restore from step verified with no marker; (6) the warn-row count reads status computed and value above the catalogue bound, a lane reading, recorded only, not pinned.
++
++Dated note 2026-12-25 (M-246, prior text kept; task-496 · Backlog card · task-588 · lane mcold588; RR-1404, operator, verbatim: '2. done.', his report that lane mcdb496 is retired): status OPERATOR set last by lane mcold588 under design rulings G1 to G3 of task-588, not BUILT: the lane that would close this card is retired, and the close check refuses BUILT or DONE at leg 3 (check-lane-close.mjs:841, no lane report folder holds a TASK file naming task-496); task-583 ruling F2 wanted BUILT with task-571 named, which only a lane close can give. The stage 1 build note and docs/reports/reviews/task-496/context-r2.md of commit 8594b9d84 are carried onto the board by cherry-pick (--no-commit, then git commit -C 8594b9d84 through the real hooks) as commit 2917ffb90 in lane mcold588, with the same patch id. Branch wf2/mcdb496 still holds 8594b9d84: do not merge it (it would conflict on the updated_date line and the notes tail) and do not prune it until the operator has seen the fold; deleting the branch is the operator's act. Undo: backlog task edit task-496 -s RUNNING and revert the commits.
+ <!-- SECTION:NOTES:END -->
+diff --git a/backlog/tasks/task-545 - McApp-card-the-phones-non-report-pages-match-their-approved-mocks-the-splash-and-connecting-screen-the-lookup-bottom-two-lines-the-loading-animation-departures-from-Mock-10-Tracked-Lots-and-Account-layout-RR-1101.md b/backlog/tasks/task-545 - McApp-card-the-phones-non-report-pages-match-their-approved-mocks-the-splash-and-connecting-screen-the-lookup-bottom-two-lines-the-loading-animation-departures-from-Mock-10-Tracked-Lots-and-Account-layout-RR-1101.md
+index 66eb49310f078978d08676b4382aba38a00fe598..27600c8816252e1b1d81946ccf435279deb20d0d 100644
+--- a/backlog/tasks/task-545 - McApp-card-the-phones-non-report-pages-match-their-approved-mocks-the-splash-and-connecting-screen-the-lookup-bottom-two-lines-the-loading-animation-departures-from-Mock-10-Tracked-Lots-and-Account-layout-RR-1101.md	
++++ b/backlog/tasks/task-545 - McApp-card-the-phones-non-report-pages-match-their-approved-mocks-the-splash-and-connecting-screen-the-lookup-bottom-two-lines-the-loading-animation-departures-from-Mock-10-Tracked-Lots-and-Account-layout-RR-1101.md	
+@@ -7,7 +7,7 @@ title: >-
+ status: LATER
+ assignee: []
+ created_date: '2026-12-11T16:47:00Z'
+-updated_date: '2026-12-23T10:08:00Z'
++updated_date: '2026-12-25T03:55:00Z'
+ labels:
+   - LANE-PHONE
+   - McApp
+@@ -68,6 +68,7 @@ Text: drafter Sonnet-Draft-PhonePages (read-only), ~/Buildo-scratch/lanes-202612
+ - [ ] #12 Tracked Lots: the title carries tracking -0.22 px and the top bar has the --sh-1 shadow (tracked-lots.html:97, :89); the rest equals the mock by test; at default Text Size the page equals the mock by screenshot at 390.
+ - [ ] #13 Account layout-only items per table 5 are built and golden-tested; the rows that need data or a ruling are not drawn.
+ - [ ] #14 Every golden and generated file on the Files line equals its writer's output. Each commit carries red evidence and goes through the real hooks; the full suite and phone tests pass.
++- [ ] #15 A converted surface whose descriptor declares the mobile platform cannot carry the placeholder word UNRESEARCHED in any config page setting: the refusal that already exists (scripts/surfaces/screen-checks.mjs SV-DESC through unresearchedCount, which counts config) is proved for a page setting by a planted-defect test that is red with the word in debounce_ms, min_query_len or lookup_stale_ms of a converted mobile descriptor and green without it, and the emitter (scripts/surfaces/emit-mobile-surfaces.mjs, converted ids only) refuses the same case unless the planner shows the screen checks always run first; draft descriptors keep the word (Spec 126:398) and the two validator tests in src/tests/surfaces/surface-conformance.logic.test.ts that pin the draft case (:1273 and :1333) are not changed; owed from task-378 and task-395 (MED, latent: no generated slice carries the word today and mobile/src/lib/sliceConfig.ts throws at module load if one did); RR-1018; its planner adds the schema, emitter and test paths to the Files line at its plan, and the line may wait long because this card's subject is matching the phone pages to their mocks.
+ <!-- AC:END -->
+ 
+ ## Definition of Done
+diff --git a/backlog/tasks/task-90 - ST.N1-Land-the-McStorage-policy-v2-amendments-in-one-M-246-batch-after-push-6-and....md b/backlog/tasks/task-90 - ST.N1-Land-the-McStorage-policy-v2-amendments-in-one-M-246-batch-after-push-6-and....md
+index 477f49614aa46b68f06b3a5522dc5aa90704484a..44ed74da1d1b7cc680298a33596f1b99f66ac754 100644
+--- a/backlog/tasks/task-90 - ST.N1-Land-the-McStorage-policy-v2-amendments-in-one-M-246-batch-after-push-6-and....md	
++++ b/backlog/tasks/task-90 - ST.N1-Land-the-McStorage-policy-v2-amendments-in-one-M-246-batch-after-push-6-and....md	
+@@ -7,7 +7,7 @@ status: OPERATOR
+ assignee:
+   - '@lane-BL-STN1'
+ created_date: '2026-11-19T04:57:00Z'
+-updated_date: '2026-12-24T22:42:00Z'
++updated_date: '2026-12-25T03:53:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - dead
+@@ -102,4 +102,6 @@ Correction (2026-11-20): the earlier notes and the doc-16 header named commits b
+ Operator 2026-11-20, verbatim: "Task 370 yes . approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1427; the table put to him is quoted in that entry). Closes after task-387 corrects Spec 126:810 ("failed compute shows a closed reason"), overturned by the operator ruling C2 (a) of 2026-11-20.
+ 
+ Dated note 2026-12-24 (M-246, prior text kept; task-90 · Backlog card · task-583 · lane mctrue583; RR-1377 authorising this card, operator, verbatim: '1 yes 2 yes 3 after.'): the landed part is b44c739d7, d5b7ca8f4, bc48872bf, aa8b5a7b0, e397aae12, on origin; open: acceptance lines 2, 4 (in part), 5 (the separate grounder), 6, 7 and 8 are unticked (its notes call 2, 6 and 8 not applicable and 5 owed), and the amendments waiting on open points ST-OP1, ST-OP3 and ST-OP4 still wait on the operator. The card read RUNNING. It reads OPERATOR because the close check refuses a finished word here: leg 3, no lane report folder holds a TASK file naming task-90 (check-lane-close.mjs:841; docs/reports/lanes/2026-11-20/BL-STN1 exists without one); leg 2 passes (launch commit c4496e915 on the board first-parent chain). Separate grounder owed (no GROUNDER.md in the lane folder). The route is the operator's point 1 on task-583.
++
++Dated note 2026-12-25 (M-246, prior text kept; task-90 · Backlog card · task-588 · lane mcold588; RR-1403, operator, verbatim: 'need to review the 15 of the 22 old cards with a seperate checker', first clause of his message): separate checker Old-Card-Checker-B (read-only, ran no test, 2026-12-24; text unchanged at docs/reports/reviews/task-588/CHECKER-B.txt, sha256 b210856a4b75) rules SOUND WITH OPEN ITEMS. Open: MED, docs only: the A-ST3 ceiling clause (ST-OP1) is unruled; no operator number was found, and the register says the ceiling clause waits (docs/specs/01-pipeline/69a_mcbylaw_register.md:700, drift, checker :698); task-273 (L.5a measure) is LATER. MED, docs only: A-ST5b (the tester's 309 rows, ST-OP4) has an operator answer, 'whatever is prudent' (2026-11-18, MORNING-DECISIONS.md:719); the orchestrator's reading there, no special case for testers (A-ST5b not adopted), is not a ruling; the register still reads until ruled this is OPEN (69a:697), so a ruling or an explicit acceptance is owed. Both points are policy wording with no code owner (RR-1018) and go on the operator list of task-588. LOW: the REPORT.md OPEN items 1-5 are unruled operator questions; LOW: the statements REPORT.md leaves for the orchestrator (MB-75 and MB-76 Status lines, task texts 265, 267, 281, 292), not re-checked. Closed: A-S88, rule P9 and the FE-39 cost sentence (RR-0934, RR-0939, task-526, 5f97e93d3 and 9ca06f2ff), so the open point 3 waits wording of the task-583 note is stale. Met: Spec 126:814; the landed notes present; AC1 and AC3. Not settled by the checker: AC5, no GROUNDER.md in the lane folder, though an in-lane grounder round ran (bc48872bf, aa8b5a7b0); any ruling on the ceiling after the lines it read. Ruled by class, not one by one: the checker ruled the named, HIGH, MED and code-level findings against today's code; the other N lens findings of this card were ruled by class or not read (N UNVERIFIED: docs/reports/lanes/2026-11-20/BL-STN1/FINDINGS.md holds the lane's own F-1 to F-12, and the lens findings are triaged by id in TRIAGE.md; the checker stated none). Earlier review outside the repo: none. The 'Separate grounder owed' of the task-583 note is answered in part by this separate checker; the close check's own GROUNDER.md is still absent. Cites read at board head 75455b5c5 (lane head fb0039071; no code file changed between); drift marked where a line moved. Status unchanged; this note does not mark the card BUILT or DONE.
+ <!-- SECTION:NOTES:END -->

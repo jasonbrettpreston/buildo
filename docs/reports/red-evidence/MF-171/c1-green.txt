@@ -1,0 +1,25 @@
+# task-586 C1 green evidence (six source files + the two test files, on parent 3e1aab628)
+## Self-check (Spec 126 11b.2 server-built view; Spec 135 fe.67, fe.68; plan Commits C1 list), each PASS/FAIL with what verified it
+1. PASS the key is additive and absent when no member: RF-7 (key removed, the page JSON equals the page from the same inputs without forms), RF-5 (no member cases send no key).
+2. PASS the closed schema is strict at every level: RF-8 (each malformed entry dropped whole by validRoofForms and refused by ReportPageViewSchema); RF-6 schema case.
+3. PASS no half page: other build errors still 500: the page build (mobilePageView of the response) is unchanged; roofFormsOf catches only its own builds; RF-6 read-error 500; RF-14 a failed member build serves the page with one warn.
+4. PASS the flow imports no logger and holds no non-null assertion: grep of src/lib/parcels/lookup-flow.ts finds 0 logInfo/logWarn/logError tokens; the added lines of the six files hold 0 matches of the consumer-parcel-lookup.infra.test.ts non-null regex.
+5. PASS no option literal and no maths in core.ts: the added lines of the six files hold 0 quoted option ids; the core.ts additions use comparisons only (no + - * /, no Math or Number).
+6. PASS lot.response is not mutated: RF-12 (JSON snapshot equal after the build); formCopy builds new values, flags and maps.
+7. PASS the first picture batch is unchanged in size: the first readOptionPictureSet call takes the same facts and options (one const); the form pictures are a second call after it (RF-1, RF-13).
+8. PASS the fast read sends no key: RF-7 fast case; roofFormsOf is not called when fast is set.
+9. PASS the goldens are byte-identical to the launch head: below.
+## Golden checks on the C1 tree
+  # C1 golden checks at 3e1aab628 (working tree), baseline launch head 33b039f63
+  $ npx tsx scripts/surfaces/report-page-capture.ts --check
+  page goldens current (56 and the landing sample)
+  exit 0
+  $ npx tsx scripts/surfaces/report-capture.ts --check
+  report-capture checked 72 goldens; 0 stale
+  exit 0
+  $ git diff --exit-code 33b039f6353d46b92b45eabcb41c4a970b1809db -- src/tests/fixtures/report-page/ src/tests/fixtures/surfaces/report/ scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+  exit 0
+  golden files: 56 under report-page, 73 under surfaces/report
+## The related run of the pre-commit hook on this exact content (dry-run attempt refused only at commit-msg by its dry-run subject; the landed C1 commit's own hook tail is kept in the lane report)
+   Test Files  68 passed | 5 skipped (73)
+        Tests  2428 passed | 24 skipped | 1 todo (2453)

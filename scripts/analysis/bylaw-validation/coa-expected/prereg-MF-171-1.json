@@ -1,0 +1,99 @@
+{
+ "$comment": "Pre-registration, task MF-171 (task-586, side-lane server card ROOF.FORMS: both roof forms of a shown Option 3 or 4 sent to the phone as one optional page key roof_forms, keyed by option id, derived at every read from the stored rows; additive and server only; lane mcroof586), prereg 1, round 315 (claimed in ~/Buildo-scratch/ids/round-315 for this lane), committed alone with the panel record and the review context (commit 0) before any frontend path of task-586 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-171-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves and no stored record moves: the card reads rows the projection already reads and writes nothing. Every CoA total is copied by script from prereg-MB-122-2.json (round 313, the newest prereg round on this tip), not typed. rules[] holds the RULED Spec 135 rows the plan rests on (FE-67: an invalid entry is dropped whole; FE-68: an empty or absent list gives no part), each read RULED at the commit 0 parent 33b039f63 by cite-parse.mjs isRuled.",
+ "schema": "coa-round-prereg-v1",
+ "round": 315,
+ "task": "MF-171",
+ "rules": [
+  "FE-67",
+  "FE-68"
+ ],
+ "rulings": [
+  "RR-1393 (\"maybe just 10K for both and the upper limit - can we combine this will another similar task - like this - let's resolve these with one card or task for the side lane if possible\"): the side-lane card; this card keeps the roof-forms part (RR-1394 split)",
+  "RR-1350 (\"Depending on the option selected the siwpe up page changes as per the mock\"): each roof form carries its own section, scene and main picture",
+  "RR-1394 (orchestrator, reversible): the build size limit, the cost-rate refresh and the recompute moved to task-587",
+  "RR-1395 (orchestrator, reversible): the two generated golden folders are on the Files line for the tool only and must not change",
+  "RR-1242 (\"are A thru F in the plan\"): the plan carries checklist stages A to F"
+ ],
+ "plan_ref": "backlog task-586 Implementation Plan (Plan sha256:57e85ffd356b), plan review round 1 ruled by docs/reports/reviews/task-586/GROUNDER-PLAN.md with TRIAGE-PLAN.md, fold checked by FOLD-CHECK.md and GROUNDER-PLAN-2.md (design rulings A1 to L1)",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "RF-1 RF-2 RF-3 RF-3b RF-4 RF-5 RF-7 RF-8 RF-9 RF-10 RF-11 RF-12 RF-13 RF-14 src/tests/report-roof-forms.logic.test.ts the member rule on shown options, stored flags, no member when the headline fails closed, the other form's section, size, scene and picture, additive key, closed validator, lot.response unchanged, failed second picture call, failed member build",
+  "RF-6 src/tests/parcel-routes.security.test.ts (GUARD) refusal bodies and a held lot carry no roof_forms; the strict schema refuses a malformed entry"
+ ],
+ "expected_repin": [],
+ "expected_other_moves": [
+  "none: the 40 report-page goldens, the 32 surface goldens and web_landing.sample.json are byte-identical (both capture checks and git diff --exit-code at C0b, C1 and close); no stamp, record shape, whitelist or declaration moves"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ }
+}

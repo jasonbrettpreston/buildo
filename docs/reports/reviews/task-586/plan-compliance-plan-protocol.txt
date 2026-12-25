@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-24T19:55:31.109Z file_sha256=6558d6193a997065fa48d52477d4d8b503dca1275a1f0ed39a88b301c430db92 prompt_sha256=1ec0a1358adcf7e2083d158a2294d56fda97e4a1fec8cb3f18bed4e6f65238ad
+🔍 Lens review of docs/reports/reviews/task-586/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #2 "The page response carries roof_forms for every option with two roof forms, validated by a closed server schema" — plan RF-5 "o8 has roof_forms 2 in the page table (report-page.json section o8) but no scenario, no roof_flat_o8 flag and is not ready, so it is hidden" and open choice 5 "o8 gets no member. Rule: fe.41 and the ready rule (project.ts:701-709)." — clause unmet for o8: an option whose page-table section has two roof forms gets no member, and fe.41 and the ready rule are not pasted clauses — amend the card's What and AC #2 to "every shown option with two roof forms" and put the o8 exclusion in the card's Not in scope, or carry o8 with null sections.
+
+BUG severity=HIGH — card "Shares no file with task-578 (planner and Scope-Grounder-E3; the plan repeats the check with plan-readers, generated files included)." — "The folders are also on task-578, which does change them; this card leaves them alone, so the two lanes do not meet there." against the card Files line "src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/" — the Files line shares two folders with task-578 while the card says no file is shared, and RR-1395 is cited only, not pasted — drop the two folders from the Files line (list them read-only in the Readers block) or amend the card's Shares-no-file sentence and paste the ruling that allows it.
+
+BUG severity=MED — AC #4 "the lane reports size at each commit against the stop" — plan "The lane reports measured size after C0 and after C1." against its own commit list "C0b: the red test and red evidence" — C0b is a commit and no size report is planned for it — add C0b to the size-report list (A1 and the Size section) so every commit C0, C0b, C1 reports measured size.
+
+DEFER severity=LOW — AC #1 "Tests first, proven red then green: report-roof-forms ( ... not-entitled and read-error responses carry no key)." — plan RF-6 "This is a guard and is green on today's tree." — the not-entitled and read-error cases are guarded but not red-then-green as AC #1 words it, only shown red by a scratch mutation — record in the card's AC #1 evidence that RF-6's red proof is the mutation run in docs/reports/red-evidence/MF-171/ so the deviation is visible to the operator.
+
+DEFER severity=LOW — RR-1393 verbatim "maybe just 10K for both and the upper limit" — plan "Total about 73,000 against the 120,000 stop." — the operator's stated figure is about one seventh of the planned size and the plan compares only against the 120,000 stop — record at the sitting that RR-1238's registered 60,000 to 80,000 band supersedes the 10K figure, or cut the card back to 10K.
+
+DEFER severity=LOW — plan-protocol §5.5 "every task carries an estimate (MEASURED with source, or GUESS labelled)" — plan "Size (review diff bytes, estimated from the counts precedent 1c74c33f9, which measured 13,588 for four source files and 14,369 for its test)" — the estimate is neither MEASURED with source nor labelled GUESS — label it GUESS with the precedent source or replace it with a measured figure.
+
+DEFER severity=MED — plan-protocol §4 step 3 "BUILD PASS on the artifacts + PUSH REVIEW in advance (each push's contents, suite, gates, commit-msg trailers, ids, operator tty step)" — plan "C1 (build): the five source files, then green evidence. Message trailers: Task: task-586 and McFrontend-Task: MF-171." and checklist "D1 to D5: McFrontend queue row before the re-issue; name scan; launch dry run. Result: pending." — the plan has commit trailers but no push review (contents, suite, gates, ids, operator tty step) — add a push review block before the sitting.
+
+MET — AC #3 — plan "At close, confirm that task-575's owed row (AC #3) is present; if it is missing, write it through the backlog CLI with AC #3's text." — the owed row is confirmed at close with the AC #3 text.
+MET — AC #4 (checklist half) — plan "#### Checklist A to F (mcadopt-standard §4)" with A1 to F1 — all six stages are in the plan.
+MET — card What "no catalogue change, so no stored-record stamp moves and no recompute is needed" — plan "C1 changes no catalogue, switchboard, row-count or whitelist pin" and "Database: adds no table, no migration and no SQL" — no stamp moves and no recompute.
+MET — card What "The current phone draws exactly what it draws today" — plan "The phone page schema is plain, so a server-added key is stripped (mobile/src/lib/schemas.ts:469-488)" and no phone file on the Files line.
+MET — card What "no page-table, presentation, declaration or contract-whitelist change" — plan "The contract field_whitelist is not edited." and "fix-tune.logic.test.ts:86-90 stays at 120".
+MET — AC #2 "validated by a closed server schema" — plan "roof_forms: z.record(z.string(), z.object({ shown: z.enum([...]), flat: Form, pitched: Form }).strict()).optional()" and "validRoofForms (core.ts) drops an entry with an unknown key".
+MET — AC #2 "the 40 report-page goldens and 32 surface goldens do not move" — plan "both capture checks (report-page-capture.ts --check, report-capture.ts --check)" with "git diff --exit-code on the three paths".
+MET — card Not in scope "concept and side pictures per form" — plan "Concept and side pictures per form: a later card." — kept out of this card.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 7
+Rules met: none
+
+---
+⏱  44347ms (44.3s)
+📊 Tokens — total: 24802, input: 12233, output: 12569, reasoning: 11157

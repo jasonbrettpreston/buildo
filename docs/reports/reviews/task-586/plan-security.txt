@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-12-24T19:55:31.107Z file_sha256=9202251c20dbb2ff574e894f97cf9a021c5d4258f479647d09eaaecda94aaa9c prompt_sha256=9bbd2ea4cb55e1ecfcf868ea2d961fdd81b6349abc36bf62cb853f8ca3ecdcd7
+🔍 Lens review of docs/reports/reviews/task-586/context-r1.md (model: deepseek-reasoner)
+
+Touches entitlements and PII (signed media links, parcel id in the error log), all inside the existing lookup gate; no money, no auth logic change, no admin surface.
+
+REJECT — src/lib/parcels/lookup-flow.ts "when page and pictureFacts exist, for each form that some option has stored and not shown, build one request-scoped copy of the page response" — roof_forms could expose an option's section, scene or picture to a caller who is not entitled — it is attached only after page and pictureFacts exist, so the 403, 500 and held-lot bodies carry no key, asserted by "RF-6 asserts the body has no roof_forms."
+
+REJECT — src/lib/report-projection/pictures.ts "readOptionPictureSet (:392) adds, for each option with forms, the main key mainKeyOf(option, {...facts, roof: form.roof}) of each stored form that is not shown" — the extra signed URLs might let a caller obtain media for an option they are not entitled to — every per-form picture is the caller's own already-entitled option from the same select, sign batch and deadline, and the signer importer stays pinned at one, so no scope widens.
+
+REJECT — src/app/api/parcels/lookup/types.ts "Next to scenes (:226), add roof_forms: z.record(z.string(), z.object({ shown: z.enum([...]), flat: Form, pitched: Form }).strict()).optional()." — a client could spoof roof_forms to alter server behaviour — roof_forms is server-derived, the response schema is strict, and the phone schema strips unknown keys ("a server-added key is stripped"), so nothing is accepted back from the client.
+
+DEFER severity=LOW — src/lib/parcels/lookup-flow.ts "logError('[lookup-flow]', err, { parcel })" — a parcel identifier tied to an address is written to the error log on a caught copy-build failure — same logError { parcel } convention as the rest of the flow, bounded to the error path, consider hashing or dropping the parcel id if treated as PII.
+
+VERDICT: PASS on exploitability
+Surfaces touched: entitlements, PII
+
+---
+⏱  12767ms (12.8s)
+📊 Tokens — total: 29797, input: 26607, output: 3190, reasoning: 2713

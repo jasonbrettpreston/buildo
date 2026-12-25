@@ -1,0 +1,20 @@
+# task-586 RR-1398 red evidence (parent 3525b51d5, the C1 tree; same form as C0b under ruling A of Commit-Form-Grounder-586)
+## The refused attempt: src/tests/report-roof-forms.logic.test.ts with the RR-1398 cases (title on RF-1/RF-2, the pitched B member case, pitched B with flat not stored, the pitched-footprint guard, the pitched B size case, RF-8 title and shown none cases) and the card staged, no source file. Refused by the pre-commit typecheck: no title member on RoofFormsFacts or RoofFormsEntry.
+  src/tests/report-roof-forms.logic.test.ts(142,17): error TS2339: Property 'title' does not exist on type 'RoofFormsEntry'.
+  src/tests/report-roof-forms.logic.test.ts(152,25): error TS2339: Property 'title' does not exist on type 'RoofFormsEntry'.
+  src/tests/report-roof-forms.logic.test.ts(158,46): error TS2339: Property 'title' does not exist on type 'RoofFormsEntry'.
+  src/tests/report-roof-forms.logic.test.ts(180,28): error TS2339: Property 'title' does not exist on type 'RoofFormsFacts'.
+  src/tests/report-roof-forms.logic.test.ts(182,28): error TS2339: Property 'title' does not exist on type 'RoofFormsEntry'.
+  src/tests/report-roof-forms.logic.test.ts(202,26): error TS2339: Property 'title' does not exist on type 'RoofFormsFacts'.
+  (commit refused; rc=1; HEAD stayed 3525b51d5)
+## Golden checks on the C1 tree
+  # C1b-red golden checks at 3525b51d5 (working tree), baseline launch head 33b039f63
+  $ npx tsx scripts/surfaces/report-page-capture.ts --check
+  page goldens current (56 and the landing sample)
+  exit 0
+  $ npx tsx scripts/surfaces/report-capture.ts --check
+  report-capture checked 72 goldens; 0 stale
+  exit 0
+  $ git diff --exit-code 33b039f6353d46b92b45eabcb41c4a970b1809db -- src/tests/fixtures/report-page/ src/tests/fixtures/surfaces/report/ scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+  exit 0
+  golden files: 56 under report-page, 73 under surfaces/report

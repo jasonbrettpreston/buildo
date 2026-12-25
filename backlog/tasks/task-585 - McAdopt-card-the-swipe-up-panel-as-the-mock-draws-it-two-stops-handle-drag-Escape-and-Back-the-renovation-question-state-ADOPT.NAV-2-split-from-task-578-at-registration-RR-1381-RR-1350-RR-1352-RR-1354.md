@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-24T16:42:00Z'
-updated_date: '2026-12-24T19:45:00Z'
+updated_date: '2026-12-25T01:09:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -73,6 +73,7 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242) 
 - [ ] #17 On an option change a screen reader hears the new option, the page heading takes focus, and focus is kept for the user who pressed the chip; a test pins each. Moved from task-578 (regression#13, Design ruling F1).
 - [ ] #18 The page scroll goes back to the top at an option change (pbody.scrollTop = 0, M:6900); test: scroll one option's page, press another chip, the new page starts at the top. Owed from task-578 (Design ruling I1, RR-1018).
 - [ ] #19 The press-path walk: from Renovate at lane 0 and 1, with house details entered, pressing the rows reaches option-r2 to option-r6 and every drawn renovation section on the renovation fixtures, so with task-578's walk every drawn option is reachable once the sheet and list go. Owed from task-578 (regression#4, the fold check of Plan-Grounder-W8, RR-1018).
+- [ ] #20 Owed from task-578 (RR-1018; orchestrator routing, RR-1401): in the mock comparison the renovation pages draw no category chips because that page's fixture carries no chip counts, while a real stored lot always carries them. This card gives the renovation fixture the counts as the server sends them, so the chips are drawn and measured against the mock on those pages, and the open comparison rows task-578 recorded there are closed or ruled.
 <!-- AC:END -->
 
 ## Definition of Done

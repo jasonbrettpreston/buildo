@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-11-21T22:41:00Z'
-updated_date: '2026-11-24T18:41:00Z'
+updated_date: '2026-12-25T03:53:00Z'
 labels:
   - dead
 milestone: m-1
@@ -34,3 +34,9 @@ Card opened 2026-11-21 by the orchestrator, Spec 137 rule 2, on the operator's a
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-25 (M-246, prior text kept; task-428 · Backlog card · task-588 · lane mcold588; RR-1403, operator, verbatim: 'need to review the 15 of the 22 old cards with a seperate checker', first clause of his message): task-588 carries out the drop and closed-superseded part of this card for task-377, task-385, task-400, task-403 and task-413: task-385, task-403 and task-413 were set DROPPED with the rulings quoted and then archived, task-400 was archived as it read (DROPPED), and task-377 is set DROPPED in the next commit of this lane on the operator's 'approved' of 2026-11-20 (MORNING-DECISIONS.md:1609-1610); task-404 is left for the operator (task-588 operator point 3). Part 2 of this card (the 45 unused pack files and the README section) is still owed here. Status unchanged.
+<!-- SECTION:NOTES:END -->

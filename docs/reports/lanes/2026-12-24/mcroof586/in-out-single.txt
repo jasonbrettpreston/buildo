@@ -1,0 +1,1285 @@
+diff --git a/docs/reports/panels/MF-171.json b/docs/reports/panels/MF-171.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0d33908dd5c28717159e54fc1c0ee4c66229fafa
+--- /dev/null
++++ b/docs/reports/panels/MF-171.json
+@@ -0,0 +1,26 @@
++{
++  "task": "MF-171",
++  "item": "task-586: side-lane server card ROOF.FORMS, both roof forms of a shown Option 3 or 4 sent to the phone as the optional page key roof_forms (additive, server only).",
++  "class": "E",
++  "stage": 1,
++  "date": "2026-12-24",
++  "head": "C0 prereg-MF-171-1 (round 315), this record and the review context (records only); C0b the two test files and the red evidence; C1 the six source files and the green evidence; a fix commit only if the output review finds one",
++  "cards": [
++    "Operator, verbatim (RR-1393): \"maybe just 10K for both and the upper limit - can we combine this will another similar task - like this - let's resolve these with one card or task for the side lane if possible\"",
++    "Operator, verbatim (RR-1393): \"Let's create the task if the grounder agrees.\"",
++    "Operator, verbatim (RR-1350): \"Depending on the option selected the siwpe up page changes as per the mock\""
++  ],
++  "plan": "The task-586 Implementation Plan, reviewed by the repo review tool on docs/reports/reviews/task-586/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-586/GROUNDER-PLAN.md and TRIAGE-PLAN.md, fold checked in FOLD-CHECK.md and GROUNDER-PLAN-2.md.",
++  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff) after the station pass; its text saved as GROUNDER.md in docs/reports/lanes/2026-12-24/mcroof586/ before any fix.",
++  "seats": [
++    "DeepSeek plan lens set (grounded)",
++    "integration, reality-check and regression seats (plan)",
++    "separate plan grounder (GROUNDER-PLAN.md, GROUNDER-PLAN-2.md)",
++    "separate output reviewer, single form (owed at output)"
++  ],
++  "verdict": "PLAN RULED; OUTPUT owed",
++  "blockers": [],
++  "followups": [],
++  "evidence": "docs/reports/lanes/2026-12-24/mcroof586/",
++  "notes": []
++}
+diff --git a/docs/reports/red-evidence/MF-171/c0-red.txt b/docs/reports/red-evidence/MF-171/c0-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..87fe307c38a65680c16b931bcb0e6ff273146dbb
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-171/c0-red.txt
+@@ -0,0 +1,49 @@
++# task-586 C0b red evidence (parent 1dcba0a10, the C0 tree; ruling A of Commit-Form-Grounder-586: red = a refused commit attempt, standing rule 18)
++## 1. The red attempt: src/tests/report-roof-forms.logic.test.ts + src/tests/parcel-routes.security.test.ts + the card staged, no source file. Refused by the pre-commit typecheck: the forms facts, roofFormsOf, validRoofForms and RoofFormsView do not exist (RF-1 to RF-5, RF-7 to RF-14 red).
++  src/tests/report-roof-forms.logic.test.ts(43,98): error TS2305: Module '"@/lib/report-projection/project"' has no exported member 'FormFacts'.
++  src/tests/report-roof-forms.logic.test.ts(43,114): error TS2305: Module '"@/lib/report-projection/project"' has no exported member 'RoofFormsFacts'.
++  src/tests/report-roof-forms.logic.test.ts(45,26): error TS2305: Module '"@/lib/parcels/report-page"' has no exported member 'roofFormsOf'.
++  src/tests/report-roof-forms.logic.test.ts(45,44): error TS2305: Module '"@/lib/parcels/report-page"' has no exported member 'RoofPictureArgs'.
++  src/tests/report-roof-forms.logic.test.ts(46,10): error TS2305: Module '"@/lib/surfaces/report/core"' has no exported member 'validRoofForms'.
++  src/tests/report-roof-forms.logic.test.ts(46,44): error TS2305: Module '"@/lib/surfaces/report/core"' has no exported member 'RoofFormsView'.
++  src/tests/report-roof-forms.logic.test.ts(172,125): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
++  src/tests/report-roof-forms.logic.test.ts(175,25): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
++  src/tests/report-roof-forms.logic.test.ts(175,57): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
++  src/tests/report-roof-forms.logic.test.ts(188,24): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
++  src/tests/report-roof-forms.logic.test.ts(220,24): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
++  src/tests/report-roof-forms.logic.test.ts(226,62): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
++  src/tests/report-roof-forms.logic.test.ts(227,36): error TS7006: Parameter 'k' implicitly has an 'any' type.
++  src/tests/report-roof-forms.logic.test.ts(235,27): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
++  src/tests/report-roof-forms.logic.test.ts(259,26): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
++  src/tests/report-roof-forms.logic.test.ts(265,24): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
++  src/tests/report-roof-forms.logic.test.ts(271,50): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
++  src/tests/report-roof-forms.logic.test.ts(305,36): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
++  src/tests/report-roof-forms.logic.test.ts(348,15): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
++  src/tests/report-roof-forms.logic.test.ts(348,38): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
++  src/tests/report-roof-forms.logic.test.ts(348,58): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
++  src/tests/report-roof-forms.logic.test.ts(348,84): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
++  src/tests/report-roof-forms.logic.test.ts(366,24): error TS2339: Property 'forms' does not exist on type 'PictureFacts'.
++  (commit refused; rc=1; HEAD stayed 1dcba0a10)
++## 2. RF-6 is a GUARD: green on the parent (security test + card staged; the logic test held out of the tree for this run; refused only at commit-msg by a dry-run subject)
++   ✓ src/tests/parcel-routes.security.test.ts (48 tests) 40ms
++   Test Files  1 passed (1)
++        Tests  48 passed (48)
++## 3. RF-6 locked: scratch mutation in src/lib/api/with-api-envelope.ts (roof_forms: {} attached to every lookup body), the same staged run, red:
++     × task-586 RF-6 (GUARD): no refusal body and no held lot carries roof_forms; the strict schema refuses a malformed entry > the not-entitled 403 (before the flow) carries no roof_forms 2ms
++     × task-586 RF-6 (GUARD): no refusal body and no held lot carries roof_forms; the strict schema refuses a malformed entry > the limit-reached 403 (after the flow built a page) carries no roof_forms 27ms
++     × task-586 RF-6 (GUARD): no refusal body and no held lot carries roof_forms; the strict schema refuses a malformed entry > the read-error 500 carries no roof_forms 0ms
++     × task-586 RF-6 (GUARD): no refusal body and no held lot carries roof_forms; the strict schema refuses a malformed entry > a held lot (page null) carries no roof_forms 0ms
++   Test Files  1 failed (1)
++        Tests  4 failed | 44 passed (48)
++  reverted with git show HEAD:src/lib/api/with-api-envelope.ts; git diff --exit-code on that file: exit 0
++## 4. Golden checks on the C0 tree
++  # C0b golden checks at 1dcba0a10 (working tree), baseline launch head 33b039f63
++  $ npx tsx scripts/surfaces/report-page-capture.ts --check
++  page goldens current (56 and the landing sample)
++  exit 0
++  $ npx tsx scripts/surfaces/report-capture.ts --check
++  report-capture checked 72 goldens; 0 stale
++  exit 0
++  $ git diff --exit-code 33b039f6353d46b92b45eabcb41c4a970b1809db -- src/tests/fixtures/report-page/ src/tests/fixtures/surfaces/report/ scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
++  exit 0
++  golden files: 56 under report-page, 73 under surfaces/report
+diff --git a/docs/reports/red-evidence/MF-171/c1-green.txt b/docs/reports/red-evidence/MF-171/c1-green.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..cb936fb5545c84193d4376805bd843b0069a2a5d
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-171/c1-green.txt
+@@ -0,0 +1,25 @@
++# task-586 C1 green evidence (six source files + the two test files, on parent 3e1aab628)
++## Self-check (Spec 126 11b.2 server-built view; Spec 135 fe.67, fe.68; plan Commits C1 list), each PASS/FAIL with what verified it
++1. PASS the key is additive and absent when no member: RF-7 (key removed, the page JSON equals the page from the same inputs without forms), RF-5 (no member cases send no key).
++2. PASS the closed schema is strict at every level: RF-8 (each malformed entry dropped whole by validRoofForms and refused by ReportPageViewSchema); RF-6 schema case.
++3. PASS no half page: other build errors still 500: the page build (mobilePageView of the response) is unchanged; roofFormsOf catches only its own builds; RF-6 read-error 500; RF-14 a failed member build serves the page with one warn.
++4. PASS the flow imports no logger and holds no non-null assertion: grep of src/lib/parcels/lookup-flow.ts finds 0 logInfo/logWarn/logError tokens; the added lines of the six files hold 0 matches of the consumer-parcel-lookup.infra.test.ts non-null regex.
++5. PASS no option literal and no maths in core.ts: the added lines of the six files hold 0 quoted option ids; the core.ts additions use comparisons only (no + - * /, no Math or Number).
++6. PASS lot.response is not mutated: RF-12 (JSON snapshot equal after the build); formCopy builds new values, flags and maps.
++7. PASS the first picture batch is unchanged in size: the first readOptionPictureSet call takes the same facts and options (one const); the form pictures are a second call after it (RF-1, RF-13).
++8. PASS the fast read sends no key: RF-7 fast case; roofFormsOf is not called when fast is set.
++9. PASS the goldens are byte-identical to the launch head: below.
++## Golden checks on the C1 tree
++  # C1 golden checks at 3e1aab628 (working tree), baseline launch head 33b039f63
++  $ npx tsx scripts/surfaces/report-page-capture.ts --check
++  page goldens current (56 and the landing sample)
++  exit 0
++  $ npx tsx scripts/surfaces/report-capture.ts --check
++  report-capture checked 72 goldens; 0 stale
++  exit 0
++  $ git diff --exit-code 33b039f6353d46b92b45eabcb41c4a970b1809db -- src/tests/fixtures/report-page/ src/tests/fixtures/surfaces/report/ scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
++  exit 0
++  golden files: 56 under report-page, 73 under surfaces/report
++## The related run of the pre-commit hook on this exact content (dry-run attempt refused only at commit-msg by its dry-run subject; the landed C1 commit's own hook tail is kept in the lane report)
++   Test Files  68 passed | 5 skipped (73)
++        Tests  2428 passed | 24 skipped | 1 todo (2453)
+diff --git a/docs/reports/red-evidence/MF-171/c1b-green.txt b/docs/reports/red-evidence/MF-171/c1b-green.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..145ec5a494da95d2372483ee758c02fea1ab853d
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-171/c1b-green.txt
+@@ -0,0 +1,17 @@
++# task-586 C1b green evidence (RR-1398, the pitched B member; parent b3c2a0796)
++Shape per Pitched-B-Shape-Grounder: title member, shown widened by none, one member condition (fit none with title pitched and the flat form stored), the pitched form forced not stored on fit none; core validRoofForms and the strict schema share one rule.
++Self-check: PASS no new non-null assertion, no option literal, no maths in core.ts (comparisons only); PASS lookup-flow.ts unchanged; PASS formOf, formCopy, NOT_STORED, the F1 rule and the second picture call unchanged; PASS no-member cases other than pitched B unchanged (RF-5).
++## Golden checks on the C1b tree
++  # C1b golden checks at b3c2a0796 (working tree), baseline launch head 33b039f63
++  $ npx tsx scripts/surfaces/report-page-capture.ts --check
++  page goldens current (56 and the landing sample)
++  exit 0
++  $ npx tsx scripts/surfaces/report-capture.ts --check
++  report-capture checked 72 goldens; 0 stale
++  exit 0
++  $ git diff --exit-code 33b039f6353d46b92b45eabcb41c4a970b1809db -- src/tests/fixtures/report-page/ src/tests/fixtures/surfaces/report/ scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
++  exit 0
++  golden files: 56 under report-page, 73 under surfaces/report
++## The related run of the pre-commit hook on this exact content (dry-run attempt refused only at commit-msg)
++   Test Files  68 passed | 5 skipped (73)
++        Tests  2431 passed | 24 skipped | 1 todo (2456)
+diff --git a/docs/reports/red-evidence/MF-171/c1b-red.txt b/docs/reports/red-evidence/MF-171/c1b-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..14221779c3533813f563ef557e1de0898becfde3
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-171/c1b-red.txt
+@@ -0,0 +1,20 @@
++# task-586 RR-1398 red evidence (parent 3525b51d5, the C1 tree; same form as C0b under ruling A of Commit-Form-Grounder-586)
++## The refused attempt: src/tests/report-roof-forms.logic.test.ts with the RR-1398 cases (title on RF-1/RF-2, the pitched B member case, pitched B with flat not stored, the pitched-footprint guard, the pitched B size case, RF-8 title and shown none cases) and the card staged, no source file. Refused by the pre-commit typecheck: no title member on RoofFormsFacts or RoofFormsEntry.
++  src/tests/report-roof-forms.logic.test.ts(142,17): error TS2339: Property 'title' does not exist on type 'RoofFormsEntry'.
++  src/tests/report-roof-forms.logic.test.ts(152,25): error TS2339: Property 'title' does not exist on type 'RoofFormsEntry'.
++  src/tests/report-roof-forms.logic.test.ts(158,46): error TS2339: Property 'title' does not exist on type 'RoofFormsEntry'.
++  src/tests/report-roof-forms.logic.test.ts(180,28): error TS2339: Property 'title' does not exist on type 'RoofFormsFacts'.
++  src/tests/report-roof-forms.logic.test.ts(182,28): error TS2339: Property 'title' does not exist on type 'RoofFormsEntry'.
++  src/tests/report-roof-forms.logic.test.ts(202,26): error TS2339: Property 'title' does not exist on type 'RoofFormsFacts'.
++  (commit refused; rc=1; HEAD stayed 3525b51d5)
++## Golden checks on the C1 tree
++  # C1b-red golden checks at 3525b51d5 (working tree), baseline launch head 33b039f63
++  $ npx tsx scripts/surfaces/report-page-capture.ts --check
++  page goldens current (56 and the landing sample)
++  exit 0
++  $ npx tsx scripts/surfaces/report-capture.ts --check
++  report-capture checked 72 goldens; 0 stale
++  exit 0
++  $ git diff --exit-code 33b039f6353d46b92b45eabcb41c4a970b1809db -- src/tests/fixtures/report-page/ src/tests/fixtures/surfaces/report/ scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
++  exit 0
++  golden files: 56 under report-page, 73 under surfaces/report
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-171-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-171-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..60126d1714e5d4ca798b74950c457f83b060b736
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-171-1.json
+@@ -0,0 +1,99 @@
++{
++ "$comment": "Pre-registration, task MF-171 (task-586, side-lane server card ROOF.FORMS: both roof forms of a shown Option 3 or 4 sent to the phone as one optional page key roof_forms, keyed by option id, derived at every read from the stored rows; additive and server only; lane mcroof586), prereg 1, round 315 (claimed in ~/Buildo-scratch/ids/round-315 for this lane), committed alone with the panel record and the review context (commit 0) before any frontend path of task-586 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-171-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves and no stored record moves: the card reads rows the projection already reads and writes nothing. Every CoA total is copied by script from prereg-MB-122-2.json (round 313, the newest prereg round on this tip), not typed. rules[] holds the RULED Spec 135 rows the plan rests on (FE-67: an invalid entry is dropped whole; FE-68: an empty or absent list gives no part), each read RULED at the commit 0 parent 33b039f63 by cite-parse.mjs isRuled.",
++ "schema": "coa-round-prereg-v1",
++ "round": 315,
++ "task": "MF-171",
++ "rules": [
++  "FE-67",
++  "FE-68"
++ ],
++ "rulings": [
++  "RR-1393 (\"maybe just 10K for both and the upper limit - can we combine this will another similar task - like this - let's resolve these with one card or task for the side lane if possible\"): the side-lane card; this card keeps the roof-forms part (RR-1394 split)",
++  "RR-1350 (\"Depending on the option selected the siwpe up page changes as per the mock\"): each roof form carries its own section, scene and main picture",
++  "RR-1394 (orchestrator, reversible): the build size limit, the cost-rate refresh and the recompute moved to task-587",
++  "RR-1395 (orchestrator, reversible): the two generated golden folders are on the Files line for the tool only and must not change",
++  "RR-1242 (\"are A thru F in the plan\"): the plan carries checklist stages A to F"
++ ],
++ "plan_ref": "backlog task-586 Implementation Plan (Plan sha256:57e85ffd356b), plan review round 1 ruled by docs/reports/reviews/task-586/GROUNDER-PLAN.md with TRIAGE-PLAN.md, fold checked by FOLD-CHECK.md and GROUNDER-PLAN-2.md (design rulings A1 to L1)",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "RF-1 RF-2 RF-3 RF-3b RF-4 RF-5 RF-7 RF-8 RF-9 RF-10 RF-11 RF-12 RF-13 RF-14 src/tests/report-roof-forms.logic.test.ts the member rule on shown options, stored flags, no member when the headline fails closed, the other form's section, size, scene and picture, additive key, closed validator, lot.response unchanged, failed second picture call, failed member build",
++  "RF-6 src/tests/parcel-routes.security.test.ts (GUARD) refusal bodies and a held lot carry no roof_forms; the strict schema refuses a malformed entry"
++ ],
++ "expected_repin": [],
++ "expected_other_moves": [
++  "none: the 40 report-page goldens, the 32 surface goldens and web_landing.sample.json are byte-identical (both capture checks and git diff --exit-code at C0b, C1 and close); no stamp, record shape, whitelist or declaration moves"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ }
++}
+diff --git a/src/app/api/parcels/lookup/types.ts b/src/app/api/parcels/lookup/types.ts
+index fac96186e939f503adca2e9d95329109478eadf5..67a3e1042da220ab215684df7c402af30ed7ec43 100644
+--- a/src/app/api/parcels/lookup/types.ts
++++ b/src/app/api/parcels/lookup/types.ts
+@@ -207,6 +207,17 @@ const PageSideSchema = z
+   });
+ // task-525 (MF-135; plan C2 (h)): one option's concept gallery, keyed by option id under concepts: each concept's short-lived link and expires_at and its
+ // blueprints (at most five, migration 341) in position order. Strict at every level.
++// task-574 (MF-161, A14): one option's scene facts (core validScenes), strict; task-586 (MF-171) lifts it into one const so a roof form's scene reuses it.
++const PageSceneSchema = z.object({ corner: z.boolean(), lane: z.boolean(), storeys: z.number().int().nullable(), roof: z.string().nullable() }).strict();
++// task-586 (MF-171, ROOF.FORMS; plan ruling F1): one roof form of a shown roof option: stored, the option section built for that form, its scene and its main
++// picture, strict at every level; a form not stored carries null section, scene and picture, and a stored form carries its section (core validRoofForms).
++const PageRoofFormSchema = z
++  .object({ stored: z.boolean(), section: PageSectionSchema.nullable(), scene: PageSceneSchema.nullable(), picture: PageImageSchema.nullable() })
++  .strict()
++  .superRefine((v, ctx) => {
++    if (!v.stored && (v.section !== null || v.scene !== null || v.picture !== null)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'a form not stored carries no section, scene or picture' });
++    if (v.stored && v.section === null) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'a stored form carries its section' });
++  });
+ const PagePictureSchema = z.object({ asset_id: z.string(), alt: z.string(), src: z.string(), expires_at: z.string() }).strict();
+ const PageConceptSchema = PagePictureSchema.extend({ blueprints: z.array(PagePictureSchema).max(5) }).strict();
+ export const ReportPageViewSchema = z
+@@ -223,7 +234,23 @@ export const ReportPageViewSchema = z
+     // task-557 (MF-145, PLAN-557-v2 section 2.6): the three chip counts the server made (core validCounts closes the ids and order), strict at every level.
+     counts: z.array(z.object({ category: z.string(), word: z.string(), count: z.number().int().nonnegative(), locked: z.boolean() }).strict()).optional(),
+     // task-574 (MF-161, A14): the per-option scene facts (core validScenes), keyed by option id, strict at every level.
+-    scenes: z.record(z.string(), z.object({ corner: z.boolean(), lane: z.boolean(), storeys: z.number().int().nullable(), roof: z.string().nullable() }).strict()).optional(),
++    scenes: z.record(z.string(), PageSceneSchema).optional(),
++    // task-586 (MF-171, ROOF.FORMS; RR-1393, RR-1350): both roof forms of each shown roof option with a member, keyed by option id; optional, so with the key
++    // removed the page is today's. Unrelated to the page table's section count of the same name. Dated 2026-12-24 (RR-1398): title is the roof word the page
++    // draws; shown none (pitched B) needs title pitched, flat stored and pitched not stored; else shown equals title and that form is stored (core
++    // validRoofForms, the same rule). Prior text: shown flat or pitched, no title.
++    roof_forms: z
++      .record(
++        z.string(),
++        z
++          .object({ shown: z.enum(['flat', 'pitched', 'none']), title: z.enum(['flat', 'pitched']), flat: PageRoofFormSchema, pitched: PageRoofFormSchema })
++          .strict()
++          .superRefine((v, ctx) => {
++            const ok = v.shown === 'none' ? v.title === 'pitched' && v.flat.stored && !v.pitched.stored : v.shown === v.title && v[v.shown].stored;
++            if (!ok) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'shown, title and stored disagree' });
++          }),
++      )
++      .optional(),
+   })
+   .strict();
+ export type ReportPageView = z.infer<typeof ReportPageViewSchema>;
+diff --git a/src/lib/parcels/lookup-flow.ts b/src/lib/parcels/lookup-flow.ts
+index 618bc025a79d99304b5c8654fe839379e9392295..aad003c7b3d1423c25d477c770be59b2269c94af 100644
+--- a/src/lib/parcels/lookup-flow.ts
++++ b/src/lib/parcels/lookup-flow.ts
+@@ -27,6 +27,7 @@ import { assembleConsumerPayload, assembleLotMap } from '@/lib/parcels/consumer-
+ import { resolveLotMap } from '@/lib/parcels/lot-map';
+ import { readLotForm } from '@/lib/parcels/lot-form';
+ import { mobilePageView } from '@/lib/parcels/report-page';
++import { roofFormsOf } from '@/lib/parcels/report-page';
+ import { readOrComputeLot, type PendingRecord } from '@/lib/parcels/report-record';
+ import { readWhatWeChecked } from '@/lib/parcels/what-we-checked';
+ import type { Queryable } from '@/lib/parcels/report-check-pace';
+@@ -172,8 +173,10 @@ export async function runLookupFlow(input: {
+       // task-525 (MF-135; plan C2 (c)): the picture set (main pictures and concepts, one read, one sign batch, one deadline) is read BEFORE the page is built,
+       // so buildPage sees the concepts key; the page is built from a request-scoped copy, and lot.response, the stored record and the pending record are never
+       // mutated. With no concepts the page is task-485's, byte for byte.
++      // task-586 (MF-171): the picture options in one const, so the roof forms' second picture read uses the same ones.
++      const pictureOpts = { caption: pageText('picture.caption'), labelOf: (o: string) => pictureLabelOf(o, (reportCtx.content as { page: Record<string, unknown> }).page), now: Date.now };
+       const set = pageResponse !== null && fast === undefined && pictureFacts !== undefined
+-        ? await readOptionPictureSet(pool, pictureFacts, REPORT_SIGNER, { caption: pageText('picture.caption'), labelOf: (o) => pictureLabelOf(o, (reportCtx.content as { page: Record<string, unknown> }).page), now: Date.now })
++        ? await readOptionPictureSet(pool, pictureFacts, REPORT_SIGNER, pictureOpts)
+         : null;
+       // task-525 (MF-135; plan C7 (b)): + sides, the From the side pictures, in the concepts form (in the copy only when not empty; on the page beside images).
+       const concepts = set !== null && Object.keys(set.concepts).length > 0 ? set.concepts : null;
+@@ -188,6 +191,12 @@ export async function runLookupFlow(input: {
+         if (concepts !== null) page.concepts = concepts;
+         if (sides !== null) page.sides = sides;
+       }
++      // task-586 (MF-171, ROOF.FORMS; RR-1393, RR-1350; plan rulings D1, H1): both roof forms of each shown roof option with a member, after the page, its
++      // scenes and its pictures; never on the fast read. roofFormsOf never throws (it logs and drops a member); null sends no key, so the page is today's.
++      const roofForms = page !== null && pageResponse !== null && fast === undefined && pictureFacts !== undefined
++        ? await roofFormsOf(pageResponse, page, pictureFacts, set, { db: pool, signer: REPORT_SIGNER, opts: pictureOpts })
++        : null;
++      if (page !== null && roofForms !== null) page.roof_forms = roofForms as NonNullable<typeof page.roof_forms>;
+       // task-556 (MF-144, PLAN-556-v5 section 3.3): the house details form's value, beside concepts and sides (validated by buildPage inside mobilePageView).
+       const houseValue = (pageResponse as { house?: unknown } | null)?.house;
+       if (page !== null && houseValue !== undefined) page.house = houseValue as NonNullable<typeof page.house>;
+diff --git a/src/lib/parcels/report-page.ts b/src/lib/parcels/report-page.ts
+index b8824f0e56159184d5904369226d8f01394a52b7..ebb4cd30610bf18e4bd774f1229d10dddc8e7f6b 100644
+--- a/src/lib/parcels/report-page.ts
++++ b/src/lib/parcels/report-page.ts
+@@ -22,12 +22,19 @@
+ // catalogue, switchboard and building-types shas, the stored field set and the owner input stamp) must be current. The current settings sha is read
+ // first (settings-sha.ts, the step's own config read): a failed read throws (fail closed: no record is served, the route answers 500, nothing counted,
+ // MD:1400). The entry is readCustomerRecord, which answers the stored record page; the record writer (report-record.ts) applies pageForVerdict to it.
++// task-586 (MF-171, ROOF.FORMS; RR-1393, RR-1350; plan rulings C1, D1, E1): roofFormsOf below builds both roof forms of each shown Option 3 or 4 that has a
++// member (project.ts roofFormsFactsOf), for the lookup flow to set as page.roof_forms. KNOWING DEPARTURE from "never a half page" (line 8), for this additive
++// key only: a failed member build drops that member and is logged here (the flow imports no logger); every other core failure still reaches the route as a 500.
+ // Prior text: W was readCustomerPageResponse over the long form (parcel_maxbld_scenarios), with one warning when that table was absent.
+ import { pool } from '@/lib/db/client';
+ import { readStoredRecord, type StoredPage, type StoredRecordPage } from '@/lib/report-projection/read-stored';
+ import { readCurrentSettingsSha } from '@/lib/report-projection/settings-sha';
+ import { MAXBLD_REPORT_DATA_LIVE } from '@/lib/surfaces/maxbld-web'; // task-556 (RR-1259 item 3): the report data switch (prior: the web live switch)
+ import { buildPage, pageViewOf } from '@/lib/surfaces/report/core';
++import { validRoofForms, validScenes, type RoofFormView, type RoofFormsView, type ViewImage } from '@/lib/surfaces/report/core';
++import { readOptionPictureSet, sceneFactsOf, type PictureFacts, type PictureOpts, type PictureSet, type Signer } from '@/lib/report-projection/pictures';
++import type { FormFacts, RoofFormName, RoofFormsFacts } from '@/lib/report-projection/project';
++import { logWarn } from '@/lib/logger';
+ import { reportCtx } from '@/lib/surfaces/report/data';
+ import { ReportPageViewSchema, type ReportPageView } from '@/app/api/parcels/lookup/types';
+ 
+@@ -73,3 +80,97 @@ export async function readCustomerRecord(parcelRef: string): Promise<StoredRecor
+ export function mobilePageView(response: Json): ReportPageView {
+   return ReportPageViewSchema.parse(pageViewOf(buildPage(response, reportCtx), { target: MOBILE_TARGET }, reportCtx));
+ }
++
++const TAG = '[report-page]';
++const STAGE = 'report_roof_forms';
++const FORM_NAMES: readonly RoofFormName[] = ['flat', 'pitched'];
++const otherForm = (shown: RoofFormName): RoofFormName => (shown === 'flat' ? 'pitched' : 'flat');
++/** RR-1398: the form the page draws: the fitted form, or on pitched B (shown none) the title's form. */
++const drawnForm = (forms: RoofFormsFacts): RoofFormName => (forms.shown === 'none' ? forms.title : forms.shown);
++const NOT_STORED: RoofFormView = Object.freeze({ stored: false, section: null, scene: null, picture: null }) as RoofFormView;
++const errName = (err: unknown): string => (err instanceof Error ? err.name : 'unknown');
++/** The picture read's arguments, as the lookup flow passes them to its first call. */
++export interface RoofPictureArgs { db: Parameters<typeof readOptionPictureSet>[0]; signer: Signer; opts: PictureOpts }
++type Member = { id: string; facts: PictureFacts; forms: RoofFormsFacts };
++
++/** task-586 (plan ruling E1): a request-scoped copy of the page response for one roof form: new values, flags, by-law, concept and side maps; for each
++ *  edited option its size values set, its dropped keys removed, its roof flags and Most space set, and its by-law list, concepts and side picture left out.
++ *  The page response (lot.response) is never mutated. */
++function formCopy(response: Json, set: PictureSet | null, edits: Array<{ id: string; facts: FormFacts }>): Json {
++  const ids = new Set(edits.map((e) => e.id));
++  const dropped = new Set(edits.flatMap((e) => e.facts.drop));
++  const values: Json = Object.fromEntries(Object.entries((response.values ?? {}) as Json).filter(([k]) => !dropped.has(k)));
++  const flags: Json = { ...((response.flags ?? {}) as Json) };
++  for (const e of edits) { Object.assign(values, e.facts.values); Object.assign(flags, e.facts.flags); }
++  const without = (m: unknown): Json | null => {
++    if (m === null || typeof m !== 'object') return null;
++    const kept = Object.entries(m as Json).filter(([k]) => !ids.has(k));
++    return kept.length ? Object.fromEntries(kept) : null;
++  };
++  const { bylaws: _bylaws, ...rest } = response;
++  const bylaws = without(_bylaws);
++  const concepts = set === null ? null : without(set.concepts);
++  const sides = set === null ? null : without(set.sides);
++  return { ...rest, values, flags, ...(bylaws !== null ? { bylaws } : {}), ...(concepts !== null ? { concepts } : {}), ...(sides !== null ? { sides } : {}) };
++}
++
++/**
++ * task-586 (MF-171, ROOF.FORMS; plan Design 4, rulings C1, D1, E1, H1): the roof_forms value of one lookup, or null. For each option whose picture facts
++ * carry forms: the shown form is the page's own section, scene and picture; the other form, when stored, is the option section of a page built from a
++ * request-scoped copy for that form (at most one build per form), the scene of that form's storeys and roof, and its main picture from one second picture
++ * read (made after the first, under its own deadline; a failure there loses only these pictures). A form not stored carries null section, scene and
++ * picture. Dated 2026-12-24 (RR-1398): on pitched B (shown none, title pitched) the drawn form is not stored (its entry is all null) and the flat form is
++ * built as the other form. Never throws: a failed build drops the member of every option it served, logged by stage, option and form (no parcel field); an entry the
++ * closed check drops is logged as report_roof_forms_dropped. No member, no second read and no build.
++ */
++export async function roofFormsOf(pageResponse: Json, page: ReportPageView, pictureFacts: Record<string, PictureFacts>, set: PictureSet | null, pictureArgs: RoofPictureArgs): Promise<RoofFormsView | null> {
++  try {
++    const members: Member[] = Object.entries(pictureFacts).flatMap(([id, facts]) => (facts.forms === undefined ? [] : [{ id, facts, forms: facts.forms }]));
++    if (members.length === 0) return null;
++    const failed = new Set<string>();
++    const sections: Json = {};
++    for (const form of FORM_NAMES) {
++      const served = members.filter((m) => m.forms.shown !== form && m.forms[form].stored);
++      if (served.length === 0) continue;
++      try {
++        const view = mobilePageView(formCopy(pageResponse, set, served.map((m) => ({ id: m.id, facts: m.forms[form] }))));
++        for (const m of served) {
++          const s = view.sections.find((x) => x.id === m.id);
++          if (s === undefined) failed.add(m.id);
++          else sections[m.id] = s;
++        }
++      } catch (err) {
++        for (const m of served) { failed.add(m.id); logWarn(TAG, 'roof form left out', { stage: STAGE, option: m.id, form, error: errName(err) }); }
++      }
++    }
++    const formFacts = (m: Member, form: FormFacts): PictureFacts => ({ corner: m.facts.corner, lane: m.facts.lane, entered: m.facts.entered, storeys: form.storeys, frontage_m: m.facts.frontage_m, lot_size_m2: m.facts.lot_size_m2, roof: form.roof });
++    const want = members.filter((m) => !failed.has(m.id) && m.forms[otherForm(drawnForm(m.forms))].stored);
++    let images: Record<string, ViewImage> = {};
++    if (want.length > 0) {
++      try {
++        images = (await readOptionPictureSet(pictureArgs.db, Object.fromEntries(want.map((m) => [m.id, formFacts(m, m.forms[otherForm(drawnForm(m.forms))])])), pictureArgs.signer, pictureArgs.opts)).images;
++      } catch (err) {
++        for (const m of want) logWarn(TAG, 'roof form picture left out', { stage: STAGE, option: m.id, form: otherForm(drawnForm(m.forms)), error: errName(err) });
++      }
++    }
++    const built: Json = {};
++    for (const m of members) {
++      const own = page.sections.find((x) => x.id === m.id);
++      if (failed.has(m.id) || own === undefined) continue;
++      const drawn = drawnForm(m.forms);
++      const other = otherForm(drawn);
++      const o = m.forms[other];
++      const shownView = { stored: true, section: own, scene: page.scenes?.[m.id] ?? null, picture: page.images?.[m.id] ?? null };
++      const otherView = o.stored
++        ? { stored: true, section: sections[m.id] ?? null, scene: validScenes(sceneFactsOf({ [m.id]: formFacts(m, o) }))?.[m.id] ?? null, picture: images[m.id] ?? null }
++        : NOT_STORED;
++      built[m.id] = { shown: m.forms.shown, title: m.forms.title, [drawn]: m.forms.shown === 'none' ? NOT_STORED : shownView, [other]: otherView };
++    }
++    const valid = validRoofForms(built);
++    for (const id of Object.keys(built)) if (valid === null || valid[id] === undefined) logWarn(TAG, 'roof forms entry refused', { stage: 'report_roof_forms_dropped', option: id });
++    return valid;
++  } catch (err) {
++    logWarn(TAG, 'roof forms left out', { stage: STAGE, option: null, form: null, error: errName(err) });
++    return null;
++  }
++}
+diff --git a/src/lib/report-projection/pictures.ts b/src/lib/report-projection/pictures.ts
+index f9e3031be48d2f8a585b33cef692dbd641a403fc..f7034214ed3483bb5b385e2bef07284ec313d563 100644
+--- a/src/lib/report-projection/pictures.ts
++++ b/src/lib/report-projection/pictures.ts
+@@ -18,6 +18,7 @@ import pageTable from '../../../scripts/surfaces/_schema/report-page.json';
+ import { readMediaLimits } from '@/lib/media/contract';
+ import { logError, logWarn } from '@/lib/logger';
+ import { ImageSelectError, selectConcepts, selectImage, type ImageRef, type ImageRole, type ImageSet, type LotEdges } from '@/lib/surfaces/report-images/select';
++import type { RoofFormsFacts } from './project';
+ import { MAX_BLUEPRINTS, type BlueprintView, type ConceptView, type SideLabel, type SideLabels, type SideView, type ViewImage } from '@/lib/surfaces/report/core';
+ 
+ const TAG = '[report-pictures]';
+@@ -25,7 +26,9 @@ const TAG = '[report-pictures]';
+ /** The facts one option's main picture is chosen by. roof is the stored headline roof word (o3, o4, o8), null until task-132 and task-186 bind it. */
+ /** task-574 (MF-161): + lane (abuts_laneway drawn: only a stored true) and entered (the raw entered house storeys for the renovation sections o7 and o9 to o13,
+  *  null otherwise); corner is drawn the same way (RR-1040: an unknown corner reads interior), so it is a boolean from pictureFactsOf. */
+-export interface PictureFacts { corner: boolean | null; lane: boolean; entered: number | null; storeys: number | null; frontage_m: number | null; lot_size_m2: number | null; roof: string | null }
++/** task-586 (MF-171, ROOF.FORMS; plan Design 2, ruling C1; RR-1398 adds pitched B): + forms, both roof forms of a shown Option 3 or 4 (project.ts), present only where a member
++ *  exists; the picture read never reads it (readAndSign, keyOf and sideOf are unchanged). */
++export interface PictureFacts { corner: boolean | null; lane: boolean; entered: number | null; storeys: number | null; frontage_m: number | null; lot_size_m2: number | null; roof: string | null; forms?: RoofFormsFacts }
+ /**
+  * task-574 (MF-161, ADOPT.LOTSET; RR-1346 answers 6 and 7, RR-1040): the lot facts every drawing reads, from the stamped parcels columns (is_corner_lot and
+  * abuts_laneway, each nulled by the SQL CASE where centreline_dataset_version_when_enriched is NULL: read-stored.ts PARCEL_SQL, what-we-checked.ts LOT_SQL).
+diff --git a/src/lib/report-projection/project.ts b/src/lib/report-projection/project.ts
+index dae3098bfbf8a59088a3869e18727e589ae1b078..296bfc94dcfda42a3639bf16f5edd50198963cf3 100644
+--- a/src/lib/report-projection/project.ts
++++ b/src/lib/report-projection/project.ts
+@@ -210,6 +210,16 @@ const PITCHED_ROOF_FORM: string | undefined = FAMILY?.pitched?.design_option?.ro
+ /** The prefix of the headline word the evaluator writes on the best_of row (scripts/analysis/bylaw/evaluate-l3.mjs: headline:<bare candidate id>). */
+ const HEADLINE_PREFIX = 'headline:';
+ export type RoofArm = { fit: 'flat' | 'pitched' | 'none'; title: 'flat' | 'pitched' | 'plain'; roof: string | null };
++/** task-586 (MF-171, ROOF.FORMS; RR-1393, RR-1350; plan rulings A1, B1, F1, L1): a roof option's two forms, flat and pitched. */
++export type RoofFormName = 'flat' | 'pitched';
++/** task-586: the facts of one roof form of a shown roof option, derived at every read and never stored: stored (the form's footprint row and its own size
++ *  row computed), its roof form and picture storeys, and the edits that turn the page response into that form's (the size values set from the form's own
++ *  size row, the keys dropped: no size text, every by-law value and the shared unit area; the roof and title flags of the form, Most space false). */
++export interface FormFacts { stored: boolean; roof: string | null; storeys: number | null; values: Record<string, string>; drop: string[]; flags: Record<string, boolean> }
++/** task-586: both forms of a roof option, the fitted form the page shows (shown) and the roof word it draws (title). Dated 2026-12-24 (RR-1398; shape by
++ *  Pitched-B-Shape-Grounder): shown none is a pitched B lot (title pitched, fit none), whose member carries the flat form only. Prior text: shown always flat
++ *  or pitched, a member only on a fitted headline (plan ruling A1). */
++export interface RoofFormsFacts { shown: RoofFormName | 'none'; title: RoofFormName; flat: FormFacts; pitched: FormFacts }
+ const ROOF_NONE: RoofArm = Object.freeze({ fit: 'none', title: 'plain', roof: null }) as RoofArm;
+ /**
+  * task-132 (pure, total): the roof arms of one building type from its stored rows: the one headline word on the pairing row (gfa_max_m2) of a computed row,
+@@ -368,6 +378,23 @@ const boundFieldOf = (section: string, suffix: string): string | null => {
+   const b = BINDINGS.find((x) => x.section === section && x.key === `${section}.${suffix}` && x.source.kind === 'catalogue');
+   return b && b.source.kind === 'catalogue' ? b.source.field_id : null;
+ };
++/** task-586 (MF-171; plan Design 1, Open choice 2): the roof form each form name stands for, as the fitted family declares it. */
++const FORM_ROOF: Readonly<Record<RoofFormName, string | undefined>> = Object.freeze({ flat: FLAT_ROOF_FORM, pitched: PITCHED_ROOF_FORM });
++/** task-586: the key suffix of a form's paired parts (the storeysOfArm form: <o>.side.storeys on the flat arm, <o>.side.storeys_pitched on the pitched). */
++const FORM_SUFFIX: Readonly<Record<RoofFormName, string>> = Object.freeze({ flat: '', pitched: '_pitched' });
++/** task-586: a form's own size row: the size.value field of the option section whose scenario names that roof form (page table data: o2 gives the flat
++ *  size field, o1 the pitched one), or null. */
++const formSizeField = (form: RoofFormName): string | null => {
++  const b = BINDINGS.find((x) => typeof x.roof === 'string' && x.roof === FORM_ROOF[form] && x.key === `${x.section}.size.value` && x.source.kind === 'catalogue');
++  return b ? sizeFieldOf(b.section) : null;
++};
++/** task-586 (plan ruling B1): the fields of a section's unit.value parts that carry no roof gate (when): one figure for both forms (o3's unit area), so
++ *  the other form's copy sends none of their values (found by field in the page table, never by id; o4's suite parts are gated per form). */
++const sharedUnitFields = (section: string): string[] => {
++  const s = (reportPage as unknown as { sections: Json[] }).sections.find((x) => x.id === section);
++  const parts = (Array.isArray(s?.parts) ? s.parts : []) as Json[];
++  return parts.flatMap((p) => (p.role === 'unit.value' && p.when === undefined && typeof p.field === 'string' ? [p.field] : []));
++};
+ type RenovationWords = { renovation: { words: { not_applicable_reasons: string[]; flag: { existing_depth_assumed: string } } } };
+ /** task-554 (RR-1025, FE-72): the stored height-row words that mean no Back fits (building-types.json renovation.words.not_applicable_reasons). */
+ const NO_BACK_REASONS: ReadonlySet<string> = new Set((buildingTypes as unknown as RenovationWords).renovation.words.not_applicable_reasons);
+@@ -535,6 +562,23 @@ const weakestConfidence = (r: StoredRow): string | null => {
+   return CONFIDENCE_ORDER.find((w) => words.includes(w)) ?? null;
+ };
+ const BOUND_FIELDS = new Set(BINDINGS.flatMap((b) => (b.source.kind === 'catalogue' ? [b.source.field_id] : [])));
++/** A number formatted by a binding's page rule (its unit half for a unit part), or undefined when there is no number or the rule gives no text. */
++const numberText = (b: Binding, n: number | null): string | undefined => {
++  if (n === null) return undefined;
++  const f = formatPageRule(b.rule, n, SQFT_PER_M2, M_TO_FT);
++  const text = f ? (b.unitPart ? f.unit : f.value) : undefined;
++  return typeof text === 'string' && text !== '' ? text : undefined;
++};
++/** task-586 (MF-171; plan Design 1, ruling E1): the text a catalogue binding shows for one stored row: the confidence word of a text rule, else the number
++ *  by the page rule; undefined for null or empty. It takes only a computed row of a shown option: the gates (the shown set, computed, the lot-measure skip)
++ *  stay with the caller. The value loop and the other roof form's size values both call it. */
++const catalogueText = (b: Binding, r: StoredRow): string | undefined => {
++  if (isTextRule(b.rule)) {
++    const t = formatTextRule(b.rule, weakestConfidence(r));
++    return t === null || t === '' ? undefined : t;
++  }
++  return numberText(b, num(r.value));
++};
+ 
+ /** ST.P1: the option types the record stores (the page table's option sections, in table order, each once). */
+ export const RECORD_TYPES: readonly string[] = Object.freeze([...new Set(OPTIONS.map((o) => o.building_type))]);
+@@ -779,27 +823,21 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
+       if (text !== null) values[b.key] = text;
+       continue;
+     }
+-    if (isTextRule(b.rule)) {
+-      let raw: unknown = null;
+-      if (b.source.kind === 'parcels') raw = lot.columns[b.source.column];
+-      else if (b.building_type !== null && shownPermitted.has(b.section)) {
+-        const r = rowOf(b.building_type, b.source.field_id);
+-        if (r && r.status === COMPUTED) raw = weakestConfidence(r);
++    // task-586 (MF-171; plan Design 1): the catalogue text and number branches are catalogueText (same output); the parcels branches stay here.
++    if (b.source.kind === 'parcels') {
++      const raw = lot.columns[b.source.column];
++      if (isTextRule(b.rule)) {
++        const t = formatTextRule(b.rule, raw);
++        if (t !== null) values[b.key] = t;
++        continue;
+       }
+-      const text = formatTextRule(b.rule, raw);
+-      if (text !== null) values[b.key] = text;
++      const text = numberText(b, num(raw));
++      if (text !== undefined) values[b.key] = text;
+       continue;
+     }
+-    let n: number | null = null;
+-    if (b.source.kind === 'parcels') n = num(lot.columns[b.source.column]);
+-    else if (b.building_type !== null && shownPermitted.has(b.section)) {
+-      const r = rowOf(b.building_type, b.source.field_id);
+-      if (r && r.status === COMPUTED) n = num(r.value);
+-    }
+-    if (n === null) continue;
+-    const f = formatPageRule(b.rule, n, SQFT_PER_M2, M_TO_FT);
+-    const text = f ? (b.unitPart ? f.unit : f.value) : undefined;
+-    if (typeof text === 'string' && text !== '') values[b.key] = text;
++    const r = b.building_type !== null && shownPermitted.has(b.section) ? rowOf(b.building_type, b.source.field_id) : undefined;
++    const text = r && r.status === COMPUTED ? catalogueText(b, r) : undefined;
++    if (text !== undefined) values[b.key] = text;
+   }
+ 
+   // task-484: the Most space flag, one per option section of the table; true only on the shown option with the largest displayed size (the size tile's rule).
+@@ -925,5 +963,53 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
+   // task-556 (MF-144, PLAN-556-v5 section 3.8; RR-1039, RR-1035, RR-1049): with the house details entered, the five renovation sections o9 to o13 read the
+   // entered storeys (pictures.ts renovationPictureStoreys); o7 keeps its own binding.
+   const enteredStoreys = house?.house_details_entered === true ? input.house?.owner?.storeys ?? null : null;
+-  return { response, lineage, picture_facts: pictureFactsOf(lot, storeysOfArm, ALL_OPTION_IDS, (o) => (ROOF_OPTIONS.includes(o) ? roofArms[o]?.roof ?? null : null), enteredStoreys) };
++  const pictureFacts = pictureFactsOf(lot, storeysOfArm, ALL_OPTION_IDS, (o) => (ROOF_OPTIONS.includes(o) ? roofArms[o]?.roof ?? null : null), enteredStoreys);
++  // task-586 (MF-171, ROOF.FORMS; RR-1393, RR-1350; plan rulings A1, B1, K1, L1): both roof forms of each shown roof option, beside the response on its
++  // picture facts (never in the response, never stored). A member exists only for an option in the shown set whose headline arm is flat or pitched and
++  // whose shown form is stored; no word, two words, an unknown word and neither form stored give none (fail closed). The shown set is read, never
++  // an id, so an option hidden by the ready rule has none until it is ready. Dated 2026-12-24 (RR-1398): a pitched B arm (fit none, title pitched) with the
++  // flat form stored also gets one (shown none), its pitched form never stored (RR-0741 stands). Prior text: pitched B gives none.
++  for (const id of ROOF_OPTIONS) {
++    const forms = roofFormsFactsOf(id);
++    const pf = pictureFacts[id];
++    if (forms !== undefined && pf !== undefined) pictureFacts[id] = { ...pf, forms };
++  }
++  return { response, lineage, picture_facts: pictureFacts };
++
++  function roofFormsFactsOf(id: string): RoofFormsFacts | undefined {
++    const arm = roofArms[id];
++    const bt = OPTIONS.find((x) => x.id === id)?.building_type;
++    if (arm === undefined || bt === undefined || !shownPermitted.has(id) || (arm.fit === 'none' && arm.title !== 'pitched')) return undefined;
++    const headField = sizeFieldOf(id);
++    const unitFields = sharedUnitFields(id);
++    const computedRow = (field: string | null): StoredRow | undefined => {
++      const r = field === null || bt === undefined ? undefined : rowOf(bt, field);
++      return r && r.status === COMPUTED ? r : undefined;
++    };
++    const formOf = (form: RoofFormName): FormFacts => {
++      const sizeRow = computedRow(formSizeField(form));
++      const stored = sizeRow !== undefined && computedRow(boundFieldOf(id, `row.footprint${FORM_SUFFIX[form]}`)) !== undefined;
++      const values: Record<string, string> = {};
++      const drop: string[] = [];
++      for (const b of BINDINGS) {
++        if (b.section !== id) continue;
++        if (b.source.kind === 'bylaw_results') { if (b.source.member !== BYLAW_CONTRACT.list_member) drop.push(b.key); continue; }
++        if (b.source.kind !== 'catalogue') continue;
++        if (unitFields.includes(b.source.field_id)) { drop.push(b.key); continue; }
++        if (headField === null || b.source.field_id !== headField) continue;
++        const text = sizeRow === undefined ? undefined : catalogueText(b, sizeRow);
++        if (text === undefined) drop.push(b.key);
++        else values[b.key] = text;
++      }
++      const flags: Record<string, boolean> = { [`most_space_${id}`]: false };
++      for (const fit of ['flat', 'pitched', 'none'] as const) flags[`roof_${fit}_${id}`] = fit === form;
++      for (const title of ['flat', 'pitched', 'plain'] as const) flags[`title_${title}_${id}`] = title === form;
++      const n = num(storeysOf(`${id}.side.storeys${FORM_SUFFIX[form]}`));
++      return { stored, roof: FORM_ROOF[form] ?? null, storeys: n !== null && Number.isInteger(n) ? n : null, values, drop, flags };
++    };
++    const title: RoofFormName = arm.title === 'flat' ? 'flat' : 'pitched';
++    const pitched = formOf('pitched');
++    const forms: RoofFormsFacts = { shown: arm.fit, title, flat: formOf('flat'), pitched: arm.fit === 'none' ? { ...pitched, stored: false } : pitched };
++    return (forms.shown === 'none' ? forms.flat.stored : forms[forms.shown].stored) ? forms : undefined;
++  }
+ }
+diff --git a/src/lib/surfaces/report/core.ts b/src/lib/surfaces/report/core.ts
+index 691e45df9ae4ef7b82fef535669403cecdfcca2e..e054228da77eb594b0b3bb4839c56e4ec22434cf 100644
+--- a/src/lib/surfaces/report/core.ts
++++ b/src/lib/surfaces/report/core.ts
+@@ -431,7 +431,7 @@ export interface PageTree { page: string; sections: PageSection[] }
+ // injected, never in the tree). pageViewOf sets none. task-485 (MF-130): the key is the option section id (o1 to o8); the customer lookup injects them
+ // after the view (src/lib/parcels/lookup-flow.ts, readOptionPictures), each with its short-lived link, expires_at and the desktop framing.
+ // task-557 (MF-145, FE-75): + counts, the chip counts the server made (validCounts), copied onto the view by lookup-flow beside house.
+-export interface PageView { target: string; layout: Json; sections: PageSection[]; images?: Record<string, ViewImage>; concepts?: Record<string, ConceptView[]>; sides?: Record<string, SideView>; counts?: CountView[]; scenes?: Record<string, SceneView> }
++export interface PageView { target: string; layout: Json; sections: PageSection[]; images?: Record<string, ViewImage>; concepts?: Record<string, ConceptView[]>; sides?: Record<string, SideView>; counts?: CountView[]; scenes?: Record<string, SceneView>; roof_forms?: RoofFormsView }
+ // task-525 (MF-135; RR-1011 item 2, RR-0874 "Maximum five", migration 341 blueprint position 1 to 5): one concept picture of an option's gallery as the
+ // server signed it, with its blueprints in position order. pictures.ts builds them (readOptionPictureSet); the lookup sends them as the concepts key.
+ // task-574 (MF-161, ADOPT.LOTSET; RR-1348 item 2): one option's scene facts as the server resolved them (pictures.ts sceneFactsOf), copied onto the view by
+@@ -625,6 +625,40 @@ export const validSide = (x: unknown): x is SideView => {
+   if (x.desktop !== undefined && !validPicture(x.desktop, PICTURE_KEYS)) return false;
+   return phone.length > 0 || x.desktop !== undefined;
+ };
++// task-586 (MF-171, ROOF.FORMS; RR-1393, RR-1350; plan rulings A1, F1; fe.67, fe.68): both roof forms of a shown roof option as the server built them
++// (src/lib/parcels/report-page.ts roofFormsOf), copied onto the view by lookup-flow: per form stored, the option section built for that form, its scene and its
++// main picture. Checked here in the validScenes form: closed keys at every level, shown flat or pitched and stored; a form not stored carries null section,
++// scene and picture; a stored form carries its section (the option's own id). An invalid entry is DROPPED WHOLE (that option keeps today's single form);
++// none left is null. The page-view key is unrelated to the page table's section count of the same name.
++// Dated 2026-12-24 (RR-1398; shape by Pitched-B-Shape-Grounder): title (flat or pitched) names the roof word the page draws; shown none is a pitched B lot,
++// whose entry needs title pitched, the flat form stored and the pitched form not stored; otherwise shown equals title and that form is stored. Prior text:
++// shown flat or pitched and stored, no title.
++export interface RoofFormView { stored: boolean; section: PageSection | null; scene: SceneView | null; picture: ViewImage | null }
++export interface RoofFormsEntry { shown: 'flat' | 'pitched' | 'none'; title: 'flat' | 'pitched'; flat: RoofFormView; pitched: RoofFormView }
++export type RoofFormsView = Record<string, RoofFormsEntry>;
++const ROOF_FORM_KEYS = ['stored', 'section', 'scene', 'picture'];
++const ROOF_FORMS_KEYS = ['shown', 'title', 'flat', 'pitched'];
++const ROOF_FORM_NAMES = ['flat', 'pitched'];
++const SECTION_KEYS = ['kind', 'id', 'brief', 'scenario', 'category', 'ad', 'parts'];
++const validFormSection = (x: unknown, option: string): boolean => closed(x, SECTION_KEYS) && x.id === option && typeof x.kind === 'string' && Array.isArray(x.parts);
++const validFormPicture = (x: unknown): boolean => x === null || (validSide(x) && x.labels === undefined);
++const validRoofForm = (x: unknown, option: string): x is RoofFormView => {
++  if (!closed(x, ROOF_FORM_KEYS) || !ROOF_FORM_KEYS.every((k) => k in x) || typeof x.stored !== 'boolean') return false;
++  if (x.stored === false) return x.section === null && x.scene === null && x.picture === null;
++  return validFormSection(x.section, option) && (x.scene === null || validScene(x.scene)) && validFormPicture(x.picture);
++};
++const validRoofFormsEntry = (x: unknown, option: string): x is RoofFormsEntry => {
++  if (!closed(x, ROOF_FORMS_KEYS) || !ROOF_FORMS_KEYS.every((k) => k in x)) return false;
++  if (!ROOF_FORM_NAMES.includes(String(x.title)) || !(ROOF_FORM_NAMES.includes(String(x.shown)) || x.shown === 'none')) return false;
++  if (!validRoofForm(x.flat, option) || !validRoofForm(x.pitched, option)) return false;
++  if (x.shown === 'none') return x.title === 'pitched' && (x.flat as Json).stored === true && (x.pitched as Json).stored === false;
++  return x.shown === x.title && (x[String(x.shown)] as Json).stored === true;
++};
++export const validRoofForms = (o: unknown): RoofFormsView | null => {
++  if (o === null || typeof o !== 'object' || Array.isArray(o)) return null;
++  const kept = Object.entries(o as Json).filter(([id, v]) => validRoofFormsEntry(v, id));
++  return kept.length ? Object.fromEntries(kept) as RoofFormsView : null;
++};
+ /** The page flag of an option's From the side picture, derived by buildPage from the validated entry (the producer sends none). */
+ export const sideFlagOf = (option: string): string => `side_${option}`;
+ /** The page flag of an option's gallery, derived by buildPage from the validated entry (the producer sends none). */
+diff --git a/src/tests/parcel-routes.security.test.ts b/src/tests/parcel-routes.security.test.ts
+index baad4dc42fd0080b2f8fdc6fdc3a13307482e608..b948debd56140e39f667d2fc14a2ef3e8c52f0af 100644
+--- a/src/tests/parcel-routes.security.test.ts
++++ b/src/tests/parcel-routes.security.test.ts
+@@ -13,11 +13,16 @@
+ // and a strict body { parcel_id, favourite } refuses an extra key, and it never meters.
+ // task-555 (dated 2026-12-21; MF-143, PLAN-555-v4 section 5 pin 7; RR-1226): POST /api/parcels/house-details joins the list as its eighth row (401 first, the uid parameter ignored, the insert carries the
+ // session uid); TRACKED is bounded to rows 3 to 6 (prior pin ROUTES.slice(3)), and the seed Proxy also lifts the house-details switch.
++// task-586 RF-6 (MF-171, ROOF.FORMS; plan RF-6, a GUARD): the lookup's refusal bodies (the not-entitled 403 before the flow, the limit-reached 403 after it,
++// the read-error 500) and a held lot (page null) carry no roof_forms, and the strict page schema refuses a malformed roof_forms entry. Green on the parent;
++// locked by a scratch mutation (roof_forms attached to every body) shown red and reverted in docs/reports/red-evidence/MF-171/c0-red.txt.
+ // task-454: the lookup and entitlement routes read their limits through readSearchSettings (one shared ANY read on logic_variables, told from
+ // the other reads by its bound keys) and answer 500 when a row is missing, so the pool answers that read with the seed defaults, and every served
+ // case also asserts the status is not 500 (a missing settings answer cannot pass as a handled request). No database, no network.
+ import { describe, it, expect, beforeEach, vi } from 'vitest';
+ import type { NextRequest } from 'next/server';
++import fs from 'node:fs';
++import path from 'node:path';
+ 
+ const seed = vi.hoisted(() => ({ enabledMax: 1 }));
+ // task-556 (MF-144, dated 2026-12-21; RR-1259 item 3, the switch split): the report data switch is true in committed code; these attacker cases pin the
+@@ -36,6 +41,17 @@ vi.mock('@/lib/db/client', () => ({
+ vi.mock('@/lib/auth/get-user-context', () => ({ getCurrentUserContext: vi.fn() }));
+ vi.mock('@/lib/auth/rate-limit', () => ({ withRateLimit: vi.fn(async () => ({ allowed: true, remaining: 10 })) }));
+ vi.mock('@/lib/logger', () => ({ logInfo: vi.fn(), logWarn: vi.fn(), logError: vi.fn() }));
++// task-586 RF-6: the meter's answer for one case (limit reached); null calls the real openReport, so every other case meters as before.
++const meterNext = vi.hoisted(() => ({ answer: null as unknown }));
++vi.mock('@/lib/entitlements', async (orig) => {
++  const a = await orig<typeof import('@/lib/entitlements')>();
++  return { ...a, openReport: (...x: Parameters<typeof a.openReport>) => (meterNext.answer !== null ? Promise.resolve(meterNext.answer as Awaited<ReturnType<typeof a.openReport>>) : a.openReport(...x)) };
++});
++// task-586 RF-6: that one case is a lot with an evaluated option (the parcel-lookup-gate EVALUATED form), so the route reaches the meter; else the real rule.
++vi.mock('@/lib/parcels/consumer-lookup', async (orig) => {
++  const a = await orig<typeof import('@/lib/parcels/consumer-lookup')>();
++  return { ...a, hasEvaluatedOption: (...x: Parameters<typeof a.hasEvaluatedOption>) => meterNext.answer !== null || a.hasEvaluatedOption(...x) };
++});
+ vi.mock('@sentry/nextjs', () => ({ addBreadcrumb: vi.fn(), captureException: vi.fn() }));
+ vi.mock('@/lib/admin/parcel-lookup', async (orig) => ({
+   ...(await orig<typeof import('@/lib/admin/parcel-lookup')>()),
+@@ -65,6 +81,10 @@ import { REPORT_LIMIT_KEYS } from '@/lib/entitlements';
+ import { LOT_SIZE_SETTING_KEYS } from '@/lib/parcels/lot-size-entry';
+ import { HOUSE_DETAILS_SETTING_KEYS } from '@/lib/parcels/house-details-entry';
+ import { GET as lookupGET } from '@/app/api/parcels/lookup/route';
++import { ReportPageViewSchema } from '@/app/api/parcels/lookup/types';
++import { fetchParcelById } from '@/lib/admin/parcel-lookup';
++import { readLotForm } from '@/lib/parcels/lot-form';
++import { readOrComputeLot } from '@/lib/parcels/report-record';
+ import { GET as entitlementGET } from '@/app/api/parcels/entitlement/route';
+ import { POST as lotSizePOST } from '@/app/api/parcels/lot-size/route';
+ import { POST as houseDetailsPOST } from '@/app/api/parcels/house-details/route';
+@@ -168,6 +188,7 @@ beforeEach(() => {
+   poolQuery.mockReset();
+   txQuery.mockReset();
+   seed.enabledMax = 1;
++  meterNext.answer = null;
+   vi.mocked(getCurrentUserContext).mockResolvedValue({ uid: UID, subscription_status: 'active' } as never);
+   db();
+ });
+@@ -310,3 +331,54 @@ describe('task-269 T3: the Tracked Lots route as an attacker reaches it', () =>
+     for (const k of ['freshness', '"fields"', 'stored_status', 'lineage']) expect(body).not.toContain(k);
+   });
+ });
++
++describe('task-586 RF-6 (GUARD): no refusal body and no held lot carries roof_forms; the strict schema refuses a malformed entry', () => {
++  const GOLDEN = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'fixtures/report-page/props/page_v21.mobile.json'), 'utf8')) as { response_fixture: Record<string, unknown> };
++  const ROW = { parcel_id: 'P-586', lot_size_sqm: 400, neighbourhood_id: null, __display_address: '5 Elm St' };
++  const lookup = async (): Promise<{ status: number; text: string }> => {
++    const res = await lookupGET(req('/api/parcels/lookup', 'parcelId=P-586', 'GET'));
++    return { status: res.status, text: JSON.stringify(await res.json()) };
++  };
++  it('the not-entitled 403 (before the flow) carries no roof_forms', async () => {
++    poolQuery.mockImplementation(async (text: string) => {
++      if (/FROM entitlements/.test(text)) return { rows: [{ status: 'cancelled_pending_deletion', trial_started_at: null }], rowCount: 1 };
++      if (/FROM logic_variables WHERE variable_key = ANY/.test(text)) return { rows: Object.entries(SEARCH_DEFAULTS).map(([variable_key, variable_value]) => ({ variable_key, variable_value })), rowCount: 5 };
++      throw new Error(`unexpected pool query: ${text}`);
++    });
++    vi.mocked(getCurrentUserContext).mockResolvedValue({ uid: UID, subscription_status: 'cancelled_pending_deletion' } as never);
++    const r = await lookup();
++    expect(r.status).toBe(403);
++    expect(r.text).not.toContain('roof_forms');
++  });
++  it('the limit-reached 403 (after the flow built a page) carries no roof_forms', async () => {
++    vi.mocked(fetchParcelById).mockResolvedValueOnce({ ...ROW } as never);
++    vi.mocked(readOrComputeLot).mockResolvedValueOnce({ response: GOLDEN.response_fixture, source: 'stored', computeMs: null, pending: null, phases: null } as never);
++    meterNext.answer = { kind: 'limit_reached', reportsLimit: 3, resetsOn: new Date('2026-12-31T00:00:00.000Z') };
++    const r = await lookup();
++    expect(r.status).toBe(403);
++    expect(r.text).toContain('REPORT_LIMIT_REACHED');
++    expect(r.text).not.toContain('roof_forms');
++  });
++  it('the read-error 500 carries no roof_forms', async () => {
++    vi.mocked(fetchParcelById).mockResolvedValueOnce({ ...ROW } as never);
++    vi.mocked(readOrComputeLot).mockRejectedValueOnce(new Error('read failed'));
++    const r = await lookup();
++    expect(r.status).toBe(500);
++    expect(r.text).not.toContain('roof_forms');
++  });
++  it('a held lot (page null) carries no roof_forms', async () => {
++    vi.mocked(fetchParcelById).mockResolvedValueOnce({ ...ROW } as never);
++    vi.mocked(readLotForm).mockResolvedValueOnce({ detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: true });
++    const r = await lookup();
++    expect(r.status).toBe(200);
++    expect(r.text).toContain('"page":null');
++    expect(r.text).not.toContain('roof_forms');
++  });
++  it('the strict page schema refuses a malformed roof_forms entry', () => {
++    const page = { target: 'mobile', layout: { columns: 1, details: 'd', details_view: 'v', meta: 'm', page_break: 'b' }, sections: [] };
++    expect(ReportPageViewSchema.safeParse(page).success).toBe(true);
++    for (const bad of [{ o3: { shown: 'none' } }, { o3: { shown: 'flat', flat: { stored: 'yes' }, pitched: null } }, { o3: { shown: 'flat', flat: { stored: true, section: null, scene: null, picture: null }, pitched: { stored: false, section: null, scene: null, picture: null }, extra: 1 } }]) {
++      expect(ReportPageViewSchema.safeParse({ ...page, roof_forms: bad }).success).toBe(false);
++    }
++  });
++});
+diff --git a/src/tests/report-roof-forms.logic.test.ts b/src/tests/report-roof-forms.logic.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..4c715e27527708a844149fb8944a08cab89b854c
+--- /dev/null
++++ b/src/tests/report-roof-forms.logic.test.ts
+@@ -0,0 +1,447 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md 11b.2 (the server builds the page view; MF-48 D-4 a); docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
++//            FE-67 (an invalid entry is dropped whole), FE-68 (an empty or absent list gives no part); docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.67, fe.68.
++//
++// MF-171 (task-586, ROOF.FORMS; RR-1393, RR-1350; plan rulings A1 to L1, docs/reports/reviews/task-586/GROUNDER-PLAN-2.md) · both roof forms of a shown Option 3
++// or 4, sent beside the page as the optional key roof_forms, derived at every read from the stored rows (project.ts roofFormsFactsOf on the picture facts;
++// report-page.ts roofFormsOf; core.ts validRoofForms; the lookup flow sets page.roof_forms). RED FIRST on the parent: no forms facts, no roofFormsOf, no
++// validRoofForms, and the strict page schema refuses the key.
++//   RF-1 member, shown and title (flat headline, pitched A, tie lots; pitched B under RR-1398) and the second picture read at that form's storeys.
++//   RF-2 stored (flat only, pitched only, both, neither; o4 headline not_buildable; o3 headline not_evaluated; the flat footprint refused).
++//   RF-3 the other form's title and size; RF-3b its size text equals the page's own text with the headline word flipped; its omissions.
++//   RF-4 a form not stored is null; a form whose size row is not computed is not stored and sends no size values.
++//   RF-5 no member: no word, two words, an unknown word, the headline row not computed, a hidden and a not-evaluated o3, every option the ready
++//        list hides (read from the page table, never an id literal); unrelated options untouched.
++//   RF-7 additive through the lookup flow; the fast read sends no key.   RF-8 the closed validator and the strict schema.
++//   RF-9 each form's scene and picture facts use that form's storeys and roof; the existing facts members keep today's values.
++//   RF-10 no gallery or side part in the other form's section.   RF-11 no by-law value in the other form's section.   RF-12 lot.response unchanged.
++//   RF-13 a failed second picture read: form pictures null, images, concepts and sides as today.   RF-14 a failed member build still serves the page.
++// RF-6 (the refusal bodies) is a GUARD in src/tests/parcel-routes.security.test.ts.
++// Dated 2026-12-24 (RR-1398, operator verbatim "yes" to "Do you want the flat roof figures shown on those 86 lots?"; shape by a separate grounder,
++// Pitched-B-Shape-Grounder): a pitched B lot (fit none, title pitched) with the flat form stored gets a member: shown none, title pitched, the flat form's own
++// section, scene and picture, the pitched form all null with stored false. Prior text: RF-5 listed pitched B among the no-member cases.
++import { beforeEach, describe, expect, it, vi } from 'vitest';
++import fs from 'node:fs';
++import path from 'node:path';
++
++const second = vi.hoisted(() => ({ fn: vi.fn() }));
++vi.mock('@/lib/report-projection/pictures', async (orig) => {
++  const a = await orig<typeof import('@/lib/report-projection/pictures')>();
++  return { ...a, readOptionPictureSet: (...x: unknown[]) => second.fn(...x) };
++});
++const log = vi.hoisted(() => ({ warn: vi.fn() }));
++vi.mock('@/lib/logger', () => ({ logInfo: vi.fn(), logWarn: (...a: unknown[]) => log.warn(...a), logError: vi.fn() }));
++vi.mock('@/lib/db/client', () => ({ pool: { query: vi.fn() }, withTransaction: vi.fn() }));
++vi.mock('@/lib/admin/parcel-lookup', async (orig) => ({
++  ...(await orig<typeof import('@/lib/admin/parcel-lookup')>()),
++  resolveAddress: vi.fn(),
++  fetchParcelById: vi.fn(async () => ({ parcel_id: 'P-586', lot_size_sqm: 400, neighbourhood_id: null, __display_address: '5 Elm St' })),
++  fetchCoaProjects: vi.fn(async () => []),
++}));
++vi.mock('@/lib/parcels/report-record', async (orig) => ({ ...(await orig<typeof import('@/lib/parcels/report-record')>()), readOrComputeLot: vi.fn() }));
++vi.mock('@/lib/parcels/lot-form', async (orig) => ({
++  ...(await orig<typeof import('@/lib/parcels/lot-form')>()),
++  readLotForm: vi.fn(async () => ({ detected: 'detached', basis: 'o4_not_met', unsure: false })),
++}));
++
++import { pageOptionIds, pageReadyIds, projectStoredPage, ROOF_OPTIONS, type BylawResultRow, type FormFacts, type RoofFormsFacts, type StoredRow } from '@/lib/report-projection/project';
++import { sceneFactsOf, type PictureFacts, type PictureSet } from '@/lib/report-projection/pictures';
++import { mobilePageView, roofFormsOf, type RoofPictureArgs } from '@/lib/parcels/report-page';
++import { validRoofForms, validScenes, type RoofFormsView } from '@/lib/surfaces/report/core';
++import { readOrComputeLot } from '@/lib/parcels/report-record';
++import { runLookupFlow } from '@/lib/parcels/lookup-flow';
++import { ReportPageViewSchema, type ReportPageView } from '@/app/api/parcels/lookup/types';
++import { makeLotStamp, makeStoredScenarioRow } from './factories';
++
++type Json = Record<string, unknown>;
++type Part = { role: string; key?: string; field?: string; text: string; kind: string };
++const ROOT = path.resolve(__dirname, '../..');
++const HIDDEN_STATE = (JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/surfaces/_schema/report-presentation.json'), 'utf8')) as { states: { hidden: string[] } }).states.hidden[0] as string;
++
++const HP = 'detached_houseplex';
++const SS = 'house_with_secondary_suite';
++const FLAT_SIZE = 384.29;
++const PITCHED_SIZE = 350.5;
++const LOT = { id: 586, parcel_id: 'P-586', address: '5 Elm St', zoning: 'RD', columns: { lot_size_sqm: 400, frontage_m: 10, depth_m: 40, is_corner_lot: false } };
++const CUR = { catalogue_sha: 'cat', switchboard_sha: 'sw' };
++const BASE = { front_rear_wall_width_m: 5.81, front_setback_used_m: 4.37, unit_count: 4, unit_area_m2: 90 };
++const FLAT_SET = { storeys_fit: 3, wall_storeys_fit: 3, footprint_fit_m2: 120, depth_fit_m: 15, height_fit_m: 11, rear_yard_fit_m: 12.2, main_wall_height_fit_m: 8.5, suite_interior_sqm: 80 };
++const PITCHED_SET = { storeys_fit_pitched: 4, wall_storeys_fit_pitched: 3, footprint_fit_pitched_m2: 98.77, depth_fit_pitched_m: 17, height_fit_pitched_m: 12, rear_yard_fit_pitched_m: 11, main_wall_height_fit_pitched_m: 8, suite_interior_pitched_sqm: 70 };
++const WORD = { flat: 'gfa_flat_m2', a: 'gfa_pitched_a_m2', b: 'gfa_pitched_b_m2' } as const;
++
++const computed = (bt: string, vals: Record<string, number>): StoredRow[] => Object.entries(vals).map(([field_id, v]) => makeStoredScenarioRow({ building_type: bt, field_id, status: 'computed', value: String(v) }));
++const permitted = (bt: string, status = 'permitted'): StoredRow => makeStoredScenarioRow({ building_type: bt, field_id: 'permitted', status });
++interface TypeOpts { flat?: boolean; pitched?: boolean; flatSize?: number; pitchedSize?: number; headStatus?: string; flags?: string[] | null; refuseFlatFoot?: boolean; refusePitchedFoot?: boolean; pitchedSizeStatus?: string; permit?: string }
++/** One building type's stored rows: permitted, the headline row with its word, the shared rows, and each form's fitted set and size row when asked. */
++const typeRows = (bt: string, word: string | null, o: TypeOpts = {}): StoredRow[] => {
++  const flat = o.flat ?? true;
++  const pitched = o.pitched ?? true;
++  const flatSize = o.flatSize ?? FLAT_SIZE;
++  const pitchedSize = o.pitchedSize ?? PITCHED_SIZE;
++  const head = word === WORD.a || word === WORD.b ? pitchedSize : flatSize;
++  const status = o.headStatus ?? 'computed';
++  const flags = o.flags !== undefined ? o.flags : word === null ? [] : [`headline:${word}`];
++  const out: StoredRow[] = [permitted(bt, o.permit), makeStoredScenarioRow({ building_type: bt, field_id: 'gfa_max_m2', status, value: status === 'computed' ? String(head) : null, unit: 'm2', flags }), ...computed(bt, BASE)];
++  if (flat) out.push(...computed(bt, { gfa_flat_m2: flatSize, ...FLAT_SET }));
++  if (pitched) {
++    out.push(...computed(bt, PITCHED_SET));
++    out.push(makeStoredScenarioRow({ building_type: bt, field_id: 'gfa_pitched_m2', status: o.pitchedSizeStatus ?? 'computed', value: (o.pitchedSizeStatus ?? 'computed') === 'computed' ? String(pitchedSize) : null }));
++  }
++  const refused = [o.refuseFlatFoot ? 'footprint_fit_m2' : null, o.refusePitchedFoot ? 'footprint_fit_pitched_m2' : null];
++  return out.map((r) => (refused.includes(r.field_id) ? { ...r, status: 'not_applicable', value: null } : r));
++};
++const sideRow = (cls: string): BylawResultRow => ({ class: cls, structure: 'principal', target: 'side_setback_m', option: null, status: 'applies', value_kind: 'number', value: 0.9, evidence_ref: '10.10.40.70(3)', lot_gate: null });
++const SIDE_TEXT = '3.0 ft (0.90 m)';
++const ID = '00000000-0000-4000-8000-000000000586';
++const picture = (field: string, alt: string): Json => ({ field, label: 'Option', asset_id: ID, alt, caption: 'Not from a survey. Illustrative.', src: `https://store.test/${alt}.png`, expires_at: '2026-12-24T12:00:00.000Z' });
++const NO_SET: PictureSet = { images: {}, concepts: {}, sides: {} };
++const FULL_SET: PictureSet = {
++  images: { o3: picture('o3', 'flat-3') as never },
++  concepts: { o3: [{ asset_id: ID, alt: 'concept', src: 'https://store.test/c.png', expires_at: '2026-12-24T12:00:00.000Z', blueprints: [] }] },
++  sides: { o3: picture('o3', 'side') as never },
++};
++const ARGS: RoofPictureArgs = { db: { query: vi.fn() } as unknown as RoofPictureArgs['db'], signer: vi.fn(async () => []), opts: { caption: 'Not from a survey. Illustrative.', labelOf: () => 'Option', now: () => 0 } };
++
++interface Run { response: Json & { values: Record<string, string> }; before: string; page: ReportPageView; pageBefore: string; facts: Record<string, PictureFacts>; forms: RoofFormsView | null }
++/** One lot as the lookup flow serves it: the projection, the page (with the set's concepts and sides, as the flow builds it), scenes and images, then roofFormsOf. */
++async function run(rows: StoredRow[], o: { bylaws?: BylawResultRow[]; set?: PictureSet; gate?: string | null } = {}): Promise<Run> {
++  const { response, picture_facts } = projectStoredPage({ lot: LOT, stamp: makeLotStamp({ lot_gate: o.gate ?? null }), rows, current: CUR, ...(o.bylaws ? { bylaws: o.bylaws } : {}) } as never);
++  const r = response as unknown as Json & { values: Record<string, string> };
++  const before = JSON.stringify(r);
++  const set = o.set ?? NO_SET;
++  const extra: Json = {};
++  if (Object.keys(set.concepts).length) extra.concepts = set.concepts;
++  if (Object.keys(set.sides).length) extra.sides = set.sides;
++  const page = mobilePageView({ ...r, ...extra });
++  const scenes = validScenes(sceneFactsOf(picture_facts));
++  if (scenes !== null) page.scenes = scenes;
++  if (Object.keys(set.images).length) page.images = set.images as never;
++  if (Object.keys(set.concepts).length) page.concepts = set.concepts as never;
++  if (Object.keys(set.sides).length) page.sides = set.sides as never;
++  const pageBefore = JSON.stringify(page);
++  const forms = await roofFormsOf(r, page, picture_facts, set, ARGS);
++  return { response: r, before, page, pageBefore, facts: picture_facts, forms };
++}
++const both = (hp: string | null, ss: string | null, o: TypeOpts = {}): StoredRow[] => [...typeRows(HP, hp, o), ...typeRows(SS, ss, o)];
++const partsOf = (s: unknown): Part[] => ((s as { parts?: Part[] } | null)?.parts ?? []);
++const sizeParts = (s: unknown): string[] => partsOf(s).filter((p) => p.field === 'gfa_max_m2' && p.kind === 'value').map((p) => `${p.role}=${p.text}`);
++const titleOf = (s: unknown): string[] => partsOf(s).filter((p) => p.role === 'title').map((p) => p.text);
++const ownSection = (page: ReportPageView, id: string): unknown => page.sections.find((s) => s.id === id);
++
++beforeEach(() => {
++  second.fn.mockReset();
++  second.fn.mockResolvedValue({ images: {}, concepts: {}, sides: {} });
++  log.warn.mockReset();
++});
++
++describe('RF-1 member and shown (MF-171; plan ruling A1)', () => {
++  it('a flat headline with both forms stored: shown flat, the shown form is the page\'s own, the pitched form has its own section (o3 and o4)', async () => {
++    const r = await run(both(WORD.flat, WORD.flat));
++    for (const id of ['o3', 'o4']) {
++      const m = r.forms?.[id];
++      expect(m?.shown, id).toBe('flat');
++      expect(m?.title, id).toBe('flat');
++      expect(m?.flat.section, id).toEqual(ownSection(r.page, id));
++      expect(m?.flat.stored).toBe(true);
++      expect(m?.pitched.stored).toBe(true);
++      expect((m?.pitched.section as { id?: string } | null)?.id).toBe(id);
++    }
++  });
++  it('pitched A: shown pitched, with a built flat section', async () => {
++    const r = await run(both(WORD.a, WORD.a));
++    expect(r.forms?.o3?.shown).toBe('pitched');
++    expect(r.forms?.o3?.title).toBe('pitched');
++    expect(r.forms?.o3?.pitched.section).toEqual(ownSection(r.page, 'o3'));
++    expect((r.forms?.o3?.flat.section as { id?: string } | null)?.id).toBe('o3');
++  });
++  it('a tie lot (flat headline, pitched stored, equal size): shown flat with both sections', async () => {
++    const r = await run(both(WORD.flat, WORD.flat, { pitchedSize: FLAT_SIZE }));
++    expect([r.forms?.o3?.shown, r.forms?.o3?.title]).toEqual(['flat', 'flat']);
++    expect(r.forms?.o3?.flat.section).not.toBeNull();
++    expect(r.forms?.o3?.pitched.section).not.toBeNull();
++    expect(sizeParts(r.forms?.o3?.pitched.section)).toEqual(sizeParts(r.forms?.o3?.flat.section));
++  });
++  it('the other form\'s picture comes from one second read at that form\'s storeys and roof, keyed by the real option id; images, concepts and sides stay', async () => {
++    second.fn.mockImplementation(async (_db: unknown, facts: Record<string, PictureFacts>) => ({ images: Object.fromEntries(Object.entries(facts).map(([o, f]) => [o, picture(o, `${String(f.roof)}-${String(f.storeys)}`)])), concepts: {}, sides: {} }));
++    const r = await run(typeRows(HP, WORD.flat), { set: FULL_SET });
++    expect(second.fn).toHaveBeenCalledTimes(1);
++    const facts = second.fn.mock.calls[0]?.[1] as Record<string, PictureFacts>;
++    expect(Object.keys(facts)).toEqual(['o3']);
++    expect([facts.o3?.storeys, facts.o3?.roof]).toEqual([4, 'pitched']);
++    expect(r.forms?.o3?.pitched.picture).toEqual(picture('o3', 'pitched-4'));
++    expect(r.forms?.o3?.flat.picture).toEqual(FULL_SET.images.o3);
++    expect(JSON.stringify(r.page)).toBe(r.pageBefore);
++  });
++  it('RR-1398 pitched B (fit none, title pitched, the pitched fitted rows not computed): shown none, title pitched, the flat form\'s own section, scene and picture; the pitched form all null (o3 and o4)', async () => {
++    second.fn.mockImplementation(async (_db: unknown, facts: Record<string, PictureFacts>) => ({ images: Object.fromEntries(Object.entries(facts).map(([o, f]) => [o, picture(o, `${String(f.roof)}-${String(f.storeys)}`)])), concepts: {}, sides: {} }));
++    const r = await run(both(WORD.b, WORD.b, { refusePitchedFoot: true }));
++    expect(second.fn).toHaveBeenCalledTimes(1);
++    for (const id of ['o3', 'o4']) {
++      const f = r.facts[id]?.forms;
++      expect([f?.shown, f?.title, f?.flat.stored, f?.pitched.stored], id).toEqual(['none', 'pitched', true, false]);
++      const m = r.forms?.[id];
++      expect([m?.shown, m?.title], id).toEqual(['none', 'pitched']);
++      expect((m?.flat.section as { id?: string } | null)?.id, id).toBe(id);
++      expect(m?.flat.scene, id).toEqual({ corner: false, lane: false, storeys: 3, roof: 'flat_or_shallow_roof' });
++      expect(m?.flat.picture, id).toEqual(picture(id, 'flat_or_shallow_roof-3'));
++      expect(m?.pitched, id).toEqual({ stored: false, section: null, scene: null, picture: null });
++    }
++    expect(titleOf(r.forms?.o3?.flat.section)).toEqual(['Houseplex · 2–4 Units · Flat Roof']);
++    expect(JSON.stringify(r.page)).toBe(r.pageBefore);
++  });
++});
++
++describe('RF-2 stored (MF-171; plan ruling L1)', () => {
++  const formsOf = async (rows: StoredRow[], id = 'o3'): Promise<RoofFormsFacts | undefined> => (await run(rows)).facts[id]?.forms;
++  it('flat only: flat stored, pitched not stored (null section, scene and picture)', async () => {
++    const r = await run(typeRows(HP, WORD.flat, { pitched: false }));
++    expect([r.facts.o3?.forms?.flat.stored, r.facts.o3?.forms?.pitched.stored]).toEqual([true, false]);
++    expect(r.forms?.o3?.pitched).toEqual({ stored: false, section: null, scene: null, picture: null });
++  });
++  it('pitched only (pitched A): pitched stored, flat not stored', async () => {
++    const f = await formsOf(typeRows(HP, WORD.a, { flat: false }));
++    expect([f?.shown, f?.title, f?.flat.stored, f?.pitched.stored]).toEqual(['pitched', 'pitched', false, true]);
++  });
++  it('both stored', async () => {
++    const f = await formsOf(typeRows(HP, WORD.flat));
++    expect([f?.flat.stored, f?.pitched.stored]).toEqual([true, true]);
++  });
++  it('neither stored: no member', async () => {
++    const r = await run(typeRows(HP, WORD.flat, { flat: false, pitched: false }));
++    expect(r.facts.o3?.forms).toBeUndefined();
++    expect(r.forms?.o3).toBeUndefined();
++  });
++  it('o4 permitted with its headline not_buildable, and o3 permitted with its headline not_evaluated: no member', async () => {
++    expect(await formsOf(typeRows(SS, WORD.flat, { headStatus: 'not_buildable' }), 'o4')).toBeUndefined();
++    expect(await formsOf(typeRows(HP, WORD.flat, { headStatus: 'not_evaluated' }), 'o3')).toBeUndefined();
++  });
++  it('a flat headline with the flat footprint refused: no member (fail closed)', async () => {
++    expect(await formsOf(typeRows(HP, WORD.flat, { refuseFlatFoot: true }))).toBeUndefined();
++  });
++  it('RR-1398 pitched B with the flat form not stored (no flat rows, or the flat footprint refused): no member (fail closed)', async () => {
++    expect(await formsOf(typeRows(HP, WORD.b, { flat: false, refusePitchedFoot: true }))).toBeUndefined();
++    expect(await formsOf(typeRows(HP, WORD.b, { refuseFlatFoot: true, refusePitchedFoot: true }))).toBeUndefined();
++  });
++  it('RR-1398 pitched B with a pitched footprint row computed: the pitched form is still not stored (RR-0741 stands: no pitched fitted figures on fit none)', async () => {
++    const r = await run(typeRows(HP, WORD.b));
++    expect([r.facts.o3?.forms?.shown, r.facts.o3?.forms?.pitched.stored]).toEqual(['none', false]);
++    expect(r.forms?.o3?.pitched).toEqual({ stored: false, section: null, scene: null, picture: null });
++  });
++});
++
++describe('RF-3 the other form\'s section: its title and size, and what it leaves off (MF-171; plan ruling B1)', () => {
++  it('the pitched section of a flat lot carries the pitched title and the pitched size, the flat section of a pitched lot the flat ones', async () => {
++    const flatLot = await run(typeRows(HP, WORD.flat));
++    expect(titleOf(flatLot.forms?.o3?.pitched.section)).toEqual(['Houseplex · 2–4 Units · Pitched Roof']);
++    expect(titleOf(flatLot.forms?.o3?.flat.section)).toEqual(['Houseplex · 2–4 Units · Flat Roof']);
++    expect(sizeParts(flatLot.forms?.o3?.pitched.section)).not.toEqual(sizeParts(flatLot.forms?.o3?.flat.section));
++  });
++  it('RF-3b each stored form\'s size text equals the page\'s own text on the same rows with the headline word flipped', async () => {
++    const flatLot = await run(both(WORD.flat, WORD.flat));
++    const pitchedLot = await run(both(WORD.a, WORD.a));
++    for (const id of ['o3', 'o4']) {
++      expect(sizeParts(flatLot.forms?.[id]?.pitched.section).length, id).toBeGreaterThan(0);
++      expect(sizeParts(flatLot.forms?.[id]?.pitched.section), id).toEqual(sizeParts(ownSection(pitchedLot.page, id)));
++      expect(sizeParts(pitchedLot.forms?.[id]?.flat.section), id).toEqual(sizeParts(ownSection(flatLot.page, id)));
++    }
++  });
++  it('RR-1398 pitched B: RF-3b does not hold there (the page\'s own size is the headline gfa_max_m2); the flat section carries the flat lot\'s flat size, Most space false and the B1 omissions', async () => {
++    const bLot = await run(typeRows(HP, WORD.b, { refusePitchedFoot: true }), { bylaws: [sideRow(HP)], set: FULL_SET });
++    const flatLot = await run(typeRows(HP, WORD.flat, { refusePitchedFoot: true }));
++    expect(sizeParts(bLot.forms?.o3?.flat.section).length).toBeGreaterThan(0);
++    expect(sizeParts(bLot.forms?.o3?.flat.section)).toEqual(sizeParts(ownSection(flatLot.page, 'o3')));
++    expect(sizeParts(bLot.forms?.o3?.flat.section)).not.toEqual(sizeParts(ownSection(bLot.page, 'o3')));
++    const headLot = await run(typeRows(HP, WORD.a)); // the same headline row value (gfa_max_m2 = PITCHED_SIZE) under a fitted word
++    expect(bLot.response.values['o3.size.value']).toBe(headLot.response.values['o3.size.value']);
++    expect(bLot.response.values['o3.size.value']).not.toBe(flatLot.response.values['o3.size.value']);
++    expect(bLot.facts.o3?.forms?.flat.flags).toMatchObject({ most_space_o3: false, roof_flat_o3: true, title_flat_o3: true, title_pitched_o3: false });
++    expect(bLot.facts.o3?.forms?.flat.drop).toEqual(expect.arrayContaining(['o3.unit.value', 'o3.above.sides']));
++    const sec = bLot.forms?.o3?.flat.section;
++    expect(partsOf(sec).some((p) => p.role.startsWith('bylaws.') || p.role.startsWith('gal.'))).toBe(false);
++  });
++  it('the other form of o3 sends no unit area value and no by-law list; the shown form keeps both', async () => {
++    const r = await run(typeRows(HP, WORD.flat), { bylaws: [sideRow(HP)] });
++    const unit = (s: unknown): string[] => partsOf(s).filter((p) => p.field === 'unit_area_m2' && p.kind === 'value').map((p) => p.text);
++    expect(r.response.values).toHaveProperty(['o3.unit.value']);
++    expect(r.facts.o3?.forms?.pitched.drop).toEqual(expect.arrayContaining(['o3.unit.value', 'o3.unit.unit', 'o3.unit.m2', 'o3.row.unit_size']));
++    expect(unit(r.forms?.o3?.pitched.section)).not.toContain(r.response.values['o3.unit.value']);
++    expect(partsOf(ownSection(r.page, 'o3')).some((p) => p.role.startsWith('bylaws.'))).toBe(true);
++    expect(partsOf(r.forms?.o3?.pitched.section).some((p) => p.role.startsWith('bylaws.'))).toBe(false);
++  });
++  it('o4 unit parts are per form already: no Suite Size figure is dropped there, and the other form sets Most space false', async () => {
++    const f = (await run(typeRows(SS, WORD.flat))).facts.o4?.forms;
++    expect(f?.pitched.drop.filter((k) => /^o4\.unit\.(value|unit|m2)/.test(k))).toEqual([]); // the Suite Size figures are gated per form; the badge reads the form's own size row
++    expect(f?.pitched.flags).toMatchObject({ most_space_o4: false, roof_pitched_o4: true, roof_flat_o4: false, roof_none_o4: false, title_pitched_o4: true, title_flat_o4: false, title_plain_o4: false });
++  });
++});
++
++describe('RF-4 a form not stored', () => {
++  it('a not-shown form that is not stored is null; a form whose size row is not computed is not stored and sends no size values', async () => {
++    const r = await run(typeRows(HP, WORD.flat, { pitchedSizeStatus: 'not_evaluated' }));
++    const f = r.facts.o3?.forms;
++    expect(f?.pitched.stored).toBe(false);
++    expect(f?.pitched.values).toEqual({});
++    expect(f?.pitched.drop).toEqual(expect.arrayContaining(['o3.size.value', 'o3.size.unit', 'o3.size.m2', 'o3.row.max']));
++    expect(r.forms?.o3?.pitched).toEqual({ stored: false, section: null, scene: null, picture: null });
++  });
++});
++
++describe('RF-5 no member when the headline fails closed or the option is not shown (MF-171; plan rulings A1, K1; pitched B moved to RF-1 by RR-1398)', () => {
++  it('control: the control lot has an o3 member', async () => {
++    expect((await run(typeRows(HP, WORD.flat))).forms?.o3).toBeDefined();
++  });
++  const cases: Array<[string, StoredRow[]]> = [
++    ['no word', typeRows(HP, null)],
++    ['null flags', typeRows(HP, WORD.flat, { flags: null })],
++    ['two words', typeRows(HP, WORD.flat, { flags: ['headline:gfa_flat_m2', 'headline:gfa_pitched_a_m2'] })],
++    ['an unknown word', typeRows(HP, WORD.flat, { flags: ['headline:gfa_unknown_m2'] })],
++    ['the headline row not computed', typeRows(HP, WORD.flat, { headStatus: 'not_evaluated' })],
++    ['a hidden o3', typeRows(HP, WORD.flat, { permit: HIDDEN_STATE })],
++  ];
++  for (const [name, rows] of cases) {
++    it(`${name}: no member`, async () => {
++      const r = await run(rows);
++      expect(r.facts.o3?.forms).toBeUndefined();
++      expect(r.forms?.o3).toBeUndefined();
++    });
++  }
++  it('a not-evaluated o3 (a gated lot): no member', async () => {
++    const r = await run(typeRows(HP, WORD.flat), { gate: 'gated' });
++    expect(r.facts.o3?.forms).toBeUndefined();
++  });
++  it('every option the ready list hides has no member (read from the page table, never an id literal); every member is a roof option', async () => {
++    const r = await run(both(WORD.flat, WORD.flat));
++    const hidden = pageOptionIds().filter((id) => !pageReadyIds().includes(id));
++    expect(hidden.length).toBeGreaterThan(0);
++    for (const id of hidden) expect(r.facts[id]?.forms, id).toBeUndefined();
++    expect(Object.keys(r.forms ?? {}).every((id) => ROOF_OPTIONS.includes(id))).toBe(true);
++  });
++  it('unrelated options are untouched: the page sections are today\'s', async () => {
++    const r = await run(both(WORD.flat, WORD.flat));
++    expect(JSON.stringify(r.page)).toBe(r.pageBefore);
++  });
++});
++
++describe('RF-7 additive through the lookup flow (MF-171; plan rulings D1, H1)', () => {
++  const served = (rows: StoredRow[], strip = false): void => {
++    const { response, picture_facts } = projectStoredPage({ lot: LOT, stamp: makeLotStamp(), rows, current: CUR } as never);
++    const facts = strip ? Object.fromEntries(Object.entries(picture_facts).map(([o, f]) => [o, { corner: f.corner, lane: f.lane, entered: f.entered, storeys: f.storeys, frontage_m: f.frontage_m, lot_size_m2: f.lot_size_m2, roof: f.roof }])) : picture_facts;
++    vi.mocked(readOrComputeLot).mockResolvedValueOnce({ response: response as unknown as Json, source: 'stored', computeMs: null, pending: null, phases: null, picture_facts: facts } as never);
++  };
++  it('a lookup whose facts carry forms sends roof_forms; with the key removed the page is byte-identical to the page from the same inputs without forms', async () => {
++    served(both(WORD.flat, WORD.flat));
++    const withForms = (await runLookupFlow({ parcelId: 'P-586', candidateCap: 10 })).body.page as Json;
++    served(both(WORD.flat, WORD.flat), true);
++    const without = (await runLookupFlow({ parcelId: 'P-586', candidateCap: 10 })).body.page as Json;
++    expect(withForms).toHaveProperty('roof_forms');
++    expect(without).not.toHaveProperty('roof_forms');
++    const { roof_forms: _rf, ...rest } = withForms;
++    expect(_rf).toBeDefined();
++    expect(JSON.stringify(rest)).toBe(JSON.stringify(without));
++  });
++  it('the fast read sends no roof_forms', async () => {
++    served(both(WORD.flat, WORD.flat));
++    const page = (await runLookupFlow({ parcelId: 'P-586', candidateCap: 10, fast: { db: { query: vi.fn() } as never } })).body.page as Json | null;
++    expect(page).not.toBeNull();
++    expect(page).not.toHaveProperty('roof_forms');
++  });
++  it('RF-14 a member build that throws: the page is served with no roof_forms and one warn (stage report_roof_forms, option and form, no parcel field)', async () => {
++    const { response, picture_facts } = projectStoredPage({ lot: LOT, stamp: makeLotStamp(), rows: typeRows(HP, WORD.flat), current: CUR } as never);
++    const real = picture_facts.o3?.forms as RoofFormsFacts;
++    const planted: FormFacts = { ...real.pitched, get values(): Record<string, string> { throw new Error('planted'); } };
++    const facts = { ...picture_facts, o3: { ...(picture_facts.o3 as PictureFacts), forms: { ...real, pitched: planted } } };
++    vi.mocked(readOrComputeLot).mockResolvedValueOnce({ response: response as unknown as Json, source: 'stored', computeMs: null, pending: null, phases: null, picture_facts: facts } as never);
++    const body = (await runLookupFlow({ parcelId: 'P-586', candidateCap: 10 })).body;
++    expect(body.page).not.toBeNull();
++    expect(body.page).not.toHaveProperty('roof_forms');
++    expect(log.warn).toHaveBeenCalledTimes(1);
++    const ctx = log.warn.mock.calls[0]?.[2] as Json;
++    expect(ctx).toMatchObject({ stage: 'report_roof_forms', option: 'o3', form: 'pitched' });
++    expect(Object.keys(ctx).some((k) => /parcel/.test(k))).toBe(false);
++  });
++});
++
++describe('RF-8 the closed validator and the strict schema (MF-171; fe.67)', () => {
++  it('a good entry passes both; each malformed entry is dropped whole by validRoofForms and refused by the strict schema', async () => {
++    const r = await run(typeRows(HP, WORD.flat, { pitched: false }));
++    const good = r.forms?.o3 as unknown as Json;
++    expect(validRoofForms({ o3: good })).toEqual({ o3: good });
++    expect(ReportPageViewSchema.safeParse({ ...r.page, roof_forms: { o3: good } }).success).toBe(true);
++    const sec = (good.flat as Json).section;
++    const bad: Array<[string, Json]> = [
++      ['an unknown key', { ...good, extra: true }],
++      ['shown outside flat, pitched and none', { ...good, shown: 'x' }],
++      ['no title', Object.fromEntries(Object.entries(good).filter(([k]) => k !== 'title'))],
++      ['title plain', { ...good, title: 'plain' }],
++      ['shown flat with title pitched', { ...good, title: 'pitched' }],
++      ['shown none with title flat', { ...good, shown: 'none', title: 'flat' }],
++      ['shown none with the flat form not stored', { ...good, shown: 'none', title: 'pitched', flat: { stored: false, section: null, scene: null, picture: null } }],
++      ['shown pitched with the pitched form not stored', { ...good, shown: 'pitched', title: 'pitched' }],
++      ['a non-boolean stored', { ...good, flat: { ...(good.flat as Json), stored: 'yes' } }],
++      ['a bad scene', { ...good, flat: { ...(good.flat as Json), scene: { corner: 'no', lane: false, storeys: 3, roof: null } } }],
++      ['stored true with a null section', { ...good, flat: { ...(good.flat as Json), section: null } }],
++      ['stored false with a section', { ...good, pitched: { stored: false, section: sec, scene: null, picture: null } }],
++      ['stored false with a scene', { ...good, pitched: { stored: false, section: null, scene: { corner: false, lane: false, storeys: 3, roof: null }, picture: null } }],
++      ['stored false with a picture', { ...good, pitched: { stored: false, section: null, scene: null, picture: picture('o3', 'x') } }],
++    ];
++    const b = await run(typeRows(HP, WORD.b, { refusePitchedFoot: true }));
++    const goodB = b.forms?.o3 as unknown as Json;
++    expect([goodB.shown, goodB.title]).toEqual(['none', 'pitched']);
++    expect(validRoofForms({ o3: goodB })).toEqual({ o3: goodB });
++    expect(ReportPageViewSchema.safeParse({ ...b.page, roof_forms: { o3: goodB } }).success).toBe(true);
++    bad.push(['shown none with the pitched form stored', { ...goodB, pitched: { ...(goodB.flat as Json), stored: true } }]);
++    for (const [name, e] of bad) {
++      expect(validRoofForms({ o3: e }), name).toBeNull();
++      expect(ReportPageViewSchema.safeParse({ ...r.page, roof_forms: { o3: e } }).success, name).toBe(false);
++    }
++  });
++});
++
++describe('RF-9 each form\'s scene uses that form\'s storeys and roof; the existing facts members keep today\'s values', () => {
++  it('flat stored at 3 storeys and pitched at 4: each form\'s facts and scene; the option\'s own facts unchanged', async () => {
++    const r = await run(typeRows(HP, WORD.flat));
++    const f = r.facts.o3 as PictureFacts;
++    expect({ corner: f.corner, lane: f.lane, entered: f.entered, storeys: f.storeys, frontage_m: f.frontage_m, lot_size_m2: f.lot_size_m2, roof: f.roof }).toEqual({ corner: false, lane: false, entered: null, storeys: 3, frontage_m: 10, lot_size_m2: 400, roof: 'flat_or_shallow_roof' });
++    expect([f.forms?.flat.storeys, f.forms?.flat.roof, f.forms?.pitched.storeys, f.forms?.pitched.roof]).toEqual([3, 'flat_or_shallow_roof', 4, 'pitched']);
++    expect(r.forms?.o3?.pitched.scene).toEqual({ corner: false, lane: false, storeys: 4, roof: 'pitched' });
++    expect(r.forms?.o3?.flat.scene).toEqual(r.page.scenes?.o3);
++  });
++});
++
++describe('RF-10 and RF-11 the other form\'s section leaves off the gallery, the side picture and the by-law values', () => {
++  it('RF-10 no gallery or side part in the other form\'s section where the shown section has them', async () => {
++    const r = await run(typeRows(HP, WORD.flat), { set: FULL_SET });
++    const has = (s: unknown, pre: string): boolean => partsOf(s).some((p) => p.role.startsWith(pre));
++    expect(has(ownSection(r.page, 'o3'), 'gal.')).toBe(true);
++    expect(has(r.forms?.o3?.pitched.section, 'gal.')).toBe(false);
++    const sidePic = (s: unknown): boolean => partsOf(s).some((p) => p.role === 'view.picture' || p.role.startsWith('side.picture'));
++    expect(sidePic(r.forms?.o3?.pitched.section)).toBe(false);
++  });
++  it('RF-11 a lot with a by-law value: the shown section carries it, the other form sends none', async () => {
++    const r = await run(typeRows(HP, WORD.flat), { bylaws: [sideRow(HP)] });
++    expect(r.response.values['o3.above.sides']).toBe(SIDE_TEXT);
++    expect(r.facts.o3?.forms?.pitched.drop).toContain('o3.above.sides');
++    expect(partsOf(r.forms?.o3?.pitched.section).filter((p) => p.key === 'o3.above.sides').map((p) => p.text)).not.toContain(SIDE_TEXT);
++  });
++});
++
++describe('RF-12 lot.response is never mutated', () => {
++  it('the page response deep-equals its snapshot after the build', async () => {
++    const r = await run(both(WORD.flat, WORD.a), { bylaws: [sideRow(HP)], set: FULL_SET });
++    expect(r.forms?.o3).toBeDefined();
++    expect(JSON.stringify(r.response)).toBe(r.before);
++  });
++});
++
++describe('RF-13 a failed second picture read loses only the form pictures', () => {
++  it('a throw, or no pictures: the other form\'s picture is null; its section stays; images, concepts and sides are today\'s', async () => {
++    second.fn.mockRejectedValueOnce(new Error('select failed'));
++    const thrown = await run(typeRows(HP, WORD.flat), { set: FULL_SET });
++    expect(thrown.forms?.o3?.pitched.picture).toBeNull();
++    expect(thrown.forms?.o3?.pitched.section).not.toBeNull();
++    expect(JSON.stringify(thrown.page)).toBe(thrown.pageBefore);
++    second.fn.mockResolvedValueOnce({ images: {}, concepts: {}, sides: {} });
++    const none = await run(typeRows(HP, WORD.flat), { set: FULL_SET });
++    expect(none.forms?.o3?.pitched.picture).toBeNull();
++    expect(none.page.images).toEqual(FULL_SET.images);
++  });
++});

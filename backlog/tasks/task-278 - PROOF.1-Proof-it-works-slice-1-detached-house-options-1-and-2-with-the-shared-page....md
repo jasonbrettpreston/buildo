@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-24T13:37:00Z'
+updated_date: '2026-12-24T22:38:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -23,7 +23,7 @@ dependencies:
   - TASK-485
   - TASK-484
   - TASK-487
-  - TASK-124
+  - TASK-276
   - TASK-123
   - TASK-272
   - TASK-277
@@ -113,4 +113,6 @@ Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator;
 Dated note 2026-12-22 (plan grounder of task-560, MF-148): From task-560: the mcfront-proof gate copy has no docs/reports/lanes (src/tests/surfaces/mcfront-proof.infra.test.ts:50). The card that first adds an id to accepted adds the lanes evidence path to that copy list. Each accepted edit restamps page goldens and the landing sample sha lines.
 
 Dated note 2026-12-22 (the task-557 planner fold PLAN-557-v2, plan grounder Plan-Grounder-T4, regression#2, reversible): task-557 C1 adds `categories` to report-page.json, and `category` and `roof_forms` to every option section. These keys are outside DEFAULT_SHA_EXCLUDES (report-schema.mjs:192), so the drawn sha moves and every existing compare subset table reads stale (report-schema.mjs:372-373). The ten ready options read RS-15 green at 23f9e6f48 and stale after C1; o5, o6 and o8 read stub. RS-15 stays PASS while accepted is empty. Before this card puts an option into accepted, re-run the compare for it on the post-557 table.
+
+Dated note 2026-12-24 (M-246, prior text kept; task-278 · Backlog card · task-583 · lane mctrue583; RR-1377 authorising this card, operator, verbatim: '1 yes 2 yes 3 after.'): dependency TASK-124 replaced by TASK-276; status stays LATER. task-124 reads DROPPED; its 2026-12-09 note names the carry: operator RR-1023, verbatim: "TASK-124 - CLOSE it"; the four CoA status words, the filled CoA copy (EI-D7) and the needs-a-minor-variance label go to task-276. DRAFT-6 and DRAFT-15 kept (the edit was tried on a dry copy first and both survived).
 <!-- SECTION:NOTES:END -->

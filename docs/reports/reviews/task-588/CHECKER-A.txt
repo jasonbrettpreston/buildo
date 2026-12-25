@@ -1,0 +1,145 @@
+Old-Card-Checker-A, RR-1403. Cards task-354, task-366, task-376, task-381, task-383. Read-only; no test, script, database or CI was run. "Today" is the board worktree HEAD (3a8179ffd, branch wf2/board). origin/wf1/mb-rulings is 53cee2dbf and every commit below is an ancestor of it.
+
+## task-354 SOUND
+1. Commits, all ancestors of origin/wf1/mb-rulings:
+- 247026905 (fix)
+- 9ec753794 (lane report)
+- c35105324 (RR-0660 CI record)
+- 4f3b5225b (task-583 records)
+- Launch commit 0fa1e0a64.
+- 247026905 is also an ancestor of 70fd0870f, the commit the recorded green run 46457949621 ran on.
+2. Review outputs. The lane has TRIAGE.md, causes.md, REPORT.md and lens/ (plan and diff rounds). Its findings were folded as KEPT or REJECTED by the lane itself, never by a separate checker. I ruled the ones that matter:
+- K4 / F-1 (the props goldens have no write mode, so they re-stale): FIXED. reportScreens.golden.test.ts:33 holds `if (process.env.REPORT_PROPS_WRITE === '1')` (task-532).
+- F-2 (Spec 100 says the legal line is "directly under the address input"): FIXED. Spec 100:191 replaces it ("the placement ... is replaced: it is the last block of the search page", task-389).
+- K1 and K2 (reports-left pin, footer-key pin): present today. parcelScreens.golden.test.ts:393 has `k === 'reports_left' ? ['scroll','reports-left','legal'] : ['scroll','legal']`, and :127 pins the unused footer keys (now plus 'nav.account').
+- R5 (mobile test reads web fixtures): REJECTED. mobile-ci.yml checks out the whole repo.
+- R1 (fingerprint on the props goldens): REJECTED. checks.out shows report-page-capture --check passing.
+- The remaining REJECTs (R2, R3, R4, R6 to R17, D-R1 to D-R6) are test-style or scope calls. None names a live defect.
+3. Acceptance lines:
+- AC1 (cause per failing test with file:line and commit): met. causes.md has 18 rows, none a code defect.
+- AC2 (fix committed, Mobile CI green, run id recorded): fix is on origin and the run id is recorded in the card. The green run itself cannot be told by reading, so it is UNVERIFIED.
+- The AC checkboxes are ticked on the card.
+4. Files today:
+- The six mobile tests and the five props fixtures still exist, edited by later cards (task-451, 480, 523, 556, 565, 532).
+- The task-354 pins persist: the open_help action (lotMapPage.behaviour.test.tsx:59), the unlinked state drawing no Continue (lotMapScreens.golden.test.ts:138), the 11-name golden list (parcelScreens.golden.test.ts:97), the auth-store mock (parcelSearchScreen.behaviour.test.tsx:33).
+- The `min-h-[44px]|min-h-[48px]` literal is at parcelScreens.golden.test.ts:155.
+- reportScreens.golden.test.ts:354 still carries the old literal; I did not check whether that matches the current helper message (UNVERIFIED).
+5. Verdict SOUND. No open item. The card is not labelled dead and sits at OPERATOR only because of close-check leg 3 (no TASK file naming it in the lane folder).
+
+## task-366 SOUND WITH OPEN ITEMS
+1. Commits, all ancestors: cb026342c, add788e33, 2a6e804b5, 5f18d8115, 8c8e5fe99, 8c354a873, 5943a369e, d1b2b9c06. The launch commit is e25d8892d.
+2. Review outputs. FINDINGS.md lists 178 findings with no verdicts. Round 1, 2 and 3 files (out-round1-*, out-round2-*, out-*) cover compliance per list, code-review and error-paths. I did not rule all 178 one by one. I ruled the final-round code-review and error-paths findings (15 lines) and the HIGH and BUG lines of the compliance outputs, against today's code:
+- error-paths HIGH, "the gate reads rule-lists.json from the working tree, so a table edit is trusted": FIXED. check-lane-close.mjs:1327 compares base_ref, finished_statuses, protected_paths and exempt against the board copy and errors on any difference. :1317 refuses if the board table cannot be read. :1289 fails closed if the table is in HEAD but unreadable.
+- git wrapper drops stderr (code-review MED): FIXED. check-lane-close.mjs:60 now returns stderr.
+- Compliance HIGHs that say "no tests in the diff", "rule-lists.json not in the diff", "the hook returns 0 when the table is absent", "plan phase not demanded" and "date dir matched by basename": the diff-only lens could not see the table or the tests. They are REJECTED or FIXED today. rule-lists.json exists (303 lines). Tests exist: src/tests/backlog/rule-lists.logic.test.ts, rule-lists-table.logic.test.ts, check-lane-close.logic.test.ts, review-template.logic.test.ts. check-lane-close.mjs:840-841 requires a TASK file naming exactly the task id. Absent-table handling is at :1285-1291. The "Task trailer only" gap was fixed in round 2 and is noted on the card.
+- DEFER `Files:` regex, first match wins, mid-sentence prose can match (rule-lists.mjs:407, :412 `(?:^|\s)Files:`): CONFIRMED LOW, still unanchored.
+- DEFER `no_files_default.types` unvalidated (rule-lists.mjs:384 checks only `.row`; :619 calls `d.types.map`): CONFIRMED LOW, not live because the real table has types (rule-lists.json:271).
+- error-paths MED, a staged task file whose index blob cannot be read is skipped (check-lane-close.mjs:1298 `if (now.status !== 0) continue;`): CONFIRMED LOW. It only fires for a staged deletion, and a deletion is not a move to BUILT.
+- `wholeListText` dead helper: FIXED or moot, it is used at rule-lists.mjs:1440.
+- `fm.id ?? path` fallback: partly FIXED (check-lane-close.mjs:1351 compares front matter id to the file number). The fallback expression itself is unchanged at :1347.
+- Missing-milestone-letter (rule-lists.mjs:560-565 returns undefined silently): the resolver is called with `letter` and `verifyResolved` runs afterwards (:875-880). Whether it catches a missing letter is UNVERIFIED.
+3. Acceptance lines:
+- AC1 (table is data, every listed file exists): met. rule-lists.logic.test.ts:16-22.
+- AC2 (mobile plus API brief names every list): met. rule-lists.logic.test.ts:31-36, resolution half. Whether the brief text names them is covered by backlog-lane.logic.test.ts; not run.
+- AC3 (close refused without a lens output per list) and AC4 (refused without a grounder from another agent): code present. grounderErrors at check-lane-close.mjs:443 and :451 ("a separate agent must ground"); the lens-output proof is listProof at :496. Whether they are red or green today cannot be told without running.
+- AC5 (Spec 08 and Spec 137 dated notes with the operator words): met. 08_agents.md:229 and 137_mcqueue.md:134.
+- The card's own AC boxes are all unticked.
+4. Files today: all still exist and were heavily extended by later cards. rule-lists.mjs is 1862 lines and check-lane-close.mjs 1728, from task-375, 406, 453, 460, 498, 528, 541, 547 and others. This is extension, not replacement. The task-366 behaviours persist.
+5. Verdict SOUND WITH OPEN ITEMS, all LOW:
+- rule-lists.mjs:407 and :412 (unanchored `Files:` regex).
+- rule-lists.mjs:384 and :619 (`types` unvalidated).
+- check-lane-close.mjs:1298 (silent `continue`).
+- No separate grounder ever ruled the 178 findings. I did not close that gap fully.
+- The card carries the label dead although it is finished and pushed (RR-0488).
+
+## task-376 SOUND WITH OPEN ITEMS
+1. Commits, both ancestors: 35574d8c7 and 70d85f509. The launch commit is 408ef9bab.
+2. Review outputs. The lane has FINDINGS.md (162 untriaged lens lines), REPORT.md and lens/*.out.md. A retro grounder (task-405) also wrote ~/Buildo-scratch/lanes-20261119/inc1b/retro/BL-FIXSPECS/RETRO-376.md, verdict "DEFECTS: 5". That file is outside the repo. I re-ruled its five defects against today's files:
+- Defect 1, Spec 100 note says "This is the operator's words above (task-334)" but describes a count made in the lookup route. CONFIRMED LOW, still at 100_mobile_parcel_cost_tool.md:136. It is mitigated by the later task-387 note at :134 that records the meter stays in the lookup route (RR-0331). No corrective note was added to the task-376 note itself.
+- Defect 2, lookup descriptor says candidates, a miss, a map and a dangling id are "logged not_produced, semi_pending or not_evaluated". CONFIRMED LOW, text still in contract_parcels_lookup.descriptor.json:6. route.ts:124-129 shows meter is 'none' unless `parcelRef !== null` (the lot hit).
+- Defect 3, Spec 135 FE-31 footer note puts orchestrator ruling text under "operator, verbatim". CONFIRMED LOW. The footer note at 135_mcfrontend_decisions_register.md:53 is unchanged and I found no correcting note.
+- Defect 4, evidence layout: outputs sit in lens/, wrong increment list (inc-1 instead of inc-S), no GROUNDER.md. CONFIRMED as a record gap. FINDINGS.md leaves all 162 lines ungrounded.
+- Defect 5, spec-notes-1b.logic.test.ts pins only prose. CONFIRMED LOW. The file is unchanged by later commits that touch its logic (only two docs commits touch it).
+- Retro "not defects" re-checked: seven entitlement keys. types.ts:12-18 shows the seven; the descriptor says seven at :7 and :234.
+- Lens findings about the table not being in the diff: REJECTED. They arose from the diff-only view.
+3. Acceptance lines:
+- AC1 (defects confirmed on head with file:line): met. REPORT.md Evidence.
+- AC2 (red first, then green through the hooks): red.out exists in the lane. Green or red today cannot be told without running.
+- AC3 (lens once per list, separate grounder on file): not met. No GROUNDER.md. Lens outputs are in lens/, which the close check does not read.
+- AC4 (notes quote operator words, no C1 to C4 settled): met by reading the REPORT and the test's refusal tokens. Defect 3 above is a mis-attribution inside one note.
+4. Files today: all exist. The Spec 100 note is at :136 (the lane had it at :127). The Spec 126 note is at :883. Spec 135 FE-31 is at :53. The descriptor and census are unchanged in the cited sentences. Later cards extended the descriptor (MF-161, task-525) without touching the cited sentences.
+5. Verdict SOUND WITH OPEN ITEMS, all LOW, as listed under defects 1, 2, 3, 4 and 5. No HIGH or MED was confirmed. The card carries the label dead.
+
+## task-381 SOUND WITH OPEN ITEMS
+1. Commits, all ancestors:
+- e0738d40d (test, was 5614c611b)
+- 5d812e3f7 (hooks and pages, was 5b744d820)
+- 8b814561f (lane report)
+- 053599821 (header cites and Target Files)
+- cfc001d3e (fold merge)
+- 5c259fdab (search-routing pin follows the hook, RR-0435)
+- The launch commit is 9618ef26c.
+2. Review outputs. FINDINGS.md plus the out-*.txt files (code-review, error-paths, ux, 13 compliance outputs). No TRIAGE.md and no GROUNDER.md. I ruled:
+- code-review#2 (useEffect left unused in semi-question.tsx): REJECTED. useEffect is used at semi-question.tsx:46 and :61, useRef at :43-44.
+- code-review#3 (router dropped from the actions memo deps): not ruled, memo body not read. UNVERIFIED, LOW.
+- code-review#1 and the ux and compliance findings about the debounce's first value (useState(value)): CONFIRMED LOW, a design note. useParcelPageHooks.ts:34 starts at the first value. index.tsx:39 starts input at '' so no behaviour change.
+- error-paths MED, the redirect latch closes before `router.replace` (useParcelPageHooks.ts:20-21), so a replace that never navigates is never retried: CONFIRMED LOW, by design. markRedirected has the same shape.
+- error-paths LOW, `ms` in the debounce deps: REJECTED, index.tsx:46 passes the module constant SEARCH_DEBOUNCE_MS.
+- error-paths LOW, no `isError` input to the redirect: CONFIRMED LOW, useSettledRedirect(target, isFetching) at :15 takes none.
+- compliance BUG HIGH, "the nav-by-route allow-list entry #3 no longer matches the moved Back control": REJECTED. nav-by-route.logic.test.ts:312 records audit #3 as FIXED on 2026-11-12 and removed from the list before this card.
+- compliance BUG HIGH, "§11b sentence not found" and MED, "Spec 100 Target Files omit the new files": FIXED by 053599821 (header cites corrected, Spec 100 Target Files updated).
+- The other compliance lines are DEFERs that cite a missing pasted clause, a missing golden, or no coverage figure. I did not rule each; none names a code defect.
+3. Acceptance lines. The card has "No acceptance criteria defined", so I used its Description:
+- three hooks exist, in useParcelPageHooks.ts:15, :28, :36. They sit in a new file, not useParcelLookup.ts, and the Files line was extended. Met.
+- the redirect copies are replaced. disambiguate.tsx:35, semi-question.tsx:57 and [parcelId].tsx:65 call useSettledRedirect. All four pages call useGoBack (index.tsx:100, disambiguate.tsx:36, semi-question.tsx:58, [parcelId].tsx:74). index.tsx:46 calls useDebouncedValue. Met. The index.tsx redirect effect was deliberately left, because it is not the same code.
+- one test that a background refetch cannot re-fire the redirect: met, mobile/__tests__/parcelPageHooks.test.tsx:25.
+- no behaviour change and existing page tests unchanged: cannot be told without running phone tests. The lane note and the recorded Mobile CI run (task-467) say green. UNVERIFIED by me.
+4. Files today: the hooks file is 40 lines, changed only by 564f51fa6 (typed-route casts, task-467). The test file is 87 lines, unchanged since landing. The four pages exist and were edited by later cards (task-480, 523, 565).
+5. Verdict SOUND WITH OPEN ITEMS, all LOW:
+- the latch before navigation (useParcelPageHooks.ts:20-21);
+- the redirect ignores `isError`;
+- the debounce starts at the first value (:34);
+- the card carries the label dead.
+
+## task-383 SOUND WITH OPEN ITEMS
+1. Commits, all ancestors: 3ef8a95ac (build), b6ef1941f (lane report), 26a4a928c (fix round), 5a0d52644 (fix-round report), 572ebe54a (fold). The launch commit is 6069bc15c.
+2. Review outputs. FINDINGS.md covers 70 findings from the re-run output set. SUPERSEDED.txt lists the replaced round-1 files. No TRIAGE.md and no GROUNDER.md. I ruled the code-review and error-paths lines (9) against today's code:
+- code-review HIGH, "T10 `toEqual(EXPECTED)` is order sensitive on `readdirSync`": REJECTED. The test is at customer-report-read.logic.test.ts:809. EXPECTED is alphabetical. I rest this on Node's readdir being name-sorted on Unix (libuv scandir). That is not in the repo, so treat it as UNVERIFIED.
+- code-review MED, src/lib imports a route module: CONFIRMED LOW. lookup-flow.ts:38 imports `@/app/api/parcels/lookup/types`.
+- the dead-comment, `{} as never` and `Queryable` nits: not code defects. The `DB = {} as never` fake is at parcel-tool-gate.logic.test.ts:12. tool-gate.ts:8 imports `type Queryable` from `@/lib/entitlements`; whether it is exported there I did not check, UNVERIFIED.
+- error-paths MED, "no lock that the lot-size gate runs before the body is parsed": CONFIRMED LOW as a missing lock. The code is right today: lot-size/route.ts:61 `parcelToolAccess` runs before `parseLotSizeBody` at :74. I found no index-order test for lot-size. The lookup route has one (consumer-parcel-lookup.infra.test.ts:30).
+- error-paths LOW, `q undefined` becomes a 500: the `q!` is gone (lookup-flow.ts:101-102 `requireQ`). Whether an empty parcelId is rejected with a 400 by the schema is UNVERIFIED.
+- error-paths LOW, a double tap on the semi answer counts twice: REJECTED. route.ts:124 has an 'already_counted' meter state. Not exercised by me.
+- NIT, tmpdir leak when a plant assertion fails (customer-report-read.logic.test.ts:824, rmSync only after both expects): CONFIRMED NIT.
+- The lane itself reports that `surface-135` compliance output was refused for size, so there is no out-compliance-surface-135.txt. That is a record gap.
+3. Acceptance lines. The card has no AC, so I used its Description:
+- Move the lookup flow out of the route: met. runLookupFlow is called at lookup/route.ts:117 and the flow file is lookup-flow.ts (228 lines). The meter, refusal mapping, log and buckets stay in the route, as RR-0331 (operator "2. y") ruled. The 10.3 deviation is recorded in census/contracts.json:22937-22941.
+- One shared gate helper: met. tool-gate.ts exists, with parcelToolAccess at :11. Both routes call it (lookup/route.ts:85, lot-size/route.ts:61), and the logic test is parcel-tool-gate.logic.test.ts.
+- No response, meter or golden may change: cannot be told without running. The lane reports 222 tests passed at 26a4a928c; I did not run them.
+4. Files today:
+- tool-gate.ts is unchanged since landing.
+- lookup-flow.ts has 14 later commits (for example task-586 C1, MF-161, MF-145), lookup/route.ts 6, lot-size/route.ts 2.
+- The engine-reach list edit owed to `ALLOWED_REACHERS` is moot as named. No such symbol exists in scripts/analysis/gates/compute-reach.mjs now, and lookup-flow.ts is not named there. Whether a later reach gate covers the one-hop reach is UNVERIFIED.
+5. Verdict SOUND WITH OPEN ITEMS, all LOW:
+- the src/lib to route-types import (lookup-flow.ts:38);
+- no lot-size gate-order lock;
+- the surface-135 compliance output was never produced;
+- the label dead.
+
+## Summary
+- task-354 SOUND
+- task-366 SOUND WITH OPEN ITEMS (LOW: unanchored `Files:` regex rule-lists.mjs:407/:412, unvalidated `no_files_default.types` :384/:619, silent skip check-lane-close.mjs:1298; 178 findings never grounded; dead label)
+- task-376 SOUND WITH OPEN ITEMS (LOW: Spec 100 :136 over-claim, lookup descriptor :6 wrong labels, Spec 135 :53 mis-attribution, prose-only test, no grounder file)
+- task-381 SOUND WITH OPEN ITEMS (LOW: latch before navigation, no `isError` input, debounce starts at the first value; dead label)
+- task-383 SOUND WITH OPEN ITEMS (LOW: src/lib imports route types lookup-flow.ts:38, no lot-size gate-order lock, surface-135 lens never produced; dead label)
+
+No HIGH or MED defect is confirmed live on any of the five cards.
+
+UNVERIFIED:
+- Mobile CI run 46457949621 being green (task-354 AC2), and any test being green today. I ran nothing.
+- Whether task-354's other card note held: reportScreens.golden.test.ts:354 still uses the old `min-h-[44px]` literal and I did not check it against the current helper message.
+- All 178 task-366 findings, 162 task-376 findings and 70 task-383 findings were not ruled one by one. I ruled the code-review and error-paths lines and the HIGH and BUG lines, and left the DEFER lines that only cite a missing pasted clause.
+- task-366: whether `verifyResolved` refuses a missing milestone letter (rule-lists.mjs:560-565).
+- task-381: whether the actions-memo deps in index.tsx are complete (code-review#3).
+- task-383: whether `Queryable` is exported by `@/lib/entitlements`, whether the schema rejects an empty parcelId with a 400, whether a later reach gate covers lookup-flow.ts, and the libuv sort assumption behind rejecting the T10 order finding.
+- RETRO-376.md is read from ~/Buildo-scratch, outside the repo. Its existence supports task-376's retro review but is not a repo record.
