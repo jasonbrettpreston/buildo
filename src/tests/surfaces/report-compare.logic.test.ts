@@ -769,9 +769,11 @@ describe('task-578 P8 the cats and rail rows', () => {
     const railLow = pairRow('rail', box(0, 489, 390, 48), box(0, 488, 390, 44));
     expect([ruledOpenOf(railLow, at({ text: '130', option: 'o3' }), 'shell'), ruledOpenOf(railLow, at({ text: '130', option: 'o1' }), 'shell')]).toEqual(['task-575', null]);
   });
-  it('T-N9 the bar heart on a page at 768, text 130 to 200, about 9 px off centre: ruled (RR-1373 item 4, an orchestrator decision; M:1936-1938); the category chips about 1 px wider each stay open (for the operator, RR-1401)', () => {
+  it('T-N9 the bar heart on a page at 768, text 130 to 200, up to 160 px off centre (the mock text-size mode): ruled (RR-1373 item 4, an orchestrator decision; M:1936-1938); the category chips about 1 px wider each stay open (for the operator, RR-1401)', () => {
     const heart = (app: ReturnType<typeof box>) => ({ kind: 'pair', tier: 'shell', key: 'topbar#heart', group: 'topbar', testID: 'report-track', mock: box(400, 10, 44, 44), app });
-    expect([ruledDiffOf(heart(box(389.2, 8, 48, 48)), { ...DEFAULT_LAYOUT, text: '130', width: '768' }, 'shell')?.ruling.includes('RR-1373 item 4') ?? null, ruledDiffOf(heart(box(375, 8, 48, 48)), { ...DEFAULT_LAYOUT, text: '130', width: '768' }, 'shell')]).toEqual([true, null]);
+    // re-pin 2026-12-24 task-578 P8g (M2-Remaining-Rows-Grounder H1: centreMax 160 as the nf and err row; the shell run measured 158.7, 135.4 and 104.3 px). Prior: centreMax 10 (app x 375 judged).
+    const page768 = (t: string, st = '0') => ({ ...DEFAULT_LAYOUT, text: t, state: st, width: '768' });
+    expect([ruledDiffOf(heart(box(389.2, 8, 48, 48)), page768('130'), 'shell')?.ruling.includes('RR-1373 item 4') ?? null, ruledDiffOf(heart(box(241.3, 8, 48, 48)), page768('130', 'part'), 'shell')?.ruling.includes('RR-1373 item 4') ?? null, ruledDiffOf(heart(box(230, 8, 48, 48)), page768('130'), 'shell'), ruledDiffOf(heart(box(314.8, 8, 48, 48)), page768('100', 'long'), 'shell')]).toEqual([true, true, null, null]);
     const chip = { kind: 'pair', tier: 'shell', key: 'cats#rent', group: 'cats', testID: 'report-cat-rent', mock: box(429.36, 110, 122.42, 44), app: box(431.17, 110, 123.33, 44) };
     expect([ruledOpenOf(chip, { ...DEFAULT_LAYOUT }, 'shell'), ruledDiffOf(chip, { ...DEFAULT_LAYOUT }, 'shell')]).toEqual([null, null]);
   });

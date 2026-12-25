@@ -47,3 +47,12 @@ Red: the pre-commit related run refused the test-only commit at 8d3b781ff (exit 
    × task-578 P8 the cats and rail rows > T-N9 the bar heart on a page at 768, text 130 to 200, about 9 px off centre: ruled (RR-1373 item 4, an orchestrator decision; M:1936-1938); the category chips
       Tests  4 failed | 66 passed (70)
 ```
+
+## P8g (2026-12-24): the page heart at 768 (M2-Remaining-Rows-Grounder H1), test first
+
+Red: the pre-commit related run refused the test-only commit at 7f965ef5d (exit 1), while F still held centreMax 10:
+
+```
+   × task-578 P8 the cats and rail rows > T-N9 the bar heart on a page at 768, text 130 to 200, about 9 px off centre: r
+      Tests  1 failed | 69 passed (70)
+```

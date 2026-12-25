@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcnav578'
 created_date: '2026-12-23T15:43:00Z'
-updated_date: '2026-12-25T01:18:00Z'
+updated_date: '2026-12-25T03:15:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -842,4 +842,6 @@ Handover in P8 (2026-12-24): M2 shell set at e87977b4e measured (o1 116 open, o2
 P8f (2026-12-24): the M2 open-row entries (M2-Open-Rows-Grounder A, C, D, F, G; orchestrator routing RR-1401 rows 2 and 3 as open rows owned by task-585 and task-575, no ruling, RR-1379 L5); tests T-N6 to T-N9 first (red in p8-red.txt). The category chips about 1 px wider stay open for the operator (row 1).
 
 Size after P8f 3e75c7da5: 489,871 (over the RR-1401 stop 486,000). Size-Grounder-P8f (for the orchestrator to log, not an operator ruling): continue, nothing cut; stop 520,000, close 510,000, P8 cumulative 510,000, before-close check 505,000, P8 part 165,000.
+
+P8g (2026-12-24): M2-Remaining-Rows-Grounder (sonnet, read-only; for the orchestrator to log): F's centreMax corrected 10 to 160 (H1, the page heart at 768 measured 158.7, 135.4, 104.3 px, as the nf and err row); limited shell re-run o1, o3, o9. Recorded only, in m2-compare.txt: B chips (operator), H2 long text 100 (operator), H3 heart 390 l text 130 (orchestrator to assign), O3 card offset at o3 390 and 768 (task-575).
 <!-- SECTION:NOTES:END -->
