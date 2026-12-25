@@ -1,0 +1,4 @@
+review#1 pile:"LOW, the task-395 note cites the UNRESEARCHED pin as :1331-1333; the test opens at surface-conformance.logic.test.ts:1332 with its first expect at :1333. A card edit after the last review round would void the review, so the correction goes into the task-588 final summary and not into a new note"
+review#2 pile:"LOW, it confirms the recorded status-check deviation: Task lines that sit before a separate Co-Authored-By paragraph are not read as trailers (backlog-status-check.mjs:32). Advisory only, nothing to fold, stated in the final summary"
+review#3 pile:"NIT, it confirms the true basis of task-377 DROPPED (the finished set is BUILT, DONE, MERGED) and the 2026-12-25 note date in its Recommendation line, nothing to fold"
+review#4 pile:"NIT, it confirms the claim behind task-545 acceptance line 15 (the descriptor walk counts UNRESEARCHED in config too); one line was added and nothing else, nothing to fold"
