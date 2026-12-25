@@ -1,6 +1,6 @@
 # NEXT: lane mcnav578 (task-578, MF-165, ADOPT.NAV)
 
-Status line (Spec 137 rule 3): mcnav578 lane · review round 1 done; review#1 fixed (a256982f8, FIX-CHECK, station PASS), review#5 wontfix · NOT closed: review#2, #3, #4 wait for decision records (Outcome-Grounder-R1); see REPORT.md.
+Status line (Spec 137 rule 3): mcnav578 lane · decision-375 (RR-1409) merged at e11c86448; outcomes clean; closing BUILT.
 
 ## Checklist stages carried from the plan
 - A1 size: 349,750 bytes net of the Design ruling F1 moves, stop 350,000; per part P0 11,000, P1 41,500, P2 12,200, P3 32,800, P4 46,750, P5 50,500, P6 16,200, P7 46,300, P8 55,200, close 300, unallocated 37,000. If P5 passes its figure: the lastChip memory and the ad-absent test move to task-566 and task-579 through a grounder.

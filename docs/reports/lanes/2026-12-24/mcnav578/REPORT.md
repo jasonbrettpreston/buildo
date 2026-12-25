@@ -1,6 +1,6 @@
 # REPORT — lane mcnav578 (task-578, MF-165, ADOPT.NAV), 2026-12-24/25
 
-Status line (Spec 137 rule 3): mcnav578 lane · P0 to P8 built; station PASS on a256982f8; output review round 1 done, review#1 fixed with FIX-CHECK, review#5 wontfix · NOT closed: review#2, #3 (HIGH) and #4 (MEDIUM) each need a decision record · not folded, not pushed.
+Status line (Spec 137 rule 3): mcnav578 lane · P0 to P8 built; station PASS on a256982f8; output review round 1: review#1 fixed (FIX-CHECK), review#2, #3, #4 ruled by decision-375 (RR-1409, operator, merged at e11c86448), review#5 wontfix · closing BUILT · not folded, not pushed.
 
 ## What the operator will see on the phone (once folded and pushed)
 - Under the picture card are the three category chips, New Build, Renovate Existing and Rental Build, drawn as the mock's endless loop with faded edges.
@@ -62,7 +62,7 @@ Status line (Spec 137 rule 3): mcnav578 lane · P0 to P8 built; station PASS on 
 - review#5 LOW: railFit has no app reader; wontfix.
 - 2 dropped.
 
-review#2, #3 and #4 have no outcome line. Outcome-Grounder-R1 ruled that each needs a decision record (backlog/decisions) or a fix the routing bars. `check-lane-close --outcomes` reports exactly these three.
+review#2, #3 and #4 take ruling:decision-375 (RR-1409, the operator's yes, 2026-12-25): the chip font accepted; the renovation chip rows open to task-585; the bar heart rows (360 text 100, 390 at large text, the 768 long state) and the o3 card offset with its rail bottom open to task-575; RS-13 WARN accepted on this card while no option is accepted. `check-lane-close --outcomes` reports no refusal.
 
 ## M5 and M7
 - M5, from the review diff: in mobile/src, src/lib and src/components, 897 lines added and 204 removed. 326 of the added lines are the generated slice.
