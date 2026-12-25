@@ -264,7 +264,12 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
     toggle_how: (option) => setUi((u) => REPORT_UI.toggleHow(u, option)),
     select_chip: (option, category) => setUi((u) => REPORT_UI.selectChip(u, option, category)),
     // task-578 P3, P4: the category chip press opens its category (chooseOption) and never writes ui.chip; the loop reports its scroll and layout
-    open_category: (category) => { rail.forget(); chooseOption(openTargetOf(shown, RAIL, category)); },
+    // review#1 (Outcome-Grounder-R1; M:7029): a press that opens the option already shown only re-syncs the loop (the rail keeps its last chip)
+    open_category: (category) => {
+      const target = openTargetOf(shown, RAIL, category);
+      if (target !== null && target === shell.shownOption) { loop.resync(); return; }
+      rail.forget(); chooseOption(target);
+    },
     open_rail: (chip, option) => { rail.tapped(chip); chooseOption(option); },
     rail_lock: (chip) => { const why = railModel?.chips.find((c) => c.key === chip)?.why ?? null; if (why !== null) setNote({ why }); },
     strip_scroll: (strip, x) => { if (strip === 'cats') loop.scroll(x); else if (strip === 'rail') rail.scroll(x); },

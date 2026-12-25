@@ -11,7 +11,7 @@ import * as React from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
 import { AccessibilityInfo } from 'react-native';
-import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import { ReportPageHost } from '@/components/surfaces/ReportPageHost';
 import { LIFECYCLE_CONTENT_KEYS, REPORT_SLICE, REPORT_UI_CLOSED, type PageCount, type PageView } from '@/components/surfaces/ReportBinding';
 import { openTargetOf, shownOptionOf, shownPairOf, type RailList } from '@/hooks/useReportShell';
@@ -270,6 +270,58 @@ describe('P4 the category chip loop', () => {
     act(() => { h.result.current.layout('row', 0, 1266); LOOP_COPIES.forEach((k, ki) => ORDER.forEach((c, ci) => h.result.current.layout(`${k}:${c}`, 16 + (ki * 3 + ci) * 138, 130))); });
     expect(go.mock.calls.at(-1)![0]).toEqual({ x: 315, animated: false });
     h.unmount();
+  });
+  // task-578 output review round 1 review#1 (Outcome-Grounder-R1; the mock click M:7029: chipOpen(cat) equal to the shown option only re-syncs, syncChips
+  // M:6861): resync slides the shown category's chip back to the centre after a hand scroll; at once under Reduce Motion and within the snap distance
+  it('review#1 resync after a hand scroll slides the shown chip back to the centre (420 ms), at once at 0 ms and within the snap distance', () => {
+    jest.useFakeTimers();
+    const go = jest.fn();
+    const h = renderHook(({ ms }: { ms: number }) => useChipLoop('nb', ms, '#f4f1eb'), { initialProps: { ms: 420 } });
+    h.result.current.ref.current = { scrollTo: go };
+    act(() => laid(h.result.current));
+    go.mockClear();
+    act(() => h.result.current.scroll(400));
+    act(() => h.result.current.resync());
+    act(() => { jest.advanceTimersByTime(500); });
+    const xs = go.mock.calls.map((c) => (c[0] as { x: number }).x);
+    // the shorter way from 400 is to the right copy (534, not 210), then it settles on the middle copy (210)
+    expect([xs.length > 2, xs.slice(0, -1).every((x) => x >= 400 && x <= 534), go.mock.calls.at(-1)![0]]).toEqual([true, true, { x: 210, animated: false }]);
+    go.mockClear();
+    h.rerender({ ms: 0 });
+    act(() => h.result.current.scroll(400));
+    act(() => h.result.current.resync());
+    expect(go.mock.calls.map((c) => c[0])).toEqual([{ x: 210, animated: false }]);
+    go.mockClear();
+    h.rerender({ ms: 420 });
+    act(() => h.result.current.scroll(210.5));
+    act(() => h.result.current.resync());
+    expect(go.mock.calls.map((c) => c[0])).toEqual([{ x: 210, animated: false }]);
+    h.unmount();
+    jest.useRealTimers();
+  });
+  it('review#1 a press on the chip of the option already shown re-syncs the loop and opens nothing; another category still opens', async () => {
+    const { ScrollView } = require('react-native') as typeof import('react-native');
+    const spy = jest.spyOn(ScrollView.prototype as unknown as { scrollTo: () => void }, 'scrollTo');
+    render(host(pictured(fixture('page_v21'))));
+    await settle();
+    const before = shownInCard();
+    // the loop laid out as the hook tests lay it (view 360, row 996, nine chips 100 wide from 16, step 108), so it places at once
+    const sv = screen.getByTestId('report-cats');
+    fireEvent(sv, 'layout', { nativeEvent: { layout: { x: 0, width: 360 } } });
+    const parts = sv.findAll((n) => typeof n.type === 'string' && typeof n.props.onLayout === 'function');
+    // parts: the ScrollView itself, the row, then the nine chips (l, m, r copies in CAT_ORDER)
+    fireEvent(parts[1]!, 'layout', { nativeEvent: { layout: { x: 0, width: 996 } } });
+    parts.slice(2, 11).forEach((n, i) => fireEvent(n, 'layout', { nativeEvent: { layout: { x: 16 + i * 108, width: 100 } } }));
+    spy.mockClear();
+    fireEvent(sv, 'scroll', { nativeEvent: { contentOffset: { x: 400, y: 0 } } });
+    press('report-cat-nb');
+    // the slide ends on the middle copy's centre (210); without the re-sync the 140 ms settle alone leaves the loop at 76 (400 less one period)
+    await waitFor(() => expect((spy.mock.calls.at(-1) as unknown[] | undefined)?.[0]).toEqual({ x: 210, animated: false }), { timeout: 1500 });
+    expect([shownInCard(), screen.getByTestId('report-cat-nb').props.accessibilityState.selected]).toEqual([before, true]);
+    spy.mockClear();
+    press('report-cat-rent');
+    expect(shownInCard()).not.toBe(before);
+    spy.mockRestore();
   });
   it('the host hands the chips layout and the offset as plain numbers: a press on a copy chip opens the category; a chip without testID still reports its layout', async () => {
     render(host(pictured(fixture('page_v21'))));

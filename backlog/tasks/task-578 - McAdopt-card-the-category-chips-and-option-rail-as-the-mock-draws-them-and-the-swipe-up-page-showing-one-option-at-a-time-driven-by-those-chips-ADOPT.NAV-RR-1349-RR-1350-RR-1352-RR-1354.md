@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcnav578'
 created_date: '2026-12-23T15:43:00Z'
-updated_date: '2026-12-25T05:15:00Z'
+updated_date: '2026-12-25T05:38:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -848,4 +848,6 @@ P8g (2026-12-24): M2-Remaining-Rows-Grounder (sonnet, read-only; for the orchest
 M2 record (2026-12-24): docs/reports/red-evidence/MF-165/m2-compare.txt. Shell open o1 77, o3 214, o9 1 at d63a3ef7f (all 13 options at 3e75c7da5); every open row carries its owner: chips 325 (operator), renovation chips (task-585), heart 360 and o3 rail text 130 (task-575, routed), o3 card offset 112 (task-575), long heart text 100 4 (operator), heart 390 l text 130 10 (orchestrator to assign). Lots, triples and subset: no row of this card's groups open; lots identical to task-565's close.
 
 Station run 1 on 672caffa0: FAIL (suite: §2.3 railFit.ts two undocumented !; report-failure web test missing the reportSizing alias mock). Station-Grounder-578-1: fix as proposed (comments only; two mock lines, G-STATION-1 form). Station again on the fix.
+
+Output review round 1 (Reviewer-N8, 5 findings). review#1 fixed (Outcome-Grounder-R1): a press on the chip of the option already shown re-syncs the loop (M:7029), tests first. review#2, #3 (HIGH) and #4 (MEDIUM) need a decision record before the close (Outcome-Grounder-R1); review#5 LOW wontfix.
 <!-- SECTION:NOTES:END -->

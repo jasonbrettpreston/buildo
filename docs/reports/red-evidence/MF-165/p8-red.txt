@@ -56,3 +56,17 @@ Red: the pre-commit related run refused the test-only commit at 7f965ef5d (exit 
    × task-578 P8 the cats and rail rows > T-N9 the bar heart on a page at 768, text 130 to 200, about 9 px off centre: r
       Tests  1 failed | 69 passed (70)
 ```
+
+## Output review round 1, review#1 (2026-12-25; Outcome-Grounder-R1): a press on the shown chip re-syncs the loop, test first
+
+Red: cd mobile && npx jest __tests__/reportNav.behaviour.test.tsx -t "review#1", on the source at d46937a8b (before resync):
+
+```
+  ● P4 the category chip loop › review#1 resync after a hand scroll slides the shown chip back to the centre (420 ms), at once at 0 ms and within the snap distance
+    TypeError: h.result.current.resync is not a function
+  ● P4 the category chip loop › review#1 a press on the chip of the option already shown re-syncs the loop and opens nothing; another category still opens
+    -   "x": 210,
+    +   "x": 76,
+Tests:       2 failed, 49 skipped, 51 total
+```
+Green: the same file, 51 passed, after the fix.

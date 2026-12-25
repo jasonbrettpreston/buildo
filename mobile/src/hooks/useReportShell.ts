@@ -191,7 +191,9 @@ export function useReportShell(view: PageView | null, tracked: boolean | null = 
 // the middle copy. The frame and the timer are cleared on a new slide and on unmount.
 /** The one method of the loop's ScrollView the hook calls. */
 type LoopView = { scrollTo: (to: { x: number; animated: boolean }) => void };
-export type ChipLoop = { ref: { current: LoopView | null }; mask: string | null; scroll: (x: number) => void; layout: (item: string, x: number, w: number) => void };
+// resync (task-578 output review round 1 review#1, Outcome-Grounder-R1; the mock click M:7029 runs syncChips M:6861 when the press opens the option already
+// shown): slides the shown category's chip back to the centre, as sync does (at once under Reduce Motion or within the snap distance)
+export type ChipLoop = { ref: { current: LoopView | null }; mask: string | null; scroll: (x: number) => void; layout: (item: string, x: number, w: number) => void; resync: () => void };
 export function useChipLoop(cat: string | null, loopMs: number, color: string): ChipLoop {
   const ref = useRef<LoopView | null>(null);
   const geo = useRef<LoopGeo>({ view: 0, content: 0, chips: {} });
@@ -241,7 +243,8 @@ export function useChipLoop(cat: string | null, loopMs: number, color: string): 
       if (Math.abs(w - at.current) > SIZING.loop.wrap) to(w);
     }, SIZING.loop.settleMs);
   };
-  return { ref, mask: viewW > 0 ? loopMaskXml(viewW, SIZING.chips.h, color) : null, scroll, layout };
+  const resync = (): void => { if (cat !== null) sync(cat, false); };
+  return { ref, mask: viewW > 0 ? loopMaskXml(viewW, SIZING.chips.h, color) : null, scroll, layout, resync };
 }
 
 // task-578 P5 (MF-165; railModel M:6766-6783, chipHTML M:6784-6789; RR-1356 item 1, RR-1382, RR-1388 item 3; Design rulings E3, E4, H1): the toggle rail
