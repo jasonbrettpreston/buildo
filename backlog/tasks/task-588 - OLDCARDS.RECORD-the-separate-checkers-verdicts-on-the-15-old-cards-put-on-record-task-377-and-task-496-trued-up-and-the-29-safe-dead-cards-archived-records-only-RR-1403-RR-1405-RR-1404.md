@@ -4,10 +4,11 @@ title: >-
   OLDCARDS.RECORD: the separate checker's verdicts on the 15 old cards put on
   record, task-377 and task-496 trued up, and 22 safe dead cards archived
   (records only; RR-1403, RR-1405, RR-0998, RR-1404)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcold588'
 created_date: '2026-12-25T02:36:00Z'
-updated_date: '2026-12-25T03:32:00Z'
+updated_date: '2026-12-25T03:36:00Z'
 labels:
   - McQueue
   - records
@@ -19,6 +20,11 @@ references:
   - docs/reports/reviews/task-588/seat-integration-1.md
   - docs/reports/reviews/task-588/seat-reality-check-1.md
   - docs/reports/reviews/task-588/seat-regression-1.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: medium
 type: build
 ordinal: 254220
@@ -616,3 +622,9 @@ regression#7 MED folded the task-545 line is
 regression#9 MED folded the archive stays of
 regression#10 MED folded the by-class count c
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-25 taken on the board at lane launch (lane mcold588, worktree /Users/brettpreston_macmini/Buildo-wt-mcold588, branch wf2/mcold588), RR-0240
+<!-- SECTION:NOTES:END -->
